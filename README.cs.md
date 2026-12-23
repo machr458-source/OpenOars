@@ -1,3 +1,5 @@
+<p align="center"><img src="docs/logo.png" alt="OpenOars – AI Video Creation" width="480"></p>
+
 # OpenOars – AI Video Creator
 
 Z jedné věty (a když chceš, i z obrázku) udělá krátké video s řečí, hudbou a zvuky.
@@ -11,13 +13,15 @@ Všechno počítá **tvůj vlastní počítač**. Bez účtu, bez poplatků, nic
 
 - **Video z textu nebo z obrázku** až 1344 × 768 (volitelně zvětšené na Full HD).
 - **Videa do 3 minut složená ze scén.** Každá scéna (nejvýš 20 vteřin, délku můžeš nechat na programu) má vlastní text a když chceš, i vlastní fotku na začátku a na konci. Scéna bez fotky buď navazuje na předchozí, nebo začne střihem.
+- **Standard a Pokročilé**: buď jedna fotka a text, nebo scény se všemi volbami.
 - **Rady při psaní**: co se často nepovede, a tlačítka pro kameru, světlo, počasí a styl.
 - **Ukazatele vytížení** procesoru, paměti a grafické karty.
 - **Řeč** česky, slovensky, anglicky, německy, polsky, španělsky a francouzsky. Hlas se vybere podle kontextu.
 - **Hudbu**: stačí napsat „v pozadí hraje veselá hospodská hudba“.
 - **Zvuky** podle popisu.
 - **Úprava hotového videa**: zkrácení, změna řeči, hlasů, hudby, zvuků a hlasitosti bez nového počítání obrazu. Původní video zůstává.
-- **Učí se z tvých úprav**: když uděláš stejnou změnu dvakrát, zeptá se, jestli to tak má dělat i příště. Naučené zůstává jen v počítači (`engine/pouceni.json`) a v Nastavení se dá zapomenout.
+- **Oprava jednoho místa**: označíš ho myší a napíšeš, co tam má být. Přepočítá se jen tahle část, větší a podrobněji, a vloží se zpět s měkkými okraji. Jen u videí z OpenOars.
+- **Učí se z tvých úprav**: když uděláš stejnou změnu dvakrát, zeptá se, jestli to tak má dělat i příště. Naučené zůstává jen v počítači (`engine/pouceni.json`) a v Nastavení se dá zapomenout nebo celé učení vypnout.
 - **Průběh, náhled a zbývající čas**, po restartu se pokračuje.
 - **Nastavení podle grafické karty.**
 

@@ -30,6 +30,7 @@ echo [3/3] Other libraries
 "%E%\uv.exe" pip install --python "%E%\env\Scripts\python.exe" -r "%E%\requirements.txt" || goto failed
 echo ok> "%E%\env\hotovo.txt"
 :run
+if not exist "%~dp0OpenOars.lnk" if exist "%E%\zvuk\ikona.ico" powershell -NoProfile -Command "$s=(New-Object -ComObject WScript.Shell).CreateShortcut($env:E+'\..\OpenOars.lnk');$s.TargetPath=$env:E+'\env\Scripts\pythonw.exe';$s.Arguments=[char]34+$env:E+'\vlastni.py'+[char]34;$s.WorkingDirectory=$env:E;$s.IconLocation=$env:E+'\zvuk\ikona.ico';$s.Save()" >nul 2>nul
 start "" "%E%\env\Scripts\pythonw.exe" "%E%\vlastni.py"
 exit /b 0
 :failed

@@ -1,3 +1,5 @@
+<p align="center"><img src="docs/logo.png" alt="OpenOars – AI Video Creation" width="480"></p>
+
 # OpenOars – AI Video Creator
 
 Turn a sentence (and a picture, if you like) into a short video with speech, music and sounds.
@@ -13,13 +15,15 @@ Everything is computed **on your own computer**. No account, no fees, nothing is
 
 - **Video from text or from a picture**, up to 1344 × 768 (upscaled Full HD is optional).
 - **Videos up to 3 minutes made of scenes.** Every scene (up to 20 seconds, the length can be left to the program) has its own text and, if you like, its own photo at the start and at the end. A scene without a photo either continues the previous one or starts with a cut.
+- **Standard and Advanced**: one photo and a text, or scenes with all the settings.
 - **Hints while you write**: what tends to go wrong and buttons for camera, light, weather and style.
 - **Meters** for the processor, memory and graphics card.
 - **Speech** in English, Czech, Slovak, German, Polish, Spanish and French. The voice is picked from the context: a grandma sounds like a grandma, a giant like a giant.
 - **Music**: just write "cheerful tavern music plays in the background".
 - **Sounds** made from the description.
 - **Edits of a finished video**: cut the ends, change the speech, voices, music, sounds and volumes without computing the picture again. The original stays.
-- **Learns from your edits**: when you make the same change twice, it asks whether to do it that way from now on. Everything learnt stays on your computer (`engine/pouceni.json`) and can be forgotten in Settings.
+- **Repair of one place**: mark it with the mouse and write what should be there. Only that part is computed again, larger and with more detail, and put back with soft edges. For videos made in OpenOars.
+- **Learns from your edits**: when you make the same change twice, it asks whether to do it that way from now on. Everything learnt stays on your computer (`engine/pouceni.json`), can be forgotten in Settings, or the learning can be switched off.
 - **Progress, preview and time left** while it works, and it continues after a restart.
 - **Settings by your graphics card** and a window in English, Czech, German, Polish, Spanish and French.
 

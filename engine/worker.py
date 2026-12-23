@@ -163,12 +163,63 @@ def keep(name, tr):                                                             
         d = os.path.join(HERE, 'zdroje', name); os.makedirs(d, exist_ok=True)
         for k, p in tr.items(): ff('-i', p, '-sample_fmt', 's16', os.path.join(d, k + '.flac'))
     except Exception as ex: say('  stopy se neulozily', repr(ex)[:150])
-def edit(job, dst):                                                                # change of a finished video: cut the ends, replace or mute speech, music and sounds
+def refine(p, q, job, fr, emb):                                                    # the same picture computed again in more detail: shape and movement stay
+    T, V, U = p.transformer, p.vae, q.latent_upsampler; A = (T, V, U); w, h, n = 2 * job['w'], 2 * job['h'], len(fr); V.use_framewise_encoding = True
+    with torch.no_grad():
+        prog('a', 0, faze='b', text='Čtu opravované místo'); on(V, all_=A); x = torch.from_numpy(np.stack([np.asarray(Image.fromarray(y).resize((w, h), Image.LANCZOS)) for y in fr])).permute(3, 0, 1, 2)[None].to(DEV, DT) / 127.5 - 1
+        lat = V.encode(x).latent_dist.mode(); del x; lat = p._normalize_latents(lat.float(), V.latents_mean, V.latents_std, V.config.scaling_factor); prog('b', 0, text='Opravuji místo'); _s[0] = time.time()
+        lat = p(width=w, height=h, denoise_strength=0.999, timesteps=[909, 725, 421, 0], latents=lat, generator=torch.Generator('cpu').manual_seed(job['seed']), output_type='latent', prompt_embeds=emb['e'].to(DEV, DT), prompt_attention_mask=emb['m'].to(DEV), num_frames=n, frame_rate=15, guidance_scale=1.0, callback_on_step_end=step).frames
+        prog('c', 0, text='Skládám obraz'); on(V, all_=A); lat = p._denormalize_latents(lat, V.latents_mean, V.latents_std, V.config.scaling_factor).to(DT); ts = None
+        if V.config.timestep_conditioning: ts = torch.tensor([0.05], device=lat.device, dtype=DT); lat = 0.975 * lat + 0.025 * torch.randn(lat.shape, generator=torch.Generator('cpu').manual_seed(1)).to(lat)
+        vid = V.decode(lat, ts, return_dict=False)[0]
+    return ((vid[0].float().cpu().permute(1, 2, 3, 0).numpy() + 1) * 127.5).clip(0, 255).astype(np.uint8)
+def read(src, size, *a):                                                           # frames of a video one by one
+    import subprocess, imageio_ffmpeg; W, H = size
+    k = subprocess.Popen([imageio_ffmpeg.get_ffmpeg_exe(), '-v', 'error', *a[0], '-i', src, *a[1], '-f', 'rawvideo', '-pix_fmt', 'rgb24', '-'], stdout=subprocess.PIPE, stdin=subprocess.DEVNULL)
+    while True:
+        b = k.stdout.read(W * H * 3)
+        if len(b) < W * H * 3: break
+        yield np.frombuffer(b, np.uint8).reshape(H, W, 3)
+    k.wait()
+def fix(p, q, job, src, dst):                                                      # one place of the video is cut out, computed at full size and put back with soft edges
+    import imageio_ffmpeg; e = job['fix']; g = imageio_ffmpeg.read_frames(src); I = next(g); g.close(); W, H = I['size']; F = 30
+    x, y, w, h = e['box']; x, y = int(x * W) // 2 * 2, int(y * H) // 2 * 2; w, h = min(W - x, max(32, int(w * W) // 2 * 2)), min(H - y, max(32, int(h * H) // 2 * 2)); full = 672 * 384 * job.get('mensi', 1.) * (.2 if TEST else 1)
+    j = dict(job, w=max(8, round((full * w / h) ** .5 / 32)) * 32, h=max(8, round((full * h / w) ** .5 / 32)) * 32); crop = 'crop=%d:%d:%d:%d' % (w, h, x, y); say('  oprava mista', w, 'x', h, '->', 2 * j['w'], 'x', 2 * j['h'])
+    old = list(read(src, (w, h), ['-ss', '%.3f' % e['od'], '-t', '%.3f' % (e['do'] - e['od'])], ['-vf', crop + ',fps=15'])); old += [old[-1]] * max(0, 25 - len(old)); N = len(old); parts = []; a = 0
+    if e['znovu']:
+        n = min(89, -(-(N - 1) // 8) * 8 + 1); r = next(read(src, (w, h), ['-ss', '%.3f' % e['vzor']], ['-vf', crop, '-frames:v', '1'])); r = Image.fromarray(r); prog(kus=1, kusu=1)
+        new = render(p, q, dict(j, frames=n, fps=15), [(r, 0, 1.0), (r, n - 1, 1.0)] if e['drzet'] else [(r, 0, 1.0)], e['emb'])
+    else:
+        while a < N - KEEP or not parts: n = 89 if N - a > 89 else max(25, -(-(N - a - 1) // 8) * 8 + 1); parts.append((a, n)); a += n - KEEP
+        new = None
+        for i, (a, n) in enumerate(parts):
+            prog(kus=i + 1, kusu=len(parts)); c = old[a:a + n]; c += [c[-1]] * (n - len(c)); g = refine(p, q, j, c, e['emb']); t = np.linspace(0, 1, KEEP + 2)[1:-1, None, None, None]
+            new = g if new is None else np.concatenate([new[:-KEEP], (new[-KEEP:] * (1 - t) + g[:KEEP] * t).astype(np.uint8), g[KEEP:]])
+    new = new[:N]; show(new); on(all_=(p.transformer, p.vae, q.latent_upsampler)); m = HERE + '/vyrez.mp4'; write(new, 15, True, m)
+    b = max(6, int(min(w, h) * .12)); ex, ey = [np.minimum(np.where(lo, np.arange(n_) / b, 1), np.where(hi, (n_ - 1 - np.arange(n_)) / b, 1)).clip(0, 1) for n_, lo, hi in ((w, x > 0, x + w < W), (h, y > 0, y + h < H))]; M = np.minimum(ey[:, None], ex[None])[..., None].astype(np.float32); M = M * M * (3 - 2 * M)
+    ring = M[..., 0] < .999; ring = ring if ring.sum() > 200 else np.ones_like(ring); small = lambda f: np.asarray(Image.fromarray(f).resize((w, h), Image.LANCZOS))   # colours follow the edge, which touches the untouched picture
+    s_ = np.linspace(0, N - 1, 5).astype(int); o_, n_ = np.concatenate([old[i][ring] for i in s_]).astype(np.float32), np.concatenate([small(new[i])[ring] for i in s_]).astype(np.float32); k = np.clip(o_.std(0) / (n_.std(0) + 1e-3), .85, 1.15); lut = np.clip(np.arange(256)[:, None] * k + o_.mean(0) - n_.mean(0) * k, 0, 255).astype(np.float32)
+    A, B = round(e['od'] * F), round(e['do'] * F); it = read(m, (w, h), [], ['-vf', 'scale=%d:%d:flags=lanczos,fps=%d' % (w, h, F)]); o = imageio_ffmpeg.write_frames(dst, (W, H), fps=F, codec='libx264', macro_block_size=1, output_params=['-crf', '14']); o.send(None); last = None; end = 10 ** 9 if e['cele'] else B
+    for i, f in enumerate(read(src, (W, H), [], ['-vf', 'fps=%d' % F])):
+        if A <= i < end:
+            last = next(it, last)
+            if last is not None:
+                t = 1. if e['cele'] else min(1., (i - A + 1) / 8, (B - i) / 8); f = f.copy(); c = f[y:y + h, x:x + w]; z = np.stack([lut[:, u][last[..., u]] for u in range(3)], -1); f[y:y + h, x:x + w] = (c + (z - c) * (M * t)).round().clip(0, 255).astype(np.uint8)
+        o.send(np.ascontiguousarray(f).tobytes())
+    o.close(); os.remove(m)
+def edit(job, dst, p=None, q=None):                                                                # change of a finished video: cut the ends, replace or mute speech, music and sounds
     e = job['edit']; a, sec, v = e['od'], e['do'] - e['od'], dst + '.part.mp4'; prog(text='Upravuji video', pct=.1); cut = ['-ss', '%.3f' % a, '-t', '%.3f' % sec]
     if e['copy']: ff('-i', e['src'], '-map', '0:v:0', '-c', 'copy', v)
     else: ff(*cut, '-i', e['src'], '-map', '0:v:0', '-vf', 'crop=trunc(iw/2)*2:trunc(ih/2)*2', '-c:v', 'libx264', '-crf', '16', '-pix_fmt', 'yuv420p', v)
+    if job.get('fix'):
+        for z in (1., .7, .45):                                                    # smaller when the card has not enough memory
+            try: fix(p, q, dict(job, mensi=z), v, dst + '.oprava.mp4'); break
+            except torch.OutOfMemoryError: say('  nevejde se, zkousim mensi')
+            p.transformer.to('cpu'); q.latent_upsampler.to('cpu'); p.vae.to('cpu'); import gc; gc.collect(); torch.cuda.empty_cache()
+        else: raise RuntimeError('nevejde se do pameti')
+        os.replace(dst + '.oprava.mp4', v)
     tr = {}
-    for k, p in e['keep'].items(): o = os.path.join(HERE, k + '.wav'); ff(*cut, '-i', p, '-vn', '-ar', '44100', o); tr[k] = o
+    for k, y in e['keep'].items(): o = os.path.join(HERE, k + '.wav'); ff(*cut, '-i', y, '-vn', '-ar', '44100', o); tr[k] = o
     tr.update(invent(job, sec, v, True)); prog(text='Upravuji video', pct=.9)
     if job.get('wav'): o = os.path.join(HERE, 'hlas.wav'); open(o, 'wb').write(job['wav']); tr['hlas'] = o
     mix(v, dst + '.zvuk.mp4', tr, sec, job.get('vol') or {}, job['id']); keep(job['id'], tr); os.replace(dst + '.zvuk.mp4', dst); os.remove(v)
@@ -213,12 +264,12 @@ def main():
             if TEST: return
             time.sleep(4); continue
         told = False; z, j, name, d = work[0]
-        if p is None and not j.get('edit'): prog(text='Načítám model (poprvé se stahuje, chvíli to trvá)'); p, q = load()   # editing does not need the video model
+        if p is None and (not j.get('edit') or j.get('fix')): prog(text='Načítám model (poprvé se stahuje, chvíli to trvá)'); p, q = load()   # editing does not need the video model
         t = time.time(); say('Delam', name, '- zbyva', len(work)); PG.clear(); prog(jmeno=name, od=t, pct=0, fronta=len(work) - 1, text='Připravuji')
         try:
             if j.get('edit'):
-                with zipfile.ZipFile(os.path.join(IN, z)) as Z: j = dict(j, wav=Z.read(j['voice'])) if j.get('voice') else j
-                edit(j, d); say('HOTOVO', name, round(time.time() - t), 's'); prog(pct=1, text='Hotovo'); continue
+                with zipfile.ZipFile(os.path.join(IN, z)) as Z: j = dict(j, wav=Z.read(j['voice'])) if j.get('voice') else j; j = dict(j, fix=dict(j['fix'], emb=st(Z.read('a0.emb')))) if j.get('fix') else j
+                edit(j, d, p, q); say('HOTOVO', name, round(time.time() - t), 's'); prog(pct=1, text='Hotovo'); continue
             with zipfile.ZipFile(os.path.join(IN, z)) as Z:
                 pic = lambda a: Image.open(io.BytesIO(Z.read(a))).convert('RGB'); im = {int(k): [(pic(a), 0, 1.0)] for k, a in j['shots'].items()} if 'shots' in j else dict.fromkeys(set(j.get('cuts') or []) | {0}, [(pic(a), i, s) for a, i, s in j['images']]); j = dict(j, last={int(k): pic(a) for k, a in (j.get('ends') or {}).items()}); e = [st(Z.read(x)) for x in (j['emb'] if isinstance(j['emb'], list) else [j['emb']])]; j = dict(j, wav=Z.read(j['voice'])) if j.get('voice') else j
             W0, H0 = j.get('w', 672), j.get('h', 384)

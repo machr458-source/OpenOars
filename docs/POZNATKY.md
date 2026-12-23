@@ -37,12 +37,17 @@ Platí pro obrázky i video, vyzkoušeno na klipu.
 - Každé nahrání nové verze musí zvýšit `VERSION`, jinak ji tlačítko aktualizace nenabídne.
 - Aktualizace vyžaduje veřejný repozitář. GitHub ukáže novou verzi až asi po 5 minutách.
 
+- Převod popisu na pokyny (T5, 9,5 GB) nesmí běžet na procesoru v bf16: na běžném procesoru trvá desítky minut. Dělá ho karta po kouscích ve vlastním procesu, bez karty procesor ve float32.
+- Windows nekreslí rámeček kolem plochých tlačítek, musí se lišit barvou.
+- Každý delší krok potřebuje procenta, jinak vypadá jako zaseknutý.
+
 ## Zbývá
 
 - Vyzkoušet na Windows: fotka na konci scény s velkým modelem, úprava videa, hudba na kartě.
 - Karty s 6–10 GB a nad 15 GB, Linux s kartou NVIDIA.
 - Hodnocení scén palcem s důvodem (obličej, ruka, předmět, pohyb) a přepočítání jedné scény. *(odloženo)*
 - Oprava obličejů u lidí z textu: GFPGAN pomáhá od šířky asi 26 bodů, u menších dělá grimasu. Nejdřív ověřit licenci programu i vah pro komerční použití. Kontrola lidí na vložených obrázcích zůstává.
-- **Opravit místo ve videu**: v okně Upravit označit obdélník, napsat, co v něm má být, a přepočítat jen ten výřez podle postupu výše. U cizích videí platí kontrola lidí.
+- Opravit místo ve videu: hotové ve 0.3.0. Zostření vyzkoušené, „Vymyslet znovu“ ještě ne. Chybí sledování pohybu (výřez stojí na místě).
 - Prostřední fotka scény pro věci, které padají nebo letí.
 - Ukázkové video a anglický snímek okna do README.
+- Linux: ikona v nabídce aplikací a spuštění dvojklikem.
