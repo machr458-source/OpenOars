@@ -57,6 +57,9 @@ Platí pro obrázky i video, vyzkoušeno na klipu.
 - Prohlášení „za nic neodpovídáme“ vůči poškozenému člověku nepůsobí (§ 2896 občanského zákoníku), předem se nedá vyloučit ani újma na přirozených právech (§ 2898). Slouží jen jako varování.
 - Podobu člověka jde zachytit a šířit jen s jeho svolením (§ 84, § 85). Zneužití podoby k pornografii je od 1. 1. 2026 trestný čin (§ 191a trestního zákoníku).
 - AI Act platí i pro otevřený software v částech 5 a 50: od 2. 12. 2026 zákaz nástrojů na intimní deepfaky bez pojistek a povinná strojově čitelná značka. Pojistky v programu proto zůstávají.
+- Licence modelu LTX-Video zakazuje napodobovat lidi bez jejich souhlasu a šířit výsledky bez jasného upozornění, že je vytvořil stroj.
+- GPL nedovoluje přidat závaznou podmínku k používání programu, uživatel ji smí odstranit. Omezení proto musí být v programu, ne v licenci.
+- GDPR: autorům se nic neposílá, vše běží u uživatele. Kdyby někdy vznikla online verze nebo sběr dat, je to úplně jiná situace.
 - Značka v metadatech je hotová. Kodex EU radí ještě druhou vrstvu, neviditelný vodoznak v obraze a zvuku.
 
 ## Zbývá

@@ -16,6 +16,10 @@ This is an overview, not legal advice. Please read the original terms.
 | [DFN5B-CLIP](https://huggingface.co/apple/DFN5B-CLIP-ViT-H-14-384) | part of MMAudio | Apple research licence | **no, research only** |
 | [BigVGAN v2](https://huggingface.co/nvidia/bigvgan_v2_44khz_128band_512x) | part of MMAudio | MIT | yes |
 
+### Rules of the video model
+
+The LTX-Video licence applies to everyone who makes a video with OpenOars. Among other things it forbids imitating other people without their consent (deepfakes), harassment, and spreading generated content without saying clearly that a machine made it. So when you publish a video, write that it was made with AI.
+
 ## Voices ([rhasspy/piper-voices](https://huggingface.co/rhasspy/piper-voices))
 
 | Voices | Licence |
