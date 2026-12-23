@@ -56,6 +56,8 @@ Uninstall: delete the folder.
 
 Please keep both when you build on this project.
 
+Every finished video carries a machine-readable note that it was made with AI (XMP, IPTC digital source type). Please do not remove it.
+
 > ⚠️ **You are responsible for what you make.** Respect other people's rights, privacy and the law, and do not present generated videos as real footage. The program comes without any warranty (see the licence).
 
 ## Licence

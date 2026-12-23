@@ -54,6 +54,8 @@ Odinstalace: smaž složku.
 
 Když na projektu budeš stavět, nech tam prosím obojí.
 
+Každé hotové video nese strojově čitelnou značku, že vzniklo pomocí AI (XMP, IPTC digital source type). Neodstraňuj ji prosím.
+
 > ⚠️ **Za to, co vytvoříš, odpovídáš ty.** Respektuj práva a soukromí ostatních i zákony a nevydávej vytvořená videa za skutečné záběry. Program je bez záruky (viz licence).
 
 ## Licence

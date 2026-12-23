@@ -153,12 +153,15 @@ def invent(job, sec, vid, strict=False):                                        
             if strict: raise
             say('  hudba se nepovedla, video bude bez ni', repr(ex)[:150])
     return tr
-def mix(src, dst, tr, sec, vol, name):                                             # the picture is only copied; the comment tells the window later that the video is ours
+def mark(p, kind='trainedAlgorithmicMedia'):                                       # standard machine-readable note "made by AI" (XMP + IPTC digital source type), asked for by the EU AI Act, Article 50(2)
+    x = ('<?xpacket begin="\ufeff" id="W5M0MpCehiHzreSzNTczkc9d"?><x:xmpmeta xmlns:x="adobe:ns:meta/"><rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#"><rdf:Description rdf:about="" xmlns:Iptc4xmpExt="http://iptc.org/std/Iptc4xmpExt/2008-02-29/" xmlns:xmp="http://ns.adobe.com/xap/1.0/" xmp:CreatorTool="OpenOars" Iptc4xmpExt:DigitalSourceType="http://cv.iptc.org/newscodes/digitalsourcetype/' + kind + '"/></rdf:RDF></x:xmpmeta><?xpacket end="r"?>').encode()
+    with open(p, 'ab') as f: f.write((len(x) + 24).to_bytes(4, 'big') + b'uuid' + bytes.fromhex('BE7ACFCB97A942E89C71999491E3AFAC') + x)
+def mix(src, dst, tr, sec, vol, name, kind='trainedAlgorithmicMedia'):                                             # the picture is only copied; the comment tells the window later that the video is ours
     t = 'hlas' in tr and vol.get('hlas', 100) > 0; F = dict(hlas='1', puvodni='1', ruchy='0.45,loudnorm=I=-26:TP=-6,aresample=44100' if t else '1,loudnorm=I=-18:TP=-2,aresample=44100', hudba='1,loudnorm=I=%d:TP=-3,aresample=44100' % (-27 if t else -20))
-    tr = [(p, F[k], vol.get(k, 100) / 100) for k, p in tr.items() if vol.get(k, 100) > 0]; end = ['-c:v', 'copy', '-metadata', 'comment=OpenOars ' + name, '-movflags', '+faststart', '-t', '%.3f' % sec, dst]
-    if not tr: ff('-i', src, '-map', '0:v', *end); return
+    tr = [(p, F[k], vol.get(k, 100) / 100) for k, p in tr.items() if vol.get(k, 100) > 0]; end = ['-c:v', 'copy', '-metadata', 'comment=OpenOars ' + name, '-metadata', 'description=AI-generated video (OpenOars)', '-movflags', '+faststart', '-t', '%.3f' % sec, dst]
+    if not tr: ff('-i', src, '-map', '0:v', *end); return mark(dst, kind)
     fl = ';'.join('[%d:a]aresample=44100,volume=%s,volume=%.2f,apad[a%d]' % (i + 1, f, v, i) for i, (_, f, v) in enumerate(tr)) + ';' + ''.join('[a%d]' % i for i in range(len(tr))) + 'amix=inputs=%d:normalize=0,alimiter=limit=0.95[o]' % len(tr)
-    ff('-i', src, *sum((['-i', p] for p, _, _ in tr), []), '-filter_complex', fl, '-map', '0:v', '-map', '[o]', '-c:a', 'aac', '-b:a', '160k', *end)
+    ff('-i', src, *sum((['-i', p] for p, _, _ in tr), []), '-filter_complex', fl, '-map', '0:v', '-map', '[o]', '-c:a', 'aac', '-b:a', '160k', *end); mark(dst, kind)
 def keep(name, tr):                                                                # separate speech, music and sounds stay in engine/zdroje, so the sound can be changed later without computing the picture
     try:
         d = os.path.join(HERE, 'zdroje', name); os.makedirs(d, exist_ok=True)
@@ -223,7 +226,7 @@ def edit(job, dst, p=None, q=None):                                             
     for k, y in e['keep'].items(): o = os.path.join(HERE, k + '.wav'); ff(*cut, '-i', y, '-vn', '-ar', '44100', o); tr[k] = o
     tr.update(invent(job, sec, v, True)); prog(text='Upravuji video', pct=.9)
     if job.get('wav'): o = os.path.join(HERE, 'hlas.wav'); open(o, 'wb').write(job['wav']); tr['hlas'] = o
-    mix(v, dst + '.zvuk.mp4', tr, sec, job.get('vol') or {}, job['id']); keep(job['id'], tr); os.replace(dst + '.zvuk.mp4', dst); os.remove(v)
+    mix(v, dst + '.zvuk.mp4', tr, sec, job.get('vol') or {}, job['id'], 'compositeWithTrainedAlgorithmicMedia'); keep(job['id'], tr); os.replace(dst + '.zvuk.mp4', dst); os.remove(v)
 def measure(j, t, w, h, W0, H0):                                                   # minutes for one part of the best size: the window uses it for its estimate
     if j['id'].startswith('vlastni') and not j.get('edit') and not j.get('sfx') and not j.get('music') and w == W0:
         f = os.path.join(HERE, 'rychlost.json'); m = (time.time() - t) / 60 / max(len(j.get('parts') or [1]), 1) / {448: .45, 544: .7}.get(max(w, h), 1.)
