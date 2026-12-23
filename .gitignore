@@ -16,3 +16,5 @@ ulohy/
 hotovo/
 __pycache__/
 *.pyc
+engine/zdroje/
+engine/pouceni.json*

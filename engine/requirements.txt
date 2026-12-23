@@ -12,3 +12,4 @@ protobuf
 pyyaml
 tqdm
 piper-tts==1.9.2
+psutil

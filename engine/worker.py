@@ -121,7 +121,8 @@ def make(p, q, job, img, embs, dst):                                            
         prog(kus=i + 1, kusu=len(parts))
         if len(parts) > 1: say('  kus', i + 1, 'z', len(parts))
         if i in cuts: flush()
-        g = render(p, q, dict(job, frames=n, seed=job.get('seed', 1) + i), img if f is None else [([Image.fromarray(x) for x in f[-KEEP:]], 0, 1.0)], e)
+        first = img.get(i) if f is None else [([Image.fromarray(x) for x in f[-KEEP:]], 0, 1.0)]; last = (job.get('last') or {}).get(i)   # a scene can also be told how it ends
+        g = render(p, q, dict(job, frames=n, seed=job.get('seed', 1) + i), (first or []) + ([(last, n - 1, 1.0)] if last else []), e)
         show(g)
         if f is None: f = g
         else:
@@ -131,23 +132,48 @@ def make(p, q, job, img, embs, dst):                                            
     else:
         import subprocess; lst = os.path.join(HERE, 'casti.txt'); open(lst, 'w', encoding='utf-8').write(''.join("file '%s'\n" % x.replace('\\', '/').replace("'", "'\\''") for x in files))
         subprocess.run([imageio_ffmpeg.get_ffmpeg_exe(), '-v', 'error', '-y', '-f', 'concat', '-safe', '0', '-i', lst, '-c', 'copy', dst + '.part.mp4'], check=True); [os.remove(x) for x in files]
-    import subprocess; ff = imageio_ffmpeg.get_ffmpeg_exe(); tr = []
-    if job.get('sfx'):                                                             # MMAudio in its own process: if it fails, the video still gets finished
-        say('  vymyslim zvuky (poprve se stahuje asi 6 GB)'); prog(text='Vymýšlím zvuky (poprvé se stahuje asi 6 GB)', pct=.97); a = os.path.join(HERE, 'ruchy.wav')
-        try: subprocess.run([sys.executable] + ([os.path.join(HERE, 'zvuk', 'moss.py')] if job.get('sfxm') == 'moss' else [os.path.join(HERE, 'zvuk', 'zvuk.py'), dst + '.part.mp4']) + [a, '%.3f' % sec, str(job.get('seed', 1)), job['sfx']], check=True, timeout=5400); tr.append((a, '0.45,loudnorm=I=-26:TP=-6,aresample=44100' if job.get('wav') else '1,loudnorm=I=-18:TP=-2,aresample=44100'))
-        except Exception as ex: say('  zvuky se nepovedly, video bude bez nich', repr(ex)[:150])
+    tr = invent(job, sec, dst + '.part.mp4')
+    if job.get('wav'): a = os.path.join(HERE, 'hlas.wav'); open(a, 'wb').write(job['wav']); tr['hlas'] = a   # speech prepared by "vlastni"
+    mix(dst + '.part.mp4', dst + '.zvuk.mp4', tr, sec, job.get('vol') or {}, job['id']); keep(job['id'], tr); os.replace(dst + '.zvuk.mp4', dst); os.remove(dst + '.part.mp4')
+def ff(*a):
+    import subprocess, imageio_ffmpeg; subprocess.run([imageio_ffmpeg.get_ffmpeg_exe(), '-v', 'error', '-y', *a], check=True)
+def invent(job, sec, vid, strict=False):                                           # sounds and music, each in its own process: if one fails, a new video still gets finished; an edit (strict) fails as a whole
+    import subprocess; tr = {}; S = str(job.get('seed', 1))
+    if job.get('sfx'):
+        say('  vymyslim zvuky (poprve se stahuje asi 6 GB)'); prog(text='Vymýšlím zvuky (poprvé se stahuje asi 6 GB)', pct=.97 if not strict else .3); a = os.path.join(HERE, 'ruchy.wav')
+        try: subprocess.run([sys.executable] + ([os.path.join(HERE, 'zvuk', 'moss.py')] if job.get('sfxm') == 'moss' else [os.path.join(HERE, 'zvuk', 'zvuk.py'), vid]) + [a, '%.3f' % sec, S, job['sfx']], check=True, timeout=5400); tr['ruchy'] = a
+        except Exception as ex:
+            if strict: raise
+            say('  zvuky se nepovedly, video bude bez nich', repr(ex)[:150])
     if job.get('music'):
-        say('  skladam hudbu (poprve se stahuje asi 11 GB)'); prog(text='Skládám hudbu (poprvé se stahuje asi 11 GB)', pct=.98); a = os.path.join(HERE, 'hudba.wav')
-        try: subprocess.run([sys.executable, os.path.join(HERE, 'zvuk', 'hudba.py'), a, '%.3f' % sec, str(job.get('seed', 1)), job['music']], check=True, timeout=5400); tr.append((a, '1,loudnorm=I=%d:TP=-3,aresample=44100' % (-27 if job.get('wav') else -20)))
-        except Exception as ex: say('  hudba se nepovedla, video bude bez ni', repr(ex)[:150])
-    if job.get('wav'):                                                             # speech prepared by "vlastni"
-        a = os.path.join(HERE, 'hlas.wav'); open(a, 'wb').write(job['wav']); tr.append((a, '1'))
-    if tr:
-        i_ = sum((['-i', a] for a, _ in tr), []); fl = ';'.join('[%d:a]aresample=44100,volume=%s,apad[a%d]' % (i + 1, v, i) for i, (_, v) in enumerate(tr)) + ';' + ''.join('[a%d]' % i for i in range(len(tr))) + 'amix=inputs=%d:normalize=0,alimiter=limit=0.95[o]' % len(tr)
-        subprocess.run([ff, '-v', 'error', '-y', '-i', dst + '.part.mp4', *i_, '-filter_complex', fl, '-map', '0:v', '-map', '[o]', '-c:v', 'copy', '-c:a', 'aac', '-b:a', '160k', '-t', '%.3f' % sec, dst + '.zvuk.mp4'], check=True); os.replace(dst + '.zvuk.mp4', dst + '.part.mp4')
-    os.replace(dst + '.part.mp4', dst)
+        say('  skladam hudbu (poprve se stahuje asi 11 GB)'); prog(text='Skládám hudbu (poprvé se stahuje asi 11 GB)', pct=.98 if not strict else .6); a = os.path.join(HERE, 'hudba.wav')
+        try: subprocess.run([sys.executable, os.path.join(HERE, 'zvuk', 'hudba.py'), a, '%.3f' % sec, S, job['music']], check=True, timeout=5400); tr['hudba'] = a
+        except Exception as ex:
+            if strict: raise
+            say('  hudba se nepovedla, video bude bez ni', repr(ex)[:150])
+    return tr
+def mix(src, dst, tr, sec, vol, name):                                             # the picture is only copied; the comment tells the window later that the video is ours
+    t = 'hlas' in tr and vol.get('hlas', 100) > 0; F = dict(hlas='1', puvodni='1', ruchy='0.45,loudnorm=I=-26:TP=-6,aresample=44100' if t else '1,loudnorm=I=-18:TP=-2,aresample=44100', hudba='1,loudnorm=I=%d:TP=-3,aresample=44100' % (-27 if t else -20))
+    tr = [(p, F[k], vol.get(k, 100) / 100) for k, p in tr.items() if vol.get(k, 100) > 0]; end = ['-c:v', 'copy', '-metadata', 'comment=OpenOars ' + name, '-movflags', '+faststart', '-t', '%.3f' % sec, dst]
+    if not tr: ff('-i', src, '-map', '0:v', *end); return
+    fl = ';'.join('[%d:a]aresample=44100,volume=%s,volume=%.2f,apad[a%d]' % (i + 1, f, v, i) for i, (_, f, v) in enumerate(tr)) + ';' + ''.join('[a%d]' % i for i in range(len(tr))) + 'amix=inputs=%d:normalize=0,alimiter=limit=0.95[o]' % len(tr)
+    ff('-i', src, *sum((['-i', p] for p, _, _ in tr), []), '-filter_complex', fl, '-map', '0:v', '-map', '[o]', '-c:a', 'aac', '-b:a', '160k', *end)
+def keep(name, tr):                                                                # separate speech, music and sounds stay in engine/zdroje, so the sound can be changed later without computing the picture
+    try:
+        d = os.path.join(HERE, 'zdroje', name); os.makedirs(d, exist_ok=True)
+        for k, p in tr.items(): ff('-i', p, '-sample_fmt', 's16', os.path.join(d, k + '.flac'))
+    except Exception as ex: say('  stopy se neulozily', repr(ex)[:150])
+def edit(job, dst):                                                                # change of a finished video: cut the ends, replace or mute speech, music and sounds
+    e = job['edit']; a, sec, v = e['od'], e['do'] - e['od'], dst + '.part.mp4'; prog(text='Upravuji video', pct=.1); cut = ['-ss', '%.3f' % a, '-t', '%.3f' % sec]
+    if e['copy']: ff('-i', e['src'], '-map', '0:v:0', '-c', 'copy', v)
+    else: ff(*cut, '-i', e['src'], '-map', '0:v:0', '-vf', 'crop=trunc(iw/2)*2:trunc(ih/2)*2', '-c:v', 'libx264', '-crf', '16', '-pix_fmt', 'yuv420p', v)
+    tr = {}
+    for k, p in e['keep'].items(): o = os.path.join(HERE, k + '.wav'); ff(*cut, '-i', p, '-vn', '-ar', '44100', o); tr[k] = o
+    tr.update(invent(job, sec, v, True)); prog(text='Upravuji video', pct=.9)
+    if job.get('wav'): o = os.path.join(HERE, 'hlas.wav'); open(o, 'wb').write(job['wav']); tr['hlas'] = o
+    mix(v, dst + '.zvuk.mp4', tr, sec, job.get('vol') or {}, job['id']); keep(job['id'], tr); os.replace(dst + '.zvuk.mp4', dst); os.remove(v)
 def measure(j, t, w, h, W0, H0):                                                   # minutes for one part of the best size: the window uses it for its estimate
-    if j['id'].startswith('vlastni') and not j.get('sfx') and not j.get('music') and w == W0:
+    if j['id'].startswith('vlastni') and not j.get('edit') and not j.get('sfx') and not j.get('music') and w == W0:
         f = os.path.join(HERE, 'rychlost.json'); m = (time.time() - t) / 60 / max(len(j.get('parts') or [1]), 1) / {448: .45, 544: .7}.get(max(w, h), 1.)
         try: m = .5 * m + .5 * json.load(open(f))['min']
         except Exception: pass
@@ -166,7 +192,7 @@ def main():
             except OSError: pass
             finally: c.close()
     threading.Thread(target=ear, daemon=True).start()
-    open(os.path.join(OUT, 'stav.txt'), 'w').close(); PG.clear(); prog(text='Načítám model (poprvé se stahuje, chvíli to trvá)'); p, q = load(); idle = time.time(); told = False
+    open(os.path.join(OUT, 'stav.txt'), 'w').close(); PG.clear(); p = q = None; idle = time.time(); told = False
     while True:
         work = []
         for z in sorted(x for x in os.listdir(IN) if x.endswith('.zip')):
@@ -181,10 +207,15 @@ def main():
             if not told: say('CEKAM na dalsi ulohy'); told = True; PG.clear(); prog(text='Čekám na práci')
             if TEST: return
             time.sleep(4); continue
-        told = False; z, j, name, d = work[0]; t = time.time(); say('Delam', name, '- zbyva', len(work)); PG.clear(); prog(jmeno=name, od=t, pct=0, fronta=len(work) - 1, text='Připravuji')
+        told = False; z, j, name, d = work[0]
+        if p is None and not j.get('edit'): prog(text='Načítám model (poprvé se stahuje, chvíli to trvá)'); p, q = load()   # editing does not need the video model
+        t = time.time(); say('Delam', name, '- zbyva', len(work)); PG.clear(); prog(jmeno=name, od=t, pct=0, fronta=len(work) - 1, text='Připravuji')
         try:
+            if j.get('edit'):
+                with zipfile.ZipFile(os.path.join(IN, z)) as Z: j = dict(j, wav=Z.read(j['voice'])) if j.get('voice') else j
+                edit(j, d); say('HOTOVO', name, round(time.time() - t), 's'); prog(pct=1, text='Hotovo'); continue
             with zipfile.ZipFile(os.path.join(IN, z)) as Z:
-                im = [(Image.open(io.BytesIO(Z.read(a))).convert('RGB'), i, s) for a, i, s in j['images']]; e = [st(Z.read(x)) for x in (j['emb'] if isinstance(j['emb'], list) else [j['emb']])]; j = dict(j, wav=Z.read(j['voice'])) if j.get('voice') else j
+                pic = lambda a: Image.open(io.BytesIO(Z.read(a))).convert('RGB'); im = {int(k): [(pic(a), 0, 1.0)] for k, a in j['shots'].items()} if 'shots' in j else dict.fromkeys(set(j.get('cuts') or []) | {0}, [(pic(a), i, s) for a, i, s in j['images']]); j = dict(j, last={int(k): pic(a) for k, a in (j.get('ends') or {}).items()}); e = [st(Z.read(x)) for x in (j['emb'] if isinstance(j['emb'], list) else [j['emb']])]; j = dict(j, wav=Z.read(j['voice'])) if j.get('voice') else j
             W0, H0 = j.get('w', 672), j.get('h', 384)
             for w_, h_ in [(W0, H0)] + [(b, a) if H0 > W0 else (a, b) for a, b in ((608, 352), (544, 320), (480, 256)) if a < max(W0, H0)]:
                 try: make(p, q, dict(j, w=w_, h=h_), im, e, d); break

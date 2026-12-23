@@ -10,10 +10,14 @@ Všechno počítá **tvůj vlastní počítač**. Bez účtu, bez poplatků, nic
 ## Co umí
 
 - **Video z textu nebo z obrázku** až 1344 × 768 (volitelně zvětšené na Full HD).
-- **Dlouhá videa do 3 minut.** Počítají se po kusech asi 5 vteřin a skládají se, každý kus navazuje na pohyb předchozího. Prázdný řádek v popisu udělá střih.
+- **Videa do 3 minut složená ze scén.** Každá scéna (nejvýš 20 vteřin, délku můžeš nechat na programu) má vlastní text a když chceš, i vlastní fotku na začátku a na konci. Scéna bez fotky buď navazuje na předchozí, nebo začne střihem.
+- **Rady při psaní**: co se často nepovede, a tlačítka pro kameru, světlo, počasí a styl.
+- **Ukazatele vytížení** procesoru, paměti a grafické karty.
 - **Řeč** česky, slovensky, anglicky, německy, polsky, španělsky a francouzsky. Hlas se vybere podle kontextu.
 - **Hudbu**: stačí napsat „v pozadí hraje veselá hospodská hudba“.
 - **Zvuky** podle popisu.
+- **Úprava hotového videa**: zkrácení, změna řeči, hlasů, hudby, zvuků a hlasitosti bez nového počítání obrazu. Původní video zůstává.
+- **Učí se z tvých úprav**: když uděláš stejnou změnu dvakrát, zeptá se, jestli to tak má dělat i příště. Naučené zůstává jen v počítači (`engine/pouceni.json`) a v Nastavení se dá zapomenout.
 - **Průběh, náhled a zbývající čas**, po restartu se pokračuje.
 - **Nastavení podle grafické karty.**
 
