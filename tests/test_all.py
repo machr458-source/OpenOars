@@ -1,7 +1,7 @@
 # Quick tests without the big models: python tests/test_all.py   (Linux needs a display, e.g. xvfb-run). Works on a copy, never on your videos.
 import os, sys, json, time, shutil, tempfile, threading, traceback, subprocess, wave, zipfile, io, hashlib, http.server
 SRC = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); T = tempfile.mkdtemp(prefix='oo_test_'); D = os.path.join(T, 'Open Oars žluťoučký')
-shutil.copytree(SRC, D, ignore=shutil.ignore_patterns('.git', 'env', 'python', 'cache', 'modely', 'ulohy', 'hotovo', 'zdroje', 'nahledy', '__pycache__', '*.json.x', 'nastaveni.json', 'pouceni.json', 'nazvy.json', 'postup.json')); os.environ['HF_HOME'] = os.path.join(T, 'hf'); os.environ['VR_TEST'] = '1'
+shutil.copytree(SRC, D, ignore=shutil.ignore_patterns('.git', 'env', 'python', 'cache', 'modely', 'ulohy', 'hotovo', 'zdroje', 'nahledy', '__pycache__', '*.json.x', 'nastaveni.json', 'pouceni.json', 'nazvy.json', 'postup.json')); os.environ['OO_MODELS'] = os.path.join(T, 'hf'); os.environ['VR_TEST'] = '1'
 sys.path.insert(0, os.path.join(D, 'engine')); import vlastni as v
 import imageio_ffmpeg; from PIL import Image; import numpy as np
 FF = imageio_ffmpeg.get_ffmpeg_exe(); SHOTS = os.environ.get('OO_SHOTS'); good = bad = 0; say = lambda s: None
@@ -91,7 +91,7 @@ def okno():
     def snap(n):
         if not SHOTS: return
         try:
-            from PIL import ImageGrab; os.makedirs(SHOTS, exist_ok=True); ImageGrab.grab().save(os.path.join(SHOTS, n + '.png'))
+            from PIL import ImageGrab; os.makedirs(SHOTS, exist_ok=True); g = ImageGrab.grab(); g.save(os.path.join(SHOTS, n + '.png')); b = io.BytesIO(); g.convert('RGB').crop((0, 0, 1080, 800)).resize((810, 600)).save(b, 'JPEG', quality=55); import base64; os.environ.get('CI') and print('SNIMEK', n, base64.b64encode(b.getvalue()).decode(), flush=True)
         except Exception as x: print('snimek', repr(x))
     def run(l, size):
         v.UI = l; seen = []

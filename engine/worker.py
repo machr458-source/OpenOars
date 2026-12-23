@@ -3,14 +3,15 @@ import os, sys, json, time, zipfile, io, traceback
 HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.dirname(HERE)
 if '--hlidac' in sys.argv:                                                         # runs hidden, starts the worker again after an update or a crash; exit code 7 = stopped by the user
     import subprocess, socket; bad = 0
-    while bad < 5:
+    while bad < 3:
         try: socket.create_connection(('127.0.0.1', 47831), 1).close(); break
         except OSError: pass
         t = time.time(); k = subprocess.run([sys.executable, os.path.abspath(__file__)], creationflags=0x08000000 if os.name == 'nt' else 0).returncode
         if k == 7: break
         bad = bad + 1 if k and time.time() - t < 120 else 0; time.sleep(3)
     sys.exit()
-os.environ.setdefault('HF_HOME', os.path.join(HERE, 'modely')); os.environ.setdefault('HF_HUB_DISABLE_SYMLINKS_WARNING', '1')
+[os.environ.pop(x, None) for x in ('HF_HUB_CACHE', 'HUGGINGFACE_HUB_CACHE', 'TRANSFORMERS_CACHE')]; os.environ['HF_HOME'] = os.environ.get('OO_MODELS') or os.path.join(HERE, 'modely')   # always the folder of the program, whatever other AI programs have set
+os.environ.setdefault('HF_HUB_DISABLE_SYMLINKS_WARNING', '1')
 os.environ.setdefault('PYTORCH_CUDA_ALLOC_CONF', 'expandable_segments:True')
 import numpy as np, torch
 from PIL import Image

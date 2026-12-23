@@ -3,10 +3,11 @@ import os, sys, json, time, io, re, zipfile, threading, hashlib, socket, mmap, s
 warnings.filterwarnings('ignore')
 if sys.stdout is None: sys.stdout = sys.stderr = open(os.devnull, 'w')              # started without a console
 HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.dirname(HERE)
-os.environ.setdefault('HF_HOME', os.path.join(HERE, 'modely')); os.environ.setdefault('HF_HUB_DISABLE_SYMLINKS_WARNING', '1'); os.environ.setdefault('HF_HUB_DISABLE_XET', '1')   # plain downloads: they report every piece and can be cancelled
+[os.environ.pop(x, None) for x in ('HF_HUB_CACHE', 'HUGGINGFACE_HUB_CACHE', 'TRANSFORMERS_CACHE')]; os.environ['HF_HOME'] = os.environ.get('OO_MODELS') or os.path.join(HERE, 'modely')   # always the folder of the program, whatever other AI programs have set
+os.environ.setdefault('HF_HUB_DISABLE_SYMLINKS_WARNING', '1'); os.environ.setdefault('HF_HUB_DISABLE_XET', '1')   # plain downloads: they report every piece and can be cancelled
 IN, OUT = [os.path.join(ROOT, x) for x in ('ulohy', 'hotovo')]
 for d in (IN, OUT): os.makedirs(d, exist_ok=True)
-PORT = 47831
+PORT = 47831; PY = os.path.join(os.path.dirname(sys.executable), 'python.exe') if os.name == 'nt' else sys.executable   # with a console the output can be read
 VERSION = '0.4.1'; REPO = 'machr458-source/openoars'                                 # where the update button looks for a new version
 SET = os.path.join(HERE, 'nastaveni.json')
 _lock = threading.RLock()
@@ -51,7 +52,7 @@ def st_map(p):
     return o
 def encode(texts, say=lambda s: None):                                             # all texts at once in a process of its own, so the card is free again afterwards -> [(embedding, mask)]
     import subprocess, tempfile, shutil; from safetensors.torch import load_file
-    d = tempfile.mkdtemp(); py = os.path.join(os.path.dirname(sys.executable), 'python.exe') if os.name == 'nt' else sys.executable; log = []
+    d = tempfile.mkdtemp(); py = PY; log = []
     try:
         json.dump(list(texts), open(os.path.join(d, 'in.json'), 'w', encoding='utf-8')); say(t_('Převádím popis na pokyny…'))
         k = subprocess.Popen([py, os.path.abspath(__file__), '--encode', d], stdin=subprocess.DEVNULL, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, env=dict(os.environ, PYTHONUTF8='1', PYTHONUNBUFFERED='1'), creationflags=0x08000000 if os.name == 'nt' else 0)
@@ -346,8 +347,8 @@ def alive():
     except OSError: return False
 def start():
     if alive() or _m.get('bg') and _m['bg'].poll() is None: return                 # running, or still loading
-    import subprocess; nt = os.name == 'nt'; py = os.path.join(HERE, 'env', 'Scripts', 'python.exe') if nt else sys.executable; say = open(os.path.join(HERE, 'pozadi.txt'), 'w')
-    _m['bg'] = subprocess.Popen([py, os.path.join(HERE, 'worker.py'), '--hlidac'], cwd=ROOT, **(dict(creationflags=0x08000000 | 0x200) if nt else dict(start_new_session=True)), stdin=subprocess.DEVNULL, stdout=say, stderr=say, env=dict(os.environ, PYTHONUTF8='1', HF_HOME=os.path.join(HERE, 'modely')))
+    import subprocess; nt = os.name == 'nt'; py = PY; say = open(os.path.join(HERE, 'pozadi.txt'), 'w')
+    _m['bg'] = subprocess.Popen([py, os.path.join(HERE, 'worker.py'), '--hlidac'], cwd=ROOT, **(dict(creationflags=0x08000000 | 0x200) if nt else dict(start_new_session=True)), stdin=subprocess.DEVNULL, stdout=say, stderr=say, env=dict(os.environ, PYTHONUTF8='1'))
 def up(): return bool(_m.get('up'))                                                # last known answer of alive(); asking directly takes up to 0.3 s on Windows, that would make the window stutter
 def starting(): return bool(_m.get('bg')) and _m['bg'].poll() is None              # the background process was started and has not ended
 def halt_all():                                                                    # stops the work even while it is loading or stuck, and waits until it is really gone
