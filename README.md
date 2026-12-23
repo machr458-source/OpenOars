@@ -5,10 +5,13 @@
 Turn a sentence (and a picture, if you like) into a short video with speech, music and sounds.
 Everything is computed **on your own computer**. No account, no fees, nothing is uploaded. It only goes online to download models and to ask GitHub for a new version at start (can be switched off in Settings).
 
-[Česky](README.cs.md)
+**English** | [Čeština](README.cs.md)
 
-![OpenOars, Simple](docs/window.png)
-![OpenOars, Detailed](docs/window2.png)
+| Simple | Detailed |
+|---|---|
+| ![Simple](docs/en/simple.png) | ![Detailed](docs/en/detailed.png) |
+| **Making** | **Done** |
+| ![Making](docs/en/making.png) | ![Done](docs/en/done.png) |
 
 > **Early version.** Please report problems in Issues.
 
@@ -25,7 +28,7 @@ Everything is computed **on your own computer**. No account, no fees, nothing is
 - **Edits of a finished video**: cut the ends, change the speech, voices, music, sounds and volumes without computing the picture again. The original stays.
 - **Repair of one place**: mark it with the mouse and write what should be there. Only that part is computed again, larger and with more detail, and put back with soft edges. For videos made in OpenOars.
 - **Learns from your edits**: when you make the same change twice, it asks whether to do it that way from now on. Everything learnt stays on your computer (`engine/pouceni.json`), can be forgotten in Settings, or the learning can be switched off.
-- **Progress, preview and time left** while it works, and it continues after a restart.
+- **Progress you can follow**: steps, per cent, a countdown and a preview. While downloading it shows what is being downloaded, how much is done and how long it will take. After a restart it continues where it stopped.
 - **Settings by your graphics card** and a window in English, Czech, German, Polish, Spanish and French.
 
 ## What you need
@@ -56,5 +59,9 @@ Please keep both when you build on this project.
 ## Licence
 
 OpenOars itself is under the **GPL-3.0-or-later**. The models have their own licences, see [LICENCES.md](LICENCES.md). With the default settings the results can also be used commercially; the only exception is the option "Sounds: from the picture".
+
+## For developers
+
+`python tests/test_all.py` runs the quick tests without the big models. GitHub runs them on a clean Windows and Linux after every change. Working notes are in [docs/NOTES.cs.md](docs/NOTES.cs.md) (in Czech).
 
 A new language needs only a new block in `engine/jazyky.json`.

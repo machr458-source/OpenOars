@@ -5,7 +5,13 @@
 Z jedné věty (a když chceš, i z obrázku) udělá krátké video s řečí, hudbou a zvuky.
 Všechno počítá **tvůj vlastní počítač**. Bez účtu, bez poplatků, nic se nikam neposílá. K internetu se připojí jen kvůli stažení modelů a při spuštění se zeptá GitHubu na novou verzi (jde vypnout v Nastavení).
 
-[English](README.md)
+[English](README.md) | **Čeština**
+
+| Jednoduše | Podrobně |
+|---|---|
+| ![Jednoduše](docs/cs/simple.png) | ![Podrobně](docs/cs/detailed.png) |
+| **Tvorba** | **Hotovo** |
+| ![Tvorba](docs/cs/making.png) | ![Hotovo](docs/cs/done.png) |
 
 > **Raná verze.** Když něco zlobí, napiš to prosím do Issues.
 
@@ -22,7 +28,7 @@ Všechno počítá **tvůj vlastní počítač**. Bez účtu, bez poplatků, nic
 - **Úprava hotového videa**: zkrácení, změna řeči, hlasů, hudby, zvuků a hlasitosti bez nového počítání obrazu. Původní video zůstává.
 - **Oprava jednoho místa**: označíš ho myší a napíšeš, co tam má být. Přepočítá se jen tahle část, větší a podrobněji, a vloží se zpět s měkkými okraji. Jen u videí z OpenOars.
 - **Učí se z tvých úprav**: když uděláš stejnou změnu dvakrát, zeptá se, jestli to tak má dělat i příště. Naučené zůstává jen v počítači (`engine/pouceni.json`) a v Nastavení se dá zapomenout nebo celé učení vypnout.
-- **Průběh, náhled a zbývající čas**, po restartu se pokračuje.
+- **Přehledný průběh**: kroky, procenta, odpočet a náhled. Při stahování je vidět, co se stahuje, kolik už je hotovo a jak dlouho to potrvá. Po restartu se naváže tam, kde to skončilo.
 - **Nastavení podle grafické karty.**
 
 ## Co potřebuješ

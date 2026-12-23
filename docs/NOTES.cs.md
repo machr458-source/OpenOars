@@ -48,6 +48,10 @@ Platí pro obrázky i video, vyzkoušeno na klipu.
 - V tkinteru se nesmí přepsat vnitřní jméno `_w` hlavního okna, přestalo by reagovat.
 - Opravy: zvyky jednoho uživatele do `pouceni.json`, chyby hlášené víckrát přímo do programu. Teprve co nejde opravit pokynem ani opravou místa, patří do doplňku modelu (LoRA).
 
+- Okno i výpočet musí hledat modely na stejném místě, i když má uživatel nastavené proměnné jiných AI programů (`HF_HUB_CACHE`). Jinak se stahuje dvakrát.
+- Filtr nahoty hledá přesné tvary slov, části slov odmítaly i „nahoru“ nebo „nudle“. Slova v jiném jazyce, než má okno, zatím neodhalí.
+- Snímky okna pro README jsou v `docs/en` a `docs/cs`. README.md je anglicky, README.cs.md česky, měnit vždy obojí.
+
 ## Zbývá
 
 - Vyzkoušet na Windows: fotka na konci scény s velkým modelem, úprava videa, hudba na kartě.
@@ -56,6 +60,6 @@ Platí pro obrázky i video, vyzkoušeno na klipu.
 - Oprava obličejů u lidí z textu: GFPGAN pomáhá od šířky asi 26 bodů, u menších dělá grimasu. Nejdřív ověřit licenci programu i vah pro komerční použití. Kontrola lidí na vložených obrázcích zůstává.
 - Opravit místo ve videu: hotové ve 0.3.0. Zostření vyzkoušené, „Vymyslet znovu“ ještě ne. Chybí sledování pohybu (výřez stojí na místě).
 - Prostřední fotka scény pro věci, které padají nebo letí.
-- Ukázkové video a anglický snímek okna do README.
+- Ukázkové video do README.
 - Linux: ikona v nabídce aplikací a spuštění dvojklikem.
 - Doplněk modelu (LoRA) na nejčastější chyby: ověřit nároky na paměť, licenci LTX a jestli jde použít s modelem Q4.
