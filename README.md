@@ -60,9 +60,11 @@ Every new video carries two marks that it was made with AI: a machine-readable n
 
 > ⚠️ **You are responsible for what you make.** Respect other people's rights, privacy and the law, and do not present generated videos as real footage. The program comes without any warranty (see the licence).
 
-## Privacy
+## Privacy and rules
 
-The authors of OpenOars receive nothing: no account, no statistics, no pictures, texts or videos. Everything stays in the folder of the program. The program connects only to Hugging Face (models), GitHub (new version) and, during installation, to the servers of the Python libraries. As with any download, they see your IP address. A report is sent only when you send it yourself on GitHub, where it is public. If you put other people's personal data into your videos, you are the one responsible for it.
+Nothing you make is sent to the authors. The program goes online only for models, libraries and new versions.
+
+[Privacy](PRIVACY.md) · [Acceptable use](ACCEPTABLE-USE.md) · [Disclaimer](DISCLAIMER.md)
 
 ## Licence
 

@@ -58,9 +58,11 @@ Každé nové video nese dvě značky, že vzniklo pomocí AI: strojově čiteln
 
 > ⚠️ **Za to, co vytvoříš, odpovídáš ty.** Respektuj práva a soukromí ostatních i zákony a nevydávej vytvořená videa za skutečné záběry. Program je bez záruky (viz licence).
 
-## Soukromí
+## Soukromí a pravidla
 
-Autoři OpenOars od tebe nedostávají nic: žádný účet, statistiky, obrázky, texty ani videa. Všechno zůstává ve složce programu. Program se připojuje jen k Hugging Face (modely), GitHubu (nová verze) a při instalaci k serverům s knihovnami Pythonu. Jako u každého stahování uvidí tvoji IP adresu. Hlášení se odešle, jen když ho na GitHubu odešleš sám, a je tam veřejné. Když do videa dáš osobní údaje jiných lidí, odpovídáš za ně ty.
+Nic z toho, co vytvoříš, se autorům neposílá. Program se připojuje jen kvůli modelům, knihovnám a novým verzím.
+
+[Soukromí](docs/cs/PRIVACY.md) · [Pravidla používání](docs/cs/ACCEPTABLE-USE.md) · [Upozornění](docs/cs/DISCLAIMER.md)
 
 ## Licence
 
