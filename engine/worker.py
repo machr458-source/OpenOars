@@ -229,6 +229,13 @@ def measure(j, t, w, h, W0, H0):                                                
         try: m = .5 * m + .5 * json.load(open(f))['min']
         except Exception: pass
         json.dump({'min': round(m, 2)}, open(f, 'w'))
+def tidy():                                                                        # jobs with all results are thrown away, so that a deleted video is never made again
+    for z in os.listdir(IN):
+        if not z.endswith('.zip'): continue
+        try:
+            with zipfile.ZipFile(os.path.join(IN, z)) as Z: I = [''.join(c for c in j['id'] if c.isalnum() or c in '_-') for j in json.loads(Z.read('ulohy.json'))]
+            if all(os.path.exists(os.path.join(OUT, i + '.mp4')) or os.path.exists(os.path.join(OUT, i + '.mp4.chyba')) for i in I): os.remove(os.path.join(IN, z))
+        except Exception: pass
 def main():
     from safetensors.torch import load as st
     import socket; L = socket.socket()                                            # one worker only; also tells "vlastni" that the card is in service
@@ -248,9 +255,9 @@ def main():
             except OSError: pass
             finally: c.close()
     threading.Thread(target=ear, daemon=True).start()
-    open(os.path.join(OUT, 'stav.txt'), 'w').close(); PG.clear(); p = q = None; idle = time.time(); told = False
+    open(os.path.join(OUT, 'stav.txt'), 'w').close(); PG.clear(); p = q = None; told = False
     while True:
-        work = []
+        work = []; tidy()
         for z in sorted(x for x in os.listdir(IN) if x.endswith('.zip')):
             try:
                 with zipfile.ZipFile(os.path.join(IN, z)) as Z:

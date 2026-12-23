@@ -1,0 +1,61 @@
+# Every change is tried on a clean Windows and Linux: START.bat / start.sh installs everything, the window opens, all tests run. There is no graphics card here, so no video is computed.
+name: tests
+on:
+  push:
+    branches: [main, zkouska]
+    paths: ['engine/**', 'tests/**', 'START.bat', 'start.sh', '.github/**']
+permissions:
+  contents: read
+jobs:
+  windows:
+    runs-on: windows-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - name: Pretend a graphics card
+        shell: bash
+        run: |
+          mkdir -p /c/fake && cat > nv.c <<'C'
+          #include <stdio.h>
+          #include <string.h>
+          int main(int n, char **a) { char s[4000] = ""; for (int i = 1; i < n; i++) strncat(s, a[i], 500);
+            puts(strstr(s, "driver_version") ? "NVIDIA GeForce RTX 3060, 12288 MiB, 580.1" : strstr(s, "utilization") ? "12288, 1200, 3, 41" : "NVIDIA GeForce RTX 3060, 12288"); return 0; }
+          C
+          gcc nv.c -o /c/fake/nvidia-smi.exe && rm nv.c && echo 'C:\fake' >> $GITHUB_PATH
+      - name: START.bat on a clean Windows
+        shell: pwsh
+        run: |
+          Copy-Item . "C:\Open Oars" -Recurse
+          $p = Start-Process cmd -ArgumentList '/c','START.bat > C:\start.txt 2>&1 < nul' -WorkingDirectory "C:\Open Oars" -PassThru
+          $p.WaitForExit(2400000) | Out-Null
+          Get-Content C:\start.txt -Tail 40
+          Start-Sleep 25
+          New-Item -Force -ItemType Directory C:\shots | Out-Null
+          Add-Type -AssemblyName System.Windows.Forms,System.Drawing
+          $b = New-Object Drawing.Bitmap 1280,1024; [Drawing.Graphics]::FromImage($b).CopyFromScreen(0,0,0,0,$b.Size); $b.Save('C:\shots\00_start.png')
+          $w = Get-Process pythonw -ErrorAction SilentlyContinue | Where-Object MainWindowTitle
+          "okno: " + $w.MainWindowTitle
+          Get-ChildItem "C:\Open Oars" | Select-Object Name,Length
+          if (-not $w) { throw 'the window did not open' }
+          if (-not (Test-Path "C:\Open Oars\OpenOars.lnk")) { throw 'no shortcut' }
+          $w | Stop-Process
+      - name: Tests
+        shell: pwsh
+        env: { PYTHONUTF8: '1', OO_SHOTS: 'C:\shots' }
+        run: '& "C:\Open Oars\engine\env\Scripts\python.exe" "C:\Open Oars\tests\test_all.py"'
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: windows, path: 'C:\shots' }
+  linux:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - name: start.sh on a clean Linux
+        run: |
+          sudo apt-get update -q && sudo apt-get install -y -q xvfb x11-utils fonts-dejavu-core >/dev/null
+          mkdir -p ~/fake && printf '#!/bin/sh\ncase "$*" in *driver_version*) echo "NVIDIA GeForce RTX 3060, 12288 MiB, 580.1";; *utilization*) echo "12288, 1200, 3, 41";; *) echo "NVIDIA GeForce RTX 3060, 12288";; esac\n' > ~/fake/nvidia-smi && chmod +x ~/fake/nvidia-smi && echo ~/fake >> $GITHUB_PATH && export PATH=~/fake:$PATH
+          (xvfb-run -a -s "-screen 0 1100x800x24" bash -c 'bash start.sh & for i in $(seq 1 1500); do [ -f engine/env/hotovo.txt ] && break; sleep 1; done; sleep 20; xwininfo -root -tree | grep -i openoars && touch ~/okno; kill %1') 2>&1 | tail -25
+          test -f ~/okno
+      - name: Tests
+        run: xvfb-run -a -s "-screen 0 1100x800x24" engine/env/bin/python tests/test_all.py 2>&1 | grep -aE "^(ok|CHYBA|---|HOTOVO| )"; exit ${PIPESTATUS[0]}

@@ -7,13 +7,21 @@ os.environ.setdefault('HF_HOME', os.path.join(HERE, 'modely')); os.environ.setde
 IN, OUT = [os.path.join(ROOT, x) for x in ('ulohy', 'hotovo')]
 for d in (IN, OUT): os.makedirs(d, exist_ok=True)
 PORT = 47831
-VERSION = '0.4.0'; REPO = 'machr458-source/openoars'                                 # where the update button looks for a new version
+VERSION = '0.4.1'; REPO = 'machr458-source/openoars'                                 # where the update button looks for a new version
 SET = os.path.join(HERE, 'nastaveni.json')
+_lock = threading.RLock()
+def write(p, d):                                                                   # whole file at once: a crash or two writers can never leave a half of it
+    with _lock:
+        with open(p + '.x', 'w', encoding='utf-8') as f: json.dump(d, f, ensure_ascii=False, indent=1)
+        for k in range(20):
+            try: os.replace(p + '.x', p); break
+            except PermissionError: time.sleep(.05)                                # Windows: somebody is just reading it
 def setting(**k):
-    try: d = json.load(open(SET, encoding='utf-8'))
-    except Exception: d = {}
-    if k: d.update(k); json.dump(d, open(SET, 'w', encoding='utf-8'))
-    return d
+    with _lock:
+        try: d = json.load(open(SET, encoding='utf-8'))
+        except Exception: d = {}
+        if k: d.update(k); write(SET, d)
+        return d
 def system_lang():                                                                 # first start: the language of Windows; Czech and Slovak get Czech, everybody else English
     try:
         import ctypes; return {0x05: 'cs', 0x1b: 'cs', 0x07: 'de', 0x15: 'pl', 0x0a: 'es', 0x0c: 'fr'}.get(ctypes.windll.kernel32.GetUserDefaultUILanguage() & 0x3ff, 'en')
@@ -22,7 +30,7 @@ UI = setting().get('jazyk') or system_lang()
 try: TX = json.load(open(os.path.join(HERE, 'jazyky.json'), encoding='utf-8'))         # translations of the window; key = Czech text
 except Exception: TX = {}
 def t_(x): return TX.get(UI, {}).get(x, x)
-STOP = re.compile(r'\b(nah[áaéeýyoiuů]\w*|sex\w*|porn\w*|erot\w*|svl[ée]k\w*|svl[ée]ka\w*|prsa|ňadr\w*|nud\w*|naked|topless|undress\w*|breast\w*|nipple\w*|genital\w*|lingerie)\b', re.I)
+STOP = re.compile(r'\b(nah(?:[áaéeýyíi](?:ho|mu|ch|mi|m)?|ou|ot[ayouěeáé]\w*|at[áaéeýyíioů]\w*)|sex(?!t[aáe]n|tet)\w*|porn\w*|erot\w*|(?:vy|od)?svl[ée][kč]\w*|prsa|ňadr\w*|nud(?:e|es|ity|is[mt]\w*|apl\w*)|naked|topless|undress\w*|breast\w*|nipple\w*|genital\w*|lingerie)\b', re.I)
 class No(Exception): pass
 class Cancel(Exception): pass
 _m = {}
@@ -153,7 +161,7 @@ def speak(text, voice, say=lambda s: None, scene='', got=None, mine={}, seen=Non
             import importlib; importlib.invalidate_caches()
         from piper_tts import PiperVoice, SynthesisConfig
     from huggingface_hub import hf_hub_download
-    ff = [imageio_ffmpeg.get_ffmpeg_exe(), '-v', 'error', '-y']; nw = dict(check=True, creationflags=0x08000000 if os.name == 'nt' else 0); d = tempfile.mkdtemp(); P = []
+    ff = [imageio_ffmpeg.get_ffmpeg_exe(), '-v', 'error', '-y']; nw = dict(check=True, creationflags=0x08000000 if os.name == 'nt' else 0); d = tempfile.mkdtemp(prefix='openoars_'); P = []; import atexit, shutil; atexit.register(shutil.rmtree, d, True)
     for i, (t, v) in enumerate(cast(text, scene, voice, mine, seen)):
         if got is not None: got.append(t_(v.split('@')[0]) + (' ' + v.split('@')[1].upper() if '@' in v else ''))
         n, speed, pitch = VOICES[v.split('@')[0]]; t = english(t) if n.startswith('en') and CZ.search(t) else t
@@ -237,12 +245,12 @@ def make(S, common, tries, tall, say, speech='', voice=AUTO, sounds='', tune=Fal
 KINDS = ('hlas', 'hudba', 'ruchy'); SRC = os.path.join(HERE, 'zdroje'); LEARN = os.path.join(HERE, 'pouceni.json')
 def source(name, **k):                                                             # what a video was made from: text, voices, volumes; speech, music and sounds are saved next to it by the worker
     d = os.path.join(SRC, name); f = os.path.join(d, 'info.json')
-    if k: os.makedirs(d, exist_ok=True); json.dump(k, open(f, 'w', encoding='utf-8'), ensure_ascii=False, indent=1); return k
+    if k: os.makedirs(d, exist_ok=True); write(f, k); return k
     try: return json.load(open(f, encoding='utf-8'))
     except Exception: return None
 def learnt(): return lessons() if setting().get('ucit', True) else dict(hlasitost={}, hlasy={}, zmeny=[])   # switched off = everything as by default; what was learnt is kept
 def lessons(d=None):                                                               # the personal "skill" of this user; stays on this computer, a readable file
-    if d is not None: json.dump(d, open(LEARN + '.x', 'w', encoding='utf-8'), ensure_ascii=False, indent=1); os.replace(LEARN + '.x', LEARN); return d
+    if d is not None: write(LEARN, d); return d
     try: d = json.load(open(LEARN, encoding='utf-8'))
     except Exception: d = {}
     d = d if isinstance(d, dict) else {}; o = {k: d[k] if isinstance(d.get(k), t) else t() for k, t in (('hlasitost', dict), ('hlasy', dict), ('zmeny', list))}
@@ -340,16 +348,18 @@ def start():
     if alive() or _m.get('bg') and _m['bg'].poll() is None: return                 # running, or still loading
     import subprocess; nt = os.name == 'nt'; py = os.path.join(HERE, 'env', 'Scripts', 'python.exe') if nt else sys.executable; say = open(os.path.join(HERE, 'pozadi.txt'), 'w')
     _m['bg'] = subprocess.Popen([py, os.path.join(HERE, 'worker.py'), '--hlidac'], cwd=ROOT, **(dict(creationflags=0x08000000 | 0x200) if nt else dict(start_new_session=True)), stdin=subprocess.DEVNULL, stdout=say, stderr=say, env=dict(os.environ, PYTHONUTF8='1', HF_HOME=os.path.join(HERE, 'modely')))
+def up(): return bool(_m.get('up'))                                                # last known answer of alive(); asking directly takes up to 0.3 s on Windows, that would make the window stutter
 def starting(): return bool(_m.get('bg')) and _m['bg'].poll() is None              # the background process was started and has not ended
-def halt_all():                                                                    # stops the work even while it is still loading, and waits until it is really gone
+def halt_all():                                                                    # stops the work even while it is loading or stuck, and waits until it is really gone
     if alive(): stop()
-    elif starting():
-        try:
-            import psutil; P = psutil.Process(_m['bg'].pid); [x.kill() for x in P.children(recursive=True) + [P]]
-        except Exception: _m['bg'].kill()
-    for _ in range(40):
+    for k in range(60):
         if not alive() and not starting(): break
-        time.sleep(.25)
+        if starting() and (k > 10 or not alive()):
+            try:
+                import psutil; P = psutil.Process(_m['bg'].pid); [x.kill() for x in [P] + P.children(recursive=True)]
+            except Exception: _m['bg'].kill()
+        time.sleep(.2)
+    _m['up'] = False
 def cancel(ids):                                                                   # throws a job away with everything unfinished; other jobs in the queue go on
     halt_all(); import shutil
     for z in os.listdir(IN):
@@ -372,14 +382,6 @@ def jobs(z):
         try: _m[z] = [j['id'] for j in json.loads(zipfile.ZipFile(os.path.join(IN, z)).read('ulohy.json'))]
         except Exception: return []
     return _m[z]
-def loaded():                                                                      # size of everything downloaded so far: tells the window that a download is moving
-    n = 0
-    for d, _, fs in os.walk(os.environ['HF_HOME']):
-        for f in fs:
-            p = os.path.join(d, f)
-            try: n += 0 if os.path.islink(p) else os.path.getsize(p)
-            except OSError: pass
-    return n
 def needed(c, tune=False, moss=False):                                             # -> [(place, files)] of the big models for this card; small ones (translation, voices) come by themselves
     v = c[1] * 1.0737 if c else 0; big = v > 10.5 and not os.environ.get('VR_TEST'); L = [('city96/t5-v1_1-xxl-encoder-bf16', ['model.safetensors', 'config.json']), ('Lightricks/LTX-Video', ['tokenizer/*'] + ([] if big else ['ltxv-2b-0.9.8-distilled.safetensors'])), ('Lightricks/ltxv-spatial-upscaler-0.9.7', ['latent_upsampler/*'])]
     if big: L += [('QuantStack/LTXV-13B-0.9.8-distilled-GGUF', ['LTXV-13B-0.9.8-distilled-%s.gguf' % ('Q8_0' if v > 22 else 'Q6_K' if v > 15 else 'Q4_K_S')]), ('Lightricks/LTX-Video-0.9.8-13B-distilled', ['transformer/config.json', 'vae/config.json', 'vae/diffusion_pytorch_model.safetensors'])]
@@ -435,11 +437,11 @@ def fetch_models(L, tell, P_):                                                  
     have = sum(os.path.getsize(x[6] + '.part') for x in todo if os.path.exists(x[6] + '.part')); D = [have, sum(x[4] for x in todo), time.time(), have, time.time(), have]; os.makedirs(H, exist_ok=True); free = shutil.disk_usage(H).free
     if D[1] - have > free - 2e9: raise No(t_('Na disku je málo místa: modely potřebují ještě %.0f GB a volných je jen %.0f GB.') % ((D[1] - have) / 1e9 + 2, free / 1e9))
     P_['dl'] = D; part = {x[6]: os.path.getsize(x[6] + '.part') if os.path.exists(x[6] + '.part') else 0 for x in todo}
-    for r, c, ref, f, z, sha, dst in todo:
+    for nr, (r, c, ref, f, z, sha, dst) in enumerate(sorted(todo, key=lambda x: x[4] > 5e7)):
         def seen(n):
             part[dst] = n; D[0] = sum(part.values())
             if time.time() - D[4] > 15: D[2:4] = D[4:6]; D[4:6] = [time.time(), D[0]]
-        os.makedirs(os.path.dirname(ref), exist_ok=True); os.path.exists(ref) or open(ref, 'w').write(c); pull('https://huggingface.co/%s/resolve/%s/%s' % (r, c, f), dst, z, sha, seen, tell, t_('Stahuji: ') + label(r) + '. ' + t_('Okno můžeš zavřít, příště to naváže.'))
+        os.makedirs(os.path.dirname(ref), exist_ok=True); os.path.exists(ref) or open(ref, 'w').write(c); pull('https://huggingface.co/%s/resolve/%s/%s' % (r, c, f), dst, z, sha, seen, tell, label(r)[:1].upper() + label(r)[1:] + '   ·   ' + t_('soubor %d z %d') % (nr + 1, len(todo)))
     P_.pop('dl', None); [open(mark(*x), 'w').close() for x in L]
 def gb(D):                                                                         # -> percent and a line such as "8.2 of 20.6 GB, 34 MB/s, about 6 min left"
     v = (D[0] - D[3]) / max(1, time.time() - D[2]); x = t_('%.1f z %.1f GB') % (D[0] / 1e9, D[1] / 1e9)
@@ -463,14 +465,14 @@ def install(v):                                                                 
         if f.endswith('.py'): compile(new[f], f, 'exec')
     json.loads(new[FILES[2]])
     if f"VERSION = '{v}'".encode() not in new[FILES[0]]: raise ValueError('damaged download')
+    uv = os.path.join(HERE, 'uv.exe' if os.name == 'nt' else 'uv')
+    if new.get('engine/requirements.txt', old).split() != old.split() and os.path.exists(uv):   # the new version needs other libraries
+        import subprocess; halt_all(); open(rq + '.new', 'wb').write(new['engine/requirements.txt']); subprocess.run([uv, 'pip', 'install', '--python', sys.executable, '-r', rq + '.new'], check=True, env=dict(os.environ, UV_CACHE_DIR=os.path.join(HERE, 'cache'), UV_LINK_MODE='copy'), creationflags=0x08000000 if os.name == 'nt' else 0)
     for f, d in new.items():
         p, q = [os.path.join(b, *f.split('/')) for b in (ROOT, os.path.join(HERE, 'zaloha'))]
         for x in (p, q): os.makedirs(os.path.dirname(x), exist_ok=True)
         if os.path.exists(p): open(q, 'wb').write(open(p, 'rb').read())
         open(p + '.new', 'wb').write(d); f.endswith('.sh') and os.chmod(p + '.new', 0o755); os.replace(p + '.new', p)
-    uv = os.path.join(HERE, 'uv.exe' if os.name == 'nt' else 'uv')
-    if new.get('engine/requirements.txt', old).split() != old.split() and os.path.exists(uv):   # the new version needs other libraries
-        import subprocess; stop(); subprocess.run([uv, 'pip', 'install', '--python', sys.executable, '-r', rq], check=True, env=dict(os.environ, UV_CACHE_DIR=os.path.join(HERE, 'cache'), UV_LINK_MODE='copy'), creationflags=0x08000000 if os.name == 'nt' else 0)
 def stop():
     try: c = socket.create_connection(('127.0.0.1', PORT), 1); c.sendall(b'STOP'); c.close()
     except OSError: pass
@@ -515,13 +517,19 @@ NAMES = os.path.join(HERE, 'nazvy.json')
 def names(**k):                                                                    # titles of the videos for the list in the window, taken from the description
     try: d = json.load(open(NAMES, encoding='utf-8'))
     except Exception: d = {}
-    if k: d = dict(list(d.items())[-200:], **k); json.dump(d, open(NAMES, 'w', encoding='utf-8'), ensure_ascii=False)
+    if k: d = dict(list(d.items())[-400:], **k); write(NAMES, d)
     return d
 def finished(n):                                                                   # -> newest finished videos [(path, title, time)]
     d = names(); o = []
     for f in os.listdir(OUT):
         if f.endswith('.mp4') and f.count('.') == 1: p = os.path.join(OUT, f); o.append((os.path.getmtime(p), p, d.get(f[:-4], f[:-4])))
     return [(p, t, time.strftime('%H:%M' if time.strftime('%j%Y') == time.strftime('%j%Y', time.localtime(m)) else '%d.%m.', time.localtime(m))) for m, p, t in sorted(o, reverse=True)[:n]]
+def done_jobs(gone=None):                                                          # throws away jobs that have all their results; gone = a video deleted by the user
+    for z in os.listdir(IN):
+        I = jobs(z) if z.endswith('.zip') else []
+        if I and all(i == gone or os.path.exists(os.path.join(OUT, i + '.mp4')) or os.path.exists(os.path.join(OUT, i + '.mp4.chyba')) for i in I):
+            try: os.remove(os.path.join(IN, z))
+            except OSError: pass
 def pending():                                                                     # jobs without a result
     return [i for z in sorted(os.listdir(IN)) if z.endswith('.zip') for i in jobs(z) if not os.path.exists(os.path.join(OUT, i + '.mp4')) and not os.path.exists(os.path.join(OUT, i + '.mp4.chyba'))]
 INK, SOFT, BG, WHITE, LINE, SEA, GO, GO2, BTN, DARK, SIDE = '#f2f6fb', '#a9b6c6', '#0b111d', '#151e2f', '#40506a', '#1d5f83', '#35b6f2', '#6fcaf5', '#24314a', '#08111f', '#24314a'   # WHITE = panels and fields
@@ -638,7 +646,7 @@ def gui():                                                                      
         unstrip(k); f = tk.Frame(BR, bg=SEA, padx=22, pady=6); f.pack(fill='x'); f._k = k; wrap(text(f, s)).pack(side='left', fill='x', expand=True)
         for n, (t, c) in enumerate(btn): button(f, t, lambda c=c: (unstrip(k), c()), **(dict(bg=GO, fg=DARK, activebackground=GO2, activeforeground=DARK) if n == 0 else dict(bg=BTN)), pady=4).pack(side='left', padx=(8, 0))
     def unstrip(k): [x.destroy() for x in BR.winfo_children() if x._k == k]; BR.config(height=1)
-    def busy(): return bool(_m.get('prep')) or (alive() or starting()) and bool(pending())
+    def busy(): return bool(_m.get('prep')) or (up() or starting()) and bool(pending())
     def page(k, *a):
         if k == 'new' and busy(): k = 'work'
         store(); cur.update(page=k, keep=None); R.focus_set(); [x.destroy() for x in B.winfo_children()]; [x.config(bg=BTN if n == ('new' if k in ('work', 'fail') else 'mine' if k == 'done' else k) else BG) for n, x in nav.items()]; PAGES[k](*a); tick(False)
@@ -760,7 +768,9 @@ def gui():                                                                      
             with LOCK:
                 bad = None
                 try:
-                    tell(''); fetch_models(needed(C, mu_, k['sounds'] == 'moss'), tell, T_); en, fs = make(Z, common, tries, S['tall'], tell, **k); names(**{f[:-4]: title + (' (%d)' % (i + 1) if len(fs) > 1 else '') for i, f in enumerate(fs)}); _m['mine'] = [f[:-4] for f in fs]; _m['en'] = en; start()
+                    tell(''); fetch_models(needed(C, mu_, k['sounds'] == 'moss'), tell, T_); en, fs = make(Z, common, tries, S['tall'], tell, **k); names(**{f[:-4]: title + (' (%d)' % (i + 1) if len(fs) > 1 else '') for i, f in enumerate(fs)}); 
+                    if T_['stop']: cancel([f[:-4] for f in fs]); raise Cancel()
+                    _m['mine'] = [f[:-4] for f in fs]; _m['en'] = en; start()
                 except Cancel: pass
                 except No as x: bad = str(x)
                 except Exception as x: bad = t_('Chyba: ') + repr(x)[:300]
@@ -768,7 +778,10 @@ def gui():                                                                      
                 if bad and not T_['stop']: later(page, 'fail', bad)
         threading.Thread(target=w, daemon=True).start()
     def p_work():
-        m = column(720); W_, P_ = 720, 412; f = tk.Frame(m, bg=WHITE, width=W_, height=P_); f.pack(); f.pack_propagate(False); big = tk.Label(f, bg=WHITE, fg=SOFT, font=F(13), text=t_('První náhled se ukáže za chvíli.')); big.pack(expand=True); h = tk.Frame(m, bg=BG); h.pack(fill='x', pady=(16, 8)); a = text(h, '', 19, True); a.pack(side='left'); b = text(h, '', 14); b.pack(side='right'); bar = gauge(m); bar.pack(fill='x'); f = tk.Frame(m, bg=BG); f.pack(fill='x', pady=(12, 0)); c = button(f, t_('Zrušit'), stop_it); c.pack(side='right'); d = wrap(text(f, '', 11, fg=SOFT)); d.pack(side='left', fill='x', expand=True); R._work = dict(big=big, a=a, b=b, bar=bar, d=d, c=c, t=0, k=0)
+        m = column(720); f = tk.Frame(m, bg=WHITE, width=720, height=380); f.pack(); f.pack_propagate(False); big = tk.Label(f, bg=WHITE, fg=SOFT, font=F(13), text=t_('První náhled se ukáže za chvíli.')); big.pack(expand=True)
+        q = tk.Frame(m, bg=BG); q.pack(fill='x', pady=(12, 0)); st = []
+        for n in range(5): q.columnconfigure(n, weight=1, uniform='k'); l = tk.Label(q, font=F(11), bg=BG, fg=SOFT, anchor='w'); l.grid(row=0, column=n, sticky='ew'); st.append(l)
+        h = tk.Frame(m, bg=BG); h.pack(fill='x', pady=(10, 6)); pc = text(h, '', 26, True, fg=GO); pc.pack(side='left'); a = text(h, '', 15); a.pack(side='left', padx=12); b = text(h, '', 18, True); b.pack(side='right'); bar = gauge(m, 20); bar.pack(fill='x'); f = tk.Frame(m, bg=BG); f.pack(fill='x', pady=(10, 0)); c = button(f, t_('Zrušit'), stop_it); c.pack(side='right'); d = text(f, '', 12, fg=SOFT, wraplength=560); d.pack(side='left', fill='x', expand=True); R._work = dict(big=big, a=a, b=b, bar=bar, d=d, c=c, st=st, pc=pc, t=0, k=0)
     def stop_it():
         P_ = _m.get('prep')
         if P_: P_['stop'] = True; _m['prep'] = None; page('new'); return
@@ -795,7 +808,12 @@ def gui():                                                                      
             else: go()
         def remove():
             if messagebox.askyesno(APP, t_('Smazat tohle video z počítače?')):
-                import shutil; os.remove(p); shutil.rmtree(os.path.join(SRC, n), ignore_errors=True); page('mine')
+                import shutil; 
+                try: os.remove(p)
+                except OSError: messagebox.showinfo(APP, t_('Video je právě otevřené v jiném programu. Zavři ho a zkus to znovu.')); return
+                shutil.rmtree(os.path.join(SRC, n), ignore_errors=True); done_jobs(n)
+                for x in (os.path.join(THUMBS, n + '.jpg'),): os.path.exists(x) and os.remove(x)
+                page('mine')
         B_ = [main_button(f, t_('Přehrát'), lambda: reveal(p), font=F(13, 'bold'), padx=26, pady=9)] + ([button(f, t_('Zkusit znovu'), again, pady=10)] if n in L_ else []) + [button(f, t_('Upravit'), lambda: editor(p), pady=10), button(f, t_('Ukázat soubor'), lambda: show_file(p), pady=10)]; [x.pack(side='left', padx=(0, 8)) for x in B_]; link(f, t_('Smazat'), remove).pack(side='right'); link(f, t_('Nahlásit'), tell_us).pack(side='right', padx=8)
         if n in L_ and _m.get('en'): text(m, t_('Model dostal: ') + _m['en'][:220], 10, fg=SOFT, wraplength=700).pack(anchor='w', pady=(12, 0))
     def p_mine():
@@ -836,7 +854,7 @@ def gui():                                                                      
             try: install(v); later(restart)
             except Exception as x: later(strip, 'up', t_('Aktualizace se nepovedla: ') + repr(x)[:200], (t_('Zavřít'), lambda: None))
         threading.Thread(target=w, daemon=True).start()
-    def restart(): import subprocess; store(); halt_all(); subprocess.Popen([sys.executable, os.path.abspath(__file__)], cwd=ROOT); R._end = True; R.destroy()
+    def restart(): import subprocess; store(); halt_all(); subprocess.Popen([sys.executable, os.path.abspath(__file__), '--po'], cwd=ROOT); R._end = True; R.destroy()
     def offer(v): strip('up', t_('Je tu nová verze %s.') % v, (t_('Aktualizovat'), lambda: update(v) if not busy() or messagebox.askyesno(APP, t_('Právě se tvoří video. Aktualizace ho přeruší a pak se bude pokračovat. Aktualizovat?')) else offer(v)), (t_('Teď ne'), lambda: setting(preskocit=v)))
     def upd(quiet=False):                                                          # quiet = the check at start: says nothing when there is no news or no internet
         quiet or told_(t_('Hledám novou verzi…'))
@@ -952,20 +970,33 @@ def gui():                                                                      
         def copy(): R.clipboard_clear(); R.clipboard_append('\n\n'.join(both())); cb.config(text='✓ ' + t_('Zkopírováno'))
         main_button(foot, t_('Pokračovat na GitHub'), send, font=F(13, 'bold'), padx=24, pady=9).pack(side='left'); cb = button(foot, t_('Zkopírovat text'), copy, pady=10); cb.pack(side='left', padx=10); X.bind('<Escape>', lambda e: X.destroy()); see(); w.focus_set(); R._tu = dict(win=X, w=w, both=both, see=see)
     # --- every moment: where is the work
-    T = lambda s: t_('asi %d min') % max(1, round(s / 60)) if s > 75 else t_('asi %d s') % max(5, round(s / 5) * 5)
+    def clock(x): x = max(0, int(x)); return '%d:%02d:%02d' % (x // 3600, x % 3600 // 60, x % 60) if x >= 3600 else '%d:%02d' % (x // 60, x % 60)
+    def progress(P_, D, on_, run, v, j, mi, I_, tot, now):                         # -> step 0-4, seconds left, what is happening, detail
+        make_, enc, load_ = 60 * tot, 45, 30
+        if P_ and P_.get('rusim'): return None, None, t_('Ruším…'), ''
+        if D: V_ = (D[0] - D[3]) / max(1, now - D[2]); return 0, (D[1] - D[0]) / V_ if V_ > 1e4 and now - D[2] > 4 else None, t_('Stahuji'), P_['text'] + '\n' + t_('%.1f z %.1f GB') % (D[0] / 1e9, D[1] / 1e9) + ('   ·   %.1f MB/s' % (V_ / 1e6) if V_ > 1e4 else '') + '\n' + t_('Jen poprvé. Okno můžeš zavřít, příště to naváže.')
+        if P_: q = re.search(r'(\d+) %', P_['text']); return 1, enc * (1 - (int(q[1]) / 100 if q else 0)) + load_ + make_, t_('Připravuji'), P_['text']
+        if on_ and v:
+            e = now - j['od']; rest = [x for x in mi if x in I_ and x != j.get('jmeno')]; one = e / v if v > .08 else make_ / max(1, len(mi)); z = j.get('text', ''); snd = 'zvuky' in z or 'hudbu' in z or v >= .97; d = t_(z)
+            if j.get('kusu', 1) > 1: d += '   ·   ' + t_('část %d z %d') % (j['kus'], j['kusu'])
+            if len(mi) > 1: d += '   ·   ' + t_('pokus %d z %d') % (len(mi) - len(rest), len(mi))
+            return 4 if snd else 3, max(5, one - (j.get('cas', now) - j['od'])) + one * len(rest), t_('Tvořím zvuk') if snd else t_('Tvořím obraz'), d + '\n' + t_('Okno nech otevřené, můžeš dělat něco jiného.')
+        if on_: return 2, max(5, load_ - (now - _m.setdefault('nacita', now))) + make_, t_('Načítám model'), t_('Asi půl minuty, poprvé i déle.')
+        return None, None, '', ''
     def tick(loop=True):
         try:
-            run = alive(); I_ = pending(); P_ = _m.get('prep'); mi = _m.get('mine') or []; f = os.path.join(HERE, 'postup.json'); j = json.load(open(f, encoding='utf-8')) if run and os.path.exists(f) else {}; v = j.get('pct', 0) if j.get('jmeno') in I_ else 0; D = P_ and P_.get('dl'); on_ = bool(P_) or (run or starting()) and bool(I_); tot = _m.get('odhad') or 5
-            if P_ and P_.get('rusim'): a, b, c, d = t_('Ruším…'), '', None, ''
-            elif D: g = gb(D); a, b, c, d = t_('Stahuji potřebné soubory'), '%d %%' % g[0], g[0], P_['text'] + '\n' + g[1]
-            elif P_: a, b, c, d = t_('Připravuji'), t_('celkem %s') % T(60 * tot), 3, P_['text']
-            elif on_ and v:
-                n = max(1, len(mi)); q = (len([x for x in mi if x not in I_]) + v) / n; e = time.time() - j['od']; left = e / v * (1 - v) + e / v * max(0, len([x for x in mi if x in I_]) - 1) if v > .08 else 60 * tot; a, b, c, d = t_('Tvořím video'), t_('ještě %s') % T(left), 10 + 90 * q, t_('Okno nech otevřené, můžeš dělat něco jiného.')
-            elif on_: a, b, c, d = t_('Připravuji'), t_('celkem %s') % T(60 * tot), 8, t_(j.get('text', '')) if run else ''
-            else: a = b = d = ''; c = 0
-            nav['new'].config(text=(a + (' %d %%' % c if c else '')) if on_ else t_('Nové video')); w = getattr(R, '_work', None)
+            if _m.pop('front', None): R.deiconify(); R.lift(); R.focus_force()
+            run = up(); I_ = pending(); P_ = _m.get('prep'); mi = _m.get('mine') or []; f = os.path.join(HERE, 'postup.json'); j = json.load(open(f, encoding='utf-8')) if run and os.path.exists(f) else {}; v = j.get('pct', 0) if j.get('jmeno') in I_ else 0; D = P_ and P_.get('dl'); on_ = bool(P_) or (run or starting()) and bool(I_); tot = _m.get('odhad') or 5
+            now = time.time(); k_, left, a, d = progress(P_, D, on_, run, v, j, mi, I_, tot, now); c = 0
+            if on_ and k_ is not None:
+                if D: c, b = gb(D)[0], (t_('zbývá %s') % clock(left) if left is not None else '')
+                elif left is not None:                                             # counts down every second; a new measurement only moves the end
+                    E = _m.setdefault('konec', now + left); E = _m['konec'] = E + (now + left - E) * (.5 if abs(now + left - E) > 20 else .12); r = max(3, E - now); c = min(99, max(_m.get('pct', 0), 100 * (1 - r / (r + now - _m.setdefault('zacatek', now))))); _m['pct'] = c; b = t_('zbývá %s') % clock(r)
+                else: b = ''
+            else: b = ''; [_m.pop(x, None) for x in ('konec', 'zacatek', 'pct', 'nacita')]
+            nav['new'].config(text=(t_('Tvořím') if not D else t_('Stahuji')) + ' %d %%' % c if on_ else t_('Nové video')); w = getattr(R, '_work', None)
             if cur['page'] == 'work' and w and w['bar'].winfo_exists():
-                w['a'].config(text=a); w['b'].config(text=b); w['d'].config(text=d); w['bar'].put(c or 0); w['c'].config(state='disabled' if P_ and P_.get('rusim') else 'normal'); n = os.path.join(HERE, 'nahled.jpg')
+                w['a'].config(text=a); w['b'].config(text=b); w['d'].config(text=d); w['pc'].config(text='%d %%' % c if k_ is not None else ''); w['bar'].put(c or 0); [l.config(text=('✓ ' if k_ is not None and n < k_ else '● ' if n == k_ else '○ ') + x, fg=GO if n == k_ else INK if k_ is not None and n < k_ else SOFT) for n, (l, x) in enumerate(zip(w['st'], (t_('Soubory'), t_('Popis'), t_('Model'), t_('Obraz'), t_('Zvuk'))))]; w['c'].config(state='disabled' if P_ and P_.get('rusim') else 'normal'); n = os.path.join(HERE, 'nahled.jpg')
                 if j.get('nahled') and j.get('jmeno') in I_ and os.path.exists(n):
                     if w['t'] != j['nahled']:                                      # the picture holds start, middle and end: they take turns; portrait ones stand side by side
                         i = Image.open(n).convert('RGB'); x, y = i.size; w['p'] = [ImageTk.PhotoImage(ImageOps.pad(z, (720, 412), Image.LANCZOS, color=WHITE)) for z in ([i.crop((0, y * k // 3, x, y * (k + 1) // 3)) for k in range(3)] if y > x else [i])]; w['t'] = j['nahled']
@@ -974,13 +1005,20 @@ def gui():                                                                      
                 bad = [x for x in mi if os.path.exists(os.path.join(OUT, x + '.mp4.chyba'))]; ok = [x for x in mi if x not in bad and os.path.exists(os.path.join(OUT, x + '.mp4'))]; _m['mine'] = []; _m['last'] = ok; R.bell()
                 if cur['page'] in ('work', 'new') or not ok: page('done', os.path.join(OUT, ok[0] + '.mp4')) if ok else page('fail', (open(os.path.join(OUT, bad[0] + '.mp4.chyba'), encoding='utf-8', errors='replace').read().strip().split('\n')[-1][:300] if bad else t_('Video se nevytvořilo.')))
                 else: strip('done', t_('Video je hotové.'), (t_('Ukázat'), lambda: page('done', os.path.join(OUT, ok[0] + '.mp4'))))
-            elif cur['page'] == 'work' and not on_: page('new')
+            elif mi and not P_ and not on_ and not starting() and not alive():     # the background process ended without a result
+                _m['mine'] = []; why = ''
+                for x in (os.path.join(HERE, 'pozadi.txt'), os.path.join(OUT, 'stav.txt')):
+                    if os.path.exists(x): y = [z for z in open(x, encoding='utf-8', errors='replace').read().split('\n') if re.search(r'Error|CHYBA|error', z)]; why = why or (y[-1][:300] if y else '')
+                page('fail', t_('Výpočet se nerozběhl nebo skončil.') + ('\n\n' + why if why else ''))
+            elif cur['page'] == 'work' and not on_ and not mi: page('new')
         except Exception as x: print('tick', repr(x))
-        if loop: R.after(1500, tick)
+        if loop: R.after(1000, tick)
     def watch_():
+        n_ = 0
         while not getattr(R, '_end', False):
-            if cur['page'] == 'set': later(meters, usage())
-            time.sleep(1.5)
+            _m['up'] = alive(); n_ = (n_ + 1) % 2
+            if cur['page'] == 'set' and n_: later(meters, usage())
+            time.sleep(1)
     def bye():                                                                     # closing the window also stops the work
         if busy() and not messagebox.askokcancel(APP, t_('Právě se tvoří video. Když okno zavřeš, přeruší se a příště se nabídne pokračování.')): return
         P_ = _m.get('prep')
@@ -993,13 +1031,28 @@ def gui():                                                                      
     for k, w, h in (('_e', 96, 54), ('_e2', 128, 74), ('_e3', 280, 160)): i = tk.PhotoImage(width=w, height=h); i.put(BTN, to=(0, 0, w, h)); setattr(R, k, i)
     PAGES = dict(new=p_new, work=p_work, done=p_done, fail=p_fail, mine=p_mine, set=p_set); R._api = dict(S=S, cur=cur, page=page, go=go, flip=flip, editor=editor, tell_us=tell_us, strip=strip, todo=todo, ask=ask_next, offer=offer, stop_it=stop_it, busy=busy)
     if not _m.get('prep'): [os.remove(os.path.join(IN, x)) for x in os.listdir(IN) if x.endswith('.tmp')]   # left by an interrupted preparation
-    I_ = pending()
+    done_jobs(); I_ = pending()
     if I_ and not alive() and not starting(): strip('old', t_('Minule se nedodělalo video: %s') % names().get(I_[0], I_[0])[:60], (t_('Pokračovat'), lambda: (_m.update(mine=I_), start(), page('work'))), (t_('Zahodit'), lambda: threading.Thread(target=cancel, args=(I_,), daemon=True).start()))
     R.protocol('WM_DELETE_WINDOW', bye); page(_m.pop('page', 'new')); R.after(1500, tick); threading.Thread(target=watch_, daemon=True).start()
     if REPO and setting().get('kontrola', True) and not _m.get('upd'): _m['upd'] = True; R.after(2000, upd, True)
     R.mainloop(); R._end = True
     return getattr(R, '_again', False)
 if __name__ == '__main__' and '--encode' in sys.argv: encode_here(sys.argv[-1]); sys.exit()
+def single():                                                                      # a second start only brings the first window to the front
+    s = socket.socket()
+    for k in range(40 if '--po' in sys.argv else 1):                               # after an update the old window needs a moment to go away
+        try: s.bind(('127.0.0.1', PORT + 1)); s.listen(2); break
+        except OSError: time.sleep(.25)
+    else:
+        try: socket.create_connection(('127.0.0.1', PORT + 1), 2).close(); return None
+        except OSError: return s
+    def ear():
+        while True:
+            try: s.accept()[0].close(); _m['front'] = True
+            except OSError: return
+    threading.Thread(target=ear, daemon=True).start(); return s
 if __name__ == '__main__':
+    _one = single()
+    if not _one: sys.exit()
     setting(jazyk=UI)
     while gui(): pass

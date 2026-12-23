@@ -1,0 +1,126 @@
+# Quick tests without the big models: python tests/test_all.py   (Linux needs a display, e.g. xvfb-run). Works on a copy, never on your videos.
+import os, sys, json, time, shutil, tempfile, threading, traceback, subprocess, wave, zipfile, io, hashlib, http.server
+SRC = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); T = tempfile.mkdtemp(prefix='oo_test_'); D = os.path.join(T, 'Open Oars žluťoučký')
+shutil.copytree(SRC, D, ignore=shutil.ignore_patterns('.git', 'env', 'python', 'cache', 'modely', 'ulohy', 'hotovo', 'zdroje', 'nahledy', '__pycache__', '*.json.x', 'nastaveni.json', 'pouceni.json', 'nazvy.json', 'postup.json')); os.environ['HF_HOME'] = os.path.join(T, 'hf'); os.environ['VR_TEST'] = '1'
+sys.path.insert(0, os.path.join(D, 'engine')); import vlastni as v
+import imageio_ffmpeg; from PIL import Image; import numpy as np
+FF = imageio_ffmpeg.get_ffmpeg_exe(); SHOTS = os.environ.get('OO_SHOTS'); good = bad = 0; say = lambda s: None
+def ok(name, c, more=''):
+    global good, bad
+    good += bool(c); bad += not c; print('ok   ' if c else 'CHYBA', name, more if not c else '', flush=True)
+def refused(f):
+    try: f(); return False
+    except v.No: return True
+def group(f):
+    print('---', f.__name__, flush=True)
+    try: f()
+    except Exception: ok(f.__name__, False, traceback.format_exc()[-1500:])
+def video(name, sec=6, tag=True, sound=True, size='448x256'):
+    p = os.path.join(v.OUT, name + '.mp4'); a = ['-f', 'lavfi', '-i', 'sine=440:d=%s' % sec, '-c:a', 'aac'] if sound else []
+    subprocess.run([FF, '-v', 'error', '-y', '-f', 'lavfi', '-i', 'testsrc=s=%s:r=30:d=%s' % (size, sec), *a, '-pix_fmt', 'yuv420p', '-c:v', 'libx264', *(['-metadata', 'comment=OpenOars ' + name] if tag else []), p], check=True); return p
+def ours(name, **k):
+    p = video(name); d = os.path.join(v.SRC, name); os.makedirs(d, exist_ok=True)
+    for x, f in (('hlas', 300), ('hudba', 1000), ('ruchy', 3000)): subprocess.run([FF, '-v', 'error', '-y', '-f', 'lavfi', '-i', 'sine=%d:d=6' % f, os.path.join(d, x + '.flac')], check=True)
+    v.source(name, **{**dict(koren=name, popis='Loď pluje.', rec='Babička: Pojďte jíst!', hlasy={'babička': 'Teta'}, hudba='flétna', zvuky='Vlny.', druh='moss', uvest=[], vol={x: 100 for x in v.KINDS}), **k}); return p
+def wait(n, t=120):
+    for _ in range(t * 2):
+        if os.path.exists(os.path.join(v.OUT, n + '.mp4')): return True
+        if os.path.exists(os.path.join(v.OUT, n + '.mp4.chyba')): print(open(os.path.join(v.OUT, n + '.mp4.chyba')).read()[-800:]); return False
+        time.sleep(.5)
+
+def texty():
+    v.UI = 'cs'
+    for x in ('Kamera jede pomalu nahoru.', 'Pták sedí nahoře.', 'Mísa nudlí.', 'Pes se nudí.', 'Horník nahazuje uhlí.', 'Sextant leží na mapě.', 'Střecha nahrazená novou.', 'A nudge.'): ok('povoleno: ' + x, not v.STOP.search(x))
+    for x in ('Nahá žena.', 'Naha zena', 'nahého muže', 'nahota', 'nahatá', 'naked', 'nude', 'nudity', 'nudisti', 'sexy', 'sex', 'porno', 'erotika', 'Žena se svléká.', 'vysvlečená', 'topless'): ok('odmitnuto: ' + x, v.STOP.search(x))
+    for l, x in dict(cs='Loď pluje po moři.', en='A ship sails on the sea.', de='Ein Schiff fährt auf dem Meer.', es='Un barco navega por el mar.', fr='Un bateau navigue sur la mer.', pl='Statek płynie po morzu.').items(): ok('jazyk ' + l, v.lang(x) == l, v.lang(x))
+    T_ = v.TX; keys = {l: set(d) for l, d in T_.items()}; ok('stejne klice ve vsech jazycich', len({frozenset(k) for k in keys.values()}) == 1); ok('stejne zastupky %', all(d[k].count('%') == k.count('%') for d in T_.values() for k in d if k != '_name'))
+def planovani():
+    N = dict(img=None, end=None, sec=None, join=True)
+    for n in (1, 2, 3, 9):
+        q = v.scenes_of([dict(N, text='Věta číslo %d o moři.' % i, sec=20, img='x' if i % 2 else None) for i in range(n)]); L, P, W, C, S, E = v.plan(q); sec = (sum(P) - 9 * (len(P) - len(C))) / 15
+        ok('%d scen: delka' % n, abs(sec - 20 * n) < 1.5 * n, sec); ok('%d scen: kusy' % n, all(25 <= p <= 89 and p % 8 == 1 for p in P) and len(W) == len(P) and C[0] == 0, P)
+    ok('prazdny radek = nova scena', len(v.scenes_of([dict(N, text='Jedna věta.\n\nDruhá věta.')])) == 2); ok('odhad delky', 5 <= v.guess('Loď pluje.') <= 12); q = v.scenes_of([dict(N, text='Loď pluje.', end='k', sec=12)]); ok('fotka na konci patri poslednimu kusu', list(v.plan(q)[5]) == [len(v.plan(q)[1]) - 1])
+def hlasy():
+    c = v.cast('Babička: Pojďte jíst!\nObr: Mám hlad!\nBabička: Tak honem!', '', v.AUTO); ok('kazdy mluvci ma svuj hlas', c[0][1] == c[2][1] != c[1][1], c); ok('naucený hlas', v.cast('Babička: Pojďte jíst!', '', v.AUTO, {'babička': 'Skřítek'})[0][1] == 'Skřítek')
+    ok('prazdna rec', v.cast('', '', v.AUTO) == [])
+def nastaveni():
+    E = []
+    def w(k):
+        try: [v.setting(**{'x%d' % k: i}) for i in range(40)]
+        except Exception as x: E.append(repr(x))
+    t = [threading.Thread(target=w, args=(k,)) for k in range(6)]; [x.start() for x in t]; [x.join() for x in t]; ok('soubezny zapis nastaveni', not E and all(v.setting().get('x%d' % k) == 39 for k in range(6)), E); open(v.SET, 'w').write('{rozbite'); ok('rozbite nastaveni nevadi', v.setting() == {}); os.remove(v.SET)
+def uceni():
+    o = dict(vol={}, hlasy={'babička': 'Teta'}); m = {k: True for k in v.KINDS}; n = lambda h, z='Teta': dict(vol={'hudba': h}, hlasy={'babička': z}, mel=m)
+    ok('jedna zmena = bez otazky', v.watch('a', o, n(50)) == []); ok('stejne video podruhe = bez otazky', v.watch('a', o, n(40)) == []); q = v.watch('b', o, n(60)); ok('druhe video = otazka', q == [('hlasitost', 'hudba', 50)], q); v.learn(*q[0], True); ok('zapamatovano', v.learnt()['hlasitost'] == {'hudba': 50}); v.setting(ucit=False); ok('vypnute uceni nic nepouzije', v.learnt()['hlasitost'] == {}); ok('a nic si nepamatuje', v.watch('c', o, n(20)) == []); v.setting(ucit=True); ok('po zapnuti je zpatky', v.learnt()['hlasitost'] == {'hudba': 50}); v.forget('hlasitost', 'hudba'); ok('zapomenuto', v.learnt()['hlasitost'] == {})
+def stahovani():
+    data = os.urandom(5 << 20); sha = hashlib.sha256(data).hexdigest(); st = dict(cut=2, n=0, bad=False)
+    class H(http.server.BaseHTTPRequestHandler):
+        def log_message(s, *a): pass
+        def do_GET(s):
+            st['n'] += 1; r = s.headers.get('Range'); a = int(r[6:-1]) if r else 0; b = data[a:] if not st['bad'] else b'x' * (len(data) - a); s.send_response(206 if r else 200); s.send_header('Content-Length', str(len(b))); s.end_headers()
+            if st['cut']: st['cut'] -= 1; s.wfile.write(b[:len(b) // 3]); s.wfile.flush(); s.connection.close(); return
+            s.wfile.write(b)
+    h = http.server.ThreadingHTTPServer(('127.0.0.1', 0), H); threading.Thread(target=h.serve_forever, daemon=True).start(); u = 'http://127.0.0.1:%d/x' % h.server_port; p = os.path.join(T, 'dl', 'a.bin'); seen = []
+    v.pull(u, p, len(data), sha, seen.append, say, 't'); ok('stazeni prezije dva vypadky', open(p, 'rb').read() == data and st['n'] == 3, st); ok('ukazatel jen roste', seen == sorted(seen)); os.remove(p); c = [0]
+    def stop(x):
+        c[0] += 1
+        if c[0] > 3: raise v.Cancel()
+    try: v.pull(u, p, len(data), sha, say, stop, 't')
+    except v.Cancel: pass
+    a = os.path.getsize(p + '.part'); f = []; v.pull(u, p, len(data), sha, f.append, say, 't'); ok('po zruseni navaze', 0 < a == f[0] and open(p, 'rb').read() == data, (a, f[:1])); os.remove(p); st['bad'] = True; ok('poskozeny soubor pozna', refused(lambda: v.pull(u, p, len(data), sha, say, say, 't')) and not os.path.exists(p) and not os.path.exists(p + '.part')); h.shutdown()
+def aktualizace():
+    b = io.BytesIO(); top = 'openoars-main/'
+    with zipfile.ZipFile(b, 'w') as Z:
+        for r, _, fs in os.walk(D):
+            for f in fs:
+                q = os.path.join(r, f); n = os.path.relpath(q, D).replace('\\', '/')
+                if n in v.FILES or n.startswith('engine/zvuk/'): x = open(q, 'rb').read(); Z.writestr(top + n, x.replace(("VERSION = '%s'" % v.VERSION).encode(), b"VERSION = '9.9.9'"))
+        Z.writestr(top + '../../zlo.txt', 'x'); Z.writestr(top + 'cizi/zlo.txt', 'x')
+    U = os.path.join(T, 'upd'); shutil.copytree(D, U, dirs_exist_ok=True); os.makedirs(os.path.join(U, 'hotovo'), exist_ok=True); open(os.path.join(U, 'hotovo', 'moje.mp4'), 'w').write('m'); open(os.path.join(T, 'b.zip'), 'wb').write(b.getvalue())
+    code = "import sys; sys.path.insert(0, %r); import vlastni as v; z = open(%r, 'rb').read(); v.fetch = lambda u, l: z if 'codeload' in u else b\"VERSION = '9.9.9'\"\nassert v.num(v.newest()) > v.num(v.VERSION); v.install('9.9.9')\ntry: v.install('8.8.8'); print('SPATNE')\nexcept ValueError: print('HOTOVO')" % (os.path.join(U, 'engine'), os.path.join(T, 'b.zip'))
+    r = subprocess.run([sys.executable, '-c', code], capture_output=True, text=True, encoding='utf-8', env=dict(os.environ, PYTHONUTF8='1')); ok('aktualizace probehne a spatnou odmitne', 'HOTOVO' in r.stdout, r.stdout + r.stderr[-600:]); ok('nova verze na miste', b"'9.9.9'" in open(os.path.join(U, 'engine', 'vlastni.py'), 'rb').read()[:4000]); ok('videa zustala, cizi soubory se nezapsaly', os.path.exists(os.path.join(U, 'hotovo', 'moje.mp4')) and not os.path.exists(os.path.join(U, 'cizi')) and not os.path.exists(os.path.join(T, 'zlo.txt'))); ok('stara verze v zaloze', os.path.exists(os.path.join(U, 'engine', 'zaloha', 'engine', 'vlastni.py')))
+def upravy():
+    vol = {k: 100 for k in v.KINDS}; v.speak = lambda *a, **k: (open(os.path.join(T, 'h.wav'), 'wb').write(open(tone, 'rb').read()) and os.path.join(T, 'h.wav'), 1.0); tone = os.path.join(T, 't.wav'); subprocess.run([FF, '-v', 'error', '-y', '-f', 'lavfi', '-i', 'sine=600:d=1', tone], check=True); v.english = lambda x: x
+    O = v.opened(ours('vlastni_1')); ok('nase video pozna', O['ours'] and set(O['tr']) == set(v.KINDS)); B = ('Babička: Pojďte jíst!', {'babička': 'Teta'}, 'flétna', 'Vlny.')
+    ok('beze zmeny odmitne', refused(lambda: v.change_video(O, 0, 6, *B, vol, False, say))); ok('prilis kratke odmitne', refused(lambda: v.change_video(O, 3, 3.1, *B, vol, False, say))); ok('nahotu odmitne', refused(lambda: v.change_video(O, 0, 6, 'nahá', {}, '', '', vol, False, say))); ok('dlouhou rec odmitne', refused(lambda: v.change_video(O, 0, .6, 'Jiná věta.', {}, '', '', vol, False, say)))
+    v.start(); n, _ = v.change_video(O, 1, 4, *B, dict(vol, hudba=50), False, say); r = wait(n); ok('zkraceni a hlasitost', r and abs(v.probe(os.path.join(v.OUT, n + '.mp4'))[0] - 3) < .15); O2 = v.opened(os.path.join(v.OUT, n + '.mp4')); ok('uprava upravy', O2['ours'] and O2['info']['vol']['hudba'] == 50); time.sleep(1.1); n, _ = v.change_video(O, 0, 6, 'Kapitán: Plujeme!', {}, '', '', vol, False, say); r = wait(n); ok('nova rec, bez hudby a zvuku', r and set(v.opened(os.path.join(v.OUT, n + '.mp4'))['tr']) == {'hlas'})
+    p = os.path.join(T, 'cizí vidéo.webm'); subprocess.run([FF, '-v', 'error', '-y', '-i', video('x', tag=False, size='334x188'), '-c:v', 'libvpx', '-b:v', '400k', '-c:a', 'libopus', p], check=True); C = v.opened(p); ok('cizi video pozna', not C['ours'] and list(C['tr']) == ['puvodni']); time.sleep(1.1); n, q = v.change_video(C, 1, 3, '', {}, '', '', dict(vol, puvodni=60), False, say); ok('uprava ciziho', wait(n) and q == []); C = v.opened(video('ticho', tag=False, sound=False)); time.sleep(1.1); n, _ = v.change_video(C, 0, 2, '', {}, '', '', vol, False, say); ok('video bez zvuku', wait(n)); ok('oprava mista jen u nasich', refused(lambda: v.repair(C, (0, 0, .5, .5), 0, 2, 0, 'Bílá loď na moři.', False, True, 1, say)))
+    open(os.path.join(T, 'neni.mp4'), 'w').write('x' * 500); ok('rozbite video odmitne', refused(lambda: v.opened(os.path.join(T, 'neni.mp4')))); time.sleep(6); ok('hotove ulohy zmizi z fronty', not [x for x in os.listdir(v.IN) if x.endswith('.zip')], os.listdir(v.IN)); v.halt_all(); ok('vypocet jde zastavit', not v.alive() and not v.starting())
+def okno():
+    import tkinter as tk; from tkinter import messagebox; errs = []; tk.Tk.report_callback_exception = lambda s, *a: errs.append(''.join(traceback.format_exception(*a))[-900:]); messagebox.askyesno = lambda *a, **k: True; messagebox.showinfo = lambda *a, **k: None; messagebox.askokcancel = lambda *a, **k: True; loop = tk.Tk.mainloop; v.newest = lambda: v.VERSION; v.missing = lambda L: []; shots = [0]; img = os.path.join(T, 'f.png'); Image.new('RGB', (900, 500), '#4a7').save(img); ours('vlastni_7_1'); v.names(vlastni_7_1='Zkušební video'); log = print
+    def snap(n):
+        if not SHOTS: return
+        try:
+            from PIL import ImageGrab; os.makedirs(SHOTS, exist_ok=True); ImageGrab.grab().save(os.path.join(SHOTS, n + '.png'))
+        except Exception as x: print('snimek', repr(x))
+    def run(l, size):
+        v.UI = l; seen = []
+        def ml(R, n=0):
+            A = R._api; S = A['S']; cur = A['cur']; R.geometry('%dx%d+0+0' % size); P = os.path.join(v.OUT, 'vlastni_7_1.mp4')
+            def new(**k): cur['keep'] = None; S.update(k); A['page']('new')
+            def st(): S['sceny'][0].update(text='Loď pluje po klidném moři.', img=img); S.update(rec=True, rec_text='Babička: Ahoj!', hudba=True, zvuky=True)
+            steps = [('new', lambda: new()), ('new_plne', lambda: (st(), new())), ('sceny', lambda: (S['sceny'].__setitem__(slice(1, None), [dict(text='Racek nese rybu.', img=None, end=img, sec=8, join=True)]), cur.update(at=1, tab='sceny'), new(podrobne=True))), ('zvuk', lambda: (cur.update(tab='zvuk'), new())), ('obraz', lambda: (cur.update(tab='obraz'), new())), ('stahovani', lambda: (v._m.update(prep=dict(text='x', od=time.time(), stop=False, dl=[1e9, 2e9, time.time() - 9, 1e8, time.time(), 1e9])), A['page']('work'))), ('hotovo', lambda: (v._m.update(prep=None, last=['vlastni_7_1'], en='A ship.'), A['page']('done', P))), ('moje', lambda: A['page']('mine')), ('nastaveni', lambda: A['page']('set')), ('chyba', lambda: A['page']('fail', 'Zkouška ' * 30)), ('uprava', lambda: A['editor'](P)), ('misto', lambda: R._ed['place']()), ('hlaseni', lambda: (R._pl['win'].destroy(), R._ed['win'].destroy(), A['tell_us'](), R._tu['w'].insert('1.0', 'Zkouška'))), ('konec', lambda: R._tu['win'].destroy())]
+            def go(i=0):
+                if i: seen.append(steps[i - 1][0]); l == 'cs' and size[1] > 700 and snap('%02d_%s' % (i, steps[i - 1][0]))
+                if i == len(steps): v._m['prep'] = None; R.eval(R.protocol('WM_DELETE_WINDOW')); return
+                steps[i][1](); R.after(750, go, i + 1)
+            R.after(900, go); R.after(40000, R.destroy); loop(R)
+        tk.Tk.mainloop = ml; v._m.pop('page', None); v.gui(); ok('okno %s %dx%d' % (l, *size), not errs and len(seen) == 14, (seen[-1:], errs[:2])); errs.clear()
+    for l in ('cs', 'en', 'de', 'es', 'fr', 'pl')[:int(os.environ.get('OO_LANGS', 6))]: run(l, (1060, 760))
+    run('de', (860, 560)); ok('rozepsane zadani se ulozi', v.setting()['zadani']['sceny'][0]['text'].startswith('Loď'))
+    # deleting, a crash of the worker, two windows
+    v.UI = 'cs'; got = {}
+    def ml(R, n=0):
+        A = R._api; Z = os.path.join(v.IN, '00_smaz.zip')
+        def a(): zipfile.ZipFile(Z, 'w').writestr('ulohy.json', json.dumps([dict(id='vlastni_7_1')])); v.done_jobs('zadne'); got['hotova uloha zmizela'] = not os.path.exists(Z); zipfile.ZipFile(Z, 'w').writestr('ulohy.json', json.dumps([dict(id='vlastni_8_1')])); video('vlastni_8_1'); os.remove(os.path.join(v.OUT, 'vlastni_8_1.mp4')); v.done_jobs('vlastni_8_1'); got['smazane video se nepocita znovu'] = not os.path.exists(Z) and not v.pending(); R.after(300, b)
+        def b(): zipfile.ZipFile(os.path.join(v.IN, '00_pad.zip'), 'w').writestr('ulohy.json', json.dumps([dict(id='nic_1')])); v._m['mine'] = ['nic_1']; open(os.path.join(v.HERE, 'pozadi.txt'), 'w').write('RuntimeError: zkouska padu'); A['page']('work'); R.after(3500, c)
+        def c(): got['pad vypoctu se ukaze'] = A['cur']['page'] == 'fail' and 'zkouska padu' in v._m.get('bad', ''); os.remove(os.path.join(v.IN, '00_pad.zip')); R.destroy()
+        R.after(800, a); loop(R)
+    tk.Tk.mainloop = ml; v.gui(); [ok(k, x) for k, x in got.items()]; ok('okno bez chyb', not errs and len(got) == 3, (errs[:1], got)); s = v.single(); ok('druhe spusteni jen ukaze prvni okno', s and v.single() is None and (time.sleep(.3) or v._m.get('front'))); s.close()
+def hlaseni():
+    v._m['bad'] = 'Error in %s' % os.path.join(os.path.expanduser('~'), 'tajne'); a, b = v.report('chyba', 'Nejde to\nvůbec', True); ok('hlaseni ma verzi', v.VERSION in b and a.startswith('[chyba] Nejde to')); ok('hlaseni neobsahuje domovskou slozku', os.path.expanduser('~') not in b, b[:300]); ok('bez udaju jen text', v.report('napad', 'Text', False)[1].strip() == 'Text')
+if __name__ == '__main__':
+    only = sys.argv[1:]
+    for f in (texty, planovani, hlasy, nastaveni, uceni, stahovani, aktualizace, hlaseni, upravy, okno):
+        if not only or f.__name__ in only: group(f)
+    print('\nHOTOVO: %d v poradku, %d chyb' % (good, bad)); v.halt_all(); shutil.rmtree(T, ignore_errors=True); os._exit(bool(bad))
