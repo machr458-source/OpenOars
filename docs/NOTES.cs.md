@@ -70,7 +70,7 @@ Platí pro obrázky i video, vyzkoušeno na klipu.
 - Karty s 6–10 GB a nad 15 GB, Linux s kartou NVIDIA.
 - Hodnocení scén palcem s důvodem (obličej, ruka, předmět, pohyb) a přepočítání jedné scény. *(odloženo)*
 - Oprava obličejů u lidí z textu: GFPGAN pomáhá od šířky asi 26 bodů, u menších dělá grimasu. Nejdřív ověřit licenci programu i vah pro komerční použití. Kontrola lidí na vložených obrázcích zůstává.
-- Opravit místo ve videu: hotové ve 0.3.0. Zostření vyzkoušené, „Vymyslet znovu“ ještě ne. Chybí sledování pohybu (výřez stojí na místě).
+- Opravit místo ve videu: hotové ve 0.3.0. Zostření vyzkoušené, „Vymyslet znovu“ vyzkoušené jen s malým modelem na procesoru. Chybí sledování pohybu (výřez stojí na místě).
 - Prostřední fotka scény pro věci, které padají nebo letí.
 - Ukázkové video do README.
 - Linux: ikona v nabídce aplikací a spuštění dvojklikem.
