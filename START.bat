@@ -12,7 +12,7 @@ if exist "%E%\env\hotovo.txt" goto run
 echo.
 echo  OPENOARS - AI Video Creator
 echo  First start: downloading Python and libraries (about 5 GB).
-echo  Models (about 25 GB) are downloaded when they are needed for the first time.
+echo  Models (about 20 GB) are downloaded with the first video, the window shows the progress.
 echo  Everything stays in this folder. Delete the folder to uninstall.
 echo.
 where nvidia-smi >nul 2>nul || (echo No NVIDIA graphics driver found. OpenOars needs an NVIDIA card. & pause & exit /b 1)
@@ -22,8 +22,11 @@ if not exist "%E%\uv.exe" (
   tar.exe -xf "%E%\uv.zip" -C "%E%" || goto failed
   del "%E%\uv.zip"
 )
+echo [1/3] Python
 "%E%\uv.exe" venv --managed-python --python 3.12 --allow-existing "%E%\env" || goto failed
+echo [2/3] PyTorch, about 3 GB. This is the longest step.
 "%E%\uv.exe" pip install --python "%E%\env\Scripts\python.exe" torch --index-url https://download.pytorch.org/whl/cu126 || goto failed
+echo [3/3] Other libraries
 "%E%\uv.exe" pip install --python "%E%\env\Scripts\python.exe" -r "%E%\requirements.txt" || goto failed
 echo ok> "%E%\env\hotovo.txt"
 :run

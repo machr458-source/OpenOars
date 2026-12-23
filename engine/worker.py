@@ -188,7 +188,12 @@ def main():
         while True:
             try:
                 c = L.accept()[0]; c.settimeout(.5)
-                if c.recv(4) == b'STOP': say('ZASTAVENO z okna'); os._exit(7)
+                if c.recv(4) == b'STOP':
+                    say('ZASTAVENO z okna')
+                    try:                                                           # music and sounds run in their own processes
+                        import psutil; [x.kill() for x in psutil.Process().children(recursive=True)]
+                    except Exception: pass
+                    os._exit(7)
             except OSError: pass
             finally: c.close()
     threading.Thread(target=ear, daemon=True).start()
