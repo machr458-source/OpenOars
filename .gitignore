@@ -19,3 +19,4 @@ __pycache__/
 engine/zdroje/
 engine/pouceni.json*
 *.lnk
+engine/nahledy/

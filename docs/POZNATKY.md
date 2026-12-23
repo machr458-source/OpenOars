@@ -44,6 +44,10 @@ Platí pro obrázky i video, vyzkoušeno na klipu.
 - RTX 3060 na Windows, nejlepší kvalita: 5 vteřin asi 2,7 minuty, paměť karty nejvýš 10,6 GB.
 - Každý delší krok potřebuje procenta, jinak vypadá jako zaseknutý.
 
+- Okno ukazuje vždy jen jednu věc: zadání → tvořím → hotovo. Nic, co není potřeba každý den, nepatří na hlavní obrazovku.
+- V tkinteru se nesmí přepsat vnitřní jméno `_w` hlavního okna, přestalo by reagovat.
+- Opravy: zvyky jednoho uživatele do `pouceni.json`, chyby hlášené víckrát přímo do programu. Teprve co nejde opravit pokynem ani opravou místa, patří do doplňku modelu (LoRA).
+
 ## Zbývá
 
 - Vyzkoušet na Windows: fotka na konci scény s velkým modelem, úprava videa, hudba na kartě.
@@ -54,3 +58,4 @@ Platí pro obrázky i video, vyzkoušeno na klipu.
 - Prostřední fotka scény pro věci, které padají nebo letí.
 - Ukázkové video a anglický snímek okna do README.
 - Linux: ikona v nabídce aplikací a spuštění dvojklikem.
+- Doplněk modelu (LoRA) na nejčastější chyby: ověřit nároky na paměť, licenci LTX a jestli jde použít s modelem Q4.

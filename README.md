@@ -7,7 +7,8 @@ Everything is computed **on your own computer**. No account, no fees, nothing is
 
 [Česky](README.cs.md)
 
-![OpenOars window](docs/window.png)
+![OpenOars, Simple](docs/window.png)
+![OpenOars, Detailed](docs/window2.png)
 
 > **Early version.** Please report problems in Issues.
 
@@ -15,9 +16,9 @@ Everything is computed **on your own computer**. No account, no fees, nothing is
 
 - **Video from text or from a picture**, up to 1344 × 768 (upscaled Full HD is optional).
 - **Videos up to 3 minutes made of scenes.** Every scene (up to 20 seconds, the length can be left to the program) has its own text and, if you like, its own photo at the start and at the end. A scene without a photo either continues the previous one or starts with a cut.
-- **Standard and Advanced**: one photo and a text, or scenes with all the settings.
+- **Simple and Detailed**: a text and one button, or scenes, sound and picture sorted into three parts. The window always shows one thing: the assignment, the making, the finished video.
 - **Hints while you write**: what tends to go wrong and buttons for camera, light, weather and style.
-- **Meters** for the processor, memory and graphics card.
+- **Report** a problem or an idea from the program; you see the text first and send it yourself on GitHub.
 - **Speech** in English, Czech, Slovak, German, Polish, Spanish and French. The voice is picked from the context: a grandma sounds like a grandma, a giant like a giant.
 - **Music**: just write "cheerful tavern music plays in the background".
 - **Sounds** made from the description.

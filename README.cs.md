@@ -13,9 +13,9 @@ Všechno počítá **tvůj vlastní počítač**. Bez účtu, bez poplatků, nic
 
 - **Video z textu nebo z obrázku** až 1344 × 768 (volitelně zvětšené na Full HD).
 - **Videa do 3 minut složená ze scén.** Každá scéna (nejvýš 20 vteřin, délku můžeš nechat na programu) má vlastní text a když chceš, i vlastní fotku na začátku a na konci. Scéna bez fotky buď navazuje na předchozí, nebo začne střihem.
-- **Standard a Pokročilé**: buď jedna fotka a text, nebo scény se všemi volbami.
+- **Jednoduše a Podrobně**: buď text a jedno tlačítko, nebo scény, zvuk a obraz ve třech přehledných částech. Okno ukazuje vždy jednu věc: zadání, tvorbu, nebo hotové video.
 - **Rady při psaní**: co se často nepovede, a tlačítka pro kameru, světlo, počasí a styl.
-- **Ukazatele vytížení** procesoru, paměti a grafické karty.
+- **Nahlášení** problému nebo nápadu přímo z programu; text předem vidíš a na GitHub ho odešleš sám.
 - **Řeč** česky, slovensky, anglicky, německy, polsky, španělsky a francouzsky. Hlas se vybere podle kontextu.
 - **Hudbu**: stačí napsat „v pozadí hraje veselá hospodská hudba“.
 - **Zvuky** podle popisu.
