@@ -1,5 +1,5 @@
 # OpenOars worker: takes pictures + scene descriptions from "ulohy", writes videos to "hotovo".
-import os, sys, json, time, zipfile, io, traceback
+import os, sys, json, time, zipfile, io, itertools, traceback
 HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.dirname(HERE)
 if '--hlidac' in sys.argv:                                                         # runs hidden, starts the worker again after an update or a crash; exit code 7 = stopped by the user
     import subprocess, socket; bad = 0
@@ -14,7 +14,7 @@ if '--hlidac' in sys.argv:                                                      
 os.environ.setdefault('HF_HUB_DISABLE_SYMLINKS_WARNING', '1')
 os.environ.setdefault('PYTORCH_CUDA_ALLOC_CONF', 'expandable_segments:True')
 import numpy as np, torch
-from PIL import Image
+from PIL import Image; from zvuk import pohyb, znacka
 IN, OUT = os.path.join(ROOT, 'ulohy'), os.path.join(ROOT, 'hotovo'); os.makedirs(IN, exist_ok=True); os.makedirs(OUT, exist_ok=True)
 TEST = os.environ.get('VR_TEST', ''); DEV = 'cuda' if torch.cuda.is_available() else 'cpu'; DT = torch.bfloat16
 def say(*a):
@@ -102,10 +102,10 @@ KEEP = 9                                                                        
 def matched(new, old):                                                             # same colours as the end of the previous part, fading back is not needed
     a = new[:KEEP].reshape(-1, 3).astype(np.float32); b = old[-KEEP:].reshape(-1, 3).astype(np.float32); k = np.clip(b.std(0) / (a.std(0) + 1e-3), .85, 1.15); o = b.mean(0) - a.mean(0) * k
     lut = np.clip(np.arange(256)[:, None] * k + o, 0, 255).astype(np.uint8); return np.stack([lut[:, c][new[..., c]] for c in range(3)], -1)
-def write(f, fps, smooth, dst, hd=False):
+def write(f, fps, smooth, dst, hd=False, sign=False):
     import imageio_ffmpeg; vf = (['minterpolate=fps=30:mi_mode=mci:mc_mode=aobmc:me_mode=bidir:vsbmc=1'] if smooth else []) + (['scale=%s:force_original_aspect_ratio=increase:flags=lanczos,crop=%s,unsharp=5:5:0.6' % (('1080:1920', '1080:1920') if f.shape[1] > f.shape[2] else ('1920:1080', '1920:1080'))] if hd else [])
     w_ = imageio_ffmpeg.write_frames(dst, (f.shape[2], f.shape[1]), fps=fps, codec='libx264', macro_block_size=1, output_params=(['-vf', ','.join(vf)] if vf else []) + ['-crf', '14']); w_.send(None)
-    for x in f: w_.send(np.ascontiguousarray(x).tobytes())
+    for x in f: w_.send(np.ascontiguousarray(znacka.picture(np.ascontiguousarray(x)) if sign else x).tobytes())   # the invisible mark "made by AI"
     w_.close()
 def make(p, q, job, img, embs, dst):                                               # parts are joined into scenes, scenes into the video; a cut starts again from the picture
     fps = job.get('fps', 24); parts = job.get('parts') or [job['frames']]; cuts = set(job.get('cuts') or []) | {0}; f = None; files = []; sec = 0
@@ -116,7 +116,7 @@ def make(p, q, job, img, embs, dst):                                            
         files.append(part(k)); skip |= set(range(a, b)); sec += (sum(parts[a:b]) - KEEP * (b - a - 1)) / fps
     def flush():
         nonlocal f, sec
-        if f is not None: x = part(len(files)); write(f, fps, job.get('smooth'), x + '.x.mp4', job.get('hd')); os.replace(x + '.x.mp4', x); files.append(x); sec += len(f) / fps; f = None
+        if f is not None: x = part(len(files)); write(f, fps, job.get('smooth'), x + '.x.mp4', job.get('hd'), True); os.replace(x + '.x.mp4', x); files.append(x); sec += len(f) / fps; f = None
     for i, (e, n) in enumerate(zip(embs, parts)):
         if i in skip: continue
         prog(kus=i + 1, kusu=len(parts))
@@ -156,12 +156,15 @@ def invent(job, sec, vid, strict=False):                                        
 def mark(p, kind='trainedAlgorithmicMedia'):                                       # standard machine-readable note "made by AI" (XMP + IPTC digital source type), asked for by the EU AI Act, Article 50(2)
     x = ('<?xpacket begin="\ufeff" id="W5M0MpCehiHzreSzNTczkc9d"?><x:xmpmeta xmlns:x="adobe:ns:meta/"><rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#"><rdf:Description rdf:about="" xmlns:Iptc4xmpExt="http://iptc.org/std/Iptc4xmpExt/2008-02-29/" xmlns:xmp="http://ns.adobe.com/xap/1.0/" xmp:CreatorTool="OpenOars" Iptc4xmpExt:DigitalSourceType="http://cv.iptc.org/newscodes/digitalsourcetype/' + kind + '"/></rdf:RDF></x:xmpmeta><?xpacket end="r"?>').encode()
     with open(p, 'ab') as f: f.write((len(x) + 24).to_bytes(4, 'big') + b'uuid' + bytes.fromhex('BE7ACFCB97A942E89C71999491E3AFAC') + x)
-def mix(src, dst, tr, sec, vol, name, kind='trainedAlgorithmicMedia'):                                             # the picture is only copied; the comment tells the window later that the video is ours
+def mix(src, dst, tr, sec, vol, name, kind='trainedAlgorithmicMedia'):             # the picture is only copied; the comment tells the window later that the video is ours
     t = 'hlas' in tr and vol.get('hlas', 100) > 0; F = dict(hlas='1', puvodni='1', ruchy='0.45,loudnorm=I=-26:TP=-6,aresample=44100' if t else '1,loudnorm=I=-18:TP=-2,aresample=44100', hudba='1,loudnorm=I=%d:TP=-3,aresample=44100' % (-27 if t else -20))
-    tr = [(p, F[k], vol.get(k, 100) / 100) for k, p in tr.items() if vol.get(k, 100) > 0]; end = ['-c:v', 'copy', '-metadata', 'comment=OpenOars ' + name, '-metadata', 'description=AI-generated video (OpenOars)', '-movflags', '+faststart', '-t', '%.3f' % sec, dst]
-    if not tr: ff('-i', src, '-map', '0:v', *end); return mark(dst, kind)
+    made = any(k != 'puvodni' and vol.get(k, 100) > 0 for k in tr); tr = [(p, F[k], vol.get(k, 100) / 100) for k, p in tr.items() if vol.get(k, 100) > 0]
+    if not kind and made: kind = 'compositeWithTrainedAlgorithmicMedia'            # somebody's own video: it says AI only when there is something from AI in it
+    end = ['-c:v', 'copy', '-metadata', 'comment=OpenOars ' + name, *(['-metadata', 'description=' + ('AI-generated video' if kind.startswith('trained') else 'Contains AI-generated parts') + ' (OpenOars)'] if kind else []), '-movflags', '+faststart', '-t', '%.3f' % sec, dst]
+    if not tr: ff('-i', src, '-map', '0:v', *end); return kind and mark(dst, kind)
     fl = ';'.join('[%d:a]aresample=44100,volume=%s,volume=%.2f,apad[a%d]' % (i + 1, f, v, i) for i, (_, f, v) in enumerate(tr)) + ';' + ''.join('[a%d]' % i for i in range(len(tr))) + 'amix=inputs=%d:normalize=0,alimiter=limit=0.95[o]' % len(tr)
-    ff('-i', src, *sum((['-i', p] for p, _, _ in tr), []), '-filter_complex', fl, '-map', '0:v', '-map', '[o]', '-c:a', 'aac', '-b:a', '160k', *end); mark(dst, kind)
+    w = os.path.join(HERE, 'smes.wav'); ff('-i', src, *sum((['-i', p] for p, _, _ in tr), []), '-filter_complex', fl, '-map', '[o]', '-ar', '44100', '-c:a', 'pcm_s16le', '-t', '%.3f' % sec, w); made and znacka.sound_file(w)
+    ff('-i', src, '-i', w, '-map', '0:v', '-map', '1:a', '-c:a', 'aac', '-b:a', '160k', *end); os.remove(w); kind and mark(dst, kind)
 def keep(name, tr):                                                                # separate speech, music and sounds stay in engine/zdroje, so the sound can be changed later without computing the picture
     try:
         d = os.path.join(HERE, 'zdroje', name); os.makedirs(d, exist_ok=True)
@@ -189,7 +192,16 @@ def fix(p, q, job, src, dst):                                                   
     import imageio_ffmpeg; e = job['fix']; g = imageio_ffmpeg.read_frames(src); I = next(g); g.close(); W, H = I['size']; F = 30
     x, y, w, h = e['box']; x, y = int(x * W) // 2 * 2, int(y * H) // 2 * 2; w, h = min(W - x, max(32, int(w * W) // 2 * 2)), min(H - y, max(32, int(h * H) // 2 * 2)); full = 672 * 384 * job.get('mensi', 1.) * (.2 if TEST else 1)
     j = dict(job, w=max(8, round((full * w / h) ** .5 / 32)) * 32, h=max(8, round((full * h / w) ** .5 / 32)) * 32); crop = 'crop=%d:%d:%d:%d' % (w, h, x, y); say('  oprava mista', w, 'x', h, '->', 2 * j['w'], 'x', 2 * j['h'])
-    old = list(read(src, (w, h), ['-ss', '%.3f' % e['od'], '-t', '%.3f' % (e['do'] - e['od'])], ['-vf', crop + ',fps=15'])); old += [old[-1]] * max(0, 25 - len(old)); N = len(old); parts = []; a = 0
+    A, B, whole = round(e['od'] * F), round(e['do'] * F), e['cele']; box = (x, y, w, h); T = None; lo = A; fa = fb = not whole   # fa, fb: fade in and out
+    if e['znovu']:                                                                 # the new picture has to travel with the thing it belongs to
+        prog('a', 0, text='Sleduji pohyb'); ref = round(e['vzor'] * F); lo = min(A, ref); T, c1, c2 = pohyb.follow(itertools.islice(read(src, (W, H), [], ['-vf', 'fps=%d' % F]), lo, max(B, ref + 1)), ref - lo, box); B = min(B, lo + len(T))
+        if lo + c1 > A: A = lo + c1; fa = whole = False                            # a cut to another scene: the place ends there
+        if lo + c2 + 1 < B: B = lo + c2 + 1; fb = whole = False
+        far = pohyb.moved(T[A - lo:B - lo], box) if B > A else 0; say('  pohyb mista', round(far), 'bodu')
+        if far < 2: T = None
+    if T: old = [pohyb.cut_out(f, T[A - lo + 2 * i], box) for i, f in enumerate(itertools.islice(read(src, (W, H), [], ['-vf', 'fps=%d' % F]), A, B, 2))]
+    else: old = list(read(src, (w, h), ['-ss', '%.3f' % (A / F), '-t', '%.3f' % ((B - A) / F)], ['-vf', crop + ',fps=15']))
+    old += [old[-1]] * max(0, 25 - len(old)); N = len(old); parts = []; a = 0
     if e['znovu']:
         n = min(89, -(-(N - 1) // 8) * 8 + 1); r = next(read(src, (w, h), ['-ss', '%.3f' % e['vzor']], ['-vf', crop, '-frames:v', '1'])); r = Image.fromarray(r); prog(kus=1, kusu=1)
         new = render(p, q, dict(j, frames=n, fps=15), [(r, 0, 1.0), (r, n - 1, 1.0)] if e['drzet'] else [(r, 0, 1.0)], e['emb'])
@@ -200,15 +212,18 @@ def fix(p, q, job, src, dst):                                                   
             prog(kus=i + 1, kusu=len(parts)); c = old[a:a + n]; c += [c[-1]] * (n - len(c)); g = refine(p, q, j, c, e['emb']); t = np.linspace(0, 1, KEEP + 2)[1:-1, None, None, None]
             new = g if new is None else np.concatenate([new[:-KEEP], (new[-KEEP:] * (1 - t) + g[:KEEP] * t).astype(np.uint8), g[KEEP:]])
     new = new[:N]; show(new); on(all_=(p.transformer, p.vae, q.latent_upsampler)); m = HERE + '/vyrez.mp4'; write(new, 15, True, m)
-    b = max(6, int(min(w, h) * .12)); ex, ey = [np.minimum(np.where(lo, np.arange(n_) / b, 1), np.where(hi, (n_ - 1 - np.arange(n_)) / b, 1)).clip(0, 1) for n_, lo, hi in ((w, x > 0, x + w < W), (h, y > 0, y + h < H))]; M = np.minimum(ey[:, None], ex[None])[..., None].astype(np.float32); M = M * M * (3 - 2 * M)
-    ring = M[..., 0] < .999; ring = ring if ring.sum() > 200 else np.ones_like(ring); small = lambda f: np.asarray(Image.fromarray(f).resize((w, h), Image.LANCZOS))   # colours follow the edge, which touches the untouched picture
+    b = max(6, int(min(w, h) * .12)); ex, ey = [np.minimum(np.where(bool(l_), np.arange(n_) / b, 1), np.where(bool(r_), (n_ - 1 - np.arange(n_)) / b, 1)).clip(0, 1) for n_, l_, r_ in ((w, T or x > 0, T or x + w < W), (h, T or y > 0, T or y + h < H))]; M = np.minimum(ey[:, None], ex[None]).astype(np.float32); M = M * M * (3 - 2 * M)
+    ring = M < .999; ring = ring if ring.sum() > 200 else np.ones_like(ring); small = lambda f: np.asarray(Image.fromarray(f).resize((w, h), Image.LANCZOS))   # colours follow the edge, which touches the untouched picture
     s_ = np.linspace(0, N - 1, 5).astype(int); o_, n_ = np.concatenate([old[i][ring] for i in s_]).astype(np.float32), np.concatenate([small(new[i])[ring] for i in s_]).astype(np.float32); k = np.clip(o_.std(0) / (n_.std(0) + 1e-3), .85, 1.15); lut = np.clip(np.arange(256)[:, None] * k + o_.mean(0) - n_.mean(0) * k, 0, 255).astype(np.float32)
-    A, B = round(e['od'] * F), round(e['do'] * F); it = read(m, (w, h), [], ['-vf', 'scale=%d:%d:flags=lanczos,fps=%d' % (w, h, F)]); o = imageio_ffmpeg.write_frames(dst, (W, H), fps=F, codec='libx264', macro_block_size=1, output_params=['-crf', '14']); o.send(None); last = None; end = 10 ** 9 if e['cele'] else B
+    it = read(m, (w, h), [], ['-vf', 'scale=%d:%d:flags=lanczos,fps=%d' % (w, h, F)]); o = imageio_ffmpeg.write_frames(dst, (W, H), fps=F, codec='libx264', macro_block_size=1, output_params=['-crf', '14']); o.send(None); last = None; end = 10 ** 9 if whole else B; seat = pohyb.Seat(w, h) if e['znovu'] else None; I_ = np.eye(3)
     for i, f in enumerate(read(src, (W, H), [], ['-vf', 'fps=%d' % F])):
         if A <= i < end:
             last = next(it, last)
             if last is not None:
-                t = 1. if e['cele'] else min(1., (i - A + 1) / 8, (B - i) / 8); f = f.copy(); c = f[y:y + h, x:x + w]; z = np.stack([lut[:, u][last[..., u]] for u in range(3)], -1); f[y:y + h, x:x + w] = (c + (z - c) * (M * t)).round().clip(0, 255).astype(np.uint8)
+                t = min(1., (i - A + 1) / 8 if fa else 1., (B - i) / 8 if fb else 1.); f = f.copy(); P_ = T[min(i - lo, len(T) - 1)] if T else I_; z = np.stack([lut[:, u][last[..., u]] for u in range(3)], -1).round().astype(np.uint8)
+                if seat: z = seat(z, pohyb.cut_out(f, P_, box))
+                q_ = pohyb.put_back(f, z, M * np.float32(t), P_, box)
+                if q_: x0, y0, a_ = q_; hh, ww = a_.shape; f[y0:y0 + hh, x0:x0 + ww] = znacka.picture(f[y0:y0 + hh, x0:x0 + ww].copy(), a_, (x0, y0), (W, H))
         o.send(np.ascontiguousarray(f).tobytes())
     o.close(); os.remove(m)
 def edit(job, dst, p=None, q=None):                                                                # change of a finished video: cut the ends, replace or mute speech, music and sounds
@@ -226,7 +241,7 @@ def edit(job, dst, p=None, q=None):                                             
     for k, y in e['keep'].items(): o = os.path.join(HERE, k + '.wav'); ff(*cut, '-i', y, '-vn', '-ar', '44100', o); tr[k] = o
     tr.update(invent(job, sec, v, True)); prog(text='Upravuji video', pct=.9)
     if job.get('wav'): o = os.path.join(HERE, 'hlas.wav'); open(o, 'wb').write(job['wav']); tr['hlas'] = o
-    mix(v, dst + '.zvuk.mp4', tr, sec, job.get('vol') or {}, job['id'], 'compositeWithTrainedAlgorithmicMedia'); keep(job['id'], tr); os.replace(dst + '.zvuk.mp4', dst); os.remove(v)
+    mix(v, dst + '.zvuk.mp4', tr, sec, job.get('vol') or {}, job['id'], '' if e.get('cizi') else 'trainedAlgorithmicMedia'); keep(job['id'], tr); os.replace(dst + '.zvuk.mp4', dst); os.remove(v)
 def measure(j, t, w, h, W0, H0):                                                   # minutes for one part of the best size: the window uses it for its estimate
     if j['id'].startswith('vlastni') and not j.get('edit') and not j.get('sfx') and not j.get('music') and w == W0:
         f = os.path.join(HERE, 'rychlost.json'); m = (time.time() - t) / 60 / max(len(j.get('parts') or [1]), 1) / {448: .45, 544: .7}.get(max(w, h), 1.)

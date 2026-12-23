@@ -60,17 +60,17 @@ Platí pro obrázky i video, vyzkoušeno na klipu.
 - Licence modelu LTX-Video zakazuje napodobovat lidi bez jejich souhlasu a šířit výsledky bez jasného upozornění, že je vytvořil stroj.
 - GPL nedovoluje přidat závaznou podmínku k používání programu, uživatel ji smí odstranit. Omezení proto musí být v programu, ne v licenci.
 - GDPR: autorům se nic neposílá, vše běží u uživatele. Kdyby někdy vznikla online verze nebo sběr dat, je to úplně jiná situace.
-- Značka v metadatech je hotová. Kodex EU radí ještě druhou vrstvu, neviditelný vodoznak v obraze a zvuku.
+- Značka v metadatech je hotová. Od 0.4.2 je i neviditelný vodoznak (`engine/zvuk/znacka.py`). V obraze přežije zmenšení na 360p i kompresi, nepřežije ořez, který změní kratší stranu. V krátké řeči (pod 4 s) bývá slabý.
 
 ## Zbývá
 
-- Neviditelný vodoznak v obraze a zvuku (druhá vrstva značení podle kodexu EU).
+- Podepsaná metadata (C2PA). Kodex EU je chce vedle vodoznaku, vyžadují ale certifikát, který do veřejného programu nejde schovat.
 
 - Vyzkoušet na Windows: fotka na konci scény s velkým modelem, úprava videa, hudba na kartě.
 - Karty s 6–10 GB a nad 15 GB, Linux s kartou NVIDIA.
 - Hodnocení scén palcem s důvodem (obličej, ruka, předmět, pohyb) a přepočítání jedné scény. *(odloženo)*
 - Oprava obličejů u lidí z textu: GFPGAN pomáhá od šířky asi 26 bodů, u menších dělá grimasu. Nejdřív ověřit licenci programu i vah pro komerční použití. Kontrola lidí na vložených obrázcích zůstává.
-- Opravit místo ve videu: hotové ve 0.3.0. Zostření vyzkoušené, „Vymyslet znovu“ vyzkoušené jen s malým modelem na procesoru. Chybí sledování pohybu (výřez stojí na místě).
+- Opravit místo ve videu: hotové ve 0.3.0. Zostření vyzkoušené, „Vymyslet znovu“ vyzkoušené jen s malým modelem na procesoru. Od 0.4.2 „Vymyslet znovu“ sleduje pohyb (`engine/zvuk/pohyb.py`) a dorovná okraje.
 - Prostřední fotka scény pro věci, které padají nebo letí.
 - Ukázkové video do README.
 - Linux: ikona v nabídce aplikací a spuštění dvojklikem.

@@ -8,7 +8,7 @@ os.environ.setdefault('HF_HUB_DISABLE_SYMLINKS_WARNING', '1'); os.environ.setdef
 IN, OUT = [os.path.join(ROOT, x) for x in ('ulohy', 'hotovo')]
 for d in (IN, OUT): os.makedirs(d, exist_ok=True)
 PORT = 47831; PY = os.path.join(os.path.dirname(sys.executable), 'python.exe') if os.name == 'nt' else sys.executable   # with a console the output can be read
-VERSION = '0.4.1'; REPO = 'machr458-source/openoars'                                 # where the update button looks for a new version
+VERSION = '0.4.2'; REPO = 'machr458-source/openoars'                                 # where the update button looks for a new version
 SET = os.path.join(HERE, 'nastaveni.json')
 _lock = threading.RLock()
 def write(p, d):                                                                   # whole file at once: a crash or two writers can never leave a half of it
@@ -314,7 +314,7 @@ def change_video(O, od, do, speech, voices, style, sounds, vol, again, say):    
     elif sounds != i['zvuky'] or not has['ruchy']: tr.pop('ruchy', None); job.update(sfx=english(sounds), sfxm='moss')
     whole = od < .05 and do > O['sec'] - .05; root = i['koren'] if O['ours'] else 'video'; name = re.sub(r'_[uo]\d+(_\d)?$', '', O['name'] or 'video') + '_u' + time.strftime('%m%d%H%M%S')
     if whole and not wav and not job and tr == O['tr'] and all(vol.get(k, 100) == i['vol'].get(k, 100) for k in tr): raise No(t_('Nic jsi nezměnil.'))
-    job.update(id=name, seed=randrange(100000), vol=vol, edit=dict(src=os.path.abspath(O['path']), od=od, do=do, copy=bool(whole and O['ours']), keep=tr)); tmp = os.path.join(IN, name + '.tmp')
+    job.update(id=name, seed=randrange(100000), vol=vol, edit=dict(src=os.path.abspath(O['path']), od=od, do=do, copy=bool(whole and O['ours']), keep=tr, cizi=bool(not O['ours'] or i['cizi']))); tmp = os.path.join(IN, name + '.tmp')
     with zipfile.ZipFile(tmp, 'w') as Z:
         if wav: Z.write(wav, 'a.wav'); job['voice'] = 'a.wav'
         Z.writestr('ulohy.json', json.dumps([job]))
@@ -841,8 +841,18 @@ def gui():                                                                      
         lc.bind('<<ComboboxSelected>>', change); f = part(t_('Aktualizace') + '   ' + VERSION); q = tk.Frame(f, bg=WHITE); q.pack(fill='x'); button(q, t_('Zkontrolovat novou verzi'), upd).pack(side='left'); au = tk.BooleanVar(value=setting().get('kontrola', True)); q.v = au; tickbox(q, t_('Kontrolovat při spuštění'), au, lambda: setting(kontrola=au.get())).pack(side='left', padx=16); R._u = wrap(text(f, '', 11, fg=SOFT)); R._u.pack(fill='x', pady=(6, 0))
         f = part(t_('Učení z úprav')); lr = tk.BooleanVar(value=setting().get('ucit', True)); f.v = lr; tickbox(f, t_('Učit se z mých úprav'), lr, lambda: (setting(ucit=lr.get()), page('set'))).pack(anchor='w'); L_ = lessons(); I_ = [(t, k, v) for t in ('hlasitost', 'hlasy') for k, v in L_[t].items()]
         if lr.get(): q = tk.Frame(f, bg=WHITE); q.pack(fill='x', pady=(6, 0)); I_ or text(q, t_('Zatím jsem se nic nenaučil.'), 11, fg=SOFT).pack(anchor='w'); [button(q, told(t, k, v) + '   ✕', lambda t=t, k=k: (forget(t, k), page('set')), font=F(11), pady=3).grid(row=n // 3, column=n % 3, padx=(0, 6), pady=(0, 6), sticky='w') for n, (t, k, v) in enumerate(I_[:12])]
+        f = part(t_('Značka AI')); wrap(text(f, t_('Každé video z OpenOars nese neviditelnou značku, že ho vytvořila AI. Tady ji můžeš v jakémkoli videu vyhledat.'), 11, fg=SOFT)).pack(fill='x', pady=(0, 8)); q = tk.Frame(f, bg=WHITE); q.pack(fill='x'); R._zn = zl = wrap(text(f, '', 11, fg=INK)); zl.pack(fill='x', pady=(6, 0)); button(q, t_('Zkontrolovat video'), lambda: check_mark(zl)).pack(side='left')
         f = part(t_('Počítač')); wrap(text(f, ct, 11, fg=SOFT)).pack(fill='x', pady=(0, 8)); R._mt = {}
         for k, n in (('cpu', t_('Procesor')), ('ram', 'RAM'), ('gpu', t_('Karta')), ('vram', t_('Paměť karty'))): q = tk.Frame(f, bg=WHITE); q.pack(fill='x', pady=2); text(q, n, 11, width=14).pack(side='left'); y = gauge(q, 10, width=280); y.pack(side='left'); l = text(q, '', 11, fg=SOFT); l.pack(side='left', padx=12); R._mt[k] = (y, l)
+    def check_mark(l, p=None):
+        p = p or filedialog.askopenfilename(initialdir=setting().get('videa') or OUT, parent=R, filetypes=[(t_('Videa'), '*.mp4 *.mov *.mkv *.webm *.avi *.m4v'), ('*', '*')])
+        if not p: return
+        l.config(text=t_('Hledám značku…'))
+        def w():
+            try: from zvuk import znacka; k = znacka.check(p); x = (t_('Ano, značka OpenOars tu je') + ': ' + ', '.join(t_(dict(udaj='v údajích souboru', obraz='v obraze', zvuk='ve zvuku')[y]) for y in k) + '.') if k else t_('Značku jsem nenašel. Neznamená to, že video není z AI, jen že není z OpenOars nebo se značka ztratila.')
+            except Exception as e: x = t_('Chyba: ') + repr(e)[:200]
+            later(lambda: l.winfo_exists() and l.config(text=x))
+        threading.Thread(target=w, daemon=True).start()
     def meters(o):
         for k, v, d in o:
             y, l = getattr(R, '_mt', {}).get(k, (None, None))

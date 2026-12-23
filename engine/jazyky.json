@@ -259,7 +259,17 @@
   "Tvořím zvuk": "Making the sound",
   "Tvořím obraz": "Making the picture",
   "Načítám model": "Loading the model",
-  "Asi půl minuty, poprvé i déle.": "About half a minute, longer the first time."
+  "Asi půl minuty, poprvé i déle.": "About half a minute, longer the first time.",
+  "Značka AI": "AI mark",
+  "Každé video z OpenOars nese neviditelnou značku, že ho vytvořila AI. Tady ji můžeš v jakémkoli videu vyhledat.": "Every video from OpenOars carries an invisible mark that it was made by AI. Here you can look for it in any video.",
+  "Zkontrolovat video": "Check a video",
+  "Hledám značku…": "Looking for the mark…",
+  "Ano, značka OpenOars tu je": "Yes, the OpenOars mark is here",
+  "v údajích souboru": "in the file details",
+  "v obraze": "in the picture",
+  "ve zvuku": "in the sound",
+  "Značku jsem nenašel. Neznamená to, že video není z AI, jen že není z OpenOars nebo se značka ztratila.": "No mark found. That does not mean the video is not from AI, only that it is not from OpenOars or the mark got lost.",
+  "Sleduji pohyb": "Following the movement"
  },
  "de": {
   "_name": "Deutsch",
@@ -521,7 +531,17 @@
   "Tvořím zvuk": "Ton wird erstellt",
   "Tvořím obraz": "Bild wird erstellt",
   "Načítám model": "Modell wird geladen",
-  "Asi půl minuty, poprvé i déle.": "Etwa eine halbe Minute, beim ersten Mal länger."
+  "Asi půl minuty, poprvé i déle.": "Etwa eine halbe Minute, beim ersten Mal länger.",
+  "Značka AI": "KI-Markierung",
+  "Každé video z OpenOars nese neviditelnou značku, že ho vytvořila AI. Tady ji můžeš v jakémkoli videu vyhledat.": "Jedes Video aus OpenOars trägt eine unsichtbare Markierung, dass es von KI erstellt wurde. Hier kannst du in jedem Video danach suchen.",
+  "Zkontrolovat video": "Video prüfen",
+  "Hledám značku…": "Markierung wird gesucht…",
+  "Ano, značka OpenOars tu je": "Ja, die OpenOars-Markierung ist da",
+  "v údajích souboru": "in den Dateiangaben",
+  "v obraze": "im Bild",
+  "ve zvuku": "im Ton",
+  "Značku jsem nenašel. Neznamená to, že video není z AI, jen že není z OpenOars nebo se značka ztratila.": "Keine Markierung gefunden. Das heißt nicht, dass das Video nicht von KI ist, nur dass es nicht aus OpenOars stammt oder die Markierung verloren ging.",
+  "Sleduji pohyb": "Bewegung wird verfolgt"
  },
  "es": {
   "_name": "Español",
@@ -783,7 +803,17 @@
   "Tvořím zvuk": "Creando el sonido",
   "Tvořím obraz": "Creando la imagen",
   "Načítám model": "Cargando el modelo",
-  "Asi půl minuty, poprvé i déle.": "Medio minuto, más la primera vez."
+  "Asi půl minuty, poprvé i déle.": "Medio minuto, más la primera vez.",
+  "Značka AI": "Marca de IA",
+  "Každé video z OpenOars nese neviditelnou značku, že ho vytvořila AI. Tady ji můžeš v jakémkoli videu vyhledat.": "Cada vídeo de OpenOars lleva una marca invisible de que lo creó una IA. Aquí puedes buscarla en cualquier vídeo.",
+  "Zkontrolovat video": "Comprobar un vídeo",
+  "Hledám značku…": "Buscando la marca…",
+  "Ano, značka OpenOars tu je": "Sí, la marca de OpenOars está aquí",
+  "v údajích souboru": "en los datos del archivo",
+  "v obraze": "en la imagen",
+  "ve zvuku": "en el sonido",
+  "Značku jsem nenašel. Neznamená to, že video není z AI, jen že není z OpenOars nebo se značka ztratila.": "No he encontrado la marca. Eso no significa que el vídeo no sea de IA, solo que no es de OpenOars o que la marca se perdió.",
+  "Sleduji pohyb": "Siguiendo el movimiento"
  },
  "fr": {
   "_name": "Français",
@@ -1045,7 +1075,17 @@
   "Tvořím zvuk": "Création du son",
   "Tvořím obraz": "Création de l'image",
   "Načítám model": "Chargement du modèle",
-  "Asi půl minuty, poprvé i déle.": "Environ une demi-minute, plus la première fois."
+  "Asi půl minuty, poprvé i déle.": "Environ une demi-minute, plus la première fois.",
+  "Značka AI": "Marque IA",
+  "Každé video z OpenOars nese neviditelnou značku, že ho vytvořila AI. Tady ji můžeš v jakémkoli videu vyhledat.": "Chaque vidéo d'OpenOars porte une marque invisible indiquant qu'elle a été créée par une IA. Tu peux la chercher ici dans n'importe quelle vidéo.",
+  "Zkontrolovat video": "Vérifier une vidéo",
+  "Hledám značku…": "Recherche de la marque…",
+  "Ano, značka OpenOars tu je": "Oui, la marque d'OpenOars est là",
+  "v údajích souboru": "dans les données du fichier",
+  "v obraze": "dans l'image",
+  "ve zvuku": "dans le son",
+  "Značku jsem nenašel. Neznamená to, že video není z AI, jen že není z OpenOars nebo se značka ztratila.": "Aucune marque trouvée. Cela ne veut pas dire que la vidéo n'est pas d'une IA, seulement qu'elle ne vient pas d'OpenOars ou que la marque s'est perdue.",
+  "Sleduji pohyb": "Suivi du mouvement"
  },
  "pl": {
   "_name": "Polski",
@@ -1307,6 +1347,16 @@
   "Tvořím zvuk": "Tworzę dźwięk",
   "Tvořím obraz": "Tworzę obraz",
   "Načítám model": "Ładuję model",
-  "Asi půl minuty, poprvé i déle.": "Około pół minuty, za pierwszym razem dłużej."
+  "Asi půl minuty, poprvé i déle.": "Około pół minuty, za pierwszym razem dłużej.",
+  "Značka AI": "Znacznik AI",
+  "Každé video z OpenOars nese neviditelnou značku, že ho vytvořila AI. Tady ji můžeš v jakémkoli videu vyhledat.": "Każdy film z OpenOars ma niewidoczny znacznik, że stworzyła go AI. Tutaj możesz go wyszukać w dowolnym filmie.",
+  "Zkontrolovat video": "Sprawdź film",
+  "Hledám značku…": "Szukam znacznika…",
+  "Ano, značka OpenOars tu je": "Tak, znacznik OpenOars tu jest",
+  "v údajích souboru": "w danych pliku",
+  "v obraze": "w obrazie",
+  "ve zvuku": "w dźwięku",
+  "Značku jsem nenašel. Neznamená to, že video není z AI, jen že není z OpenOars nebo se značka ztratila.": "Nie znalazłem znacznika. To nie znaczy, że film nie jest z AI, tylko że nie jest z OpenOars albo znacznik zaginął.",
+  "Sleduji pohyb": "Śledzę ruch"
  }
 }

@@ -13,3 +13,4 @@ pyyaml
 tqdm
 piper-tts==1.9.2
 psutil
+opencv-python-headless==5.1.0.95

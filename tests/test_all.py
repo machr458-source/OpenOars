@@ -79,6 +79,20 @@ def aktualizace():
     U = os.path.join(T, 'upd'); shutil.copytree(D, U, dirs_exist_ok=True); os.makedirs(os.path.join(U, 'hotovo'), exist_ok=True); open(os.path.join(U, 'hotovo', 'moje.mp4'), 'w').write('m'); open(os.path.join(T, 'b.zip'), 'wb').write(b.getvalue())
     code = "import sys; sys.path.insert(0, %r); import vlastni as v; z = open(%r, 'rb').read(); v.fetch = lambda u, l: z if 'codeload' in u else b\"VERSION = '9.9.9'\"\nassert v.num(v.newest()) > v.num(v.VERSION); v.install('9.9.9')\ntry: v.install('8.8.8'); print('SPATNE')\nexcept ValueError: print('HOTOVO')" % (os.path.join(U, 'engine'), os.path.join(T, 'b.zip'))
     r = subprocess.run([sys.executable, '-c', code], capture_output=True, text=True, encoding='utf-8', env=dict(os.environ, PYTHONUTF8='1')); ok('aktualizace probehne a spatnou odmitne', 'HOTOVO' in r.stdout, r.stdout + r.stderr[-600:]); ok('nova verze na miste', b"'9.9.9'" in open(os.path.join(U, 'engine', 'vlastni.py'), 'rb').read()[:4000]); ok('videa zustala, cizi soubory se nezapsaly', os.path.exists(os.path.join(U, 'hotovo', 'moje.mp4')) and not os.path.exists(os.path.join(U, 'cizi')) and not os.path.exists(os.path.join(T, 'zlo.txt'))); ok('stara verze v zaloze', os.path.exists(os.path.join(U, 'engine', 'zaloha', 'engine', 'vlastni.py')))
+def znacky():
+    from zvuk import znacka, pohyb; import cv2; g = np.random.default_rng(3); big = cv2.GaussianBlur(g.integers(0, 256, (700, 1100, 3), np.uint8), (0, 0), 5); big = cv2.normalize(big, None, 0, 255, cv2.NORM_MINMAX)
+    def film(name, sign, cut=None):                                                # a picture that slowly moves
+        p = os.path.join(T, name); w = imageio_ffmpeg.write_frames(p, (640, 384), fps=30, codec='libx264', macro_block_size=1, output_params=['-crf', '18']); w.send(None); F = []
+        for i in range(60): f = (big if cut is None or i < cut else 255 - big[::-1])[60 + 2 * i:444 + 2 * i, 100 + 3 * i:740 + 3 * i].copy(); F.append(f); w.send((znacka.picture(f) if sign else f).tobytes())
+        w.close(); return p, F
+    a, F = film('a.mp4', True); b, _ = film('b.mp4', False); ok('znacka v obraze', 'obraz' in znacka.check(a), znacka.seen(a)); ok('bez znacky nic nehlasi', not znacka.check(b), znacka.seen(b)); c = os.path.join(T, 'c.mp4')
+    subprocess.run([FF, '-v', 'error', '-y', '-i', a, '-vf', 'scale=480:-2', '-crf', '27', c], check=True); ok('znacka prezije zmenseni', znacka.seen(c) > 7.5, znacka.seen(c)); d = np.abs(znacka.picture(F[0]).astype(int) - F[0]); ok('znacka neni videt', d.mean() < 2 and d.max() < 9, (d.mean(), d.max()))
+    s = os.path.join(T, 's.wav'); x = (np.convolve(g.standard_normal((44100 * 6, 2)).ravel(), np.ones(6) / 6, 'same').reshape(-1, 2) * 6000).astype('<i2')
+    with wave.open(s, 'wb') as w: w.setnchannels(2); w.setsampwidth(2); w.setframerate(44100); w.writeframes(x.tobytes())
+    n = znacka.heard(s); znacka.sound_file(s); ok('znacka ve zvuku', n < 5 and znacka.heard(s) > 6.2 and wave.open(s).getnchannels() == 2, (n, znacka.heard(s)))
+    box = (300, 180, 160, 120); M, lo, hi = pohyb.follow(iter(F), 20, box); e = max(np.abs(M[i][:2, 2] - (-3 * (i - 20), -2 * (i - 20))).max() for i in range(60)); ok('sleduje pohyb', e < 3 and (lo, hi) == (0, 59), (e, lo, hi))
+    M, lo, hi = pohyb.follow(iter(film('d.mp4', False, 40)[1]), 20, box); ok('strih zastavi sledovani', (lo, hi) == (0, 39), (lo, hi)); M, lo, hi = pohyb.follow(iter([np.full((384, 640, 3), 90, np.uint8)] * 20), 5, box); ok('prazdna plocha se nehne', pohyb.moved(M, box) < .1 and hi == 19)
+    f = F[30].copy(); pohyb.put_back(f, F[30][180:300, 300:460], np.ones((120, 160), np.float32), np.eye(3), box); ok('vlozeni na stejne misto nic nezmeni', (f == F[30]).all()); z = pohyb.Seat(160, 120)(F[30][180:300, 300:460], F[30][180:300, 300:460]); ok('stejny kus se neohne', np.abs(z.astype(int) - F[30][180:300, 300:460]).mean() < 1)
 def upravy():
     vol = {k: 100 for k in v.KINDS}; v.speak = lambda *a, **k: (open(os.path.join(T, 'h.wav'), 'wb').write(open(tone, 'rb').read()) and os.path.join(T, 'h.wav'), 1.0); tone = os.path.join(T, 't.wav'); subprocess.run([FF, '-v', 'error', '-y', '-f', 'lavfi', '-i', 'sine=600:d=1', tone], check=True); v.english = lambda x: x
     O = v.opened(ours('vlastni_1')); ok('nase video pozna', O['ours'] and set(O['tr']) == set(v.KINDS)); B = ('Babička: Pojďte jíst!', {'babička': 'Teta'}, 'flétna', 'Vlny.')
@@ -121,6 +135,6 @@ def hlaseni():
     v._m['bad'] = 'Error in %s' % os.path.join(os.path.expanduser('~'), 'tajne'); a, b = v.report('chyba', 'Nejde to\nvůbec', True); ok('hlaseni ma verzi', v.VERSION in b and a.startswith('[chyba] Nejde to')); ok('hlaseni neobsahuje domovskou slozku', os.path.expanduser('~') not in b, b[:300]); ok('bez udaju jen text', v.report('napad', 'Text', False)[1].strip() == 'Text')
 if __name__ == '__main__':
     only = sys.argv[1:]
-    for f in (texty, planovani, hlasy, nastaveni, uceni, stahovani, aktualizace, hlaseni, upravy, okno):
+    for f in (texty, planovani, hlasy, nastaveni, uceni, stahovani, aktualizace, hlaseni, znacky, upravy, okno):
         if not only or f.__name__ in only: group(f)
     print('\nHOTOVO: %d v poradku, %d chyb' % (good, bad)); v.halt_all(); shutil.rmtree(T, ignore_errors=True); os._exit(bool(bad))

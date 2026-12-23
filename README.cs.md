@@ -26,7 +26,7 @@ Všechno počítá **tvůj vlastní počítač**. Bez účtu, bez poplatků, nic
 - **Hudbu**: stačí napsat „v pozadí hraje veselá hospodská hudba“.
 - **Zvuky** podle popisu.
 - **Úprava hotového videa**: zkrácení, změna řeči, hlasů, hudby, zvuků a hlasitosti bez nového počítání obrazu. Původní video zůstává.
-- **Oprava jednoho místa**: označíš ho myší a napíšeš, co tam má být. Přepočítá se jen tahle část, větší a podrobněji, a vloží se zpět s měkkými okraji. Jen u videí z OpenOars.
+- **Oprava jednoho místa**: označíš ho myší a napíšeš, co tam má být. Přepočítá se jen tahle část, větší a podrobněji, a vloží se zpět s měkkými okraji. Když se věc hýbe, oprava jde s ní. Jen u videí z OpenOars.
 - **Učí se z tvých úprav**: když uděláš stejnou změnu dvakrát, zeptá se, jestli to tak má dělat i příště. Naučené zůstává jen v počítači (`engine/pouceni.json`) a v Nastavení se dá zapomenout nebo celé učení vypnout.
 - **Přehledný průběh**: kroky, procenta, odpočet a náhled. Při stahování je vidět, co se stahuje, kolik už je hotovo a jak dlouho to potrvá. Po restartu se naváže tam, kde to skončilo.
 - **Nastavení podle grafické karty.**
@@ -54,7 +54,7 @@ Odinstalace: smaž složku.
 
 Když na projektu budeš stavět, nech tam prosím obojí.
 
-Každé hotové video nese strojově čitelnou značku, že vzniklo pomocí AI (XMP, IPTC digital source type). Neodstraňuj ji prosím.
+Každé nové video nese dvě značky, že vzniklo pomocí AI: strojově čitelný údaj v souboru (XMP, IPTC digital source type) a neviditelnou značku v obraze a zvuku, která většinou přežije zmenšení i novou kompresi. Není v nich nic o tobě ani o tvém počítači. V jakémkoli videu je najde **Nastavení → Značka AI**. Neodstraňuj je prosím.
 
 > ⚠️ **Za to, co vytvoříš, odpovídáš ty.** Respektuj práva a soukromí ostatních i zákony a nevydávej vytvořená videa za skutečné záběry. Program je bez záruky (viz licence).
 

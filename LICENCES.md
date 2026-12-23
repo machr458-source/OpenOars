@@ -36,4 +36,5 @@ When a voice needs credit, OpenOars saves a text file with it next to the video.
 
 - `engine/zvuk/mmaudio`: MMAudio, MIT, with parts of BigVGAN, Synchformer and Motionformer (licence files are next to the code)
 - `engine/zvuk/mossfx`: OpenMOSS MOSS-TTS, Apache-2.0, shortened
+- [OpenCV](https://github.com/opencv/opencv-python) is installed with the program (Apache-2.0)
 - `engine/zvuk/einops`: einops, MIT

@@ -26,7 +26,7 @@ Everything is computed **on your own computer**. No account, no fees, nothing is
 - **Music**: just write "cheerful tavern music plays in the background".
 - **Sounds** made from the description.
 - **Edits of a finished video**: cut the ends, change the speech, voices, music, sounds and volumes without computing the picture again. The original stays.
-- **Repair of one place**: mark it with the mouse and write what should be there. Only that part is computed again, larger and with more detail, and put back with soft edges. For videos made in OpenOars.
+- **Repair of one place**: mark it with the mouse and write what should be there. Only that part is computed again, larger and with more detail, and put back with soft edges. When the thing moves, the repair follows it. For videos made in OpenOars.
 - **Learns from your edits**: when you make the same change twice, it asks whether to do it that way from now on. Everything learnt stays on your computer (`engine/pouceni.json`), can be forgotten in Settings, or the learning can be switched off.
 - **Progress you can follow**: steps, per cent, a countdown and a preview. While downloading it shows what is being downloaded, how much is done and how long it will take. After a restart it continues where it stopped.
 - **Settings by your graphics card** and a window in English, Czech, German, Polish, Spanish and French.
@@ -56,7 +56,7 @@ Uninstall: delete the folder.
 
 Please keep both when you build on this project.
 
-Every finished video carries a machine-readable note that it was made with AI (XMP, IPTC digital source type). Please do not remove it.
+Every new video carries two marks that it was made with AI: a machine-readable note in the file (XMP, IPTC digital source type) and an invisible mark in the picture and in the sound, which usually survives a smaller copy or another compression. The marks contain nothing about you or your computer. **Settings → AI mark** finds them in any video. Please do not remove them.
 
 > ⚠️ **You are responsible for what you make.** Respect other people's rights, privacy and the law, and do not present generated videos as real footage. The program comes without any warranty (see the licence).
 
