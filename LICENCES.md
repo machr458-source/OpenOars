@@ -1,0 +1,35 @@
+# Models and libraries
+
+No model is part of this repository. Each one is downloaded from its official source the first time it is needed.
+This is an overview, not legal advice. Please read the original terms.
+
+| Part | Used for | Licence | Commercial use |
+|---|---|---|---|
+| [LTX-Video 0.9.8](https://huggingface.co/Lightricks/LTX-Video) ([13B](https://huggingface.co/Lightricks/LTX-Video-0.9.8-13B-distilled), [GGUF](https://huggingface.co/QuantStack/LTXV-13B-0.9.8-distilled-GGUF)) | video | LTX-Video open weights licence | free below 10 million USD of yearly revenue; its use restrictions apply to you too |
+| [T5 v1.1 XXL encoder](https://huggingface.co/city96/t5-v1_1-xxl-encoder-bf16) | understanding the description | Apache-2.0 (original model by Google; the page of this repackaged copy names no licence) | yes |
+| [Opus-MT](https://huggingface.co/Helsinki-NLP) | translation to English | Apache-2.0 (please check the page of each language) | yes |
+| [YOLOS small](https://huggingface.co/hustvl/yolos-small) | refusing pictures with people | Apache-2.0 | yes |
+| [Piper](https://github.com/OHF-Voice/piper1-gpl) | speech | GPL-3.0-or-later | yes |
+| [ACE-Step 1.5 XL turbo](https://huggingface.co/ACE-Step/acestep-v15-xl-turbo-diffusers) | music | MIT | yes |
+| [MOSS-SoundEffect 2.0](https://huggingface.co/OpenMOSS-Team/MOSS-SoundEffect-v2.0) | sounds from the description | Apache-2.0 | yes |
+| [MMAudio](https://github.com/hkchengrex/MMAudio) | sounds from the picture (optional) | code MIT, weights **CC BY-NC 4.0** | **no** |
+| [DFN5B-CLIP](https://huggingface.co/apple/DFN5B-CLIP-ViT-H-14-384) | part of MMAudio | Apple research licence | **no, research only** |
+| [BigVGAN v2](https://huggingface.co/nvidia/bigvgan_v2_44khz_128band_512x) | part of MMAudio | MIT | yes |
+
+## Voices ([rhasspy/piper-voices](https://huggingface.co/rhasspy/piper-voices))
+
+| Voices | Licence |
+|---|---|
+| cs jirka, sk lili, de thorsten, de kerstin, pl darkman, pl gosia, es davefx, fr gilles, en joe | CC0 |
+| en john, en kristin, en cori | public domain |
+| cs kasandra (Ondřej Šimek) | CC BY 4.0, credit needed |
+| fr siwis | CC BY 4.0, credit needed |
+| es sharvard | CC BY 3.0, credit needed |
+
+When a voice needs credit, OpenOars saves a text file with it next to the video.
+
+## Code in this repository from other projects
+
+- `engine/zvuk/mmaudio`: MMAudio, MIT, with parts of BigVGAN, Synchformer and Motionformer (licence files are next to the code)
+- `engine/zvuk/mossfx`: OpenMOSS MOSS-TTS, Apache-2.0, shortened
+- `engine/zvuk/einops`: einops, MIT

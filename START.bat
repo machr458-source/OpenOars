@@ -1,0 +1,35 @@
+@echo off
+title OpenOars
+setlocal
+cd /d "%~dp0"
+set "E=%~dp0engine"
+set "UV_CACHE_DIR=%E%\cache"
+set "UV_PYTHON_INSTALL_DIR=%E%\python"
+set "UV_LINK_MODE=copy"
+set "HF_HOME=%E%\modely"
+set "PYTHONUTF8=1"
+if exist "%E%\env\hotovo.txt" goto run
+echo.
+echo  OPENOARS - AI Video Creator
+echo  First start: downloading Python and libraries (about 5 GB).
+echo  Models (about 25 GB) are downloaded when they are needed for the first time.
+echo  Everything stays in this folder. Delete the folder to uninstall.
+echo.
+where nvidia-smi >nul 2>nul || (echo No NVIDIA graphics driver found. OpenOars needs an NVIDIA card. & pause & exit /b 1)
+nvidia-smi --query-gpu=name,memory.total,driver_version --format=csv,noheader
+if not exist "%E%\uv.exe" (
+  curl.exe -L --fail -o "%E%\uv.zip" https://github.com/astral-sh/uv/releases/latest/download/uv-x86_64-pc-windows-msvc.zip || goto failed
+  tar.exe -xf "%E%\uv.zip" -C "%E%" || goto failed
+  del "%E%\uv.zip"
+)
+"%E%\uv.exe" venv --managed-python --python 3.12 --allow-existing "%E%\env" || goto failed
+"%E%\uv.exe" pip install --python "%E%\env\Scripts\python.exe" torch --index-url https://download.pytorch.org/whl/cu126 || goto failed
+"%E%\uv.exe" pip install --python "%E%\env\Scripts\python.exe" -r "%E%\requirements.txt" || goto failed
+echo ok> "%E%\env\hotovo.txt"
+:run
+start "" "%E%\env\Scripts\pythonw.exe" "%E%\vlastni.py"
+exit /b 0
+:failed
+echo.
+echo Something went wrong. Please copy the text of this window into a GitHub issue.
+pause

@@ -1,0 +1,201 @@
+# OpenOars worker: takes pictures + scene descriptions from "ulohy", writes videos to "hotovo".
+import os, sys, json, time, zipfile, io, traceback
+HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.dirname(HERE)
+if '--hlidac' in sys.argv:                                                         # runs hidden, starts the worker again after an update or a crash; exit code 7 = stopped by the user
+    import subprocess, socket; bad = 0
+    while bad < 5:
+        try: socket.create_connection(('127.0.0.1', 47831), 1).close(); break
+        except OSError: pass
+        t = time.time(); k = subprocess.run([sys.executable, os.path.abspath(__file__)], creationflags=0x08000000 if os.name == 'nt' else 0).returncode
+        if k == 7: break
+        bad = bad + 1 if k and time.time() - t < 120 else 0; time.sleep(3)
+    sys.exit()
+os.environ.setdefault('HF_HOME', os.path.join(HERE, 'modely')); os.environ.setdefault('HF_HUB_DISABLE_SYMLINKS_WARNING', '1')
+os.environ.setdefault('PYTORCH_CUDA_ALLOC_CONF', 'expandable_segments:True')
+import numpy as np, torch
+from PIL import Image
+IN, OUT = os.path.join(ROOT, 'ulohy'), os.path.join(ROOT, 'hotovo'); os.makedirs(IN, exist_ok=True); os.makedirs(OUT, exist_ok=True)
+TEST = os.environ.get('VR_TEST', ''); DEV = 'cuda' if torch.cuda.is_available() else 'cpu'; DT = torch.bfloat16
+def say(*a):
+    s = time.strftime('%H:%M:%S ') + ' '.join(str(x) for x in a); print(s, flush=True)
+    with open(os.path.join(OUT, 'stav.txt'), 'a', encoding='utf-8') as f: f.write(s + '\n')
+if DEV == 'cpu' and not TEST: say('CHYBA: nevidim grafickou kartu NVIDIA (ovladac?)'); sys.exit(1)
+VR = torch.cuda.get_device_properties(0).total_memory / 1e9 if DEV == 'cuda' else 0
+if DEV == 'cuda': say('Karta:', torch.cuda.get_device_name(0), round(VR, 1), 'GB')
+from diffusers import LTXConditionPipeline, LTXVideoTransformer3DModel, AutoencoderKLLTXVideo, FlowMatchEulerDiscreteScheduler, GGUFQuantizationConfig
+from diffusers.pipelines.ltx.pipeline_ltx_condition import LTXVideoCondition
+from diffusers.pipelines.ltx.pipeline_ltx_latent_upsample import LTXLatentUpsamplePipeline
+from diffusers.pipelines.ltx.modeling_latent_upsampler import LTXLatentUpsamplerModel
+from huggingface_hub import hf_hub_download
+class Pipe(LTXConditionPipeline):                                                  # only one big part sits on the card at a time
+    @property
+    def _execution_device(self): return torch.device(DEV)
+    def prepare_latents(self, *a, **k):
+        r_ = super().prepare_latents(*a, **k); on(self.transformer, all_=(self.transformer, self.vae)); return r_
+class Reload(Exception): pass
+PG = {}; W_ = dict(a=(0, .30), b=(.36, .50), c=(.88, .12))                        # share of the time: rough picture, details, final decoding
+def prog(stage=None, done=1., **k):                                                # progress for the window of "vlastni"
+    PG.update(k)
+    if stage: a, b = W_[stage]; PG['pct'] = round((PG.get('kus', 1) - 1 + a + b * done) / max(PG.get('kusu', 1), 1), 4)
+    PG['cas'] = time.time(); f = os.path.join(HERE, 'postup.json')
+    try: open(f + '.x', 'w', encoding='utf-8').write(json.dumps(PG)); os.replace(f + '.x', f)
+    except OSError: pass
+def show(fr):                                                                      # three pictures: start, middle, end
+    try: im = Image.fromarray(np.concatenate([fr[0], fr[len(fr) // 2], fr[-1]], 0 if fr[0].shape[1] > fr[0].shape[0] else 1)); im.thumbnail((640, 900)); f = os.path.join(HERE, 'nahled'); im.save(f + '.x.jpg', quality=88); os.replace(f + '.x.jpg', f + '.jpg'); PG['nahled'] = time.time()
+    except Exception as ex: print('nahled', repr(ex))
+def rough(V, lat):                                                                 # cheap look at the rough version
+    try:
+        o = []; x = lat; T_ = x.shape[2]
+        for i in (0, T_ // 2, T_ - 1): o.append(V.decode(x[:, :, i:i + 1].to(DT), torch.tensor([.05], device=x.device, dtype=DT) if V.config.timestep_conditioning else None, return_dict=False)[0][0, :, 0].float().cpu())
+        show([((y.permute(1, 2, 0).numpy() + 1) * 127.5).clip(0, 255).astype(np.uint8) for y in o])
+    except Exception as ex: print('hruby nahled', repr(ex))
+ME = os.path.getmtime(os.path.abspath(__file__))
+def fresh():
+    if os.path.getmtime(os.path.abspath(__file__)) != ME: raise Reload()
+def free():
+    if DEV != 'cuda': return 0
+    r_ = '%.1f, spicka %.1f' % (torch.cuda.mem_get_info()[0] / 1e9, torch.cuda.max_memory_allocated() / 1e9); torch.cuda.reset_peak_memory_stats(); return r_
+def limit():                                                                     # never spill into slow shared memory: fail fast instead
+    if DEV == 'cuda':
+        f, t = torch.cuda.mem_get_info(); torch.cuda.set_per_process_memory_fraction(min(max((f + torch.cuda.memory_reserved() - 0.35e9) / t, .5), .97))
+_s = [0.]
+def step(p, i, t, k):
+    n = time.time(); DEV == 'cuda' and torch.cuda.empty_cache(); say('  krok', i + 1, round(n - _s[0], 1), 's, volno', free(), 'GB'); _s[0] = n; prog(PG.get('faze', 'a'), (i + 1) / (8 if PG.get('faze') == 'a' else 4)); return {}
+def load():
+    limit(); say('Volna pamet karty', free(), 'GB'); big = VR > 10.5 or TEST == '13b'; say('Nacitam model', '13B' if big else '2B', '(poprve se stahuje, chvili to trva)')
+    R13 = 'Lightricks/LTX-Video-0.9.8-13B-distilled'
+    if big:
+        g = hf_hub_download('QuantStack/LTXV-13B-0.9.8-distilled-GGUF', 'LTXV-13B-0.9.8-distilled-%s.gguf' % ('Q2_K' if TEST else 'Q8_0' if VR > 22 else 'Q6_K' if VR > 15 else 'Q4_K_S'))
+        T = LTXVideoTransformer3DModel.from_single_file(g, quantization_config=GGUFQuantizationConfig(compute_dtype=DT), config=R13, subfolder='transformer', torch_dtype=DT)
+        V = AutoencoderKLLTXVideo.from_pretrained(R13, subfolder='vae', torch_dtype=DT)
+    else:
+        g = os.environ.get('VR_2B') or hf_hub_download('Lightricks/LTX-Video', 'ltxv-2b-0.9.8-distilled.safetensors')
+        T = LTXVideoTransformer3DModel.from_single_file(g, torch_dtype=DT); V = AutoencoderKLLTXVideo.from_single_file(g, torch_dtype=DT)
+    U = LTXLatentUpsamplerModel.from_pretrained('Lightricks/ltxv-spatial-upscaler-0.9.7', subfolder='latent_upsampler', torch_dtype=DT)
+    V.enable_tiling(); V.use_framewise_decoding = True; S = FlowMatchEulerDiscreteScheduler(num_train_timesteps=1000, shift=1.0, use_dynamic_shifting=False)
+    p = Pipe(scheduler=S, vae=V, text_encoder=None, tokenizer=None, transformer=T); q = LTXLatentUpsamplePipeline(vae=V, latent_upsampler=U)
+    for m in (T, V, U): m.eval()
+    say('Model pripraven'); return p, q
+def on(*mods, all_=()):
+    for m in all_:
+        if m not in mods: m.to('cpu')
+    if DEV == 'cuda': torch.cuda.empty_cache()
+    for m in mods: m.to(DEV)
+def render(p, q, job, img, emb):
+    T, V, U = p.transformer, p.vae, q.latent_upsampler; A = (T, V, U)
+    w, h = job.get('w', 672), job.get('h', 384); n, fps, seed = job['frames'], job.get('fps', 24), job.get('seed', 1)
+    E, M = emb['e'].to(DEV, DT), emb['m'].to(DEV); gen = lambda: torch.Generator('cpu').manual_seed(seed)
+    def cond(W, H): return None if not img else [LTXVideoCondition(video=[x.resize((W, H), Image.LANCZOS) for x in im], frame_index=int(i), strength=float(s)) if isinstance(im, list) else LTXVideoCondition(image=im.resize((W, H), Image.LANCZOS), frame_index=int(i), strength=float(s)) for im, i, s in img]
+    kw = dict(prompt_embeds=E, prompt_attention_mask=M, num_frames=n, frame_rate=fps, guidance_scale=1.0, image_cond_noise_scale=0.0, callback_on_step_end=step)
+    with torch.no_grad():
+        prog('a', 0, faze='a', text='Hrubý obraz'); _s[0] = time.time(); on(V, all_=A); lat = p(conditions=cond(w, h), width=w, height=h, timesteps=[1000, 993, 987, 981, 975, 909, 725, 0.03], generator=gen(), output_type='latent', **kw).frames
+        say('  zvetsuji'); on(U, V, all_=A); rough(V, p._denormalize_latents(lat, V.latents_mean, V.latents_std, V.config.scaling_factor) if lat.ndim == 5 else lat); prog('b', 0, faze='b', text='Detaily'); up = q(latents=lat, output_type='latent').frames
+        _s[0] = time.time(); on(V, all_=A); lat = p(conditions=cond(2 * w, 2 * h), width=2 * w, height=2 * h, denoise_strength=0.999, timesteps=[1000, 909, 725, 421, 0], latents=up, generator=gen(), output_type='latent', **kw).frames
+        say('  dokresleno, skladam obraz'); prog('c', 0, text='Skládám obraz'); on(V, all_=A); lat = p._denormalize_latents(lat, V.latents_mean, V.latents_std, V.config.scaling_factor).to(DT)
+        ts = None
+        if V.config.timestep_conditioning:
+            ts = torch.tensor([0.05], device=lat.device, dtype=DT); lat = 0.975 * lat + 0.025 * torch.randn(lat.shape, generator=gen()).to(lat)
+        vid = V.decode(lat, ts, return_dict=False)[0]
+    return ((vid[0].float().cpu().permute(1, 2, 3, 0).numpy() + 1) * 127.5).clip(0, 255).astype(np.uint8)
+KEEP = 9                                                                           # frames handed over to the next part, so the motion goes on
+def matched(new, old):                                                             # same colours as the end of the previous part, fading back is not needed
+    a = new[:KEEP].reshape(-1, 3).astype(np.float32); b = old[-KEEP:].reshape(-1, 3).astype(np.float32); k = np.clip(b.std(0) / (a.std(0) + 1e-3), .85, 1.15); o = b.mean(0) - a.mean(0) * k
+    lut = np.clip(np.arange(256)[:, None] * k + o, 0, 255).astype(np.uint8); return np.stack([lut[:, c][new[..., c]] for c in range(3)], -1)
+def write(f, fps, smooth, dst, hd=False):
+    import imageio_ffmpeg; vf = (['minterpolate=fps=30:mi_mode=mci:mc_mode=aobmc:me_mode=bidir:vsbmc=1'] if smooth else []) + (['scale=%s:force_original_aspect_ratio=increase:flags=lanczos,crop=%s,unsharp=5:5:0.6' % (('1080:1920', '1080:1920') if f.shape[1] > f.shape[2] else ('1920:1080', '1920:1080'))] if hd else [])
+    w_ = imageio_ffmpeg.write_frames(dst, (f.shape[2], f.shape[1]), fps=fps, codec='libx264', macro_block_size=1, output_params=(['-vf', ','.join(vf)] if vf else []) + ['-crf', '14']); w_.send(None)
+    for x in f: w_.send(np.ascontiguousarray(x).tobytes())
+    w_.close()
+def make(p, q, job, img, embs, dst):                                               # parts are joined into scenes, scenes into the video; a cut starts again from the picture
+    fps = job.get('fps', 24); parts = job.get('parts') or [job['frames']]; cuts = set(job.get('cuts') or []) | {0}; f = None; files = []; sec = 0
+    part = lambda k: dst + '.%d.%03d.mp4' % (job.get('w', 672), k); st_ = sorted(cuts); skip = set()
+    for k, a in enumerate(st_):                                                    # scenes finished before a restart are not computed again
+        b = (st_ + [len(parts)])[k + 1]
+        if not os.path.exists(part(k)): break
+        files.append(part(k)); skip |= set(range(a, b)); sec += (sum(parts[a:b]) - KEEP * (b - a - 1)) / fps
+    def flush():
+        nonlocal f, sec
+        if f is not None: x = part(len(files)); write(f, fps, job.get('smooth'), x + '.x.mp4', job.get('hd')); os.replace(x + '.x.mp4', x); files.append(x); sec += len(f) / fps; f = None
+    for i, (e, n) in enumerate(zip(embs, parts)):
+        if i in skip: continue
+        prog(kus=i + 1, kusu=len(parts))
+        if len(parts) > 1: say('  kus', i + 1, 'z', len(parts))
+        if i in cuts: flush()
+        g = render(p, q, dict(job, frames=n, seed=job.get('seed', 1) + i), img if f is None else [([Image.fromarray(x) for x in f[-KEEP:]], 0, 1.0)], e)
+        show(g)
+        if f is None: f = g
+        else:
+            g = matched(g, f); t = np.linspace(0, 1, KEEP + 2)[1:-1, None, None, None]; f = np.concatenate([f[:-KEEP], (f[-KEEP:] * (1 - t) + g[:KEEP] * t).astype(np.uint8), g[KEEP:]])
+    flush(); on(all_=(p.transformer, p.vae, q.latent_upsampler)); import imageio_ffmpeg
+    if len(files) == 1: os.replace(files[0], dst + '.part.mp4')
+    else:
+        import subprocess; lst = os.path.join(HERE, 'casti.txt'); open(lst, 'w', encoding='utf-8').write(''.join("file '%s'\n" % x.replace('\\', '/').replace("'", "'\\''") for x in files))
+        subprocess.run([imageio_ffmpeg.get_ffmpeg_exe(), '-v', 'error', '-y', '-f', 'concat', '-safe', '0', '-i', lst, '-c', 'copy', dst + '.part.mp4'], check=True); [os.remove(x) for x in files]
+    import subprocess; ff = imageio_ffmpeg.get_ffmpeg_exe(); tr = []
+    if job.get('sfx'):                                                             # MMAudio in its own process: if it fails, the video still gets finished
+        say('  vymyslim zvuky (poprve se stahuje asi 6 GB)'); prog(text='Vymýšlím zvuky (poprvé se stahuje asi 6 GB)', pct=.97); a = os.path.join(HERE, 'ruchy.wav')
+        try: subprocess.run([sys.executable] + ([os.path.join(HERE, 'zvuk', 'moss.py')] if job.get('sfxm') == 'moss' else [os.path.join(HERE, 'zvuk', 'zvuk.py'), dst + '.part.mp4']) + [a, '%.3f' % sec, str(job.get('seed', 1)), job['sfx']], check=True, timeout=5400); tr.append((a, '0.45,loudnorm=I=-26:TP=-6,aresample=44100' if job.get('wav') else '1,loudnorm=I=-18:TP=-2,aresample=44100'))
+        except Exception as ex: say('  zvuky se nepovedly, video bude bez nich', repr(ex)[:150])
+    if job.get('music'):
+        say('  skladam hudbu (poprve se stahuje asi 11 GB)'); prog(text='Skládám hudbu (poprvé se stahuje asi 11 GB)', pct=.98); a = os.path.join(HERE, 'hudba.wav')
+        try: subprocess.run([sys.executable, os.path.join(HERE, 'zvuk', 'hudba.py'), a, '%.3f' % sec, str(job.get('seed', 1)), job['music']], check=True, timeout=5400); tr.append((a, '1,loudnorm=I=%d:TP=-3,aresample=44100' % (-27 if job.get('wav') else -20)))
+        except Exception as ex: say('  hudba se nepovedla, video bude bez ni', repr(ex)[:150])
+    if job.get('wav'):                                                             # speech prepared by "vlastni"
+        a = os.path.join(HERE, 'hlas.wav'); open(a, 'wb').write(job['wav']); tr.append((a, '1'))
+    if tr:
+        i_ = sum((['-i', a] for a, _ in tr), []); fl = ';'.join('[%d:a]aresample=44100,volume=%s,apad[a%d]' % (i + 1, v, i) for i, (_, v) in enumerate(tr)) + ';' + ''.join('[a%d]' % i for i in range(len(tr))) + 'amix=inputs=%d:normalize=0,alimiter=limit=0.95[o]' % len(tr)
+        subprocess.run([ff, '-v', 'error', '-y', '-i', dst + '.part.mp4', *i_, '-filter_complex', fl, '-map', '0:v', '-map', '[o]', '-c:v', 'copy', '-c:a', 'aac', '-b:a', '160k', '-t', '%.3f' % sec, dst + '.zvuk.mp4'], check=True); os.replace(dst + '.zvuk.mp4', dst + '.part.mp4')
+    os.replace(dst + '.part.mp4', dst)
+def measure(j, t, w, h, W0, H0):                                                   # minutes for one part of the best size: the window uses it for its estimate
+    if j['id'].startswith('vlastni') and not j.get('sfx') and not j.get('music') and w == W0:
+        f = os.path.join(HERE, 'rychlost.json'); m = (time.time() - t) / 60 / max(len(j.get('parts') or [1]), 1) / {448: .45, 544: .7}.get(max(w, h), 1.)
+        try: m = .5 * m + .5 * json.load(open(f))['min']
+        except Exception: pass
+        json.dump({'min': round(m, 2)}, open(f, 'w'))
+def main():
+    from safetensors.torch import load as st
+    import socket; L = socket.socket()                                            # one worker only; also tells "vlastni" that the card is in service
+    try: L.bind(('127.0.0.1', 47831)); L.listen(5)
+    except OSError: print('Program uz bezi v jinem okne, tohle muzes zavrit.'); time.sleep(3600)
+    import threading
+    def ear():
+        while True:
+            try:
+                c = L.accept()[0]; c.settimeout(.5)
+                if c.recv(4) == b'STOP': say('ZASTAVENO z okna'); os._exit(7)
+            except OSError: pass
+            finally: c.close()
+    threading.Thread(target=ear, daemon=True).start()
+    open(os.path.join(OUT, 'stav.txt'), 'w').close(); PG.clear(); prog(text='Načítám model (poprvé se stahuje, chvíli to trvá)'); p, q = load(); idle = time.time(); told = False
+    while True:
+        work = []
+        for z in sorted(x for x in os.listdir(IN) if x.endswith('.zip')):
+            try:
+                with zipfile.ZipFile(os.path.join(IN, z)) as Z:
+                    for j in json.loads(Z.read('ulohy.json')):
+                        name = ''.join(c for c in j['id'] if c.isalnum() or c in '_-'); d = os.path.join(OUT, name + '.mp4')
+                        if not os.path.exists(d) and not os.path.exists(d + '.chyba'): work.append((z, j, name, d))
+            except Exception: pass                                                 # still being copied
+        fresh()
+        if not work:
+            if not told: say('CEKAM na dalsi ulohy'); told = True; PG.clear(); prog(text='Čekám na práci')
+            if TEST: return
+            time.sleep(4); continue
+        told = False; z, j, name, d = work[0]; t = time.time(); say('Delam', name, '- zbyva', len(work)); PG.clear(); prog(jmeno=name, od=t, pct=0, fronta=len(work) - 1, text='Připravuji')
+        try:
+            with zipfile.ZipFile(os.path.join(IN, z)) as Z:
+                im = [(Image.open(io.BytesIO(Z.read(a))).convert('RGB'), i, s) for a, i, s in j['images']]; e = [st(Z.read(x)) for x in (j['emb'] if isinstance(j['emb'], list) else [j['emb']])]; j = dict(j, wav=Z.read(j['voice'])) if j.get('voice') else j
+            W0, H0 = j.get('w', 672), j.get('h', 384)
+            for w_, h_ in [(W0, H0)] + [(b, a) if H0 > W0 else (a, b) for a, b in ((608, 352), (544, 320), (480, 256)) if a < max(W0, H0)]:
+                try: make(p, q, dict(j, w=w_, h=h_), im, e, d); break
+                except torch.OutOfMemoryError:
+                    say('  nevejde se', 2 * w_, 'x', 2 * h_, '- zkousim mensi')
+                p.transformer.to('cpu'); q.latent_upsampler.to('cpu'); p.vae.to('cpu'); import gc; gc.collect(); torch.cuda.empty_cache()
+            else: raise RuntimeError('nevejde se do pameti')
+            say('HOTOVO', name, round(time.time() - t), 's'); measure(j, t, w_, h_, W0, H0); prog(pct=1, text='Hotovo')
+        except Reload: raise
+        except Exception as ex:
+            open(d + '.chyba', 'w').write(traceback.format_exc()); say('CHYBA', name, repr(ex)[:300]); prog(text='Nepovedlo se: ' + repr(ex)[:120], pct=0)
+            if DEV == 'cuda': torch.cuda.empty_cache()
+try: main()
+except Reload: say('Nova verze programu, spoustim znovu')
