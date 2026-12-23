@@ -56,6 +56,8 @@ Uninstall: delete the folder.
 
 Please keep both when you build on this project.
 
+> ⚠️ **You are responsible for what you make.** Respect other people's rights, privacy and the law, and do not present generated videos as real footage. The program comes without any warranty (see the licence).
+
 ## Licence
 
 OpenOars itself is under the **GPL-3.0-or-later**. The models have their own licences, see [LICENCES.md](LICENCES.md). With the default settings the results can also be used commercially; the only exception is the option "Sounds: from the picture".

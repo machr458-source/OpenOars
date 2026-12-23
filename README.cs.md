@@ -54,6 +54,8 @@ Odinstalace: smaž složku.
 
 Když na projektu budeš stavět, nech tam prosím obojí.
 
+> ⚠️ **Za to, co vytvoříš, odpovídáš ty.** Respektuj práva a soukromí ostatních i zákony a nevydávej vytvořená videa za skutečné záběry. Program je bez záruky (viz licence).
+
 ## Licence
 
 OpenOars je pod **GPL-3.0-or-later**, modely mají vlastní licence, viz [LICENCES.md](LICENCES.md). Ve výchozím nastavení jdou výsledky použít i komerčně, výjimka je jen volba „Zvuky: podle obrazu“.
