@@ -7,7 +7,7 @@ os.environ.setdefault('HF_HOME', os.path.join(HERE, 'modely')); os.environ.setde
 IN, OUT = [os.path.join(ROOT, x) for x in ('ulohy', 'hotovo')]
 for d in (IN, OUT): os.makedirs(d, exist_ok=True)
 PORT = 47831
-VERSION = '0.1.0'; REPO = 'machr458-source/openoars'                                 # where the update button looks for a new version
+VERSION = '0.1.1'; REPO = 'machr458-source/openoars'                                 # where the update button looks for a new version
 SET = os.path.join(HERE, 'nastaveni.json')
 def setting(**k):
     try: d = json.load(open(SET, encoding='utf-8'))
