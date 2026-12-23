@@ -15,6 +15,21 @@ Sem se zapisuje, co jsme se naučili a co se má ještě udělat. Nové věci pa
 - Jeden obrázek na 1–3 minuty nestačí, scény se pletou. Každá scéna má mít svou fotku a popis.
 - Po výpočtu zkontrolovat začátek, prostředek a konec. *(náhled je střídá)*
 
+## Hodně detailů v pozadí: počítat po částech
+
+Platí pro obrázky i video, vyzkoušeno na klipu.
+
+- Malé obličeje, ruce, předměty a skupinky lidí vzadu se při výpočtu celku rozpadnou. Každé takové místo vyříznout s rezervou, spočítat zvlášť ve velkém rozlišení a vrátit na stejné místo.
+- Neměnit úhel kamery ani složení záběru. Oprava detailu není důvod k přiblížení.
+- Vadnou věc opravit, ne smazat. Lidé se mají dál hýbat.
+- Do výřezu se musí vejít celý pohyb (ruka, veslo). V pokynu popsat jen to, co je ve výřezu vidět, a že kamera stojí.
+- Stejný obrázek jako první i poslední snímek drží kameru i tvar předmětů.
+- Při vracení prolnout okraje, srovnat barvy a ostrost. Když se podklad hýbe, posouvat výřez podle pevného bodu (trup lodi).
+- Obličeje opravovat až nakonec.
+- Padající nebo letící věc: připravit snímek před pádem, ve vzduchu a po dopadu.
+- Zkontrolovat švy, zdvojené ruce a měnící se předměty. Spočítat aspoň dva pokusy.
+- Racek s půlkou krajíce: krajíc už drží pevně, ale nohy navíc se pořád vracejí. Samotný pokyn na klidná křídla tedy nemusí stačit.
+
 ## Poznatky k programu
 
 - Po kliknutí na Vytvořit video musí být hned vidět, že se něco děje: zešednutí, Zrušit, krok, procenta, čas.
@@ -28,4 +43,6 @@ Sem se zapisuje, co jsme se naučili a co se má ještě udělat. Nové věci pa
 - Karty s 6–10 GB a nad 15 GB, Linux s kartou NVIDIA.
 - Hodnocení scén palcem s důvodem (obličej, ruka, předmět, pohyb) a přepočítání jedné scény. *(odloženo)*
 - Oprava obličejů u lidí z textu: GFPGAN pomáhá od šířky asi 26 bodů, u menších dělá grimasu. Nejdřív ověřit licenci programu i vah pro komerční použití. Kontrola lidí na vložených obrázcích zůstává.
+- **Opravit místo ve videu**: v okně Upravit označit obdélník, napsat, co v něm má být, a přepočítat jen ten výřez podle postupu výše. U cizích videí platí kontrola lidí.
+- Prostřední fotka scény pro věci, které padají nebo letí.
 - Ukázkové video a anglický snímek okna do README.
