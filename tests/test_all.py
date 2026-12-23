@@ -96,7 +96,7 @@ def okno():
     def run(l, size):
         v.UI = l; seen = []
         def ml(R, n=0):
-            A = R._api; S = A['S']; cur = A['cur']; R.geometry('%dx%d+0+0' % size); P = os.path.join(v.OUT, 'vlastni_7_1.mp4')
+            A = R._api; S = A['S']; cur = A['cur']; R.geometry('%dx%d+0+0' % size); R.attributes('-topmost', True); P = os.path.join(v.OUT, 'vlastni_7_1.mp4')
             def new(**k): cur['keep'] = None; S.update(k); A['page']('new')
             def st(): S['sceny'][0].update(text='Loď pluje po klidném moři.', img=img); S.update(rec=True, rec_text='Babička: Ahoj!', hudba=True, zvuky=True)
             steps = [('new', lambda: new()), ('new_plne', lambda: (st(), new())), ('sceny', lambda: (S['sceny'].__setitem__(slice(1, None), [dict(text='Racek nese rybu.', img=None, end=img, sec=8, join=True)]), cur.update(at=1, tab='sceny'), new(podrobne=True))), ('zvuk', lambda: (cur.update(tab='zvuk'), new())), ('obraz', lambda: (cur.update(tab='obraz'), new())), ('stahovani', lambda: (v._m.update(prep=dict(text='x', od=time.time(), stop=False, dl=[1e9, 2e9, time.time() - 9, 1e8, time.time(), 1e9])), A['page']('work'))), ('hotovo', lambda: (v._m.update(prep=None, last=['vlastni_7_1'], en='A ship.'), A['page']('done', P))), ('moje', lambda: A['page']('mine')), ('nastaveni', lambda: A['page']('set')), ('chyba', lambda: A['page']('fail', 'Zkouška ' * 30)), ('uprava', lambda: A['editor'](P)), ('misto', lambda: R._ed['place']()), ('hlaseni', lambda: (R._pl['win'].destroy(), R._ed['win'].destroy(), A['tell_us'](), R._tu['w'].insert('1.0', 'Zkouška'))), ('konec', lambda: R._tu['win'].destroy())]
