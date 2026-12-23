@@ -33,12 +33,15 @@ Platí pro obrázky i video, vyzkoušeno na klipu.
 ## Poznatky k programu
 
 - Po kliknutí na Vytvořit video musí být hned vidět, že se něco děje: zešednutí, Zrušit, krok, procenta, čas.
-- První stahování má asi 20 GB. Zrušením se ztratí jen rozdělaný soubor, hotové zůstanou.
+- První stahování má asi 20 GB. Po zrušení i zavření naváže.
 - Každé nahrání nové verze musí zvýšit `VERSION`, jinak ji tlačítko aktualizace nenabídne.
 - Aktualizace vyžaduje veřejný repozitář. GitHub ukáže novou verzi až asi po 5 minutách.
 
 - Převod popisu na pokyny (T5, 9,5 GB) nesmí běžet na procesoru v bf16: na běžném procesoru trvá desítky minut. Dělá ho karta po kouscích ve vlastním procesu, bez karty procesor ve float32.
 - Windows nekreslí rámeček kolem plochých tlačítek, musí se lišit barvou.
+- Stahování musí navazovat po zavření okna a musí být vidět, co se stahuje. Hudba a zvuky jsou každá dalších 11 GB.
+- Z obecného slova „screen“ udělal model obrazovku s nesmyslným textem. Popisovat, co je vidět (látková roleta sjíždí přes okno), a zkontrolovat řádek „Model dostal“.
+- RTX 3060 na Windows, nejlepší kvalita: 5 vteřin asi 2,7 minuty, paměť karty nejvýš 10,6 GB.
 - Každý delší krok potřebuje procenta, jinak vypadá jako zaseknutý.
 
 ## Zbývá

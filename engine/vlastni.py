@@ -7,7 +7,7 @@ os.environ.setdefault('HF_HOME', os.path.join(HERE, 'modely')); os.environ.setde
 IN, OUT = [os.path.join(ROOT, x) for x in ('ulohy', 'hotovo')]
 for d in (IN, OUT): os.makedirs(d, exist_ok=True)
 PORT = 47831
-VERSION = '0.3.0'; REPO = 'machr458-source/openoars'                                 # where the update button looks for a new version
+VERSION = '0.3.1'; REPO = 'machr458-source/openoars'                                 # where the update button looks for a new version
 SET = os.path.join(HERE, 'nastaveni.json')
 def setting(**k):
     try: d = json.load(open(SET, encoding='utf-8'))
@@ -27,6 +27,7 @@ class No(Exception): pass
 class Cancel(Exception): pass
 _m = {}
 def english(text):
+    text = re.sub(r'\bscreen(ov\w*)?\s+(rolet\w*)', r'venkovní látkové \2', text, flags=re.I)   # words the translation does not know
     if lang(text) == 'en': return text.strip()
     from transformers import MarianMTModel, MarianTokenizer
     l = lang(text); rev = {'cs': 'refs/pr/1', 'de': 'refs/pr/6', 'pl': 'refs/pr/1', 'es': 'refs/pr/2', 'fr': 'main', 'sk': 'refs/pr/1'}[l]
@@ -383,34 +384,65 @@ def needed(c, tune=False, moss=False):                                          
     v = c[1] * 1.0737 if c else 0; big = v > 10.5 and not os.environ.get('VR_TEST'); L = [('city96/t5-v1_1-xxl-encoder-bf16', ['model.safetensors', 'config.json']), ('Lightricks/LTX-Video', ['tokenizer/*'] + ([] if big else ['ltxv-2b-0.9.8-distilled.safetensors'])), ('Lightricks/ltxv-spatial-upscaler-0.9.7', ['latent_upsampler/*'])]
     if big: L += [('QuantStack/LTXV-13B-0.9.8-distilled-GGUF', ['LTXV-13B-0.9.8-distilled-%s.gguf' % ('Q8_0' if v > 22 else 'Q6_K' if v > 15 else 'Q4_K_S')]), ('Lightricks/LTX-Video-0.9.8-13B-distilled', ['transformer/config.json', 'vae/config.json', 'vae/diffusion_pytorch_model.safetensors'])]
     return L + ([('ACE-Step/acestep-v15-xl-turbo-diffusers', ['*'])] if tune else []) + ([('OpenMOSS-Team/MOSS-SoundEffect-v2.0', ['text_encoder/*', 'tokenizer/*', '*/config.json', 'transformer/*', 'vae/vae_128d_48k.pth'])] if moss else [])
-def fetch_models(L, tell, P_):                                                     # downloads what is missing and keeps P_['dl'] = [done, all, since, done at that time] for the window
-    import fnmatch, shutil, tqdm; from huggingface_hub import HfApi, hf_hub_download, try_to_load_from_cache
-    mark = lambda r, p: os.path.join(os.environ['HF_HOME'], 'mam_' + hashlib.md5((r + '|'.join(p)).encode()).hexdigest()[:12]); L = [x for x in L if not os.path.exists(mark(*x))]
+def label(r): return t_('model pro hudbu') if 'ACE' in r else t_('model pro zvuky') if 'MOSS' in r else t_('model pro porozumění textu') if 't5' in r else t_('model pro video')
+def mark(r, p): return os.path.join(os.environ['HF_HOME'], 'mam_' + hashlib.md5((r + '|'.join(p)).encode()).hexdigest()[:12])
+def missing(L): return [x for x in L if not os.path.exists(mark(*x))]
+def pull(url, dst, size, sha, seen, tell, text):                                   # one file; continues where it stopped, after a lost connection and after closing the program too
+    import urllib.request, urllib.error; q = dst + '.part'; bad = 0; os.makedirs(os.path.dirname(dst), exist_ok=True)
+    while True:
+        n = os.path.getsize(q) if os.path.exists(q) else 0
+        if n > size: os.remove(q); n = 0
+        seen(n)
+        if n == size: break
+        try:
+            with urllib.request.urlopen(urllib.request.Request(url, headers={'User-Agent': 'openoars', **({'Range': 'bytes=%d-' % n} if n else {})}), timeout=30) as f, open(q, 'ab' if n and f.status == 206 else 'wb') as o:
+                n = n if f.status == 206 else 0
+                while True:
+                    tell(text); d = f.read(1 << 20)
+                    if not d: break
+                    o.write(d); n += len(d); seen(n); bad = 0
+        except urllib.error.HTTPError as x:
+            if x.code not in (408, 416, 429, 500, 502, 503, 504): raise
+            if x.code == 416: os.remove(q)
+        except OSError: pass
+        if n < size:
+            bad += 1
+            if bad > 40: raise No(t_('Spojení se serverem pořád padá. Zkus to později, stahování naváže tam, kde skončilo.'))
+            for _ in range(min(20, 2 * bad)): tell(t_('Spojení vypadlo, zkouším to znovu…')); time.sleep(1)
+    if sha:
+        h = hashlib.sha256()
+        with open(q, 'rb') as f:
+            while True:
+                tell(t_('Kontroluji stažený soubor…')); d = f.read(1 << 24)
+                if not d: break
+                h.update(d)
+        if h.hexdigest() != sha: os.remove(q); raise No(t_('Stažený soubor byl poškozený. Spusť to prosím znovu.'))
+    os.replace(q, dst)
+def fetch_models(L, tell, P_):                                                     # downloads what is missing and keeps P_['dl'] = [done, all, since, done at that time, next since, next done] for the window
+    import fnmatch, shutil; from huggingface_hub import HfApi, try_to_load_from_cache
+    L = missing(L)
     if not L: return
-    tell(t_('Zjišťuji, co je potřeba stáhnout…')); todo = [(r, x.rfilename, x.size or 0) for r, p in L for x in HfApi().model_info(r, files_metadata=True).siblings if any(fnmatch.fnmatch(x.rfilename, q) for q in p)]
-    todo = [x for x in todo if not isinstance(try_to_load_from_cache(x[0], x[1]), str)]; D = [0, sum(x[2] for x in todo), time.time(), None]; os.makedirs(os.environ['HF_HOME'], exist_ok=True)
-    free = shutil.disk_usage(os.environ['HF_HOME']).free
-    if D[1] > free - 2e9: raise No(t_('Na disku je málo místa: modely potřebují ještě %.0f GB a volných je jen %.0f GB.') % (D[1] / 1e9 + 2, free / 1e9))
-    class Bar(tqdm.tqdm):
-        def __init__(s, *a, **k): k.update(file=open(os.devnull, 'w'), disable=False); s.at = k.get('initial') or 0; super().__init__(*a, **k); s.show()
-        def show(s): D[0] = base + s.at; D[3] = D[0] if D[3] is None else D[3]
-        def update(s, n=1): tell(P_['text']); s.at += n or 0; s.show(); return super().update(n)
-    if todo: tell(t_('Stahuji modely (jen poprvé, příště už ne)')); P_['dl'] = D
-    base = 0
-    def tidy():                                                                    # torn pieces are never used again and can have gigabytes; finished files stay
-        for r in {x[0] for x in todo}:
-            d = os.path.join(os.environ['HF_HOME'], 'hub', 'models--' + r.replace('/', '--'), 'blobs')
-            for f in os.listdir(d) if os.path.isdir(d) else ():
-                if f.endswith('.incomplete'):
-                    try: os.remove(os.path.join(d, f))
-                    except OSError: pass
-    if not alive() and not starting(): tidy()
-    try:
-        for r, f, z in todo: hf_hub_download(r, f, tqdm_class=Bar); base += z; D[0] = base; D[3] = base if D[3] is None else D[3]
-    except BaseException: tidy(); raise
+    tell(t_('Zjišťuji, co je potřeba stáhnout…')); todo = []; H = os.path.join(os.environ['HF_HOME'], 'hub')
+    for r, p in L:
+        d = os.path.join(H, 'models--' + r.replace('/', '--')); ref = os.path.join(d, 'refs', 'main'); c = open(ref).read().strip() if os.path.exists(ref) else None; i = HfApi().model_info(r, revision=c, files_metadata=True)
+        for x in i.siblings:
+            if not any(fnmatch.fnmatch(x.rfilename, q) for q in p) or isinstance(try_to_load_from_cache(r, x.rfilename), str): continue
+            sha = getattr(x.lfs, 'sha256', None) if x.lfs else None; dst = os.path.join(d, 'snapshots', i.sha, *x.rfilename.split('/')); B = os.path.join(d, 'blobs'); old = sorted((os.path.join(B, f) for f in (os.listdir(B) if sha and os.path.isdir(B) else ()) if f.startswith(sha) and f.endswith('.incomplete')), key=os.path.getsize)
+            if old and not os.path.exists(dst + '.part'):                          # a piece left by an older version is used, too
+                try: os.makedirs(os.path.dirname(dst), exist_ok=True); os.replace(old[-1], dst + '.part')
+                except OSError: pass
+            todo.append((r, i.sha, ref, x.rfilename, x.size or 0, sha, dst))
+    have = sum(os.path.getsize(x[6] + '.part') for x in todo if os.path.exists(x[6] + '.part')); D = [have, sum(x[4] for x in todo), time.time(), have, time.time(), have]; os.makedirs(H, exist_ok=True); free = shutil.disk_usage(H).free
+    if D[1] - have > free - 2e9: raise No(t_('Na disku je málo místa: modely potřebují ještě %.0f GB a volných je jen %.0f GB.') % ((D[1] - have) / 1e9 + 2, free / 1e9))
+    P_['dl'] = D; part = {x[6]: os.path.getsize(x[6] + '.part') if os.path.exists(x[6] + '.part') else 0 for x in todo}
+    for r, c, ref, f, z, sha, dst in todo:
+        def seen(n):
+            part[dst] = n; D[0] = sum(part.values())
+            if time.time() - D[4] > 15: D[2:4] = D[4:6]; D[4:6] = [time.time(), D[0]]
+        os.makedirs(os.path.dirname(ref), exist_ok=True); os.path.exists(ref) or open(ref, 'w').write(c); pull('https://huggingface.co/%s/resolve/%s/%s' % (r, c, f), dst, z, sha, seen, tell, t_('Stahuji: ') + label(r) + '. ' + t_('Okno můžeš zavřít, příště to naváže.'))
     P_.pop('dl', None); [open(mark(*x), 'w').close() for x in L]
 def gb(D):                                                                         # -> percent and a line such as "8.2 of 20.6 GB, 34 MB/s, about 6 min left"
-    v = (D[0] - (D[3] or 0)) / max(1, time.time() - D[2]); x = t_('%.1f z %.1f GB') % (D[0] / 1e9, D[1] / 1e9)
+    v = (D[0] - D[3]) / max(1, time.time() - D[2]); x = t_('%.1f z %.1f GB') % (D[0] / 1e9, D[1] / 1e9)
     if v > 1e4 and time.time() - D[2] > 4: q = (D[1] - D[0]) / v; x += '  –  %.1f MB/s' % (v / 1e6) + t_('  –  zbývá asi ') + ('%d h %d min' % (q // 3600, q % 3600 // 60) if q > 5400 else '%d min' % round(q / 60) if q > 90 else '%d s' % q) + (' left' if UI == 'en' else ' übrig' if UI == 'de' else '')
     return 100 * D[0] / max(1, D[1]), x
 def num(v): return tuple(int(x) for x in re.findall(r'\d+', v)[:3])
@@ -596,7 +628,12 @@ def gui():
     def halt():
         if not alive(): R._next = False; start(); info.set(t_('Výpočet na pozadí se spouští.'))
         elif messagebox.askyesno(APP, t_('Zastavit výpočet? Fronta zůstane a příště se bude pokračovat.')): stop(); info.set(t_('Výpočet zastaven.'))
-    hs = button(Q, '', halt)
+    hs = button(Q, '', halt); hd = tk.Frame(Q, bg=SIDE); hl = text(hd, '', 10); hl.pack(side='left')
+    def clear():
+        if not messagebox.askyesno(APP, t_('Smazat čekající videa z fronty?')): return
+        try: cancel(pending())
+        except Exception as x: info.set(t_('Chyba: ') + repr(x)[:200])
+    button(hd, t_('Smazat'), clear, font=F(10), pady=3).pack(side='right')
     U = tk.Frame(Q, bg=SIDE); U.pack(side='bottom', fill='x', pady=(10, 0)); [U.columnconfigure(x, weight=1, uniform='u') for x in (0, 1)]; MT = {}
     for x, (k, n) in enumerate((('cpu', t_('Procesor')), ('gpu', t_('Karta')), ('ram', 'RAM'), ('vram', t_('Paměť karty')))):
         f = tk.Frame(U, bg=SIDE); f.grid(row=x // 2, column=x % 2, sticky='ew', padx=(0, 8) if x % 2 == 0 else (8, 0), pady=3); g = tk.Frame(f, bg=SIDE); g.pack(fill='x'); text(g, n, 9, fg=SOFT).pack(side='left'); l = text(g, '–', 9); l.pack(side='right'); y = tk.Canvas(f, height=5, width=10, bg=WHITE, highlightthickness=0, bd=0); y.pack(fill='x'); MT[k] = (l, y, y.create_rectangle(0, 0, 0, 5, fill=SEA, width=0))
@@ -778,6 +815,7 @@ def gui():
     def flip(k):
         on[k] = not on[k]
         paint()
+        if on[k] and k != 'speech': info.set(t_('Poprvé se stáhne ještě asi 11 GB. Když chceš jen vyzkoušet video, nech to vypnuté.') if missing(needed(None, k == 'music', k == 'sound')[3:]) else '')
         if on[k] and k == 'speech': sp.focus_set()
     def paint():
         for k, n, off, yes in KEYS:
@@ -825,7 +863,7 @@ def gui():
         def w():
             with LOCK:
                 try:
-                    tell(T_['text']); fetch_models(needed(C, k['tune'] or MUS.search(' '.join(x['text'] for x in a[0])), k['sounds'] == 'moss'), tell, T_); en, fs = make(*a, tell, **k); t = a[0][0]['text'].split('\n')[0].strip(); names(**{f[:-4]: t + (' (%d)' % (i + 1) if len(fs) > 1 else '') for i, f in enumerate(fs)}); _m['mine'] = [f[:-4] for f in fs]; start(); L_ = learnt(); U_ = [told('hlasitost', x, y) for x, y in L_['hlasitost'].items() if x == 'hlas' and k['speech'] or x == 'hudba' and k['tune'] or x == 'ruchy' and k['sounds']] + ([told('hlasy', x, y) for x, y in L_['hlasy'].items() if x and x + ':' in k['speech'].lower()] if k['speech'] else []); say(t_('Zařazeno: ') + t[:80] + ('\n' + t_('Podle tvých úprav: ') + ', '.join(U_) if U_ else ''))
+                    tell(T_['text']); fetch_models(needed(C, k['tune'] or MUS.search(' '.join(x['text'] for x in a[0])), k['sounds'] == 'moss'), tell, T_); en, fs = make(*a, tell, **k); t = a[0][0]['text'].split('\n')[0].strip(); names(**{f[:-4]: t + (' (%d)' % (i + 1) if len(fs) > 1 else '') for i, f in enumerate(fs)}); _m['mine'] = [f[:-4] for f in fs]; start(); L_ = learnt(); U_ = [told('hlasitost', x, y) for x, y in L_['hlasitost'].items() if x == 'hlas' and k['speech'] or x == 'hudba' and k['tune'] or x == 'ruchy' and k['sounds']] + ([told('hlasy', x, y) for x, y in L_['hlasy'].items() if x and x + ':' in k['speech'].lower()] if k['speech'] else []); say(t_('Zařazeno: ') + t[:80] + '\n' + t_('Model dostal: ') + en[:200] + ('\n' + t_('Podle tvých úprav: ') + ', '.join(U_) if U_ else ''))
                 except Cancel: pass
                 except No as x: m = str(x); T_['stop'] or (say(m), later(lambda: messagebox.showinfo(APP, m)))
                 except Exception as x: T_['stop'] or say(t_('Chyba: ') + repr(x)[:250])
@@ -888,6 +926,9 @@ def gui():
             hs.config(text=t_('Zastavit výpočet') if run else t_('Spustit výpočet')); on_ = bool(I_) and not P_ and not boot   # stop = pause, the queue stays
             if on_ and not hs.winfo_ismapped(): hs.pack(anchor='e', pady=8)
             if not on_ and hs.winfo_ismapped(): hs.pack_forget()
+            hl.config(text=t_('Ve frontě čeká: %d') % len(I_)); idle = on_ and not run
+            if idle and not hd.winfo_ismapped(): hd.pack(fill='x')
+            if not idle and hd.winfo_ismapped(): hd.pack_forget()
             mi = _m.get('mine') or []                                              # the video asked for last: say how it ended
             if mi and not set(mi) & set(I_):
                 bad = [x for x in mi if os.path.exists(os.path.join(OUT, x + '.mp4.chyba'))]; _m['mine'] = []; R._next = False
@@ -914,6 +955,7 @@ def gui():
     for n, x in enumerate(k_.get('sceny') or [{}]): scene(x.get('text', ''), x.get('img'), int(x['sec']) if x.get('sec') else '', x.get('join', True), None, x.get('end'))
     cm.set(k_.get('spolecne', ''))
     if k_.get('rec'): sp.insert('1.0', k_['rec'])
+    if not _m.get('prep'): [os.remove(os.path.join(IN, x)) for x in os.listdir(IN) if x.endswith('.tmp')]   # left by an interrupted preparation
     layout(); tick(); SC[0]['tx'].focus_set(); R.mainloop(); R._end = True
     return getattr(R, '_again', False)
 if __name__ == '__main__' and '--encode' in sys.argv: encode_here(sys.argv[-1]); sys.exit()
