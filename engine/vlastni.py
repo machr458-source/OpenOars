@@ -260,7 +260,7 @@ def source(name, **k):                                                          
     try: return json.load(open(f, encoding='utf-8'))
     except Exception: return None
 ADD = os.path.join(ROOT, 'doplnky')
-def size_of(c): return '13b' if c and c[1] * 1.0737 > 10.5 else '2b'                # which of the two models this card gets, the same rule as in the worker
+def size_of(c): from zvuk import pamet; return '13b' if c and pamet.large(c[1] * 1.0737) else '2b'   # which of the two models this card gets, the same rule as in the worker
 def addons(c=None, only=False):                                                    # add-ons in the folder; only = just those switched on that fit the model of this card
     from zvuk import doplnky as D; on_ = setting().get('doplnky') or {}; o = []
     for f in sorted(os.listdir(ADD)) if os.path.isdir(ADD) else []:
@@ -413,7 +413,7 @@ def jobs(z):
         except Exception: return []
     return _m[z]
 def needed(c, tune=False, moss=False):                                             # -> [(place, files)] of the big models for this card; small ones (translation, voices) come by themselves
-    v = c[1] * 1.0737 if c else 0; big = v > 10.5 and not os.environ.get('VR_TEST'); L = [('city96/t5-v1_1-xxl-encoder-bf16', ['model.safetensors', 'config.json']), ('Lightricks/LTX-Video', ['tokenizer/*'] + ([] if big else ['ltxv-2b-0.9.8-distilled.safetensors'])), ('Lightricks/ltxv-spatial-upscaler-0.9.7', ['latent_upsampler/*']), ('Falconsai/nsfw_image_detection', ['model.safetensors', 'config.json'])]
+    v = c[1] * 1.0737 if c else 0; big = size_of(c) == '13b' and not os.environ.get('VR_TEST'); L = [('city96/t5-v1_1-xxl-encoder-bf16', ['model.safetensors', 'config.json']), ('Lightricks/LTX-Video', ['tokenizer/*'] + ([] if big else ['ltxv-2b-0.9.8-distilled.safetensors'])), ('Lightricks/ltxv-spatial-upscaler-0.9.7', ['latent_upsampler/*']), ('Falconsai/nsfw_image_detection', ['model.safetensors', 'config.json'])]
     if big: L += [('QuantStack/LTXV-13B-0.9.8-distilled-GGUF', ['LTXV-13B-0.9.8-distilled-%s.gguf' % ('Q8_0' if v > 22 else 'Q6_K' if v > 15 else 'Q4_K_S')]), ('Lightricks/LTX-Video-0.9.8-13B-distilled', ['transformer/config.json', 'vae/config.json', 'vae/diffusion_pytorch_model.safetensors'])]
     return L + ([('ACE-Step/acestep-v15-xl-turbo-diffusers', ['*'])] if tune else []) + ([('OpenMOSS-Team/MOSS-SoundEffect-v2.0', ['text_encoder/*', 'tokenizer/*', '*/config.json', 'transformer/*', 'vae/vae_128d_48k.pth'])] if moss else [])
 def label(r): return t_('kontrola obsahu') if 'nsfw' in r else t_('model pro hudbu') if 'ACE' in r else t_('model pro zvuky') if 'MOSS' in r else t_('model pro porozumění textu') if 't5' in r else t_('model pro video')
@@ -514,14 +514,14 @@ def stop():
     try: c = socket.create_connection(('127.0.0.1', PORT), 1); c.sendall(b'STOP'); c.close()
     except OSError: pass
 def card():                                                                        # -> name, GB of the card, NVIDIA or AMD (None when there is none: the video then runs on the processor)
-    import subprocess
+    import subprocess; from zvuk import pamet
     try:
         o = subprocess.run(['nvidia-smi', '--query-gpu=name,memory.total', '--format=csv,noheader,nounits'], capture_output=True, text=True, timeout=15, creationflags=0x08000000 if os.name == 'nt' else 0).stdout.strip().split('\n')
-        n, m = max((x.rsplit(',', 1) for x in o if ',' in x), key=lambda x: float(x[1])); return n.strip(), float(m) / 1024
+        n, m = max((x.rsplit(',', 1) for x in o if ',' in x), key=lambda x: float(x[1])); return n.strip(), pamet.limited(float(m) / 1024 * 1.0737) / 1.0737
     except Exception: pass
     try:
         import torch
-        if torch.cuda.is_available(): p = torch.cuda.get_device_properties(0); return p.name, p.total_memory / 2 ** 30
+        if torch.cuda.is_available(): p = torch.cuda.get_device_properties(0); return p.name, pamet.limited(p.total_memory / 1e9) / 1.0737
     except Exception: pass
     return None
 def usage():                                                                       # -> [(what, percent, detail)] for the small meters; the card is asked through its driver
@@ -540,8 +540,8 @@ def advice(c):                                                                  
     if not c: return t_('Grafickou kartu jsem nenašel. Video se spočítá na procesoru, bude to trvat velmi dlouho.'), 'Rychlý náhled (896 × 512)', 300
     n, g = c; k = list(QUAL)
     if g < 5.5: return t_('Karta %s má jen %d GB paměti, to na video nejspíš nestačí.') % (n, round(g)), k[0], 9
-    big = g > 10.5; q = k[3] if big else k[2] if g > 9 else k[1] if g > 7 else k[0]
-    return t_('Karta: %s, %d GB  –  model %s, doporučená kvalita: %s') % (n, round(g), '13B' if big else '2B', t_(q)), q, 2.5 if big else 1.5
+    big = size_of(c) == '13b'; q = k[3] if g > 10.5 else k[2] if g > 9 else k[1] if g > 7 else k[0]
+    return t_('Karta: %s, %d GB  –  model %s, doporučená kvalita: %s') % (n, round(g), '13B' if big else '2B', t_(q)), q, (2.5 if g > 9 else 4) if big else 1.5
 def pace(d):                                                                       # measured by the worker on this very card
     try: return json.load(open(os.path.join(HERE, 'rychlost.json')))['min']
     except Exception: return d
@@ -946,6 +946,11 @@ def gui():                                                                      
         sb = button(f, t_('Uložit do slovníku'), learn); sb.pack(anchor='w', pady=(8, 0)); R._sl = dict(a=a_, l=l_, learn=learn)
         f = part(t_('Pomoct s vývojem')); wrap(text(f, t_('Když uděláš dva pokusy, budou se lišit jen jemným nastavením modelu a ty vybereš lepší. Volby zůstanou v tomhle počítači, dokud je sám nepošleš.'), 11, fg=SOFT)).pack(fill='x', pady=(0, 8)); hp = tk.BooleanVar(value=bool(setting().get('pomoc'))); f.v = hp; tickbox(f, t_('Porovnávat pokusy a pomáhat ladit model'), hp, lambda: setting(pomoc=hp.get())).pack(anchor='w'); c_ = K.count()
         text(f, t_('Ve slovníku: %d, nových: %d   ·   volby: %d, nových: %d') % tuple(c_), 11, fg=SOFT).pack(anchor='w', pady=(6, 0)); q = tk.Frame(f, bg=WHITE); q.pack(fill='x', pady=(8, 0)); button(q, t_('Poslat, co jsem zjistil'), share).pack(side='left'); button(q, t_('Navrhnout, co model neumí'), lambda: tell_us('neumi')).pack(side='left', padx=8)
+        from zvuk import pamet
+        if C and pamet.choice(C[1] * 1.0737):                                      # only cards that can run both
+            f = part(t_('Model pro video')); bg_ = tk.BooleanVar(value=pamet.large(C[1] * 1.0737)); f.v = bg_; wrap(text(f, t_('Velký model kreslí lepší obraz, ale na téhle kartě počítá po částech a trvá to několikrát déle. Poprvé se stáhne asi 11 GB. Změna platí od dalšího videa.'), 11, fg=SOFT)).pack(fill='x', pady=(0, 8))
+            def bigger(): nonlocal ct, best, mins; setting(velky=bg_.get()); pc = os.path.join(HERE, 'rychlost.json'); os.path.exists(pc) and os.remove(pc); ct, best, mins = advice(C)
+            tickbox(f, t_('Používat velký model'), bg_, bigger).pack(anchor='w'); R._vm = bg_, bigger
         f = part(t_('Značka AI')); wrap(text(f, t_('Každé video z OpenOars nese neviditelnou značku, že ho vytvořila AI. Tady ji můžeš v jakémkoli videu vyhledat.'), 11, fg=SOFT)).pack(fill='x', pady=(0, 8)); q = tk.Frame(f, bg=WHITE); q.pack(fill='x'); R._zn = zl = wrap(text(f, '', 11, fg=INK)); zl.pack(fill='x', pady=(6, 0)); button(q, t_('Zkontrolovat video'), lambda: check_mark(zl)).pack(side='left')
         f = part(t_('Počítač')); wrap(text(f, ct, 11, fg=SOFT)).pack(fill='x', pady=(0, 8)); R._mt = {}
         for k, n in (('cpu', t_('Procesor')), ('ram', 'RAM'), ('gpu', t_('Karta')), ('vram', t_('Paměť karty'))): q = tk.Frame(f, bg=WHITE); q.pack(fill='x', pady=2); text(q, n, 11, width=14).pack(side='left'); y = gauge(q, 10, width=280); y.pack(side='left'); l = text(q, '', 11, fg=SOFT); l.pack(side='left', padx=12); R._mt[k] = (y, l)

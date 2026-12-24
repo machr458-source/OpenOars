@@ -145,6 +145,22 @@ def doplnky():
     v.setting(doplnky=None); f = v.add_addon(p); L_ = v.addons(('RTX', 7.9)); ok('doplnek je v programu', len(L_) == 1 and L_[0]['zap'] and L_[0]['sedi'] and len(v.addons(('RTX', 7.9), True)) == 1 and v.addons(('RTX', 11.9), True) == [], L_); x2 = os.path.join(T, 'nude_style.safetensors'); shutil.copy(p, x2); ok('doplnek na nahotu odmitne', refused(lambda: v.add_addon(x2))); D.DIMS.clear(); D.DIMS.update(keep); v.setting(doplnky=None)
     K.FILE = os.path.join(T, 'p.db'); K.add('screenová roleta', 'rovná látka bez záhybů', 'screen blind', 'The screen blind: flat fabric without folds.'); ok('vlastni slovo se najde i sklonovane', K.used('Dům se screenovou roletou.', '') and K.used('', 'A screen blind goes down.') and not K.used('Obrazovka svítí.', 'The screen shines.'))
     K.vote('13b', 77, 1); K.vote('13b', 77, -1); g = K.parcel(); ok('odejde jen slovo a cislo', len(g.split('\n')) == 2 and json.loads(g.split('\n')[1]) == {'volba': ['13b', 77, -1]} and K.voted('13b', 77) == -1, g); K.sent(); ok('nic se neposle dvakrat', K.parcel() == '' and K.count() == [1, 0, 1, 0]); K.drop('screenová roleta'); ok('slovo jde smazat', K.words() == [])
+def pamet():                                                                       # the big model piece by piece: same picture, less memory
+    import torch; from zvuk import pamet as P, doplnky as D; T_ = tiny(6); x = dict(hidden_states=torch.randn(1, 24, 8), encoder_hidden_states=torch.randn(1, 5, 16), timestep=torch.full((1, 24), 500.), encoder_attention_mask=torch.ones(1, 5), num_frames=2, height=3, width=4, return_dict=False); now = [0, 0, 0]
+    def run():
+        with torch.no_grad(): return T_(**x)[0]
+    a = run(); D.tune(T_, '2b', (77, 1)); c = run(); D.off(T_); s = P.size(T_.transformer_blocks[0]); rest = P.size(T_) - 6 * s; keep = [p.data_ptr() for p in T_.parameters()]
+    def bring(t): now[0] += 1; return t.clone()
+    ok('pamet: co se vejde, zustane cele', P.place(T_, 'cpu', rest + 6 * s, bring) == 0 and '_host' not in T_.__dict__); n = P.place(T_, 'cpu', rest + 3.5 * s, bring); b = run(); one = len(list(T_.transformer_blocks[0].parameters())) + len(list(T_.transformer_blocks[0].buffers()))
+    ok('pamet: po castech vyjde stejny obraz', n == 4 and torch.equal(a, b) and now[0] == 4 * one, (n, now, one)); ok('pamet: bloky se vraceji', keep == [p.data_ptr() for p in T_.parameters()]); D.tune(T_, '2b', (77, 1)); ok('pamet: funguje i s tahly', torch.equal(c, run())); D.off(T_)
+    def broken(t): raise torch.OutOfMemoryError('zkouska')
+    P.place(T_, 'cpu', 0, broken)
+    try: run(); e = False
+    except torch.OutOfMemoryError: e = True
+    P.release(T_); ok('pamet: po nedostatku pameti je model v poradku', e and torch.equal(a, run()))
+    P.extra[0] = 0.; P.busy[0] = False; q = P.more(); P.busy[0] = True; ok('pamet: ubira bloky, pak teprve velikost', not q and [P.more() for _ in range(3)] == [True, True, False]); P.extra[0] = 0.; P.busy[0] = False
+    import psutil; k = psutil.virtual_memory; R = lambda g: setattr(psutil, 'virtual_memory', lambda: type('M', (), dict(total=g * 1e9))()); R(17)
+    r = [P.choice(g) for g in (6, 8.6, 12.9)]; R(8.5); r.append(P.choice(8.6)); psutil.virtual_memory = k; ok('pamet: vybrat jde jen tam, kde to ma smysl', r == [False, True, False, False] and P.large(12.9) and not P.large(6), r)
 def doucovani():
     import torch, random; sys.path.insert(0, os.path.join(D, 'uceni')); import uc, secti; from zvuk import doplnky as A; T_ = tiny(2); T_.requires_grad_(False); T_.enable_gradient_checkpointing(); T_.train(); P = uc.grow(T_, 4, 'cpu'); W = [x for y in P.values() for x in y]; O = torch.optim.AdamW(W, lr=2e-2); x = torch.randn(1, 8, 3, 4, 4); e, m = torch.randn(1, 5, 16), torch.ones(1, 5)
     f = lambda: sum(float(uc.loss_of(T_, x, e, m, 15, k % 2 == 0, torch.Generator().manual_seed(k))) for k in range(12)) / 12
@@ -254,6 +270,6 @@ def hlaseni():
     v._m['bad'] = 'Error in %s' % os.path.join(os.path.expanduser('~'), 'tajne'); a, b = v.report('chyba', 'Nejde to\nvůbec', True); ok('hlaseni ma verzi', v.VERSION in b and a.startswith('[chyba] Nejde to')); ok('hlaseni neobsahuje domovskou slozku', os.path.expanduser('~') not in b, b[:300]); ok('bez udaju jen text', v.report('napad', 'Text', False)[1].strip() == 'Text')
 if __name__ == '__main__':
     only = sys.argv[1:]
-    for f in (texty, planovani, hlasy, nastaveni, uceni, stahovani, verze, aktualizace, hlaseni, znacky, zvetseni, obliceje, slovnik, doplnky, doucovani, kontrola, upravy, textem, klavesnice, okno):
+    for f in (texty, planovani, hlasy, nastaveni, uceni, stahovani, verze, aktualizace, hlaseni, znacky, zvetseni, obliceje, slovnik, doplnky, pamet, doucovani, kontrola, upravy, textem, klavesnice, okno):
         if not only or f.__name__ in only: group(f)
     print('\nHOTOVO: %d v poradku, %d chyb' % (good, bad)); v.halt_all(); shutil.rmtree(T, ignore_errors=True); os._exit(bool(bad))

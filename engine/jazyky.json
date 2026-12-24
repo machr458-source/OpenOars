@@ -342,7 +342,10 @@
   "Začít": "Start",
   "Rozumím a budu se tím řídit": "I understand and will follow this",
   "Celá pravidla": "Full rules",
-  "Uloží se jen v tomhle počítači: verze pravidel, verze programu, datum a čas.": "Saved only on this computer: version of the rules, version of the program, date and time."
+  "Uloží se jen v tomhle počítači: verze pravidel, verze programu, datum a čas.": "Saved only on this computer: version of the rules, version of the program, date and time.",
+  "Model pro video": "Video model",
+  "Velký model kreslí lepší obraz, ale na téhle kartě počítá po částech a trvá to několikrát déle. Poprvé se stáhne asi 11 GB. Změna platí od dalšího videa.": "The big model draws a better picture, but on this card it works piece by piece and takes several times longer. The first time, about 11 GB are downloaded. The change applies from the next video.",
+  "Používat velký model": "Use the big model"
  },
  "de": {
   "Popis scény": "Beschreibung der Szene",
@@ -687,7 +690,10 @@
   "Začít": "Starten",
   "Rozumím a budu se tím řídit": "Ich verstehe das und halte mich daran",
   "Celá pravidla": "Alle Regeln",
-  "Uloží se jen v tomhle počítači: verze pravidel, verze programu, datum a čas.": "Nur auf diesem Computer gespeichert: Version der Regeln, Version des Programms, Datum und Uhrzeit."
+  "Uloží se jen v tomhle počítači: verze pravidel, verze programu, datum a čas.": "Nur auf diesem Computer gespeichert: Version der Regeln, Version des Programms, Datum und Uhrzeit.",
+  "Model pro video": "Videomodell",
+  "Velký model kreslí lepší obraz, ale na téhle kartě počítá po částech a trvá to několikrát déle. Poprvé se stáhne asi 11 GB. Změna platí od dalšího videa.": "Das große Modell zeichnet ein besseres Bild, rechnet auf dieser Karte aber stückweise und braucht ein Mehrfaches der Zeit. Beim ersten Mal werden etwa 11 GB geladen. Die Änderung gilt ab dem nächsten Video.",
+  "Používat velký model": "Großes Modell verwenden"
  },
  "es": {
   "Popis scény": "Descripción de la escena",
@@ -1032,7 +1038,10 @@
   "Začít": "Empezar",
   "Rozumím a budu se tím řídit": "Lo entiendo y lo respetaré",
   "Celá pravidla": "Reglas completas",
-  "Uloží se jen v tomhle počítači: verze pravidel, verze programu, datum a čas.": "Se guarda solo en este ordenador: versión de las reglas, versión del programa, fecha y hora."
+  "Uloží se jen v tomhle počítači: verze pravidel, verze programu, datum a čas.": "Se guarda solo en este ordenador: versión de las reglas, versión del programa, fecha y hora.",
+  "Model pro video": "Modelo de vídeo",
+  "Velký model kreslí lepší obraz, ale na téhle kartě počítá po částech a trvá to několikrát déle. Poprvé se stáhne asi 11 GB. Změna platí od dalšího videa.": "El modelo grande dibuja una imagen mejor, pero en esta tarjeta calcula por partes y tarda varias veces más. La primera vez se descargan unos 11 GB. El cambio vale desde el próximo vídeo.",
+  "Používat velký model": "Usar el modelo grande"
  },
  "fr": {
   "Popis scény": "Description de la scène",
@@ -1377,7 +1386,10 @@
   "Začít": "Commencer",
   "Rozumím a budu se tím řídit": "Je comprends et je respecterai ces règles",
   "Celá pravidla": "Règles complètes",
-  "Uloží se jen v tomhle počítači: verze pravidel, verze programu, datum a čas.": "Enregistré uniquement sur cet ordinateur : version des règles, version du programme, date et heure."
+  "Uloží se jen v tomhle počítači: verze pravidel, verze programu, datum a čas.": "Enregistré uniquement sur cet ordinateur : version des règles, version du programme, date et heure.",
+  "Model pro video": "Modèle vidéo",
+  "Velký model kreslí lepší obraz, ale na téhle kartě počítá po částech a trvá to několikrát déle. Poprvé se stáhne asi 11 GB. Změna platí od dalšího videa.": "Le grand modèle dessine une meilleure image, mais sur cette carte il calcule par morceaux et prend plusieurs fois plus de temps. La première fois, environ 11 Go sont téléchargés. Le changement s'applique dès la prochaine vidéo.",
+  "Používat velký model": "Utiliser le grand modèle"
  },
  "pl": {
   "Popis scény": "Opis sceny",
@@ -1722,6 +1734,9 @@
   "Začít": "Zacznij",
   "Rozumím a budu se tím řídit": "Rozumiem i będę tego przestrzegać",
   "Celá pravidla": "Pełne zasady",
-  "Uloží se jen v tomhle počítači: verze pravidel, verze programu, datum a čas.": "Zapisuje się tylko na tym komputerze: wersja zasad, wersja programu, data i godzina."
+  "Uloží se jen v tomhle počítači: verze pravidel, verze programu, datum a čas.": "Zapisuje się tylko na tym komputerze: wersja zasad, wersja programu, data i godzina.",
+  "Model pro video": "Model wideo",
+  "Velký model kreslí lepší obraz, ale na téhle kartě počítá po částech a trvá to několikrát déle. Poprvé se stáhne asi 11 GB. Změna platí od dalšího videa.": "Duży model rysuje lepszy obraz, ale na tej karcie liczy po kawałku i trwa to kilka razy dłużej. Za pierwszym razem pobierze się około 11 GB. Zmiana działa od następnego filmu.",
+  "Používat velký model": "Używaj dużego modelu"
  }
 }

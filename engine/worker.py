@@ -16,14 +16,14 @@ if '--hlidac' in sys.argv:                                                      
 os.environ.setdefault('HF_HUB_DISABLE_SYMLINKS_WARNING', '1')
 os.environ.setdefault('PYTORCH_CUDA_ALLOC_CONF', 'expandable_segments:True')
 import numpy as np, torch
-from PIL import Image; from zvuk import pohyb, znacka, kontrola, doplnky; from zvuk.verze import at
+from PIL import Image; from zvuk import pohyb, znacka, kontrola, doplnky, pamet; from zvuk.verze import at
 IN, OUT = os.path.join(ROOT, 'ulohy'), os.path.join(ROOT, 'hotovo'); os.makedirs(IN, exist_ok=True); os.makedirs(OUT, exist_ok=True)
 TEST = os.environ.get('VR_TEST', ''); DEV = 'cuda' if torch.cuda.is_available() else 'cpu'; DT = torch.bfloat16
 def say(*a):
     s = time.strftime('%H:%M:%S ') + ' '.join(str(x) for x in a); print(s, flush=True)
     with open(os.path.join(OUT, 'stav.txt'), 'a', encoding='utf-8') as f: f.write(s + '\n')
 if DEV == 'cpu': say('Grafickou kartu (NVIDIA ani AMD) jsem nenašel. Počítám na procesoru, bude to velmi pomalé.')
-VR = torch.cuda.get_device_properties(0).total_memory / 1e9 if DEV == 'cuda' else 0
+VR = pamet.limited(torch.cuda.get_device_properties(0).total_memory / 1e9) if DEV == 'cuda' else 0
 if DEV == 'cuda': say('Karta:', torch.cuda.get_device_name(0), round(VR, 1), 'GB', '(AMD, ROCm)' if torch.version.hip else '')
 from diffusers import LTXConditionPipeline, LTXVideoTransformer3DModel, AutoencoderKLLTXVideo, FlowMatchEulerDiscreteScheduler, GGUFQuantizationConfig
 from diffusers.pipelines.ltx.pipeline_ltx_condition import LTXVideoCondition
@@ -34,7 +34,7 @@ class Pipe(LTXConditionPipeline):                                               
     @property
     def _execution_device(self): return torch.device(DEV)
     def prepare_latents(self, *a, **k):
-        r_ = super().prepare_latents(*a, **k); on(self.transformer, all_=(self.transformer, self.vae)); return r_
+        r_ = super().prepare_latents(*a, **k); on(self.transformer, all_=(self.transformer, self.vae), tokens=r_[0].shape[1]); return r_
 class Reload(Exception): pass
 class Nudity(Exception): pass
 def clean(f):                                                                      # the finished picture is looked at before it is saved
@@ -61,14 +61,15 @@ def fresh():
 def free():
     if DEV != 'cuda': return 0
     r_ = '%.1f, spicka %.1f' % (torch.cuda.mem_get_info()[0] / 1e9, torch.cuda.max_memory_allocated() / 1e9); torch.cuda.reset_peak_memory_stats(); return r_
+LIM = [0.]
 def limit():                                                                     # never spill into slow shared memory: fail fast instead
     if DEV == 'cuda':
-        f, t = torch.cuda.mem_get_info(); torch.cuda.set_per_process_memory_fraction(min(max((f + torch.cuda.memory_reserved() - 0.35e9) / t, .5), .97))
+        f, t = torch.cuda.mem_get_info(); LIM[0] = min(max(f + torch.cuda.memory_reserved() - .35e9, .5 * t), .97 * t, *([VR * 1e9 - .6e9] if VR * 1e9 < .97 * t else [])); torch.cuda.set_per_process_memory_fraction(LIM[0] / t)
 _s = [0.]
 def step(p, i, t, k):
     n = time.time(); DEV == 'cuda' and torch.cuda.empty_cache(); say('  krok', i + 1, round(n - _s[0], 1), 's, volno', free(), 'GB'); _s[0] = n; prog(PG.get('faze', 'a'), (i + 1) / (7 if PG.get('faze') == 'a' else 3)); return {}
 def load():
-    limit(); say('Volna pamet karty', free(), 'GB'); big = VR > 10.5 or TEST == '13b'; say('Nacitam model', '13B' if big else '2B', '(poprve se stahuje, chvili to trva)')
+    limit(); say('Volna pamet karty', free(), 'GB'); big = pamet.large(VR) or TEST == '13b'; say('Nacitam model', '13B' if big else '2B', '(poprve se stahuje, chvili to trva)')
     R13 = 'Lightricks/LTX-Video-0.9.8-13B-distilled'
     if big:
         g = hf_hub_download('QuantStack/LTXV-13B-0.9.8-distilled-GGUF', 'LTXV-13B-0.9.8-distilled-%s.gguf' % ('Q2_K' if TEST else 'Q8_0' if VR > 22 else 'Q6_K' if VR > 15 else 'Q4_K_S'), **at('QuantStack/LTXV-13B-0.9.8-distilled-GGUF'))
@@ -82,11 +83,18 @@ def load():
     p = Pipe(scheduler=S, vae=V, text_encoder=None, tokenizer=None, transformer=T); q = LTXLatentUpsamplePipeline(vae=V, latent_upsampler=U)
     for m in (T, V, U): m.eval()
     say('Model pripraven'); return p, q
-def on(*mods, all_=()):
+def on(*mods, all_=(), tokens=0):                                                  # tokens = size of the picture for the video model: how much room its computing needs
+    pamet.busy[0] = bool(tokens)
     for m in all_:
+        if hasattr(m, 'transformer_blocks'): pamet.release(m)
         if m not in mods: m.to('cpu')
     if DEV == 'cuda': torch.cuda.empty_cache()
-    for m in mods: m.to(DEV)
+    for m in mods:
+        if tokens and DEV == 'cuda' and hasattr(m, 'transformer_blocks'):
+            n = pamet.place(m, DEV, LIM[0] - torch.cuda.memory_allocated() - pamet.need(tokens))
+            if n: say('  velky model po castech:', len(m.transformer_blocks) - n, 'bloku na karte,', n, 'v pameti pocitace')
+        else: m.to(DEV)
+def empty(p, q): import gc; on(all_=(p.transformer, p.vae, q.latent_upsampler)); gc.collect(); torch.cuda.empty_cache()   # after a lack of memory
 def render(p, q, job, img, emb):
     T, V, U = p.transformer, p.vae, q.latent_upsampler; A = (T, V, U)
     w, h = job.get('w', 672), job.get('h', 384); n, fps, seed = job['frames'], job.get('fps', 24), job.get('seed', 1)
@@ -262,7 +270,7 @@ def edit(job, dst, p=None, q=None):                                             
         for z in (1., .7, .45):                                                    # smaller when the card has not enough memory
             try: fix(p, q, dict(job, mensi=z), v, dst + '.oprava.mp4'); break
             except torch.OutOfMemoryError: say('  nevejde se, zkousim mensi')
-            p.transformer.to('cpu'); q.latent_upsampler.to('cpu'); p.vae.to('cpu'); import gc; gc.collect(); torch.cuda.empty_cache()
+            empty(p, q)
         else: raise RuntimeError('nevejde se do pameti')
         os.replace(dst + '.oprava.mp4', v)
     tr = {}
@@ -325,6 +333,7 @@ def main():
             if TEST: return
             time.sleep(4); continue
         told = False; z, j, name, d = work[0]
+        if p is not None and not TEST and pamet.large(VR) != (p.transformer.config.num_attention_heads * p.transformer.config.attention_head_dim == 4096): raise Reload()   # the user has chosen the other model
         if p is None and (not j.get('edit') or j.get('fix')): prog(text='Načítám model (poprvé se stahuje, chvíli to trvá)'); kontrola.load(); p, q = load()   # editing does not need the video model
         t = time.time(); say('Delam', name, '- zbyva', len(work)); PG.clear(); prog(jmeno=name, od=t, pct=0, fronta=len(work) - 1, text='Připravuji')
         try:
@@ -333,12 +342,15 @@ def main():
                 p and equip(p.transformer, j); edit(j, d, p, q); say('HOTOVO', name, round(time.time() - t), 's'); prog(pct=1, text='Hotovo'); continue
             with zipfile.ZipFile(os.path.join(IN, z)) as Z:
                 pic = lambda a: Image.open(io.BytesIO(Z.read(a))).convert('RGB'); im = {int(k): [(pic(a), 0, 1.0)] for k, a in j['shots'].items()} if 'shots' in j else dict.fromkeys(set(j.get('cuts') or []) | {0}, [(pic(a), i, s) for a, i, s in j['images']]); j = dict(j, last={int(k): pic(a) for k, a in (j.get('ends') or {}).items()}); e = [st(Z.read(x)) for x in (j['emb'] if isinstance(j['emb'], list) else [j['emb']])]; j = dict(j, wav=Z.read(j['voice'])) if j.get('voice') else j; j = dict(j, obl=st(Z.read(j['obl']))) if j.get('obl') else j
-            equip(p.transformer, j); W0, H0 = j.get('w', 672), j.get('h', 384)
+            pamet.extra[0] = 0.; equip(p.transformer, j); W0, H0 = j.get('w', 672), j.get('h', 384)
             for w_, h_ in [(W0, H0)] + [(b, a) if H0 > W0 else (a, b) for a, b in ((608, 352), (544, 320), (480, 256)) if a < max(W0, H0)]:
-                try: make(p, q, dict(j, w=w_, h=h_), im, e, d); break
-                except torch.OutOfMemoryError:
-                    say('  nevejde se', 2 * w_, 'x', 2 * h_, '- zkousim mensi')
-                p.transformer.to('cpu'); q.latent_upsampler.to('cpu'); p.vae.to('cpu'); import gc; gc.collect(); torch.cuda.empty_cache()
+                again = True
+                while again:
+                    try: make(p, q, dict(j, w=w_, h=h_), im, e, d); break
+                    except torch.OutOfMemoryError: again = pamet.more(); say('  nevejde se', 2 * w_, 'x', 2 * h_, '- zkousim', 'mene modelu na karte' if again else 'mensi')
+                    empty(p, q)
+                else: continue
+                break
             else: raise RuntimeError('nevejde se do pameti')
             say('HOTOVO', name, round(time.time() - t), 's'); measure(j, t, w_, h_, W0, H0); prog(pct=1, text='Hotovo')
         except Reload: raise
