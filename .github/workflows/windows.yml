@@ -59,3 +59,17 @@ jobs:
           test -f ~/okno
       - name: Tests
         run: xvfb-run -a -s "-screen 0 1100x800x24" engine/env/bin/python tests/test_all.py 2>&1 | grep -aE "^(ok|CHYBA|---|HOTOVO| )"; exit ${PIPESTATUS[0]}
+  stable:                                                                          # the update button of the program reads this branch, so people only get versions that passed
+    if: github.ref == 'refs/heads/main'
+    needs: [windows, linux]
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with: { fetch-depth: 0 }
+      - name: Move stable to the tested version
+        run: |
+          if git merge-base --is-ancestor "$GITHUB_SHA" origin/stable 2>/dev/null; then echo 'stable is already newer'; exit 0; fi
+          git push origin "$GITHUB_SHA:refs/heads/stable"

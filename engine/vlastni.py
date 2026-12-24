@@ -460,10 +460,11 @@ def fetch(url, limit):
         d = f.read(limit + 1)
     if len(d) > limit: raise ValueError('too big')
     return d
-def newest(): return re.search(rb"^VERSION = '([\d.]+)'", fetch(f'https://raw.githubusercontent.com/{REPO}/main/engine/vlastni.py', 2 << 20), re.M)[1].decode()
+# updates come from the branch 'stable': .github/workflows/windows.yml moves it to main only after all tests pass
+def newest(): return re.search(rb"^VERSION = '([\d.]+)'", fetch(f'https://raw.githubusercontent.com/{REPO}/stable/engine/vlastni.py', 2 << 20), re.M)[1].decode()
 FILES = ('engine/vlastni.py', 'engine/worker.py', 'engine/jazyky.json', 'engine/requirements.txt', 'START.bat', 'start.sh', 'README.md', 'README.cs.md', 'LICENSE', 'LICENCES.md')   # only these and engine/zvuk/ are ever replaced; settings, models and videos stay
 def install(v):                                                                    # everything is checked first, then swapped; the old files stay in engine/zaloha
-    Z = zipfile.ZipFile(io.BytesIO(fetch(f'https://codeload.github.com/{REPO}/zip/refs/heads/main', 20 << 20))); top = Z.namelist()[0].split('/')[0] + '/'
+    Z = zipfile.ZipFile(io.BytesIO(fetch(f'https://codeload.github.com/{REPO}/zip/refs/heads/stable', 20 << 20))); top = Z.namelist()[0].split('/')[0] + '/'
     if Z.testzip(): raise ValueError('damaged download')
     rq = os.path.join(HERE, 'requirements.txt'); old = open(rq, 'rb').read() if os.path.exists(rq) else b''
     new = {n[len(top):]: Z.read(n) for n in Z.namelist() if not n.endswith('/') and '..' not in n and '\\' not in n and (n[len(top):] in FILES or n[len(top):].startswith('engine/zvuk/'))}
