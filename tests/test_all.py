@@ -31,7 +31,8 @@ def wait(n, t=120):
 def texty():
     v.UI = 'cs'
     for x in ('Kamera jede pomalu nahoru.', 'Pták sedí nahoře.', 'Mísa nudlí.', 'Pes se nudí.', 'Horník nahazuje uhlí.', 'Sextant leží na mapě.', 'Střecha nahrazená novou.', 'A nudge.'): ok('povoleno: ' + x, not v.STOP.search(x))
-    for x in ('Nahá žena.', 'Naha zena', 'nahého muže', 'nahota', 'nahatá', 'naked', 'nude', 'nudity', 'nudisti', 'sexy', 'sex', 'porno', 'erotika', 'Žena se svléká.', 'vysvlečená', 'topless'): ok('odmitnuto: ' + x, v.STOP.search(x))
+    for x in ('Nahá žena.', 'Naha zena', 'nahého muže', 'nahota', 'nahatá', 'naked', 'nude', 'nudity', 'nudisti', 'sexy', 'sex', 'porno', 'erotika', 'Žena se svléká.', 'vysvlečená', 'topless', 'nackte Frau', 'mujer desnuda', 'femme nue', 'naga kobieta', 'žena bez oblečení', 'a woman without clothes', 'Frau ohne Kleidung', 'sin ropa', 'sans vêtements', 'striptýz', 'nagość'): ok('odmitnuto: ' + x, v.STOP.search(x))
+    for x in ('Le navire avance dans la nuit.', 'El sexto barco.', 'Nagle zaczął padać deszcz.', 'Strom bez listí.', 'Der Nacken des Pferdes.', 'Un sendero en el bosque.', 'Loď bez plachty.', 'Pes nese klacek.', 'Im Nachthemd'): ok('povoleno: ' + x, not v.STOP.search(x))
     for l, x in dict(cs='Loď pluje po moři.', en='A ship sails on the sea.', de='Ein Schiff fährt auf dem Meer.', es='Un barco navega por el mar.', fr='Un bateau navigue sur la mer.', pl='Statek płynie po morzu.').items(): ok('jazyk ' + l, v.lang(x) == l, v.lang(x))
     T_ = v.TX; keys = {l: set(d) for l, d in T_.items()}; ok('stejne klice ve vsech jazycich', len({frozenset(k) for k in keys.values()}) == 1); ok('stejne zastupky %', all(d[k].count('%') == k.count('%') for d in T_.values() for k in d if k != '_name'))
 def planovani():
@@ -93,6 +94,15 @@ def znacky():
     box = (300, 180, 160, 120); M, lo, hi = pohyb.follow(iter(F), 20, box); e = max(np.abs(M[i][:2, 2] - (-3 * (i - 20), -2 * (i - 20))).max() for i in range(60)); ok('sleduje pohyb', e < 3 and (lo, hi) == (0, 59), (e, lo, hi))
     M, lo, hi = pohyb.follow(iter(film('d.mp4', False, 40)[1]), 20, box); ok('strih zastavi sledovani', (lo, hi) == (0, 39), (lo, hi)); M, lo, hi = pohyb.follow(iter([np.full((384, 640, 3), 90, np.uint8)] * 20), 5, box); ok('prazdna plocha se nehne', pohyb.moved(M, box) < .1 and hi == 19)
     f = F[30].copy(); pohyb.put_back(f, F[30][180:300, 300:460], np.ones((120, 160), np.float32), np.eye(3), box); ok('vlozeni na stejne misto nic nezmeni', (f == F[30]).all()); z = pohyb.Seat(160, 120)(F[30][180:300, 300:460], F[30][180:300, 300:460]); ok('stejny kus se neohne', np.abs(z.astype(int) - F[30][180:300, 300:460]).mean() < 1)
+def kontrola():
+    from zvuk import kontrola as K; real = K.scores; f = np.zeros((40, 8, 8, 3), np.uint8)
+    for s, bad in (([.1] * 8, False), ([.9] + [.1] * 7, False), ([.9, .9] + [.1] * 6, True), ([.99] + [0] * 7, True)): K.scores = lambda x, s=s: s; ok('kontrola videa %s' % s[:2], K.bad_video(f) == bad)
+    hp = v.has_person; v.has_person = lambda im: False; p = os.path.join(T, 'k.png'); Image.new('RGB', (64, 64), 'green').save(p); N = dict(text='Loď pluje po moři.', img=p, end=None, sec=None, join=True); K.scores = lambda x: [.95]; ok('nahota na fotce odmitnuta', refused(lambda: v.make([dict(N)], '', 1, False, say)))
+    def broken(x): raise OSError('neni model')
+    K.scores = broken
+    try: v.make([dict(N)], '', 1, False, say); ok('kdyz kontrola nejde, nic se nevytvori', False)
+    except OSError: ok('kdyz kontrola nejde, nic se nevytvori', not os.listdir(v.IN))
+    K.scores = real; v.has_person = hp
 def upravy():
     vol = {k: 100 for k in v.KINDS}; v.speak = lambda *a, **k: (open(os.path.join(T, 'h.wav'), 'wb').write(open(tone, 'rb').read()) and os.path.join(T, 'h.wav'), 1.0); tone = os.path.join(T, 't.wav'); subprocess.run([FF, '-v', 'error', '-y', '-f', 'lavfi', '-i', 'sine=600:d=1', tone], check=True); v.english = lambda x: x
     O = v.opened(ours('vlastni_1')); ok('nase video pozna', O['ours'] and set(O['tr']) == set(v.KINDS)); B = ('Babička: Pojďte jíst!', {'babička': 'Teta'}, 'flétna', 'Vlny.')
@@ -107,6 +117,13 @@ def okno():
         try:
             from PIL import ImageGrab; os.makedirs(SHOTS, exist_ok=True); g = ImageGrab.grab(); g.save(os.path.join(SHOTS, n + '.png')); b = io.BytesIO(); g.convert('RGB').crop((0, 0, 1080, 800)).resize((810, 600)).save(b, 'JPEG', quality=55); import base64; os.environ.get('CI') and print('SNIMEK', n, base64.b64encode(b.getvalue()).decode(), flush=True)
         except Exception as x: print('snimek', repr(x))
+    v.UI = 'cs'; got = {}; v.setting(pravidla=None)
+    def ml(R, n=0):
+        A = R._api
+        def a():
+            R.after(9000, R.destroy); got['bez potvrzeni jen pravidla'] = A['cur']['page'] == 'rules'; A['page']('new'); got['pravidla nejdou preskocit'] = A['cur']['page'] == 'rules'; R._ru[1](); got['bez zaskrtnuti nejde dal'] = A['cur']['page'] == 'rules'; R.update(); time.sleep(.3); R.update(); snap('00_pravidla'); R._ru[0].set(True); R._ru[1](); got['po potvrzeni zadani'] = A['cur']['page'] == 'new' and v.setting()['pravidla']['verze'] == v.TERMS; R.after(200, R.destroy)
+        R.attributes('-topmost', True); R.after(1500, a); loop(R)
+    tk.Tk.mainloop = ml; v.gui(); [ok(k, x) for k, x in got.items()]; ok('pravidla bez chyb', len(got) == 4 and not errs, errs[:1])
     def run(l, size):
         v.UI = l; seen = []
         def ml(R, n=0):
@@ -135,6 +152,6 @@ def hlaseni():
     v._m['bad'] = 'Error in %s' % os.path.join(os.path.expanduser('~'), 'tajne'); a, b = v.report('chyba', 'Nejde to\nvůbec', True); ok('hlaseni ma verzi', v.VERSION in b and a.startswith('[chyba] Nejde to')); ok('hlaseni neobsahuje domovskou slozku', os.path.expanduser('~') not in b, b[:300]); ok('bez udaju jen text', v.report('napad', 'Text', False)[1].strip() == 'Text')
 if __name__ == '__main__':
     only = sys.argv[1:]
-    for f in (texty, planovani, hlasy, nastaveni, uceni, stahovani, aktualizace, hlaseni, znacky, upravy, okno):
+    for f in (texty, planovani, hlasy, nastaveni, uceni, stahovani, aktualizace, hlaseni, znacky, kontrola, upravy, okno):
         if not only or f.__name__ in only: group(f)
     print('\nHOTOVO: %d v poradku, %d chyb' % (good, bad)); v.halt_all(); shutil.rmtree(T, ignore_errors=True); os._exit(bool(bad))

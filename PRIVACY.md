@@ -4,7 +4,7 @@
 
 The authors of OpenOars receive nothing from you: no account, no statistics, no pictures, texts, voices or videos. Nothing you make is used for training.
 
-**What stays on your computer**, in the folder of the program: finished videos (`hotovo`), their separate speech, music and sounds (`engine/zdroje`), jobs waiting to be made (`ulohy`), settings, what the program learnt from your edits, and logs. Deleting the folder deletes everything.
+**What stays on your computer**, in the folder of the program: finished videos (`hotovo`), their separate speech, music and sounds (`engine/zdroje`), jobs waiting to be made (`ulohy`), settings, what the program learnt from your edits, the confirmation of the rules (version of the rules and of the program, date and time), and logs. Deleting the folder deletes everything.
 
 **When the program goes online**
 

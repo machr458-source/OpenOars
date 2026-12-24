@@ -14,7 +14,7 @@ if '--hlidac' in sys.argv:                                                      
 os.environ.setdefault('HF_HUB_DISABLE_SYMLINKS_WARNING', '1')
 os.environ.setdefault('PYTORCH_CUDA_ALLOC_CONF', 'expandable_segments:True')
 import numpy as np, torch
-from PIL import Image; from zvuk import pohyb, znacka
+from PIL import Image; from zvuk import pohyb, znacka, kontrola
 IN, OUT = os.path.join(ROOT, 'ulohy'), os.path.join(ROOT, 'hotovo'); os.makedirs(IN, exist_ok=True); os.makedirs(OUT, exist_ok=True)
 TEST = os.environ.get('VR_TEST', ''); DEV = 'cuda' if torch.cuda.is_available() else 'cpu'; DT = torch.bfloat16
 def say(*a):
@@ -34,6 +34,9 @@ class Pipe(LTXConditionPipeline):                                               
     def prepare_latents(self, *a, **k):
         r_ = super().prepare_latents(*a, **k); on(self.transformer, all_=(self.transformer, self.vae)); return r_
 class Reload(Exception): pass
+class Nudity(Exception): pass
+def clean(f):                                                                      # the finished picture is looked at before it is saved
+    if kontrola.bad_video(f): raise Nudity('Ve videu vyšla nahota, proto se neuložilo. Zkus prosím jiný popis.')
 PG = {}; W_ = dict(a=(0, .30), b=(.36, .50), c=(.88, .12))                        # share of the time: rough picture, details, final decoding
 def prog(stage=None, done=1., **k):                                                # progress for the window of "vlastni"
     PG.update(k)
@@ -124,7 +127,7 @@ def make(p, q, job, img, embs, dst):                                            
         if i in cuts: flush()
         first = img.get(i) if f is None else [([Image.fromarray(x) for x in f[-KEEP:]], 0, 1.0)]; last = (job.get('last') or {}).get(i)   # a scene can also be told how it ends
         g = render(p, q, dict(job, frames=n, seed=job.get('seed', 1) + i), (first or []) + ([(last, n - 1, 1.0)] if last else []), e)
-        show(g)
+        clean(g); show(g)
         if f is None: f = g
         else:
             g = matched(g, f); t = np.linspace(0, 1, KEEP + 2)[1:-1, None, None, None]; f = np.concatenate([f[:-KEEP], (f[-KEEP:] * (1 - t) + g[:KEEP] * t).astype(np.uint8), g[KEEP:]])
@@ -211,7 +214,7 @@ def fix(p, q, job, src, dst):                                                   
         for i, (a, n) in enumerate(parts):
             prog(kus=i + 1, kusu=len(parts)); c = old[a:a + n]; c += [c[-1]] * (n - len(c)); g = refine(p, q, j, c, e['emb']); t = np.linspace(0, 1, KEEP + 2)[1:-1, None, None, None]
             new = g if new is None else np.concatenate([new[:-KEEP], (new[-KEEP:] * (1 - t) + g[:KEEP] * t).astype(np.uint8), g[KEEP:]])
-    new = new[:N]; show(new); on(all_=(p.transformer, p.vae, q.latent_upsampler)); m = HERE + '/vyrez.mp4'; write(new, 15, True, m)
+    new = new[:N]; clean(new); show(new); on(all_=(p.transformer, p.vae, q.latent_upsampler)); m = HERE + '/vyrez.mp4'; write(new, 15, True, m)
     b = max(6, int(min(w, h) * .12)); ex, ey = [np.minimum(np.where(bool(l_), np.arange(n_) / b, 1), np.where(bool(r_), (n_ - 1 - np.arange(n_)) / b, 1)).clip(0, 1) for n_, l_, r_ in ((w, T or x > 0, T or x + w < W), (h, T or y > 0, T or y + h < H))]; M = np.minimum(ey[:, None], ex[None]).astype(np.float32); M = M * M * (3 - 2 * M)
     ring = M < .999; ring = ring if ring.sum() > 200 else np.ones_like(ring); small = lambda f: np.asarray(Image.fromarray(f).resize((w, h), Image.LANCZOS))   # colours follow the edge, which touches the untouched picture
     s_ = np.linspace(0, N - 1, 5).astype(int); o_, n_ = np.concatenate([old[i][ring] for i in s_]).astype(np.float32), np.concatenate([small(new[i])[ring] for i in s_]).astype(np.float32); k = np.clip(o_.std(0) / (n_.std(0) + 1e-3), .85, 1.15); lut = np.clip(np.arange(256)[:, None] * k + o_.mean(0) - n_.mean(0) * k, 0, 255).astype(np.float32)
@@ -290,7 +293,7 @@ def main():
             if TEST: return
             time.sleep(4); continue
         told = False; z, j, name, d = work[0]
-        if p is None and (not j.get('edit') or j.get('fix')): prog(text='Načítám model (poprvé se stahuje, chvíli to trvá)'); p, q = load()   # editing does not need the video model
+        if p is None and (not j.get('edit') or j.get('fix')): prog(text='Načítám model (poprvé se stahuje, chvíli to trvá)'); kontrola.load(); p, q = load()   # editing does not need the video model
         t = time.time(); say('Delam', name, '- zbyva', len(work)); PG.clear(); prog(jmeno=name, od=t, pct=0, fronta=len(work) - 1, text='Připravuji')
         try:
             if j.get('edit'):
@@ -308,7 +311,7 @@ def main():
             say('HOTOVO', name, round(time.time() - t), 's'); measure(j, t, w_, h_, W0, H0); prog(pct=1, text='Hotovo')
         except Reload: raise
         except Exception as ex:
-            open(d + '.chyba', 'w').write(traceback.format_exc()); say('CHYBA', name, repr(ex)[:300]); prog(text='Nepovedlo se: ' + repr(ex)[:120], pct=0)
+            open(d + '.chyba', 'w', encoding='utf-8').write(traceback.format_exc()); say('CHYBA', name, repr(ex)[:300]); prog(text='Nepovedlo se: ' + repr(ex)[:120], pct=0)
             if DEV == 'cuda': torch.cuda.empty_cache()
 try: main()
 except Reload: say('Nova verze programu, spoustim znovu')

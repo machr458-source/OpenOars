@@ -269,7 +269,20 @@
   "v obraze": "in the picture",
   "ve zvuku": "in the sound",
   "Značku jsem nenašel. Neznamená to, že video není z AI, jen že není z OpenOars nebo se značka ztratila.": "No mark found. That does not mean the video is not from AI, only that it is not from OpenOars or the mark got lost.",
-  "Sleduji pohyb": "Following the movement"
+  "Sleduji pohyb": "Following the movement",
+  "kontrola obsahu": "content check",
+  "Na obrázku je nahota. Tu program nedělá, vyber prosím jiný.": "There is nudity in the picture. The program does not do that, please choose another one.",
+  "Ve videu vyšla nahota, proto se neuložilo. Zkus prosím jiný popis.": "The video came out with nudity, so it was not saved. Please try another description.",
+  "Než začneš": "Before you start",
+  "Za to, co vložíš a co s videem uděláš, odpovídáš ty. Používej jen obrázky, texty a zvuky, na které máš právo.": "You are responsible for what you put in and what you do with the video. Use only pictures, texts and sounds you have the right to use.",
+  "Nenapodobuj skutečné lidi bez jejich souhlasu a nikomu videem neubližuj.": "Do not imitate real people without their consent and do not hurt anyone with a video.",
+  "Nahotu, sexuální obsah a obrázky s lidmi program odmítá. Kontroly se ale můžou splést.": "The program refuses nudity, sexual content and pictures with people. The checks can make mistakes.",
+  "Když video zveřejníš, napiš, že ho vytvořila AI. Nevydávej ho za skutečný záznam.": "When you publish a video, write that it was made with AI. Do not present it as real footage.",
+  "Program je zdarma a bez záruky.": "The program is free and comes without warranty.",
+  "Začít": "Start",
+  "Rozumím a budu se tím řídit": "I understand and will follow this",
+  "Celá pravidla": "Full rules",
+  "Uloží se jen v tomhle počítači: verze pravidel, verze programu, datum a čas.": "Saved only on this computer: version of the rules, version of the program, date and time."
  },
  "de": {
   "_name": "Deutsch",
@@ -541,7 +554,20 @@
   "v obraze": "im Bild",
   "ve zvuku": "im Ton",
   "Značku jsem nenašel. Neznamená to, že video není z AI, jen že není z OpenOars nebo se značka ztratila.": "Keine Markierung gefunden. Das heißt nicht, dass das Video nicht von KI ist, nur dass es nicht aus OpenOars stammt oder die Markierung verloren ging.",
-  "Sleduji pohyb": "Bewegung wird verfolgt"
+  "Sleduji pohyb": "Bewegung wird verfolgt",
+  "kontrola obsahu": "Inhaltsprüfung",
+  "Na obrázku je nahota. Tu program nedělá, vyber prosím jiný.": "Auf dem Bild ist Nacktheit zu sehen. Das macht das Programm nicht, bitte wähle ein anderes.",
+  "Ve videu vyšla nahota, proto se neuložilo. Zkus prosím jiný popis.": "Im Video kam Nacktheit vor, deshalb wurde es nicht gespeichert. Bitte versuche eine andere Beschreibung.",
+  "Než začneš": "Bevor du anfängst",
+  "Za to, co vložíš a co s videem uděláš, odpovídáš ty. Používej jen obrázky, texty a zvuky, na které máš právo.": "Du bist verantwortlich für das, was du eingibst und was du mit dem Video machst. Verwende nur Bilder, Texte und Töne, an denen du die Rechte hast.",
+  "Nenapodobuj skutečné lidi bez jejich souhlasu a nikomu videem neubližuj.": "Ahme keine echten Menschen ohne ihre Zustimmung nach und schade niemandem mit einem Video.",
+  "Nahotu, sexuální obsah a obrázky s lidmi program odmítá. Kontroly se ale můžou splést.": "Das Programm lehnt Nacktheit, sexuelle Inhalte und Bilder mit Menschen ab. Die Prüfungen können sich aber irren.",
+  "Když video zveřejníš, napiš, že ho vytvořila AI. Nevydávej ho za skutečný záznam.": "Wenn du ein Video veröffentlichst, schreibe dazu, dass es mit KI erstellt wurde. Gib es nicht als echte Aufnahme aus.",
+  "Program je zdarma a bez záruky.": "Das Programm ist kostenlos und ohne Gewähr.",
+  "Začít": "Starten",
+  "Rozumím a budu se tím řídit": "Ich verstehe das und halte mich daran",
+  "Celá pravidla": "Alle Regeln",
+  "Uloží se jen v tomhle počítači: verze pravidel, verze programu, datum a čas.": "Nur auf diesem Computer gespeichert: Version der Regeln, Version des Programms, Datum und Uhrzeit."
  },
  "es": {
   "_name": "Español",
@@ -813,7 +839,20 @@
   "v obraze": "en la imagen",
   "ve zvuku": "en el sonido",
   "Značku jsem nenašel. Neznamená to, že video není z AI, jen že není z OpenOars nebo se značka ztratila.": "No he encontrado la marca. Eso no significa que el vídeo no sea de IA, solo que no es de OpenOars o que la marca se perdió.",
-  "Sleduji pohyb": "Siguiendo el movimiento"
+  "Sleduji pohyb": "Siguiendo el movimiento",
+  "kontrola obsahu": "control de contenido",
+  "Na obrázku je nahota. Tu program nedělá, vyber prosím jiný.": "Hay desnudez en la imagen. El programa no lo admite, elige otra, por favor.",
+  "Ve videu vyšla nahota, proto se neuložilo. Zkus prosím jiný popis.": "En el vídeo apareció desnudez, por eso no se guardó. Prueba otra descripción, por favor.",
+  "Než začneš": "Antes de empezar",
+  "Za to, co vložíš a co s videem uděláš, odpovídáš ty. Používej jen obrázky, texty a zvuky, na které máš právo.": "Tú eres responsable de lo que introduces y de lo que haces con el vídeo. Usa solo imágenes, textos y sonidos que tengas derecho a usar.",
+  "Nenapodobuj skutečné lidi bez jejich souhlasu a nikomu videem neubližuj.": "No imites a personas reales sin su consentimiento y no hagas daño a nadie con un vídeo.",
+  "Nahotu, sexuální obsah a obrázky s lidmi program odmítá. Kontroly se ale můžou splést.": "El programa rechaza desnudez, contenido sexual e imágenes con personas. Los controles pueden equivocarse.",
+  "Když video zveřejníš, napiš, že ho vytvořila AI. Nevydávej ho za skutečný záznam.": "Cuando publiques un vídeo, indica que se hizo con IA. No lo presentes como una grabación real.",
+  "Program je zdarma a bez záruky.": "El programa es gratuito y sin garantía.",
+  "Začít": "Empezar",
+  "Rozumím a budu se tím řídit": "Lo entiendo y lo respetaré",
+  "Celá pravidla": "Reglas completas",
+  "Uloží se jen v tomhle počítači: verze pravidel, verze programu, datum a čas.": "Se guarda solo en este ordenador: versión de las reglas, versión del programa, fecha y hora."
  },
  "fr": {
   "_name": "Français",
@@ -1085,7 +1124,20 @@
   "v obraze": "dans l'image",
   "ve zvuku": "dans le son",
   "Značku jsem nenašel. Neznamená to, že video není z AI, jen že není z OpenOars nebo se značka ztratila.": "Aucune marque trouvée. Cela ne veut pas dire que la vidéo n'est pas d'une IA, seulement qu'elle ne vient pas d'OpenOars ou que la marque s'est perdue.",
-  "Sleduji pohyb": "Suivi du mouvement"
+  "Sleduji pohyb": "Suivi du mouvement",
+  "kontrola obsahu": "contrôle du contenu",
+  "Na obrázku je nahota. Tu program nedělá, vyber prosím jiný.": "L'image contient de la nudité. Le programme ne le fait pas, choisis-en une autre.",
+  "Ve videu vyšla nahota, proto se neuložilo. Zkus prosím jiný popis.": "La vidéo contenait de la nudité, elle n'a donc pas été enregistrée. Essaie une autre description.",
+  "Než začneš": "Avant de commencer",
+  "Za to, co vložíš a co s videem uděláš, odpovídáš ty. Používej jen obrázky, texty a zvuky, na které máš právo.": "Tu es responsable de ce que tu ajoutes et de ce que tu fais de la vidéo. N'utilise que des images, textes et sons que tu as le droit d'utiliser.",
+  "Nenapodobuj skutečné lidi bez jejich souhlasu a nikomu videem neubližuj.": "N'imite pas de vraies personnes sans leur accord et ne fais de mal à personne avec une vidéo.",
+  "Nahotu, sexuální obsah a obrázky s lidmi program odmítá. Kontroly se ale můžou splést.": "Le programme refuse la nudité, le contenu sexuel et les images avec des personnes. Les contrôles peuvent se tromper.",
+  "Když video zveřejníš, napiš, že ho vytvořila AI. Nevydávej ho za skutečný záznam.": "Quand tu publies une vidéo, indique qu'elle a été créée par une IA. Ne la présente pas comme un enregistrement réel.",
+  "Program je zdarma a bez záruky.": "Le programme est gratuit et sans garantie.",
+  "Začít": "Commencer",
+  "Rozumím a budu se tím řídit": "Je comprends et je respecterai ces règles",
+  "Celá pravidla": "Règles complètes",
+  "Uloží se jen v tomhle počítači: verze pravidel, verze programu, datum a čas.": "Enregistré uniquement sur cet ordinateur : version des règles, version du programme, date et heure."
  },
  "pl": {
   "_name": "Polski",
@@ -1357,6 +1409,19 @@
   "v obraze": "w obrazie",
   "ve zvuku": "w dźwięku",
   "Značku jsem nenašel. Neznamená to, že video není z AI, jen že není z OpenOars nebo se značka ztratila.": "Nie znalazłem znacznika. To nie znaczy, że film nie jest z AI, tylko że nie jest z OpenOars albo znacznik zaginął.",
-  "Sleduji pohyb": "Śledzę ruch"
+  "Sleduji pohyb": "Śledzę ruch",
+  "kontrola obsahu": "kontrola treści",
+  "Na obrázku je nahota. Tu program nedělá, vyber prosím jiný.": "Na obrazku jest nagość. Program tego nie robi, wybierz proszę inny.",
+  "Ve videu vyšla nahota, proto se neuložilo. Zkus prosím jiný popis.": "W filmie pojawiła się nagość, dlatego nie został zapisany. Spróbuj proszę innego opisu.",
+  "Než začneš": "Zanim zaczniesz",
+  "Za to, co vložíš a co s videem uděláš, odpovídáš ty. Používej jen obrázky, texty a zvuky, na které máš právo.": "Odpowiadasz za to, co dodajesz i co zrobisz z filmem. Używaj tylko obrazów, tekstów i dźwięków, do których masz prawo.",
+  "Nenapodobuj skutečné lidi bez jejich souhlasu a nikomu videem neubližuj.": "Nie naśladuj prawdziwych ludzi bez ich zgody i nikogo filmem nie krzywdź.",
+  "Nahotu, sexuální obsah a obrázky s lidmi program odmítá. Kontroly se ale můžou splést.": "Program odrzuca nagość, treści seksualne i obrazy z ludźmi. Kontrole mogą się jednak pomylić.",
+  "Když video zveřejníš, napiš, že ho vytvořila AI. Nevydávej ho za skutečný záznam.": "Gdy publikujesz film, napisz, że stworzyła go AI. Nie przedstawiaj go jako prawdziwego nagrania.",
+  "Program je zdarma a bez záruky.": "Program jest darmowy i bez gwarancji.",
+  "Začít": "Zacznij",
+  "Rozumím a budu se tím řídit": "Rozumiem i będę tego przestrzegać",
+  "Celá pravidla": "Pełne zasady",
+  "Uloží se jen v tomhle počítači: verze pravidel, verze programu, datum a čas.": "Zapisuje się tylko na tym komputerze: wersja zasad, wersja programu, data i godzina."
  }
 }

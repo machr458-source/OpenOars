@@ -49,7 +49,8 @@ Platí pro obrázky i video, vyzkoušeno na klipu.
 - Opravy: zvyky jednoho uživatele do `pouceni.json`, chyby hlášené víckrát přímo do programu. Teprve co nejde opravit pokynem ani opravou místa, patří do doplňku modelu (LoRA).
 
 - Okno i výpočet musí hledat modely na stejném místě, i když má uživatel nastavené proměnné jiných AI programů (`HF_HUB_CACHE`). Jinak se stahuje dvakrát.
-- Filtr nahoty hledá přesné tvary slov, části slov odmítaly i „nahoru“ nebo „nudle“. Slova v jiném jazyce, než má okno, zatím neodhalí.
+- Filtr nahoty hledá přesné tvary slov, části slov odmítaly i „nahoru“ nebo „nudle“. Od 0.4.3 zná i německá, španělská, francouzská a polská slova. Nahotu v obraze hledá `engine/zvuk/kontrola.py`: fotky a 8 snímků každé části videa. Plané poplachy ověřeny na 45 obrázcích, záchyt skutečné nahoty jsme nezkoušeli.
+- Když se změní pravidla, zvýšit `TERMS` a okno si je nechá znovu potvrdit.
 - Snímky okna pro README jsou v `docs/en` a `docs/cs`. README.md je anglicky, README.cs.md česky, měnit vždy obojí.
 
 ## Právo (přehled, ne právní rada; prosinec 2026)

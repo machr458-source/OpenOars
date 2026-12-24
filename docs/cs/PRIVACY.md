@@ -4,7 +4,7 @@
 
 Autoři OpenOars od tebe nedostávají nic: žádný účet, statistiky, obrázky, texty, hlasy ani videa. Nic z toho, co vytvoříš, se nepoužívá k trénování.
 
-**Co zůstává v tvém počítači**, ve složce programu: hotová videa (`hotovo`), jejich oddělená řeč, hudba a zvuky (`engine/zdroje`), čekající úlohy (`ulohy`), nastavení, co se program naučil z tvých úprav, a záznamy o běhu. Smazáním složky smažeš všechno.
+**Co zůstává v tvém počítači**, ve složce programu: hotová videa (`hotovo`), jejich oddělená řeč, hudba a zvuky (`engine/zdroje`), čekající úlohy (`ulohy`), nastavení, co se program naučil z tvých úprav, potvrzení pravidel (verze pravidel a programu, datum a čas) a záznamy o běhu. Smazáním složky smažeš všechno.
 
 **Kdy se program připojí k internetu**
 

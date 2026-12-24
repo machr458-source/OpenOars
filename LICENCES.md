@@ -9,6 +9,7 @@ This is an overview, not legal advice. Please read the original terms.
 | [T5 v1.1 XXL encoder](https://huggingface.co/city96/t5-v1_1-xxl-encoder-bf16) | understanding the description | Apache-2.0 (original model by Google; the page of this repackaged copy names no licence) | yes |
 | [Opus-MT](https://huggingface.co/Helsinki-NLP) | translation to English | Apache-2.0 (please check the page of each language) | yes |
 | [YOLOS small](https://huggingface.co/hustvl/yolos-small) | refusing pictures with people | Apache-2.0 | yes |
+| [NSFW image detection](https://huggingface.co/Falconsai/nsfw_image_detection) | refusing nudity in pictures and videos | Apache-2.0 | yes |
 | [Piper](https://github.com/OHF-Voice/piper1-gpl) | speech | GPL-3.0-or-later | yes |
 | [ACE-Step 1.5 XL turbo](https://huggingface.co/ACE-Step/acestep-v15-xl-turbo-diffusers) | music | MIT | yes |
 | [MOSS-SoundEffect 2.0](https://huggingface.co/OpenMOSS-Team/MOSS-SoundEffect-v2.0) | sounds from the description | Apache-2.0 | yes |

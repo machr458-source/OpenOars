@@ -52,7 +52,8 @@ Uninstall: delete the folder.
 ## Limits on purpose
 
 - Pictures with people are refused, so nobody can animate a photo of a real person.
-- Nudity and sexual content are refused.
+- Nudity and sexual content are refused: in the text, in the photos and in the finished video before it is saved.
+- At the first start the program shows short rules and asks you to confirm them.
 
 Please keep both when you build on this project.
 

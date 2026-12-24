@@ -50,7 +50,8 @@ Odinstalace: smaž složku.
 ## Co program schválně nedělá
 
 - Nerozhýbe obrázek, na kterém je člověk, aby nikdo neanimoval fotky skutečných lidí.
-- Nedělá nahotu a sexuální obsah.
+- Nedělá nahotu a sexuální obsah. Kontroluje text, fotky i hotové video, než ho uloží.
+- Při prvním spuštění ukáže krátká pravidla a chce je potvrdit.
 
 Když na projektu budeš stavět, nech tam prosím obojí.
 
