@@ -99,6 +99,15 @@ def zvetseni():
     Z.film(a, b, (960, 540), T, 'cpu', lambda x: znacka.picture(np.ascontiguousarray(x))); ok('zvetseni ma rozmer a delku', v.frame(b, .5, (4000, 4000)).size == (960, 540) and abs(v.probe(b)[0] - 1) < .1); x, y = (np.asarray(v.frame(q, .5, (4000, 4000)).resize((96, 54))).astype(int) for q in (a, b)); ok('zvetseni nemeni obraz', abs(x - y).mean() < 14, abs(x - y).mean()); ok('zvetseni ma znacku', znacka.seen(b) > 7.5, znacka.seen(b))
     Z._m.clear(); d = os.path.join(T, 'zvm'); os.makedirs(d); open(os.path.join(d, 'realesr-general-x4v3.pth'), 'wb').write(b'jiny soubor'); u = Z.URL; Z.URL = 'file://' + os.path.join(d, 'realesr-general-x4v3.pth').replace(os.sep, '/') if os.name != 'nt' else 'file:///' + os.path.join(d, 'realesr-general-x4v3.pth').replace(os.sep, '/')
     ok('podvrzeny model odmitne', refused2(lambda: Z.load(d))); Z.URL = u; Z._m.clear()
+def obliceje():
+    from zvuk import oblicej as O; N, H, W = 24, 384, 672; fr = np.random.default_rng(0).integers(60, 180, (N, H, W, 3)).astype(np.uint8)
+    class D:                                                                       # stands in for the detector: two neighbours that move, a close-up, and something seen only once
+        i = -2
+        def setInputSize(s, a): pass
+        def detect(s, f): s.i += 2; F = [[100 + s.i, 100, 24, 30], [160 + s.i, 104, 24, 30], [350, 50, 200, 240]] + ([[600, 300, 24, 30]] if s.i == 6 else []); return 1, np.array(F, np.float32)
+    O._m['d'] = D(); L = O.tracks(fr, T); O._m.clear(); ok('obliceje: jen male a stale', len(L) == 2, len(L)); G = O.groups(L, W, H, 2); ok('obliceje: sousede v jednom vyrezu', len(G) == 1 and len(G[0][0]) == 2, len(G)); F, P, w, h = G[0]
+    ok('obliceje: vyrez je v obraze', (P >= 0).all() and (P[:, 0] + w <= W).all() and (P[:, 1] + h <= H).all() and w <= W / 3 + 2, (w, h)); new = np.stack([fr[i, y:y + h, x:x + w] for i, (x, y) in enumerate(P)]); b = O.back(fr, new, F, P, w, h); ok('obliceje: stejny vyrez nic nezmeni', np.abs(b.astype(int) - fr).max() <= 1)
+    b = O.back(fr, 255 - new, F, P, w, h); d = np.abs(b.astype(int) - fr).max(-1).max(0); ok('obliceje: meni jen obliceje', d[115, 125] > 5 and not d[:, 300:].any() and not d[200:].any()); ok('bez obliceju nic', O.groups([], W, H) == [])
 def refused2(f):
     try: f(); return False
     except (ValueError, OSError): return True
@@ -175,6 +184,6 @@ def hlaseni():
     v._m['bad'] = 'Error in %s' % os.path.join(os.path.expanduser('~'), 'tajne'); a, b = v.report('chyba', 'Nejde to\nvůbec', True); ok('hlaseni ma verzi', v.VERSION in b and a.startswith('[chyba] Nejde to')); ok('hlaseni neobsahuje domovskou slozku', os.path.expanduser('~') not in b, b[:300]); ok('bez udaju jen text', v.report('napad', 'Text', False)[1].strip() == 'Text')
 if __name__ == '__main__':
     only = sys.argv[1:]
-    for f in (texty, planovani, hlasy, nastaveni, uceni, stahovani, aktualizace, hlaseni, znacky, zvetseni, kontrola, upravy, textem, okno):
+    for f in (texty, planovani, hlasy, nastaveni, uceni, stahovani, aktualizace, hlaseni, znacky, zvetseni, obliceje, kontrola, upravy, textem, okno):
         if not only or f.__name__ in only: group(f)
     print('\nHOTOVO: %d v poradku, %d chyb' % (good, bad)); v.halt_all(); shutil.rmtree(T, ignore_errors=True); os._exit(bool(bad))
