@@ -15,8 +15,8 @@ echo  First start: downloading Python and libraries (about 5 GB).
 echo  Models (about 20 GB) are downloaded with the first video, the window shows the progress.
 echo  Everything stays in this folder. Delete the folder to uninstall.
 echo.
-where nvidia-smi >nul 2>nul || (echo No NVIDIA graphics driver found. OpenOars needs an NVIDIA card. & pause & exit /b 1)
-nvidia-smi --query-gpu=name,memory.total,driver_version --format=csv,noheader
+where nvidia-smi >nul 2>nul && nvidia-smi --query-gpu=name,memory.total,driver_version --format=csv,noheader
+if errorlevel 1 echo No NVIDIA graphics card found. OpenOars will run on the processor, which is very slow.
 if not exist "%E%\uv.exe" (
   curl.exe -L --fail -o "%E%\uv.zip" https://github.com/astral-sh/uv/releases/latest/download/uv-x86_64-pc-windows-msvc.zip || goto failed
   tar.exe -xf "%E%\uv.zip" -C "%E%" || goto failed

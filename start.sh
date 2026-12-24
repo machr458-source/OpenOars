@@ -10,8 +10,7 @@ if [ ! -f "$E/env/hotovo.txt" ]; then
   echo " Models (about 20 GB) are downloaded with the first video, the window shows the progress."
   echo " Everything stays in this folder. Delete the folder to uninstall."; echo
   [ "$(uname -m)" = x86_64 ] || { echo "Only x86-64 computers are supported."; failed; }
-  command -v nvidia-smi >/dev/null || { echo "No NVIDIA graphics driver found. OpenOars needs an NVIDIA card and the driver from NVIDIA."; failed; }
-  nvidia-smi --query-gpu=name,memory.total,driver_version --format=csv,noheader || failed
+  if ! { command -v nvidia-smi >/dev/null && nvidia-smi --query-gpu=name,memory.total,driver_version --format=csv,noheader; }; then echo "No NVIDIA graphics card found. OpenOars will run on the processor, which is very slow."; fi
   if [ ! -x "$E/uv" ]; then
     U=https://github.com/astral-sh/uv/releases/latest/download/uv-x86_64-unknown-linux-gnu.tar.gz
     if command -v curl >/dev/null; then curl -L --fail -o "$E/uv.tar.gz" "$U" || failed; else wget -O "$E/uv.tar.gz" "$U" || failed; fi
