@@ -20,7 +20,7 @@ These services see your IP address, as with any download, and have their own pri
 
 **Helping with development** (Settings, switched off at the start). When you switch it on, the program remembers which of two attempts you liked better, as a number of the setting and a direction. The button “Send what I found out” shows the exact text first: your words of the dictionary with their descriptions, and those numbers. No descriptions of videos, pictures or videos are in it. You send it yourself on GitHub, where it is public under your account; you can edit or delete it there. The common setting of the model is computed from these choices.
 
-**Teaching add-ons** (`uceni`) runs only on your computer, your videos stay there.
+**Teaching add-ons** (`uceni`) runs only on your computer, your videos stay there. **Night learning** and the **check of the picture** also run only here; teaching the check downloads photos of Open Images from Hugging Face and deletes them after use.
 
 **AI marks.** Videos carry the name of the program and a note that they were made with AI. The note in the file also holds the internal name of the video, which contains the date and time it was made. There is nothing about you or your computer.
 

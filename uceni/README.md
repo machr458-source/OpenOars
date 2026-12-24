@@ -17,7 +17,12 @@ Doplněk platí jen pro tu velikost modelu, na které se učil: velký pro karty
 
 Hotový doplněk můžeš zveřejnit, platí pro něj licence LTX-Video (LICENCES.md) i s jejími zákazy.
 
+### Učení kontroly obrazu
+`3_KONTROLA.bat` změří, jak často se kontrola plete, doučí ji na 100 000 fotkách Open Images a změří ji znovu. Fotky se po použití hned mažou, stačí 8 GB místa. Nová kontrola se použije, jen když projde zkouškou líp. `--test` jen měří, `--fotek 1000000` učí na milionu. Zastavit jde kdykoli, příště to naváže.
+
 ## English
+`3_KONTROLA.bat` measures the check of the picture, teaches it on 100,000 photos of Open Images and measures it again (`--test` = only measures). The new one is used only when it passes the exam better.
+
 An add-on teaches the model one thing or style it does not know. Nothing leaves your computer.
 
 1. Put 20–50 short videos (3–5 s) of one topic into `videa`: your own or with consent, **no people, brands or number plates**.

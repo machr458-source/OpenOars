@@ -28,3 +28,4 @@ uceni/popisy.csv
 uceni/*_navrh.*
 engine/poznatky.db
 engine/noc.*
+engine/kontrola_uceni.*

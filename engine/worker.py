@@ -77,7 +77,7 @@ def load():
         V = AutoencoderKLLTXVideo.from_pretrained(R13, subfolder='vae', torch_dtype=DT, **at(R13))
     else:
         g = os.environ.get('VR_2B') or hf_hub_download('Lightricks/LTX-Video', 'ltxv-2b-0.9.8-distilled.safetensors', **at('Lightricks/LTX-Video'))
-        T = LTXVideoTransformer3DModel.from_single_file(g, torch_dtype=DT); V = AutoencoderKLLTXVideo.from_single_file(g, torch_dtype=DT)
+        F2 = os.path.join(HERE, 'zvuk', 'ltx2b'); T = LTXVideoTransformer3DModel.from_single_file(g, torch_dtype=DT, config=F2, subfolder='transformer'); V = AutoencoderKLLTXVideo.from_single_file(g, torch_dtype=DT, config=F2, subfolder='vae')   # the description of the model comes with the program, not from the internet
     U = LTXLatentUpsamplerModel.from_pretrained('Lightricks/ltxv-spatial-upscaler-0.9.7', subfolder='latent_upsampler', torch_dtype=DT, **at('Lightricks/ltxv-spatial-upscaler-0.9.7'))
     V.enable_tiling(); V.use_framewise_decoding = True; S = FlowMatchEulerDiscreteScheduler(num_train_timesteps=1000, shift=1.0, use_dynamic_shifting=False)
     p = Pipe(scheduler=S, vae=V, text_encoder=None, tokenizer=None, transformer=T); q = LTXLatentUpsamplePipeline(vae=V, latent_upsampler=U)
@@ -381,7 +381,7 @@ def night(p, q):                                                                
     return True
 def measure(j, t, w, h, W0, H0):                                                   # minutes for one part of the best size: the window uses it for its estimate
     if j['id'].startswith('vlastni') and not j.get('edit') and not j.get('sfx') and not j.get('music') and w == W0:
-        f = os.path.join(HERE, 'rychlost.json'); m = (time.time() - t) / 60 / max(len(j.get('parts') or [1]), 1) / {448: .45, 544: .7}.get(max(w, h), 1.)
+        f = os.path.join(HERE, 'rychlost.json'); m = (time.time() - t) / 60 / max(len(j.get('parts') or [1]), 1) / {320: .2, 448: .45, 544: .7}.get(max(w, h), 1.)
         try: m = .5 * m + .5 * json.load(open(f))['min']
         except Exception: pass
         json.dump({'min': round(m, 2)}, open(f, 'w'))

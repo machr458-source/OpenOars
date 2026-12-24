@@ -5,7 +5,7 @@
 Z jedné věty (a když chceš, i z obrázku) udělá krátké video s řečí, hudbou a zvuky.
 Všechno počítá **tvůj vlastní počítač**. Bez účtu, bez poplatků, nic se nikam neposílá. K internetu se připojí jen kvůli stažení modelů a při spuštění se zeptá GitHubu na novou verzi (jde vypnout v Nastavení).
 
-[English](README.md) | **Čeština**
+[English](README.md) | **Čeština** | [Deutsch](README.de.md) | [Español](README.es.md) | [Français](README.fr.md) | [Polski](README.pl.md)
 
 | Jednoduše | Podrobně |
 |---|---|
@@ -32,6 +32,25 @@ Všechno počítá **tvůj vlastní počítač**. Bez účtu, bez poplatků, nic
 - **Přehledný průběh**: kroky, procenta, odpočet a náhled. Při stahování je vidět, co se stahuje, kolik už je hotovo a jak dlouho to potrvá. Po restartu se naváže tam, kde to skončilo.
 - **Nastavení podle grafické karty.**
 
+## Jak používat nové funkce
+
+Novinky ve verzi 0.4.7. Věci se značkou 🧪 jsou pokusné: vyzkoušené jen na malém modelu nebo zčásti, takže hlášení se hodí.
+
+| Chci… | Udělej |
+|---|---|
+| **přidat, změnit nebo odstranit něco v hotovém videu** 🧪 | **Úpravy videa** → vyber video → napiš „přidej mraky na oblohu“, „změň trávník na sníh“, „odstraň stůl“. Program si místo najde sám a zbytek nechá být. Pro videa z OpenOars do 20 s. |
+| **vybrat místo sám** 🧪 | **Úpravy videa** → **Řeč, hudba, zvuky, oprava místa** → **Opravit místo** → nakresli obdélník → **Přidat nebo změnit, co popíšu** |
+| **hlídat, jestli video sedí se zadáním** 🧪 | Zapnuté samo. Když v hrubém obraze něco chybí, program zkusí jiný a u hotového videa napíše, co ani tak nenašel. Vypnutí: **Podrobně** → **Hlídat zadání** |
+| **ostřejší a klidnější obraz** | **Podrobně** → **Plynulost** → **24 snímků za vteřinu** (trvá déle) |
+| **naučit ho, jak vypadají moje věci** | **Nastavení** → **Slovník vzhledu**: věc a jak vypadá. Použije se, kdykoli ji zmíníš. |
+| **použít doplněk (LoRA)** | **Nastavení** → **Doplňky (LoRA)** → **Přidat doplněk**. Jen pro LTX-Video 0.9.x, `.safetensors`. |
+| **naučit vlastní doplněk** 🧪 | vlastní videa bez lidí, viz [uceni/README.md](uceni/README.md) |
+| **velký model s 8–10 GB** 🧪 | **Nastavení** → **Používat velký model** (potřebuje 16 GB RAM, je několikrát pomalejší) |
+| **nechat ho učit přes noc** 🧪 | **Nastavení** → **Noční učení** → **Učit se, když je karta volná** a nech okno otevřené. Změna se použije, až projde dvěma zkouškami. |
+| **video na slabém počítači** | Nic nenastavuj. Bez karty nebo s méně než 6 GB si program sám zvolí **Úspornou** kvalitu. |
+| **pomoct s laděním** | **Nastavení** → **Pomoct s vývojem**, pak udělej dva pokusy a vyber lepší. Nic neodejde, dokud to sám nepošleš. |
+| **ovládat okno klávesnicí** | Tab posouvá, Enter nebo mezerník stiskne, Esc zavře. |
+
 ## Co potřebuješ
 
 - Windows 10 nebo 11, případně Linux x86-64 (zatím na zkoušku)
@@ -45,6 +64,8 @@ Na RTX 3060 12 GB trvá pět vteřin v nejlepší kvalitě asi 2,5 minuty.
 1. Stáhni ZIP (zelené tlačítko **Code** → **Download ZIP**) a rozbal ho.
 2. Na Windows spusť `START.bat`, na Linuxu v terminálu `bash start.sh`. Poprvé stáhne asi 5 GB programů, modely se stáhnou s prvním videem.
 3. Napiš, co se má stát, a dej **Vytvořit video**.
+
+Windows může varovat před neznámým vydavatelem, protože program nemá placený podpis. **Další informace** → **Přesto spustit** zvol, jen když jsi ho stáhl z téhle stránky.
 
 Odinstalace: smaž složku.
 

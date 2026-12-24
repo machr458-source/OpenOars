@@ -5,7 +5,7 @@
 Turn a sentence (and a picture, if you like) into a short video with speech, music and sounds.
 Everything is computed **on your own computer**. No account, no fees, nothing is uploaded. It only goes online to download models and to ask GitHub for a new version at start (can be switched off in Settings).
 
-**English** | [Čeština](README.cs.md)
+**English** | [Čeština](README.cs.md) | [Deutsch](README.de.md) | [Español](README.es.md) | [Français](README.fr.md) | [Polski](README.pl.md)
 
 | Simple | Detailed |
 |---|---|
@@ -32,6 +32,25 @@ Everything is computed **on your own computer**. No account, no fees, nothing is
 - **Progress you can follow**: steps, per cent, a countdown and a preview. While downloading it shows what is being downloaded, how much is done and how long it will take. After a restart it continues where it stopped.
 - **Settings by your graphics card** and a window in English, Czech, German, Polish, Spanish and French.
 
+## How to use the new features
+
+New in 0.4.7. Items marked 🧪 are experimental: tested on the small model or in part only, so reports are welcome.
+
+| I want to… | Do this |
+|---|---|
+| **add, change or remove something in a finished video** 🧪 | **Edit video** → pick the video → write "add clouds to the sky", "change the lawn to snow", "remove the table". The program finds the place by itself and leaves the rest alone. For videos made in OpenOars, up to 20 s. |
+| **choose the place myself** 🧪 | **Edit video** → **Speech, music, sounds, repair a spot** → **Repair a place** → draw a rectangle → **Add or change what I describe** |
+| **have the video checked against my text** 🧪 | It is on by itself. When something is missing in the rough picture, the program tries another one, and tells you on the finished page what it still did not find. Off: **Detailed** → **Watch the description** |
+| **get a sharper, calmer picture** | **Detailed** → **Frame rate** → **24 frames per second** (takes longer) |
+| **teach it how my things look** | **Settings** → **Dictionary of looks**: the thing and what it looks like. Used whenever you mention it. |
+| **use an add-on (LoRA)** | **Settings** → **Add-ons (LoRA)** → **Add an add-on**. Only for LTX-Video 0.9.x, `.safetensors`. |
+| **teach my own add-on** 🧪 | your own videos without people, see [uceni/README.md](uceni/README.md) |
+| **use the big model with 8–10 GB** 🧪 | **Settings** → **Use the big model** (needs 16 GB of RAM, several times slower) |
+| **let it learn overnight** 🧪 | **Settings** → **Night learning** → **Learn when the card is free**, and leave the window open. A change is used only after it passes two exams. |
+| **make a video on a weak computer** | Nothing to set. Without a card, or with less than 6 GB, the program picks the **Saving** quality by itself. |
+| **help with tuning** | **Settings** → **Help with development**, then make two attempts and pick the better one. Nothing is sent until you send it yourself. |
+| **control the window by keyboard** | Tab moves, Enter or Space presses, Esc closes. |
+
 ## What you need
 
 | | |
@@ -47,6 +66,8 @@ On an RTX 3060 12 GB, five seconds in the best quality take about 2.5 minutes.
 1. Download the ZIP (green **Code** button → **Download ZIP**) and unpack it.
 2. Windows: run `START.bat`. Linux: run `bash start.sh` in a terminal. The first start downloads about 5 GB of programs, the models follow with the first video.
 3. Write what should happen and press **Create video**.
+
+Windows may warn that the program is from an unknown publisher, because it has no paid signature. Click **More info** → **Run anyway** only if you downloaded it from this page.
 
 Uninstall: delete the folder.
 

@@ -1,6 +1,6 @@
 # Measured on 1000 labelled photos (COCO): finds the main thing in 96 %, sees a thing that is not there in 10 %, picks the right one of two pictures in 97 %.
 # Finds things in a picture by a word and says how much of the picture they take. Small model CLIPSeg (Apache 2.0, 0.6 GB), runs on the processor. Also understands short English requests such as "add clouds to the sky".
-import re
+import os, re
 import numpy as np
 REPO = 'CIDAS/clipseg-rd64-refined'; FILES_ = ['config.json', 'preprocessor_config.json', 'tokenizer_config.json', 'special_tokens_map.json', 'vocab.json', 'merges.txt', 'model.safetensors']; _m = {}
 SEEN, SURE = .4, .7                                                                # under SEEN the thing is not in the picture, over SURE it certainly is
@@ -9,6 +9,11 @@ def look(ims, words):                                                           
     if not _m:
         from transformers import CLIPSegProcessor, CLIPSegForImageSegmentation; from zvuk.verze import at
         _m.update(p=CLIPSegProcessor.from_pretrained(REPO, **at(REPO)), m=CLIPSegForImageSegmentation.from_pretrained(REPO, use_safetensors=True, **at(REPO)).eval(), w={})
+        f = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'kontrola_uceni.safetensors')   # taught by uceni/kontrola.py, exists only when it passed its exam
+        if os.path.exists(f):
+            from safetensors.torch import load_file
+            try: _m['m'].decoder.load_state_dict(load_file(f))
+            except Exception as x: print('kontrola_uceni', repr(x)[:150])
     M, P, W = _m['m'], _m['p'], _m['w']; o = []
     with torch.no_grad():
         for w in words:
@@ -19,6 +24,7 @@ def look(ims, words):                                                           
     return o
 def maps(ims, word): return [x[0] for x in look(ims, [word])]
 def found(im, word): h = maps([im], word)[0]; return float(h.max()), float((h > .4).mean())   # -> certainty, share of the picture
+TREE = r'trees?|spruces?|pines?|firs?|oaks?|birch(?:es)?|palms?|conifers?|willows?|maples?|cypress(?:es)?|bush(?:es)?|forest'; HOME = r'house|cabin|castle|cottage|tower|building|hut|barn'
 TALL = r'trees?|spruces?|pines?|firs?|oaks?|birch(?:es)?|palms?|conifers?|house|cabin|tower|castle|lamps?|windmill|statue|fountain|flagpole'
 def spot(im, what, avoid):                                                         # a free place on the ground for a thing nobody said where to put -> box (x, y, width, height) 0..1, None = no ground in the picture
     n = 5; H = look([im], ['grass', 'lawn', 'ground', 'field', 'pavement'] + list(avoid))[0]; G = H[:n].max(0) > .4; A = H[n:].max(0) > .4 if len(H) > n else np.zeros_like(G)

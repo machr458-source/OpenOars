@@ -20,7 +20,7 @@ Tyhle služby vidí tvoji IP adresu jako u každého stahování a mají vlastn�
 
 **Pomoc s vývojem** (Nastavení, na začátku vypnutá). Když ji zapneš, program si pamatuje, který ze dvou pokusů se ti líbil víc, jako číslo nastavení a směr. Tlačítko „Poslat, co jsem zjistil“ nejdřív ukáže přesný text: tvoje slova ze slovníku s popisem a tahle čísla. Popisy videí, obrázky ani videa v něm nejsou. Na GitHubu ho odesíláš sám a je tam veřejný pod tvým účtem, můžeš ho tam upravit nebo smazat. Z těchhle voleb se počítá společné nastavení modelu.
 
-**Učení doplňků** (`uceni`) běží jen v tvém počítači, tvoje videa v něm zůstávají.
+**Učení doplňků** (`uceni`) běží jen v tvém počítači, tvoje videa v něm zůstávají. **Noční učení** a **kontrola obrazu** běží taky jen tady; učení kontroly si stahuje fotky Open Images z Hugging Face a po použití je maže.
 
 **AI značky.** Videa nesou název programu a údaj, že vznikla pomocí AI. Údaj v souboru obsahuje i vnitřní název videa s datem a časem vytvoření. O tobě ani o tvém počítači tam nic není.
 
