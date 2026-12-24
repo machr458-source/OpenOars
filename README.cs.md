@@ -17,7 +17,7 @@ Všechno počítá **tvůj vlastní počítač**. Bez účtu, bez poplatků, nic
 
 ## Co umí
 
-- **Video z textu nebo z obrázku** až 1344 × 768 (volitelně zvětšené na Full HD).
+- **Video z textu nebo z obrázku** až 1344 × 768 (nebo Full HD a 4K, doostřené malým AI modelem). Malé obličeje vymyšlených lidí dopočítá znovu a podrobněji.
 - **Videa do 3 minut složená ze scén.** Každá scéna (nejvýš 20 vteřin, délku můžeš nechat na programu) má vlastní text a když chceš, i vlastní fotku na začátku a na konci. Scéna bez fotky buď navazuje na předchozí, nebo začne střihem.
 - **Jednoduše a Podrobně**: buď text a jedno tlačítko, nebo scény, zvuk a obraz ve třech přehledných částech. Okno ukazuje vždy jednu věc: zadání, tvorbu, nebo hotové video.
 - **Rady při psaní**: co se často nepovede, a tlačítka pro kameru, světlo, počasí a styl.
@@ -28,6 +28,7 @@ Všechno počítá **tvůj vlastní počítač**. Bez účtu, bez poplatků, nic
 - **Úprava hotového videa**: zkrácení, změna řeči, hlasů, hudby, zvuků a hlasitosti bez nového počítání obrazu. Původní video zůstává.
 - **Oprava jednoho místa**: označíš ho myší a napíšeš, co tam má být. Přepočítá se jen tahle část, větší a podrobněji, a vloží se zpět s měkkými okraji. Když se věc hýbe, oprava jde s ní. Jen u videí z OpenOars.
 - **Učí se z tvých úprav**: když uděláš stejnou změnu dvakrát, zeptá se, jestli to tak má dělat i příště. Naučené zůstává jen v počítači (`engine/pouceni.json`) a v Nastavení se dá zapomenout nebo celé učení vypnout.
+- **Úpravy podle textu**: u hotového videa stiskni **Úpravy videa** a napiš třeba „ořízni na prvních 5 sekund, zrychli 2×, vypni zvuk, přidej titulek "Ahoj"“. Originál zůstane.
 - **Přehledný průběh**: kroky, procenta, odpočet a náhled. Při stahování je vidět, co se stahuje, kolik už je hotovo a jak dlouho to potrvá. Po restartu se naváže tam, kde to skončilo.
 - **Nastavení podle grafické karty.**
 

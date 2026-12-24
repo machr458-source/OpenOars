@@ -3,10 +3,12 @@ import os, sys, json, time, zipfile, io, itertools, traceback
 HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.dirname(HERE)
 if '--hlidac' in sys.argv:                                                         # runs hidden, starts the worker again after an update or a crash; exit code 7 = stopped by the user
     import subprocess, socket; bad = 0
+    try: from zvuk import knihovny; knihovny.repair()
+    except Exception: traceback.print_exc()
     while bad < 3:
         try: socket.create_connection(('127.0.0.1', 47831), 1).close(); break
         except OSError: pass
-        t = time.time(); k = subprocess.run([sys.executable, os.path.abspath(__file__)], creationflags=0x08000000 if os.name == 'nt' else 0).returncode
+        t = time.time(); k = subprocess.run([sys.executable, os.path.abspath(__file__)], stdin=subprocess.DEVNULL, stdout=sys.stdout, stderr=sys.stdout, creationflags=0x08000000 if os.name == 'nt' else 0).returncode
         if k == 7: break
         bad = bad + 1 if k and time.time() - t < 120 else 0; time.sleep(3)
     sys.exit()
@@ -105,12 +107,33 @@ KEEP = 9                                                                        
 def matched(new, old):                                                             # same colours as the end of the previous part, fading back is not needed
     a = new[:KEEP].reshape(-1, 3).astype(np.float32); b = old[-KEEP:].reshape(-1, 3).astype(np.float32); k = np.clip(b.std(0) / (a.std(0) + 1e-3), .85, 1.15); o = b.mean(0) - a.mean(0) * k
     lut = np.clip(np.arange(256)[:, None] * k + o, 0, 255).astype(np.uint8); return np.stack([lut[:, c][new[..., c]] for c in range(3)], -1)
-def write(f, fps, smooth, dst, hd=False, sign=False):
-    import imageio_ffmpeg; short = 2160 if hd == 2160 else 1080; a, b = short * 16 // 9, short; size = '%d:%d' % ((b, a) if f.shape[1] > f.shape[2] else (a, b))
-    vf = (['minterpolate=fps=30:mi_mode=mci:mc_mode=aobmc:me_mode=bidir:vsbmc=1'] if smooth else []) + (['scale=%s:force_original_aspect_ratio=increase:flags=lanczos,crop=%s,unsharp=5:5:0.6' % (size, size)] if hd else [])
-    w_ = imageio_ffmpeg.write_frames(dst, (f.shape[2], f.shape[1]), fps=fps, codec='libx264', macro_block_size=1, output_params=(['-vf', ','.join(vf)] if vf else []) + ['-crf', '14']); w_.send(None)
-    for x in f: w_.send(np.ascontiguousarray(znacka.picture(np.ascontiguousarray(x)) if sign else x).tobytes())   # the invisible mark "made by AI"
-    w_.close()
+def write(f, fps, smooth, dst, hd=False, sign=False):                              # hd: True = Full HD, 2160 = 4K; enlarged by a small model, by plain scaling when that is not possible
+    import imageio_ffmpeg; short = 2160 if hd == 2160 else 1080; size = (short * 16 // 9, short); size = size[::-1] if f.shape[1] > f.shape[2] else size; mark_ = lambda x: znacka.picture(np.ascontiguousarray(x)) if sign else x
+    vf = ['minterpolate=fps=30:mi_mode=mci:mc_mode=aobmc:me_mode=bidir:vsbmc=1'] if smooth else []
+    def save(to, vf, crf, mk, enc=None):
+        w_ = imageio_ffmpeg.write_frames(to, (f.shape[2], f.shape[1]), fps=fps, codec=enc[1] if enc else 'libx264', macro_block_size=1, output_params=(['-vf', ','.join(vf)] if vf else []) + (enc[2:] if enc else ['-crf', str(crf)])); w_.send(None)
+        for x in f: w_.send(np.ascontiguousarray(mk(x)).tobytes())                 # the invisible mark "made by AI"
+        w_.close()
+    if not hd: return save(dst, vf, 14, mark_)
+    from zvuk import zvetsi; m = dst + '.maly.mp4'
+    try:
+        if DEV != 'cuda': raise RuntimeError('bez karty by to trvalo moc dlouho')
+        prog(text='Zostřuji a zvětšuji'); save(m, vf, 8, lambda x: x); DEV == 'cuda' and torch.cuda.empty_cache(); t = time.time(); zvetsi.film(m, dst, size, os.path.join(os.environ['HF_HOME'], 'zvetseni'), DEV, mark_); say('  zvetseno', '%dx%d' % size, round(time.time() - t), 's')
+    except Exception as ex:
+        say('  zvetseni modelem se nepovedlo, zvetsuji obycejne', repr(ex)[:200]); z = '%d:%d' % size; save(dst, vf + ['scale=%s:force_original_aspect_ratio=increase:flags=lanczos,crop=%s,unsharp=5:5:0.6' % (z, z)], 14, mark_, zvetsi.codec(imageio_ffmpeg.get_ffmpeg_exe()))
+    finally: os.path.exists(m) and os.remove(m)
+def faces(p, q, job, g):                                                          # small faces come out blurred: each group is computed again larger by the same model and put back
+    from zvuk import oblicej
+    try:
+        A = (p.transformer, p.vae, q.latent_upsampler); H, W = g.shape[1:3]; T = oblicej.tracks(g, os.path.join(os.environ['HF_HOME'], 'oblicej')); G = oblicej.groups(T, W, H, 2)
+        if not G: return g
+        say('  obliceje:', len(T), 'v', len(G), 'vyrezech'); full = 672 * 384 * job.get('mensi', 1.) * (.12 if TEST else .6); h0 = PG.get('text'); t = time.time()
+        for F_, P, w, h in G:
+            c = [g[i, y:y + h, x:x + w] for i, (x, y) in enumerate(P)]; k = (full * w / h) ** .5; j = dict(job, w=max(4, round(k / 32)) * 32, h=max(4, round(full / k / 32)) * 32); n = refine(p, q, j, c, job['obl'], 'Zpřesňuji obličeje'); g = oblicej.back(g, n, F_, P, w, h)
+        clean(g); show(g); prog(text=h0); say('  obliceje hotove', round(time.time() - t), 's')
+    except Nudity: raise
+    except Exception as ex: say('  obliceje se nepovedly, zustavaji puvodni', repr(ex)[:200])
+    return g
 def make(p, q, job, img, embs, dst):                                               # parts are joined into scenes, scenes into the video; a cut starts again from the picture
     fps = job.get('fps', 24); parts = job.get('parts') or [job['frames']]; cuts = set(job.get('cuts') or []) | {0}; f = None; files = []; sec = 0
     part = lambda k: dst + '.%d.%03d.mp4' % (job.get('w', 672), k); st_ = sorted(cuts); skip = set()
@@ -129,6 +152,7 @@ def make(p, q, job, img, embs, dst):                                            
         first = img.get(i) if f is None else [([Image.fromarray(x) for x in f[-KEEP:]], 0, 1.0)]; last = (job.get('last') or {}).get(i)   # a scene can also be told how it ends
         g = render(p, q, dict(job, frames=n, seed=job.get('seed', 1) + i), (first or []) + ([(last, n - 1, 1.0)] if last else []), e)
         clean(g); show(g)
+        if job.get('obl'): g = faces(p, q, job, g)
         if f is None: f = g
         else:
             g = matched(g, f); t = np.linspace(0, 1, KEEP + 2)[1:-1, None, None, None]; f = np.concatenate([f[:-KEEP], (f[-KEEP:] * (1 - t) + g[:KEEP] * t).astype(np.uint8), g[KEEP:]])
@@ -174,13 +198,13 @@ def keep(name, tr):                                                             
         d = os.path.join(HERE, 'zdroje', name); os.makedirs(d, exist_ok=True)
         for k, p in tr.items(): ff('-i', p, '-sample_fmt', 's16', os.path.join(d, k + '.flac'))
     except Exception as ex: say('  stopy se neulozily', repr(ex)[:150])
-def refine(p, q, job, fr, emb):                                                    # the same picture computed again in more detail: shape and movement stay
+def refine(p, q, job, fr, emb, name=None):                                               # the same picture computed again in more detail: shape and movement stay
     T, V, U = p.transformer, p.vae, q.latent_upsampler; A = (T, V, U); w, h, n = 2 * job['w'], 2 * job['h'], len(fr); V.use_framewise_encoding = True
     with torch.no_grad():
-        prog('a', 0, faze='b', text='Čtu opravované místo'); on(V, all_=A); x = torch.from_numpy(np.stack([np.asarray(Image.fromarray(y).resize((w, h), Image.LANCZOS)) for y in fr])).permute(3, 0, 1, 2)[None].to(DEV, DT) / 127.5 - 1
-        lat = V.encode(x).latent_dist.mode(); del x; lat = p._normalize_latents(lat.float(), V.latents_mean, V.latents_std, V.config.scaling_factor); prog('b', 0, text='Opravuji místo'); _s[0] = time.time()
-        lat = p(width=w, height=h, denoise_strength=0.999, timesteps=[909, 725, 421, 0], latents=lat, generator=torch.Generator('cpu').manual_seed(job['seed']), output_type='latent', prompt_embeds=emb['e'].to(DEV, DT), prompt_attention_mask=emb['m'].to(DEV), num_frames=n, frame_rate=15, guidance_scale=1.0, callback_on_step_end=step).frames
-        prog('c', 0, text='Skládám obraz'); on(V, all_=A); lat = p._denormalize_latents(lat, V.latents_mean, V.latents_std, V.config.scaling_factor).to(DT); ts = None
+        prog('c' if name else 'a', 0, faze='b', text=name or 'Čtu opravované místo'); on(V, all_=A); x = torch.from_numpy(np.stack([np.asarray(Image.fromarray(y).resize((w, h), Image.LANCZOS)) for y in fr])).permute(3, 0, 1, 2)[None].to(DEV, DT) / 127.5 - 1
+        lat = V.encode(x).latent_dist.mode(); del x; lat = p._normalize_latents(lat.float(), V.latents_mean, V.latents_std, V.config.scaling_factor); prog('c' if name else 'b', 0, text=name or 'Opravuji místo'); _s[0] = time.time()
+        lat = p(width=w, height=h, denoise_strength=0.999, timesteps=[725, 421, 0] if name else [909, 725, 421, 0], latents=lat, generator=torch.Generator('cpu').manual_seed(job.get('seed', 1)), output_type='latent', prompt_embeds=emb['e'].to(DEV, DT), prompt_attention_mask=emb['m'].to(DEV), num_frames=n, frame_rate=15, guidance_scale=1.0, callback_on_step_end=step).frames
+        prog('c', 0, text=name or 'Skládám obraz'); on(V, all_=A); lat = p._denormalize_latents(lat, V.latents_mean, V.latents_std, V.config.scaling_factor).to(DT); ts = None
         if V.config.timestep_conditioning: ts = torch.tensor([0.05], device=lat.device, dtype=DT); lat = 0.975 * lat + 0.025 * torch.randn(lat.shape, generator=torch.Generator('cpu').manual_seed(1)).to(lat)
         vid = V.decode(lat, ts, return_dict=False)[0]
     return ((vid[0].float().cpu().permute(1, 2, 3, 0).numpy() + 1) * 127.5).clip(0, 255).astype(np.uint8)
@@ -301,7 +325,7 @@ def main():
                 with zipfile.ZipFile(os.path.join(IN, z)) as Z: j = dict(j, wav=Z.read(j['voice'])) if j.get('voice') else j; j = dict(j, fix=dict(j['fix'], emb=st(Z.read('a0.emb')))) if j.get('fix') else j
                 edit(j, d, p, q); say('HOTOVO', name, round(time.time() - t), 's'); prog(pct=1, text='Hotovo'); continue
             with zipfile.ZipFile(os.path.join(IN, z)) as Z:
-                pic = lambda a: Image.open(io.BytesIO(Z.read(a))).convert('RGB'); im = {int(k): [(pic(a), 0, 1.0)] for k, a in j['shots'].items()} if 'shots' in j else dict.fromkeys(set(j.get('cuts') or []) | {0}, [(pic(a), i, s) for a, i, s in j['images']]); j = dict(j, last={int(k): pic(a) for k, a in (j.get('ends') or {}).items()}); e = [st(Z.read(x)) for x in (j['emb'] if isinstance(j['emb'], list) else [j['emb']])]; j = dict(j, wav=Z.read(j['voice'])) if j.get('voice') else j
+                pic = lambda a: Image.open(io.BytesIO(Z.read(a))).convert('RGB'); im = {int(k): [(pic(a), 0, 1.0)] for k, a in j['shots'].items()} if 'shots' in j else dict.fromkeys(set(j.get('cuts') or []) | {0}, [(pic(a), i, s) for a, i, s in j['images']]); j = dict(j, last={int(k): pic(a) for k, a in (j.get('ends') or {}).items()}); e = [st(Z.read(x)) for x in (j['emb'] if isinstance(j['emb'], list) else [j['emb']])]; j = dict(j, wav=Z.read(j['voice'])) if j.get('voice') else j; j = dict(j, obl=st(Z.read(j['obl']))) if j.get('obl') else j
             W0, H0 = j.get('w', 672), j.get('h', 384)
             for w_, h_ in [(W0, H0)] + [(b, a) if H0 > W0 else (a, b) for a, b in ((608, 352), (544, 320), (480, 256)) if a < max(W0, H0)]:
                 try: make(p, q, dict(j, w=w_, h=h_), im, e, d); break

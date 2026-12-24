@@ -94,6 +94,23 @@ def znacky():
     box = (300, 180, 160, 120); M, lo, hi = pohyb.follow(iter(F), 20, box); e = max(np.abs(M[i][:2, 2] - (-3 * (i - 20), -2 * (i - 20))).max() for i in range(60)); ok('sleduje pohyb', e < 3 and (lo, hi) == (0, 59), (e, lo, hi))
     M, lo, hi = pohyb.follow(iter(film('d.mp4', False, 40)[1]), 20, box); ok('strih zastavi sledovani', (lo, hi) == (0, 39), (lo, hi)); M, lo, hi = pohyb.follow(iter([np.full((384, 640, 3), 90, np.uint8)] * 20), 5, box); ok('prazdna plocha se nehne', pohyb.moved(M, box) < .1 and hi == 19)
     f = F[30].copy(); pohyb.put_back(f, F[30][180:300, 300:460], np.ones((120, 160), np.float32), np.eye(3), box); ok('vlozeni na stejne misto nic nezmeni', (f == F[30]).all()); z = pohyb.Seat(160, 120)(F[30][180:300, 300:460], F[30][180:300, 300:460]); ok('stejny kus se neohne', np.abs(z.astype(int) - F[30][180:300, 300:460]).mean() < 1)
+def zvetseni():
+    import torch; from zvuk import zvetsi as Z, znacka; a = video('zv', sec=1); b = os.path.join(T, 'zv.mp4'); st = torch.get_num_threads(); torch.manual_seed(0); Z._m['net'] = Z.Net(8, 1).eval(); [torch.nn.init.zeros_(x) for x in Z._m['net'].body[-1].parameters()]; Z._m['net'].load_state_dict(Z._m['net'].state_dict())   # an empty model: only the way of the picture is tested
+    Z.film(a, b, (960, 540), T, 'cpu', lambda x: znacka.picture(np.ascontiguousarray(x))); ok('zvetseni ma rozmer a delku', v.frame(b, .5, (4000, 4000)).size == (960, 540) and abs(v.probe(b)[0] - 1) < .1); x, y = (np.asarray(v.frame(q, .5, (4000, 4000)).resize((96, 54))).astype(int) for q in (a, b)); ok('zvetseni nemeni obraz', abs(x - y).mean() < 14, abs(x - y).mean()); ok('zvetseni ma znacku', znacka.seen(b) > 7.5, znacka.seen(b))
+    Z._m.clear(); d = os.path.join(T, 'zvm'); os.makedirs(d); open(os.path.join(d, 'realesr-general-x4v3.pth'), 'wb').write(b'jiny soubor'); u = Z.URL; Z.URL = 'file://' + os.path.join(d, 'realesr-general-x4v3.pth').replace(os.sep, '/') if os.name != 'nt' else 'file:///' + os.path.join(d, 'realesr-general-x4v3.pth').replace(os.sep, '/')
+    ok('podvrzeny model odmitne', refused2(lambda: Z.load(d))); Z.URL = u; Z._m.clear()
+def obliceje():
+    from zvuk import oblicej as O; N, H, W = 24, 384, 672; fr = np.random.default_rng(0).integers(60, 180, (N, H, W, 3)).astype(np.uint8)
+    class D:                                                                       # stands in for the detector: two neighbours that move, a close-up, and something seen only once
+        i = -2
+        def setInputSize(s, a): pass
+        def detect(s, f): s.i += 2; F = [[100 + s.i, 100, 24, 30], [160 + s.i, 104, 24, 30], [350, 50, 200, 240]] + ([[600, 300, 24, 30]] if s.i == 6 else []); return 1, np.array(F, np.float32)
+    O._m['d'] = D(); L = O.tracks(fr, T); O._m.clear(); ok('obliceje: jen male a stale', len(L) == 2, len(L)); G = O.groups(L, W, H, 2); ok('obliceje: sousede v jednom vyrezu', len(G) == 1 and len(G[0][0]) == 2, len(G)); F, P, w, h = G[0]
+    ok('obliceje: vyrez je v obraze', (P >= 0).all() and (P[:, 0] + w <= W).all() and (P[:, 1] + h <= H).all() and w <= W / 3 + 2, (w, h)); new = np.stack([fr[i, y:y + h, x:x + w] for i, (x, y) in enumerate(P)]); b = O.back(fr, new, F, P, w, h); ok('obliceje: stejny vyrez nic nezmeni', np.abs(b.astype(int) - fr).max() <= 1)
+    b = O.back(fr, 255 - new, F, P, w, h); d = np.abs(b.astype(int) - fr).max(-1).max(0); ok('obliceje: meni jen obliceje', d[115, 125] > 5 and not d[:, 300:].any() and not d[200:].any()); ok('bez obliceju nic', O.groups([], W, H) == [])
+def refused2(f):
+    try: f(); return False
+    except (ValueError, OSError): return True
 def kontrola():
     from zvuk import kontrola as K; real = K.scores; f = np.zeros((40, 8, 8, 3), np.uint8)
     for s, bad in (([.1] * 8, False), ([.9] + [.1] * 7, False), ([.9, .9] + [.1] * 6, True), ([.99] + [0] * 7, True)): K.scores = lambda x, s=s: s; ok('kontrola videa %s' % s[:2], K.bad_video(f) == bad)
@@ -110,6 +127,21 @@ def upravy():
     v.start(); n, _ = v.change_video(O, 1, 4, *B, dict(vol, hudba=50), False, say); r = wait(n); ok('zkraceni a hlasitost', r and abs(v.probe(os.path.join(v.OUT, n + '.mp4'))[0] - 3) < .15); O2 = v.opened(os.path.join(v.OUT, n + '.mp4')); ok('uprava upravy', O2['ours'] and O2['info']['vol']['hudba'] == 50); time.sleep(1.1); n, _ = v.change_video(O, 0, 6, 'Kapitán: Plujeme!', {}, '', '', vol, False, say); r = wait(n); ok('nova rec, bez hudby a zvuku', r and set(v.opened(os.path.join(v.OUT, n + '.mp4'))['tr']) == {'hlas'})
     p = os.path.join(T, 'cizí vidéo.webm'); subprocess.run([FF, '-v', 'error', '-y', '-i', video('x', tag=False, size='334x188'), '-c:v', 'libvpx', '-b:v', '400k', '-c:a', 'libopus', p], check=True); C = v.opened(p); ok('cizi video pozna', not C['ours'] and list(C['tr']) == ['puvodni']); time.sleep(1.1); n, q = v.change_video(C, 1, 3, '', {}, '', '', dict(vol, puvodni=60), False, say); ok('uprava ciziho', wait(n) and q == []); C = v.opened(video('ticho', tag=False, sound=False)); time.sleep(1.1); n, _ = v.change_video(C, 0, 2, '', {}, '', '', vol, False, say); ok('video bez zvuku', wait(n)); ok('oprava mista jen u nasich', refused(lambda: v.repair(C, (0, 0, .5, .5), 0, 2, 0, 'Bílá loď na moři.', False, True, 1, say)))
     open(os.path.join(T, 'neni.mp4'), 'w').write('x' * 500); ok('rozbite video odmitne', refused(lambda: v.opened(os.path.join(T, 'neni.mp4')))); time.sleep(6); ok('hotove ulohy zmizi z fronty', not [x for x in os.listdir(v.IN) if x.endswith('.zip')], os.listdir(v.IN)); v.halt_all(); ok('vypocet jde zastavit', not v.alive() and not v.starting())
+def textem():
+    from zvuk import upravy as u, knihovny; want = [('keep', 0., 5.), ('speed', 2.), ('volume', 0.)]; K = next(k for k in v.TX['en'] if k.startswith('Třeba: ořízni'))
+    for l in ('cs', 'en', 'de', 'es', 'fr', 'pl'): o, r = u.parse((K if l == 'cs' else v.TX[l][K]).split(':', 1)[1]); ok('pokyn ' + l, o[:3] == want and o[3][0] == 'title' and not r, (o, r))
+    for x, w in (('odstraň první 3 sekundy', [('drop', 0., 3.)]), ('ořízni od 2,5 s do 9 s', [('keep', 2.5, 9.)]), ('smaž od 1 do 2 s a zpomal 2 krát', [('drop', 1., 2.), ('speed', .5)]), ('nech posledních 4 s', [('keep', -4., None)]), ('ztiš zvuk', [('volume', .4)]), ('přidej titulek "zrychli 3× a smaž"', [('title', 'zrychli 3× a smaž')])): o, r = u.parse(x); ok(x, o == w and not r, (o, r))
+    o, r = u.parse('přidej mraky a zrychli 2×'); ok('cizi pokyn prizna', r == ['přidej mraky'] and o == [('speed', 2.)], (o, r))
+    a = os.path.join(T, "zdroj 100% 'a': ž.mp4"); shutil.copy(video('t_zdroj'), a); b = os.path.join(T, 'vysledek.mp4'); L = v.probe(a)[0]; h = open(a, 'rb').read()
+    def run(x, src=a): u.edit(src, b, u.parse(x)[0], 'uprava_1'); return v.probe(b)
+    for x, w, z in (('nech první 3 s', 3, True), ('odstraň první 2 s', L - 2, True), ('odstraň poslední 2 s', L - 2, True), ('smaž od 1 do 2 s', L - 1, True), ('zrychli 2×', L / 2, True), ('zpomal 2×', L * 2, True), ('nech první 4 s a zrychli 4× a vypni zvuk', 1, False)): r = run(x); ok(x, abs(r[0] - w) < .15 and r[1] == z and r[2] == 'uprava_1', (r, w))
+    f0 = np.asarray(v.frame(a, 1, (4000, 4000))).astype(int); run('přidej titulek "50% \'sleva\': C:\\x, žluť"'); f1 = np.asarray(v.frame(b, 1, (4000, 4000))).astype(int); d = abs(f0 - f1).max(2) > 60; H = d.shape[0]; ok('titulek je dole v obraze', d[H * 3 // 4:].sum() > 200 and d[:H // 2].sum() < 50, (d[H * 3 // 4:].sum(), d[:H // 2].sum())); SHOTS and v.frame(b, 1, (4000, 4000)).save(os.path.join(SHOTS, 'titulek.png'))
+    run('přidej titulek "' + 'Velmi dlouhý titulek, který se nevejde na jeden řádek, a proto se musí zalomit"'); f1 = np.asarray(v.frame(b, 1, (4000, 4000))).astype(int); d = abs(f0 - f1).max(2) > 60; ok('dlouhy titulek se vejde', d.sum() > 400 and not d[:, :4].any() and not d[:, -4:].any()); SHOTS and v.frame(b, 1, (4000, 4000)).save(os.path.join(SHOTS, 'titulek2.png'))
+    ok('original zustal', open(a, 'rb').read() == h); 
+    try: u.edit(a, b, [('drop', 0., 99.)], 'x'); ok('nic nezbude odmitne', False)
+    except ValueError: ok('nic nezbude odmitne', True)
+    from zvuk import znacka; x = b'uuid' + bytes.fromhex('BE7ACFCB97A942E89C71999491E3AFAC') + b'OpenOars digitalsourcetype/trainedAlgorithmicMedia'; open(a, 'ab').write((len(x) + 4).to_bytes(4, 'big') + x); ok('znacka AI pred upravou', 'udaj' in znacka.check(a)); run('zrychli 2×'); ok('znacka AI zustala', 'udaj' in znacka.check(b))
+    ok('knihovny jsou', knihovny.lacks(open(os.path.join(v.HERE, 'requirements.txt'))) == []); ok('chybejici knihovnu pozna', knihovny.lacks(['numpy', 'neexistuje-xyz==1.0', 'pillow==0.0.1', '# x', '']) == ['neexistuje-xyz==1.0', 'pillow==0.0.1'])
 def okno():
     import tkinter as tk; from tkinter import messagebox; errs = []; tk.Tk.report_callback_exception = lambda s, *a: errs.append(''.join(traceback.format_exception(*a))[-900:]); messagebox.askyesno = lambda *a, **k: True; messagebox.showinfo = lambda *a, **k: None; messagebox.askokcancel = lambda *a, **k: True; loop = tk.Tk.mainloop; v.newest = lambda: v.VERSION; v.missing = lambda L: []; shots = [0]; img = os.path.join(T, 'f.png'); Image.new('RGB', (900, 500), '#4a7').save(img); ours('vlastni_7_1'); v.names(vlastni_7_1='Zkušební video'); log = print
     def snap(n):
@@ -130,13 +162,13 @@ def okno():
             A = R._api; S = A['S']; cur = A['cur']; R.geometry('%dx%d+0+0' % size); R.attributes('-topmost', True); P = os.path.join(v.OUT, 'vlastni_7_1.mp4')
             def new(**k): cur['keep'] = None; S.update(k); A['page']('new')
             def st(): S['sceny'][0].update(text='Loď pluje po klidném moři.', img=img); S.update(rec=True, rec_text='Babička: Ahoj!', hudba=True, zvuky=True)
-            steps = [('new', lambda: new()), ('new_plne', lambda: (st(), new())), ('sceny', lambda: (S['sceny'].__setitem__(slice(1, None), [dict(text='Racek nese rybu.', img=None, end=img, sec=8, join=True)]), cur.update(at=1, tab='sceny'), new(podrobne=True))), ('zvuk', lambda: (cur.update(tab='zvuk'), new())), ('obraz', lambda: (cur.update(tab='obraz'), new())), ('stahovani', lambda: (v._m.update(prep=dict(text='x', od=time.time(), stop=False, dl=[1e9, 2e9, time.time() - 9, 1e8, time.time(), 1e9])), A['page']('work'))), ('hotovo', lambda: (v._m.update(prep=None, last=['vlastni_7_1'], en='A ship.'), A['page']('done', P))), ('moje', lambda: A['page']('mine')), ('nastaveni', lambda: A['page']('set')), ('chyba', lambda: A['page']('fail', 'Zkouška ' * 30)), ('uprava', lambda: A['editor'](P)), ('misto', lambda: R._ed['place']()), ('hlaseni', lambda: (R._pl['win'].destroy(), R._ed['win'].destroy(), A['tell_us'](), R._tu['w'].insert('1.0', 'Zkouška'))), ('konec', lambda: R._tu['win'].destroy())]
+            steps = [('new', lambda: new()), ('new_plne', lambda: (st(), new())), ('sceny', lambda: (S['sceny'].__setitem__(slice(1, None), [dict(text='Racek nese rybu.', img=None, end=img, sec=8, join=True)]), cur.update(at=1, tab='sceny'), new(podrobne=True))), ('zvuk', lambda: (cur.update(tab='zvuk'), new())), ('obraz', lambda: (cur.update(tab='obraz'), new())), ('stahovani', lambda: (v._m.update(prep=dict(text='x', od=time.time(), stop=False, dl=[1e9, 2e9, time.time() - 9, 1e8, time.time(), 1e9])), A['page']('work'))), ('hotovo', lambda: (v._m.update(prep=None, last=['vlastni_7_1'], en='A ship.'), A['page']('done', P))), ('moje', lambda: A['page']('mine')), ('textem', lambda: (A['page']('edit', P), R._te['w'].insert('1.0', 'přidej mraky'), R._te['run']())), ('textem_bezi', lambda: (R._te['w'].delete('1.0', 'end'), R._te['w'].insert('1.0', 'zrychli 2×'), R._te['run']())), ('nastaveni', lambda: A['page']('set')), ('chyba', lambda: A['page']('fail', 'Zkouška ' * 30)), ('uprava', lambda: A['editor'](P)), ('misto', lambda: R._ed['place']()), ('hlaseni', lambda: (R._pl['win'].destroy(), R._ed['win'].destroy(), A['tell_us'](), R._tu['w'].insert('1.0', 'Zkouška'))), ('konec', lambda: R._tu['win'].destroy())]
             def go(i=0):
                 if i: seen.append(steps[i - 1][0]); l == 'cs' and size[1] > 700 and snap('%02d_%s' % (i, steps[i - 1][0]))
                 if i == len(steps): v._m['prep'] = None; R.eval(R.protocol('WM_DELETE_WINDOW')); return
                 steps[i][1](); R.after(750, go, i + 1)
             R.after(900, go); R.after(40000, R.destroy); loop(R)
-        tk.Tk.mainloop = ml; v._m.pop('page', None); v.gui(); gc.collect(); ok('okno %s %dx%d' % (l, *size), not errs and len(seen) == 14, (seen[-1:], errs[:2])); errs.clear()
+        tk.Tk.mainloop = ml; v._m.pop('page', None); v.gui(); gc.collect(); ok('okno %s %dx%d' % (l, *size), not errs and len(seen) == 16 and any(x.startswith('uprava_') for x in os.listdir(v.OUT)), (seen[-1:], errs[:2])); errs.clear()
     for l in ('cs', 'en', 'de', 'es', 'fr', 'pl')[:int(os.environ.get('OO_LANGS', 6))]: run(l, (1060, 760))
     run('de', (860, 560)); ok('rozepsane zadani se ulozi', v.setting()['zadani']['sceny'][0]['text'].startswith('Loď'))
     # deleting, a crash of the worker, two windows
@@ -152,6 +184,6 @@ def hlaseni():
     v._m['bad'] = 'Error in %s' % os.path.join(os.path.expanduser('~'), 'tajne'); a, b = v.report('chyba', 'Nejde to\nvůbec', True); ok('hlaseni ma verzi', v.VERSION in b and a.startswith('[chyba] Nejde to')); ok('hlaseni neobsahuje domovskou slozku', os.path.expanduser('~') not in b, b[:300]); ok('bez udaju jen text', v.report('napad', 'Text', False)[1].strip() == 'Text')
 if __name__ == '__main__':
     only = sys.argv[1:]
-    for f in (texty, planovani, hlasy, nastaveni, uceni, stahovani, aktualizace, hlaseni, znacky, kontrola, upravy, okno):
+    for f in (texty, planovani, hlasy, nastaveni, uceni, stahovani, aktualizace, hlaseni, znacky, zvetseni, obliceje, kontrola, upravy, textem, okno):
         if not only or f.__name__ in only: group(f)
     print('\nHOTOVO: %d v poradku, %d chyb' % (good, bad)); v.halt_all(); shutil.rmtree(T, ignore_errors=True); os._exit(bool(bad))
