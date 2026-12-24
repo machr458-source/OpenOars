@@ -9,12 +9,22 @@ LTX = 'LTX-Video Open Weights License 0.X'
 OK = {'Lightricks/LTX-Video': LTX, 'Lightricks/ltxv-spatial-upscaler-0.9.7': LTX, 'Lightricks/LTX-Video-0.9.8-13B-distilled': LTX, 'QuantStack/LTXV-13B-0.9.8-distilled-GGUF': LTX,
       'city96/t5-v1_1-xxl-encoder-bf16': 'Apache 2.0 (T5 v1.1, Google)', 'Falconsai/nsfw_image_detection': 'Apache 2.0', 'hustvl/yolos-small': 'Apache 2.0', 'Helsinki-NLP/opus-mt-cs-en': 'Apache 2.0',
       'rhasspy/piper-voices': 'MIT, every voice has its own terms, see LICENCES.md of OpenOars', 'ACE-Step/acestep-v15-xl-turbo-diffusers': 'MIT', 'OpenMOSS-Team/MOSS-SoundEffect-v2.0': 'Apache 2.0'}
+MORE = [('Lightricks/LTX-Video', ['ltxv-2b-0.9.8-distilled.safetensors'], 6.3, 'maly video model'), ('OpenMOSS-Team/MOSS-SoundEffect-v2.0', ['text_encoder/*', 'tokenizer/*', '*/config.json', 'transformer/*', 'vae/vae_128d_48k.pth'], 11.2, 'zvuky')]   # this computer need not have them, other users do
+def fill(hub):                                                                     # downloads what is missing here, if there is room
+    import shutil; from huggingface_hub import snapshot_download
+    L = [x for x in MORE if not os.path.exists(os.path.join(hub, 'models--' + x[0].replace('/', '--'), 'snapshots', at(x[0])['revision'], x[1][0].replace('text_encoder/*', 'vae/vae_128d_48k.pth')))]; n = sum(x[2] for x in L)
+    if not L: return
+    print('V pocitaci chybi: %s.' % ', '.join('%s (%.1f GB)' % (x[3], x[2]) for x in L))
+    if shutil.disk_usage(hub).free < (n + 5) * 1e9: print('Na disku na to neni misto, vynecham.\n'); return
+    if input('Stahnout a zalohovat i je? Napis ano: ').strip().lower() == 'ano':
+        for r, p, _, name in L: print('Stahuji', name, flush=True); snapshot_download(r, allow_patterns=p, token=False, **at(r))
+    print()
 def token():
     import tkinter as tk; from tkinter import simpledialog; w = tk.Tk(); w.withdraw(); w.attributes('-topmost', True); s = simpledialog.askstring('Hugging Face', 'Vloz klic (token) s pravem Write.\nNikam se neuklada.', show='*', parent=w); w.destroy(); return (s or '').strip()
 def files(d): return {os.path.relpath(os.path.join(p, f), d).replace(os.sep, '/'): os.path.getsize(os.path.join(p, f)) for p, _, F in os.walk(d) for f in F if not f.endswith(('.part', '.incomplete'))}
 def main():
     if len(sys.argv) < 2 or '/' not in sys.argv[1]: print('Napis: zaloha_modelu.py UCET/openoars-modely'); return
-    from huggingface_hub import HfApi, hf_hub_download; to = sys.argv[1]; hub = os.path.join(os.environ['HF_HOME'], 'hub'); have = []
+    from huggingface_hub import HfApi, hf_hub_download; to = sys.argv[1]; hub = os.path.join(os.environ['HF_HOME'], 'hub'); have = []; fill(hub)
     for r in OK:
         d = os.path.join(hub, 'models--' + r.replace('/', '--'), 'snapshots', at(r)['revision']); F = files(d)
         if F: have.append((r, d, F)); print('  %-48s %6.1f GB   %s' % (r, sum(F.values()) / 1e9, OK[r]))
