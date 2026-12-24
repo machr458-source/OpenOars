@@ -142,6 +142,27 @@ def textem():
     except ValueError: ok('nic nezbude odmitne', True)
     from zvuk import znacka; x = b'uuid' + bytes.fromhex('BE7ACFCB97A942E89C71999491E3AFAC') + b'OpenOars digitalsourcetype/trainedAlgorithmicMedia'; open(a, 'ab').write((len(x) + 4).to_bytes(4, 'big') + x); ok('znacka AI pred upravou', 'udaj' in znacka.check(a)); run('zrychli 2×'); ok('znacka AI zustala', 'udaj' in znacka.check(b))
     ok('knihovny jsou', knihovny.lacks(open(os.path.join(v.HERE, 'requirements.txt'))) == []); ok('chybejici knihovnu pozna', knihovny.lacks(['numpy', 'neexistuje-xyz==1.0', 'pillow==0.0.1', '# x', '']) == ['neexistuje-xyz==1.0', 'pillow==0.0.1'])
+def klavesnice():                                                                  # the window without a mouse
+    import tkinter as tk; from tkinter import messagebox; errs = []; tk.Tk.report_callback_exception = lambda s, *a: errs.append(''.join(traceback.format_exception(*a))[-900:]); loop = tk.Tk.mainloop; v.newest = lambda: v.VERSION; v.missing = lambda L: []; v.UI = 'cs'; v.setting(pravidla=dict(verze=v.TERMS), zadani=None); got = {}; v._m.pop('page', None)
+    p = ours('vlastni_8_1')
+    def ml(R, n=0):
+        A = R._api; S = A['S']; cur = A['cur']; R.geometry('900x600+0+0'); R.attributes('-topmost', True); name = lambda: str(R.focus_get().cget('text')).split('\n')[0]
+        def press(k): R.focus_get().event_generate(k); R.update(); time.sleep(.08); R.update()
+        def a():
+            R.after(20000, R.destroy); A['page']('new'); R.focus_force(); R.update(); tx = A['tx']; tx.focus_force(); R.update(); press('<Tab>'); got['Tab pusti z textu'] = R.focus_get() is not tx and '\t' not in tx.get('1.0', 'end')
+            R.focus_set(); w = R.tk_focusNext(); o = []
+            for _ in range(4): o.append(w.cget('text')); w = w.tk_focusNext()
+            got['Tab jde zleva'] = o == [v.t_(x) for x in ('Nové video', 'Úpravy videa', 'Moje videa', 'Nastavení')]
+            S['podrobne'] = True; cur['tab'] = 'obraz'; A['page']('new'); R.update(); time.sleep(.2); R.update(); f = R._f; L = [x for x in walk(f) if x.winfo_class() == 'Button']; L[-1].focus_force(); R.update(); c = f._cv; y = L[-1].winfo_rooty() - c.winfo_rooty(); got['Tab posouva stranku'] = 0 <= y and y + L[-1].winfo_height() <= c.winfo_height() + 1
+            press('<Return>'); got['Enter zmackne a zustane'] = S['pokusu'] == 4 and name().startswith('4'); got['vybrane ma znacku'] = '✓' in name()
+            A['editor'](p); R.update(); R._ed['place'](); R.update(); P = R._pl; P['cv'].focus_force(); R.update(); [press(k) for k in ('<Right>', '<Right>', '<Shift-Down>')]; b = P['S']['box']; got['misto jde oznacit sipkami'] = bool(b) and abs(b[0] - .37) < .02 and abs(b[3] - .32) < .02
+            R.destroy()
+        R.after(900, a); loop(R)
+    tk.Tk.mainloop = ml
+    try: v.gui()
+    finally: tk.Tk.mainloop = loop; gc.collect()
+    [ok('klavesnice: ' + k, x) for k, x in got.items()]; ok('klavesnice bez chyb', len(got) == 6 and not errs, errs[:1])
+def walk(w): return [y for x in w.winfo_children() for y in [x, *walk(x)]]
 def okno():
     import tkinter as tk; from tkinter import messagebox; errs = []; tk.Tk.report_callback_exception = lambda s, *a: errs.append(''.join(traceback.format_exception(*a))[-900:]); messagebox.askyesno = lambda *a, **k: True; messagebox.showinfo = lambda *a, **k: None; messagebox.askokcancel = lambda *a, **k: True; loop = tk.Tk.mainloop; v.newest = lambda: v.VERSION; v.missing = lambda L: []; shots = [0]; img = os.path.join(T, 'f.png'); Image.new('RGB', (900, 500), '#4a7').save(img); ours('vlastni_7_1'); v.names(vlastni_7_1='Zkušební video'); log = print
     def snap(n):
@@ -184,6 +205,6 @@ def hlaseni():
     v._m['bad'] = 'Error in %s' % os.path.join(os.path.expanduser('~'), 'tajne'); a, b = v.report('chyba', 'Nejde to\nvůbec', True); ok('hlaseni ma verzi', v.VERSION in b and a.startswith('[chyba] Nejde to')); ok('hlaseni neobsahuje domovskou slozku', os.path.expanduser('~') not in b, b[:300]); ok('bez udaju jen text', v.report('napad', 'Text', False)[1].strip() == 'Text')
 if __name__ == '__main__':
     only = sys.argv[1:]
-    for f in (texty, planovani, hlasy, nastaveni, uceni, stahovani, aktualizace, hlaseni, znacky, zvetseni, obliceje, kontrola, upravy, textem, okno):
+    for f in (texty, planovani, hlasy, nastaveni, uceni, stahovani, aktualizace, hlaseni, znacky, zvetseni, obliceje, kontrola, upravy, textem, klavesnice, okno):
         if not only or f.__name__ in only: group(f)
     print('\nHOTOVO: %d v poradku, %d chyb' % (good, bad)); v.halt_all(); shutil.rmtree(T, ignore_errors=True); os._exit(bool(bad))

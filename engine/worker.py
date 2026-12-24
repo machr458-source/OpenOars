@@ -66,7 +66,7 @@ def limit():                                                                    
         f, t = torch.cuda.mem_get_info(); torch.cuda.set_per_process_memory_fraction(min(max((f + torch.cuda.memory_reserved() - 0.35e9) / t, .5), .97))
 _s = [0.]
 def step(p, i, t, k):
-    n = time.time(); DEV == 'cuda' and torch.cuda.empty_cache(); say('  krok', i + 1, round(n - _s[0], 1), 's, volno', free(), 'GB'); _s[0] = n; prog(PG.get('faze', 'a'), (i + 1) / (8 if PG.get('faze') == 'a' else 4)); return {}
+    n = time.time(); DEV == 'cuda' and torch.cuda.empty_cache(); say('  krok', i + 1, round(n - _s[0], 1), 's, volno', free(), 'GB'); _s[0] = n; prog(PG.get('faze', 'a'), (i + 1) / (7 if PG.get('faze') == 'a' else 3)); return {}
 def load():
     limit(); say('Volna pamet karty', free(), 'GB'); big = VR > 10.5 or TEST == '13b'; say('Nacitam model', '13B' if big else '2B', '(poprve se stahuje, chvili to trva)')
     R13 = 'Lightricks/LTX-Video-0.9.8-13B-distilled'
@@ -94,9 +94,9 @@ def render(p, q, job, img, emb):
     def cond(W, H): return None if not img else [LTXVideoCondition(video=[x.resize((W, H), Image.LANCZOS) for x in im], frame_index=int(i), strength=float(s)) if isinstance(im, list) else LTXVideoCondition(image=im.resize((W, H), Image.LANCZOS), frame_index=int(i), strength=float(s)) for im, i, s in img]
     kw = dict(prompt_embeds=E, prompt_attention_mask=M, num_frames=n, frame_rate=fps, guidance_scale=1.0, image_cond_noise_scale=0.0, callback_on_step_end=step)
     with torch.no_grad():
-        prog('a', 0, faze='a', text='Hrubý obraz'); _s[0] = time.time(); on(V, all_=A); lat = p(conditions=cond(w, h), width=w, height=h, timesteps=[1000, 993, 987, 981, 975, 909, 725, 0.03], generator=gen(), output_type='latent', **kw).frames
-        say('  zvetsuji'); on(U, V, all_=A); rough(V, p._denormalize_latents(lat, V.latents_mean, V.latents_std, V.config.scaling_factor) if lat.ndim == 5 else lat); prog('b', 0, faze='b', text='Detaily'); up = q(latents=lat, output_type='latent').frames
-        _s[0] = time.time(); on(V, all_=A); lat = p(conditions=cond(2 * w, 2 * h), width=2 * w, height=2 * h, denoise_strength=0.999, timesteps=[1000, 909, 725, 421, 0], latents=up, generator=gen(), output_type='latent', **kw).frames
+        prog('a', 0, faze='a', text='Hrubý obraz'); _s[0] = time.time(); on(V, all_=A); lat = p(conditions=cond(w, h), width=w, height=h, timesteps=[1000, 993, 987, 981, 975, 909, 725], generator=gen(), output_type='latent', **kw).frames
+        say('  zvetsuji'); on(U, V, all_=A); rough(V, p._denormalize_latents(lat, V.latents_mean, V.latents_std, V.config.scaling_factor) if lat.ndim == 5 else lat); prog('b', 0, faze='b', text='Detaily'); up = q(latents=lat, output_type='latent', adain_factor=1.0, tone_map_compression_ratio=0.6).frames   # as the authors recommend for 0.9.8: colours of the rough picture, more detail
+        _s[0] = time.time(); on(V, all_=A); lat = p(conditions=cond(2 * w, 2 * h), width=2 * w, height=2 * h, denoise_strength=0.999, timesteps=[1000, 909, 725, 421], latents=up, generator=gen(), output_type='latent', **kw).frames
         say('  dokresleno, skladam obraz'); prog('c', 0, text='Skládám obraz'); on(V, all_=A); lat = p._denormalize_latents(lat, V.latents_mean, V.latents_std, V.config.scaling_factor).to(DT)
         ts = None
         if V.config.timestep_conditioning:
@@ -203,7 +203,7 @@ def refine(p, q, job, fr, emb, name=None):                                      
     with torch.no_grad():
         prog('c' if name else 'a', 0, faze='b', text=name or 'Čtu opravované místo'); on(V, all_=A); x = torch.from_numpy(np.stack([np.asarray(Image.fromarray(y).resize((w, h), Image.LANCZOS)) for y in fr])).permute(3, 0, 1, 2)[None].to(DEV, DT) / 127.5 - 1
         lat = V.encode(x).latent_dist.mode(); del x; lat = p._normalize_latents(lat.float(), V.latents_mean, V.latents_std, V.config.scaling_factor); prog('c' if name else 'b', 0, text=name or 'Opravuji místo'); _s[0] = time.time()
-        lat = p(width=w, height=h, denoise_strength=0.999, timesteps=[725, 421, 0] if name else [909, 725, 421, 0], latents=lat, generator=torch.Generator('cpu').manual_seed(job.get('seed', 1)), output_type='latent', prompt_embeds=emb['e'].to(DEV, DT), prompt_attention_mask=emb['m'].to(DEV), num_frames=n, frame_rate=15, guidance_scale=1.0, callback_on_step_end=step).frames
+        lat = p(width=w, height=h, denoise_strength=0.999, timesteps=[725, 421] if name else [909, 725, 421], latents=lat, generator=torch.Generator('cpu').manual_seed(job.get('seed', 1)), output_type='latent', prompt_embeds=emb['e'].to(DEV, DT), prompt_attention_mask=emb['m'].to(DEV), num_frames=n, frame_rate=15, guidance_scale=1.0, callback_on_step_end=step).frames
         prog('c', 0, text=name or 'Skládám obraz'); on(V, all_=A); lat = p._denormalize_latents(lat, V.latents_mean, V.latents_std, V.config.scaling_factor).to(DT); ts = None
         if V.config.timestep_conditioning: ts = torch.tensor([0.05], device=lat.device, dtype=DT); lat = 0.975 * lat + 0.025 * torch.randn(lat.shape, generator=torch.Generator('cpu').manual_seed(1)).to(lat)
         vid = V.decode(lat, ts, return_dict=False)[0]

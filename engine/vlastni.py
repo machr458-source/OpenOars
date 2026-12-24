@@ -331,7 +331,7 @@ def repair(O, box, od, do, at, what, again, hold, tries, say):                  
     i = O['info']; do = min(do, O['sec']); od = max(0, od); x, y, w, h = box
     if not O['ours'] or i['cizi']: raise No(t_('Opravit místo jde jen u videí vytvořených v OpenOars.'))
     if len(what) < 8: raise No(t_('Napiš prosím, co na tom místě má být.'))
-    if w < .05 or h < .05: raise No(t_('Označ prosím myší větší místo.'))
+    if w < .05 or h < .05: raise No(t_('Označ prosím větší místo.'))
     if do - od < .5 or do - od > (5.9 if again else 20): raise No(t_('Vymyslet znovu jde nejvýš 5,9 s, zostřit nejvýš 20 s. Zkrať prosím úsek.'))
     say(t_('Překládám popis…')); en = english(what)
     if STOP.search(what) or STOP.search(en): raise No(t_('Tohle téma program nedělá, zkus prosím jiný text.'))
@@ -544,7 +544,7 @@ def done_jobs(gone=None):                                                       
             except OSError: pass
 def pending():                                                                     # jobs without a result
     return [i for z in sorted(os.listdir(IN)) if z.endswith('.zip') for i in jobs(z) if not os.path.exists(os.path.join(OUT, i + '.mp4')) and not os.path.exists(os.path.join(OUT, i + '.mp4.chyba'))]
-INK, SOFT, BG, WHITE, LINE, SEA, GO, GO2, BTN, DARK, SIDE = '#f2f6fb', '#a9b6c6', '#0b111d', '#151e2f', '#40506a', '#1d5f83', '#35b6f2', '#6fcaf5', '#24314a', '#08111f', '#24314a'   # WHITE = panels and fields
+INK, SOFT, BG, WHITE, LINE, SEA, GO, GO2, BTN, DARK, SIDE = '#f2f6fb', '#a9b6c6', '#0b111d', '#151e2f', '#66799a', '#1d5f83', '#35b6f2', '#6fcaf5', '#24314a', '#08111f', '#24314a'   # WHITE = panels and fields
 def HELP(): return ((t_('Kamera'), (t_('Kamera se pomalu přibližuje.'), t_('Kamera krouží kolem.'), t_('Záběr z velké výšky.'), t_('Detail zblízka.'))), (t_('Světlo'), (t_('Západ slunce.'), t_('Ranní světlo.'), t_('Noc a měsíc.'), t_('Světlo svíček.'))), (t_('Počasí'), (t_('Fouká silný vítr.'), t_('Prší.'), t_('Padá sníh.'), t_('Je mlha.'))), (t_('Styl'), (t_('Jako z filmu.'), t_('Kreslená pohádka.'), t_('Starý film.'), t_('Hračky z plastelíny.'))))
 def scrolled(p, bg, pad=0):                                                        # -> frame that scrolls when it does not fit; the bar shows only when needed
     import tkinter as tk; from tkinter import ttk
@@ -593,16 +593,16 @@ def gui():                                                                      
     for x in ('TCombobox', 'TSpinbox'):
         s.configure(x, fieldbackground=WHITE, background=BTN, foreground=INK, bordercolor=LINE, lightcolor=WHITE, darkcolor=WHITE, arrowcolor=INK, insertcolor=INK, arrowsize=15, padding=8)
         s.map(x, fieldbackground=[('readonly', WHITE)], foreground=[('readonly', INK)], background=[('active', SEA)], selectbackground=[('readonly', WHITE)], selectforeground=[('readonly', INK)], bordercolor=[('focus', GO)])
-    s.configure('Horizontal.TScale', background=GO, troughcolor=BTN, bordercolor=BTN, lightcolor=GO, darkcolor=GO, sliderlength=18); s.map('Horizontal.TScale', background=[('active', GO2)])
+    s.configure('Horizontal.TScale', background=GO, troughcolor=BTN, bordercolor=BTN, lightcolor=GO, darkcolor=GO, sliderlength=18); s.map('Horizontal.TScale', background=[('active', GO2), ('focus', INK)])
     s.configure('Vertical.TScrollbar', background=BTN, troughcolor=BG, bordercolor=BG, lightcolor=BTN, darkcolor=BTN, arrowcolor=SOFT); s.map('Vertical.TScrollbar', background=[('active', SEA), ('disabled', BG)])
     def text(p, s='', size=12, bold=False, fg=INK, **k): return tk.Label(p, text=s, font=F(size, 'bold') if bold else F(size), fg=fg, bg=p['bg'], anchor='w', justify='left', **k)
-    def button(p, s, cmd, **k): return tk.Button(p, text=s, command=cmd, **{**dict(font=F(), fg=INK, bg=BTN, activebackground=SEA, activeforeground=INK, disabledforeground=LINE, relief='flat', bd=0, highlightthickness=2, highlightbackground=p['bg'], highlightcolor=GO, padx=16, pady=7, cursor='hand2'), **k})
+    def button(p, s, cmd, **k): return tk.Button(p, text=s, command=cmd, **{**dict(font=F(), fg=INK, bg=BTN, activebackground=SEA, activeforeground=INK, disabledforeground='#93a3ba', relief='flat', bd=0, highlightthickness=2, highlightbackground=p['bg'], highlightcolor=GO, padx=16, pady=7, cursor='hand2'), **k})
     def main_button(p, s, cmd, **k): return button(p, s, cmd, **{**dict(font=F(15, 'bold'), fg=DARK, bg=GO, activebackground=GO2, activeforeground=DARK, disabledforeground=SEA, padx=34, pady=12), **k})
     def link(p, s, cmd, **k): return button(p, s, cmd, **{**dict(fg='#7fcdf5', bg=p['bg'], activebackground=p['bg'], activeforeground=INK, padx=4, pady=4), **k})
     def area(p, h, size=12): return tk.Text(p, height=h, width=10, wrap='word', font=F(size), bg=WHITE, fg=INK, insertbackground=INK, selectbackground=SEA, relief='flat', bd=0, padx=14, pady=10, highlightthickness=1, highlightbackground=LINE, highlightcolor=GO, undo=True)
     def entry(p, var): return tk.Entry(p, textvariable=var, font=F(), bg=WHITE, fg=INK, insertbackground=INK, relief='flat', highlightthickness=1, highlightbackground=LINE, highlightcolor=GO)
     def combo(p, var, vals, w): return ttk.Combobox(p, textvariable=var, values=vals, state='readonly', width=w, font=F(), height=14)
-    def tickbox(p, s, var, cmd, **k): return tk.Checkbutton(p, text=s, variable=var, command=cmd, **{**dict(font=F(), bg=p['bg'], fg=INK, activebackground=p['bg'], activeforeground=INK, selectcolor=BTN, highlightthickness=0, bd=0, anchor='w'), **k})
+    def tickbox(p, s, var, cmd, **k): return tk.Checkbutton(p, text=s, variable=var, command=cmd, **{**dict(font=F(), bg=p['bg'], fg=INK, activebackground=p['bg'], activeforeground=INK, selectcolor=BTN, highlightthickness=2, highlightbackground=p['bg'], highlightcolor=GO, bd=0, anchor='w'), **k})
     def wrap(l, w=700):                                                            # the text follows the width of its place, not its own
         l.config(wraplength=w); t = [None]
         def now():
@@ -655,6 +655,7 @@ def gui():                                                                      
     text(H, 'Open', 16, padx=0, bd=0).pack(side='left'); text(H, 'Oars', 16, True, GO, padx=0, bd=0).pack(side='left')
     nav = {}
     for k, n in (('set', t_('Nastavení')), ('mine', t_('Moje videa')), ('edit', t_('Úpravy videa')), ('new', t_('Nové video'))): nav[k] = button(H, n, lambda k=k: page(k), bg=BTN, highlightbackground=LINE, highlightthickness=2); nav[k].pack(side='right', padx=(6, 0))
+    [nav[k].lift() for k in ('new', 'edit', 'mine', 'set')]                        # Tab goes from left to right
     BR = tk.Frame(R, bg=BG); BR.pack(fill='x'); B = tk.Frame(R, bg=BG); B.pack(fill='both', expand=True)
     def strip(k, s, *btn):                                                         # quiet question under the header; btn = (text, action)
         unstrip(k); f = tk.Frame(BR, bg=SEA, padx=22, pady=6); f.pack(fill='x'); f._k = k; wrap(text(f, s)).pack(side='left', fill='x', expand=True)
@@ -662,15 +663,19 @@ def gui():                                                                      
     def unstrip(k): [x.destroy() for x in BR.winfo_children() if x._k == k]; BR.config(height=1)
     def busy(): return bool(_m.get('prep')) or (up() or starting()) and bool(pending())
     def agreed(): x = setting().get('pravidla'); return isinstance(x, dict) and x.get('verze', 0) >= TERMS
+    def inside(w): return [y for x in w.winfo_children() for y in [x, *inside(x)]]
+    def bare(b): return b.cget('text').split('\n')[0].strip(' ✓✕+')
     def page(k, *a):
         if not agreed(): k, a = 'rules', ()
         if k == 'new' and busy(): k = 'work'
-        store(); cur.update(page=k, keep=None); R.focus_set(); [x.destroy() for x in B.winfo_children()]; [x.config(bg=BTN if n == ('new' if k in ('work', 'fail') else 'mine' if k == 'done' else k) else BG) for n, x in nav.items()]; PAGES[k](*a); tick(False)
+        o = R.focus_get() if k == cur['page'] else None; was = bare(o) if o and o.winfo_class() == 'Button' and str(o).startswith(str(B)) else ''
+        store(); cur.update(page=k, keep=None); R.focus_set(); [x.destroy() for x in B.winfo_children()]; now_ = 'new' if k in ('work', 'fail') else 'mine' if k == 'done' else k; [x.config(bg=BTN if n == now_ else BG, font=F(12, 'bold') if n == now_ else F()) for n, x in nav.items()]; PAGES[k](*a); tick(False)
+        same = [x for x in inside(B) if x.winfo_class() == 'Button' and bare(x) == was] if was else []; len(same) == 1 and same[0].focus_set()   # the keyboard stays on the button that was pressed
     def column(w=760):                                                             # content in the middle, scrolls when the window is small
         f = scrolled(B, BG); f.columnconfigure(0, weight=1); m = tk.Frame(f, bg=BG, padx=20, pady=14); m.grid(row=0, column=0); tk.Frame(m, bg=BG, width=w, height=1).pack(); R._f = f; return m
     def modes(p):
         f = tk.Frame(p, bg=BG)
-        for v, n in ((False, t_('Jednoduše')), (True, t_('Podrobně'))): button(f, n, lambda v=v: (store(), S.update(podrobne=v), page('new')), bg=SEA if S['podrobne'] == v else BTN, pady=5).pack(side='left')
+        for v, n in ((False, t_('Jednoduše')), (True, t_('Podrobně'))): button(f, ('✓ ' if S['podrobne'] == v else '') + n, lambda v=v: (store(), S.update(podrobne=v), page('new')), bg=SEA if S['podrobne'] == v else BTN, padx=8, pady=5).pack(side='left')
         return f
     def heavy(k):                                                                  # music and sounds bring another big download: ask before, not after
         L = missing(needed(None, k == 'hudba', k == 'zvuky')[4:]); return not L or messagebox.askyesno(APP, t_('Tahle volba potřebuje jednou stáhnout asi 11 GB. Stáhne se při tvorbě videa. Zapnout?'))
@@ -704,8 +709,8 @@ def gui():                                                                      
         foot = tk.Frame(B, bg=WHITE, padx=22, pady=12); foot.pack(side='bottom', fill='x'); L = tk.Frame(B, bg=BG, padx=16, pady=18, width=258); L.pack(side='left', fill='y'); L.pack_propagate(False); O = tk.Frame(B, bg=BG); O.pack(side='left', fill='both', expand=True); m = scrolled(O, BG); R._f = m; m = tk.Frame(m, bg=BG, padx=16, pady=18); m.pack(fill='x'); modes(L).pack(anchor='w', pady=(0, 18))
         def tab(k): store(); cur['tab'] = k; page('new')
         w_ = [t_('Řeč') if S['rec'] else '', t_('Hudba') if S['hudba'] else '', t_('Zvuky') if S['zvuky'] else '']
-        for n, (k, a, b) in enumerate((('sceny', t_('Scény'), str(len(S['sceny']))), ('zvuk', t_('Zvuk'), ', '.join(x for x in w_ if x) or t_('bez zvuku')), ('obraz', t_('Obraz'), t_(S['kvalita']).split(' (')[0]))): button(L, '%d.  %s\n      %s' % (n + 1, a, b), lambda k=k: tab(k), bg=SEA if cur['tab'] == k else BG, anchor='w', justify='left', padx=12, pady=9).pack(fill='x', pady=2)
-        su = text(foot, '', fg=SOFT); main_button(foot, t_('Vytvořit video'), go, pady=9).pack(side='right'); su.pack(side='left')
+        for n, (k, a, b) in enumerate((('sceny', t_('Scény'), str(len(S['sceny']))), ('zvuk', t_('Zvuk'), ', '.join(x for x in w_ if x) or t_('bez zvuku')), ('obraz', t_('Obraz'), t_(S['kvalita']).split(' (')[0]))): button(L, '%d.  %s\n      %s' % (n + 1, a, b), lambda k=k: tab(k), bg=SEA if cur['tab'] == k else BG, font=F(12, 'bold') if cur['tab'] == k else F(), anchor='w', justify='left', padx=12, pady=9).pack(fill='x', pady=2)
+        su = text(foot, '', fg=SOFT); main_button(foot, t_('Vytvořit video'), go, pady=9).pack(side='right'); su.pack(side='left'); foot.lift()                # Tab comes to it last
         def est(*_):
             cur['keep'] and cur['keep']()
             try: n, q = minutes(); su.config(text=t_('Scén: %d, celkem %d s') % (len(q), round(sum(x['sec'] for x in q))) + '   ·   ' + t_('Bude to trvat asi %d min') % n)
@@ -720,8 +725,8 @@ def gui():                                                                      
             if (x['text'] or x['img']) and not messagebox.askyesno(APP, t_('Smazat scénu %d?') % (i + 1)): return
             cur['keep'] = None; Z.pop(i); cur['at'] = max(0, i - 1); page('new')
         for k, z in enumerate(Z):                                                  # film strip
-            c = tk.Frame(st, bg=GO if k == i else BG, padx=2, pady=2); c.grid(row=k // 6, column=k % 6, padx=(0, 6), pady=(0, 6)); kw = dict(image=pic(z['img'], 96, 54), compound='center') if z['img'] else dict(image=R._e, compound='center'); button(c, str(k + 1), lambda k=k: pick(k), font=F(14, 'bold'), padx=0, pady=0, highlightthickness=0, bg=BTN, **kw).pack()
-        if len(Z) < 36: c = tk.Frame(st, bg=BG, padx=2, pady=2); c.grid(row=len(Z) // 6, column=len(Z) % 6, pady=(0, 6)); button(c, '+ ' + t_('Scéna'), add, image=R._e, compound='center', padx=0, pady=0, highlightthickness=0, bg=BG, fg='#7fcdf5').pack()
+            c = tk.Frame(st, bg=GO if k == i else BG, padx=2, pady=2); c.grid(row=k // 6, column=k % 6, padx=(0, 6), pady=(0, 6)); kw = dict(image=pic(z['img'], 96, 54), compound='center') if z['img'] else dict(image=R._e, compound='center'); button(c, str(k + 1), lambda k=k: pick(k), font=F(14, 'bold'), padx=0, pady=0, highlightcolor=INK, bg=BTN, **kw).pack()
+        if len(Z) < 36: c = tk.Frame(st, bg=BG, padx=2, pady=2); c.grid(row=len(Z) // 6, column=len(Z) % 6, pady=(0, 6)); button(c, '+ ' + t_('Scéna'), add, image=R._e, compound='center', padx=0, pady=0, bg=BG, fg='#7fcdf5').pack()
         h = tk.Frame(m, bg=BG); h.pack(fill='x', pady=(12, 6)); text(h, t_('Scéna %d: co se děje?') % (i + 1), 15, True).pack(side='left')
         if len(Z) > 1:
             link(h, t_('Smazat'), drop).pack(side='right')
@@ -730,7 +735,7 @@ def gui():                                                                      
         tx = area(m, 4, 13); tx.pack(fill='x'); tx.insert('1.0', x['text']); g = tk.Frame(m, bg=BG); g.pack(fill='x', pady=(4, 0)); text(g, t_('Doplnit:'), 11, fg=SOFT).pack(side='left')
         def put(y): o = tx.get('1.0', 'end').strip(); tx.delete('1.0', 'end'); tx.insert('1.0', (o + ('' if o[-1:] in '.!?…' else '.') + ' ' if o else '') + y); est()
         for n, ys in HELP():
-            b = tk.Menubutton(g, text=n + ' ▾', font=F(11), fg='#7fcdf5', bg=BG, activebackground=BTN, activeforeground=INK, relief='flat', padx=8, pady=4, cursor='hand2', takefocus=True); mm = tk.Menu(b, tearoff=0, font=F(), bg=WHITE, fg=INK, activebackground=SEA, activeforeground=INK); b.config(menu=mm); b.pack(side='left'); [mm.add_command(label=y, command=lambda y=y: put(y)) for y in ys]
+            b = tk.Menubutton(g, text=n + ' ▾', font=F(11), fg='#7fcdf5', bg=BG, activebackground=BTN, activeforeground=INK, relief='flat', padx=8, pady=4, cursor='hand2', takefocus=True, highlightthickness=2, highlightbackground=BG, highlightcolor=GO); mm = tk.Menu(b, tearoff=0, font=F(), bg=WHITE, fg=INK, activebackground=SEA, activeforeground=INK); b.config(menu=mm); b.pack(side='left'); [mm.add_command(label=y, command=lambda y=y: put(y)) for y in ys]
         ti = wrap(text(m, '', 11, fg='#f0c26a')); ti.pack(fill='x'); g = tk.Frame(m, bg=BG); g.pack(fill='x', pady=(12, 0))
         for n, (side, t) in enumerate((('img', t_('Fotka na začátku')), ('end', t_('Fotka na konci')))):
             c = tk.Frame(g, bg=BG); c.grid(row=0, column=n, sticky='nw', padx=(0, 18)); text(c, t, 11, fg=SOFT).pack(anchor='w', pady=(0, 4)); r = tk.Frame(c, bg=BG); r.pack(anchor='w'); button(r, '' if x[side] else '+', lambda s_=side: choose(x, s_), image=pic(x[side], 128, 74) if x[side] else R._e2, compound='center', font=F(18), padx=0, pady=0).pack(side='left')
@@ -769,7 +774,7 @@ def gui():                                                                      
     def a_picture(m, est):
         def opts(t, k, V_):                                                        # every choice is visible with a short explanation
             text(m, t, 14, True).pack(anchor='w', pady=(0, 6)); g = tk.Frame(m, bg=BG); g.pack(fill='x', pady=(0, 18))
-            for n, (v, a, b) in enumerate(V_): button(g, a + ('\n' + b if b else ''), lambda v=v: (store(), S.update({k: v}), page('new')), bg=SEA if S[k] == v else BTN, justify='left', anchor='w', padx=14, pady=10).grid(row=n // 2, column=n % 2, sticky='nsew', padx=(0, 8), pady=(0, 8)); g.columnconfigure(n % 2, weight=1, uniform='o')
+            for n, (v, a, b) in enumerate(V_): button(g, a + ('  ✓' if S[k] == v else '') + ('\n' + b if b else ''), lambda v=v: (store(), S.update({k: v}), page('new')), bg=SEA if S[k] == v else BTN, justify='left', anchor='w', padx=14, pady=10).grid(row=n // 2, column=n % 2, sticky='nsew', padx=(0, 8), pady=(0, 8)); g.columnconfigure(n % 2, weight=1, uniform='o')
         opts(t_('Kvalita'), 'kvalita', [(q, t_(q).split(' (')[0], '%s   ·   %s' % (t_(q).split(' (')[1].rstrip(')'), t_('asi %d min na 5 s') % max(1, round(pace(mins) * QUAL[q][2])))) for q in QUAL])
         opts(t_('Obličeje lidí'), 'obliceje', [(True, t_('Zpřesnit'), t_('malé obličeje se dopočítají, trvá to déle')), (False, t_('Nechat, jak vyjdou'), t_('rychlejší'))])
         opts(t_('Tvar'), 'tall', [(False, t_('Na šířku'), t_('počítač, televize')), (True, t_('Na výšku'), t_('telefon'))]); opts(t_('Kolik pokusů'), 'pokusu', [(1, '1', ''), (2, '2', t_('vybereš si lepší')), (3, '3', ''), (4, '4', '')])
@@ -824,7 +829,7 @@ def gui():                                                                      
     # --- 3. done
     def p_done(p):
         cur['video'] = p; n = os.path.basename(p)[:-4]; m = column(720); h = tk.Frame(m, bg=BG); h.pack(fill='x', pady=(0, 12)); text(h, t_('Hotovo') if n in (_m.get('last') or []) else t_('Video'), 24, True).pack(side='left'); t = names().get(n, n); text(h, t if len(t) < 52 else t[:50] + '…', fg=SOFT).pack(side='right')
-        try: button(m, '', lambda: reveal(p), image=pic(thumb(p), 720, 412, True), padx=0, pady=0, bg=WHITE, highlightthickness=0).pack()
+        try: button(m, '', lambda: reveal(p), image=pic(thumb(p), 720, 412, True), padx=0, pady=0, bg=WHITE).pack()
         except Exception as x: print(repr(x)); button(m, t_('Přehrát'), lambda: reveal(p)).pack()
         L_ = [x for x in (_m.get('last') or []) if os.path.exists(os.path.join(OUT, x + '.mp4'))]
         if n in L_ and len(L_) > 1:                                                # more attempts: pick the better one
@@ -931,7 +936,7 @@ def gui():                                                                      
         def box(t, k):
             f = tk.Frame(M, bg=WHITE, padx=14, pady=10); f.pack(fill='x', pady=(12, 0)); g = tk.Frame(f, bg=WHITE); g.pack(fill='x'); text(g, t, 11, True).pack(side='left'); vols[k] = tk.IntVar(value=i['vol'].get(k, 100))
             l = text(g, '%d %%' % vols[k].get(), 10, width=6); l.pack(side='right', padx=(8, 0)); ttk.Scale(g, from_=0, to=200, orient='horizontal', length=190, value=vols[k].get(), command=lambda x: (vols[k].set(round(float(x) / 5) * 5), l.config(text='%d %%' % vols[k].get()))).pack(side='right'); text(g, t_('Hlasitost'), 10, fg=SOFT).pack(side='right', padx=8); return f
-        def line(f, v): x = tk.Entry(f, font=F(), bg=WHITE, fg=INK, insertbackground=INK, relief='flat', highlightthickness=1, highlightbackground=LINE, highlightcolor=SEA); x.insert(0, v); x.pack(fill='x', pady=(6, 0), ipady=5); return x
+        def line(f, v): x = tk.Entry(f, font=F(), bg=WHITE, fg=INK, insertbackground=INK, relief='flat', highlightthickness=1, highlightbackground=LINE, highlightcolor=GO); x.insert(0, v); x.pack(fill='x', pady=(6, 0), ipady=5); return x
         if 'puvodni' in tr: box(t_('Původní zvuk'), 'puvodni')
         f = box(t_('Řeč'), 'hlas'); sp2 = area(f, 2); sp2.insert('1.0', i['rec']); sp2.pack(fill='x', pady=(6, 0)); vr = tk.Frame(f, bg=WHITE); vr.pack(fill='x'); vs = {}; LV_ = [t_(AUTO)] + [t_(v) for v in (VOICES if UI == 'cs' else EN)]; made = [None]
         def people(*_):                                                            # one voice for every speaker found in the text
@@ -941,7 +946,7 @@ def gui():                                                                      
             for n in N_: vs.setdefault(n, tk.StringVar(value=t_(i['hlasy'].get(n) or learnt()['hlasy'].get(n) or AUTO))); r = tk.Frame(vr, bg=WHITE); r.pack(fill='x', pady=(6, 0)); text(r, who(n) if n else t_('Hlas'), width=16).pack(side='left'); combo(r, vs[n], LV_, 26).pack(side='left')
         sp2.bind('<KeyRelease>', people); people()
         f = box(t_('Hudba'), 'hudba'); m2 = line(f, i['hudba'] or (t_('podle děje') if 'hudba' in tr else '')); i['hudba'] = m2.get(); again = tk.BooleanVar()
-        if 'hudba' in tr: tk.Checkbutton(f, text=t_('Složit jinou melodii'), variable=again, font=F(10), bg=WHITE, fg=INK, activebackground=WHITE, activeforeground=INK, selectcolor=WHITE, highlightthickness=0, bd=0).pack(anchor='w', pady=(6, 0))
+        if 'hudba' in tr: tk.Checkbutton(f, text=t_('Složit jinou melodii'), variable=again, font=F(10), bg=WHITE, fg=INK, activebackground=WHITE, activeforeground=INK, selectcolor=WHITE, highlightthickness=2, highlightbackground=WHITE, highlightcolor=GO, bd=0).pack(anchor='w', pady=(6, 0))
         f = box(t_('Zvuky'), 'ruchy'); z2 = line(f, i['zvuky']); wrap(text(f, t_('Prázdné políčko = bez zvuku. Obraz se nepočítá znovu, takže je úprava rychlá.'), 10, fg=SOFT)).pack(fill='x', pady=(6, 0))
         ei = tk.StringVar(); es = lambda s: later(ei.set, s)
         def save():
@@ -961,7 +966,7 @@ def gui():                                                                      
         E.bind('<Escape>', lambda e: E.destroy()); R._ed = dict(place=lambda: place(p, O, E), win=E, save=save, sp=sp2, vs=vs, mus=m2, snd=z2, vols=vols, a=a, b=b_, again=again, people=people, msg=ei)
     def place(p, O, E):
         X = tk.Toplevel(R, bg=BG, padx=20, pady=16); X.title(t_('Opravit místo')); X.transient(R); sh = R.winfo_screenheight(); im = frame(p, 0, (860, min(480, sh - 540))); CW, CH = im.size; S_ = dict(box=None, at=0., job=None, pic=None)
-        wrap(text(X, t_('Najdi vteřinu, kde je místo v pořádku nebo aspoň dobře vidět, a myší ho označ.'), 11)).pack(fill='x', pady=(0, 8)); C_ = tk.Canvas(X, width=CW, height=CH, bg=WHITE, highlightthickness=0, cursor='crosshair'); C_.pack(anchor='w')
+        wrap(text(X, t_('Najdi vteřinu, kde je místo v pořádku nebo aspoň dobře vidět, a myší ho označ.'), 11)).pack(fill='x', pady=(0, 8)); CB = tk.Frame(X, bg=BG, padx=2, pady=2); C_ = tk.Canvas(CB, width=CW, height=CH, bg=WHITE, highlightthickness=0, cursor='crosshair', takefocus=True); CB.pack(anchor='w'); C_.pack(); wrap(text(X, t_('Bez myši: Tab na obrázek, šipky místo posouvají, Shift + šipky mění velikost.'), 10, fg=SOFT)).pack(fill='x')
         def draw(i): S_['pic'] = ImageTk.PhotoImage(i); C_.delete('pic'); C_.create_image(0, 0, image=S_['pic'], anchor='nw', tags='pic'); C_.tag_lower('pic')
         draw(im); tl = tk.StringVar(value='0.0 s')
         def seek():
@@ -973,8 +978,13 @@ def gui():                                                                      
         def down(e): S_['a'] = (e.x, e.y); C_.delete('box')
         def move(e):
             a, b = S_['a'], (min(CW, max(0, e.x)), min(CH, max(0, e.y))); x, y, x2, y2 = min(a[0], b[0]), min(a[1], b[1]), max(a[0], b[0]), max(a[1], b[1]); S_['box'] = (x / CW, y / CH, (x2 - x) / CW, (y2 - y) / CH); C_.delete('box'); C_.create_rectangle(x, y, x2, y2, outline=WHITE, width=4, tags='box'); C_.create_rectangle(x, y, x2, y2, outline=GO, width=2, tags='box')
-        C_.bind('<Button-1>', down); C_.bind('<B1-Motion>', move); text(X, t_('Co na tom místě má být'), 11, True).pack(anchor='w'); w_ = area(X, 2); w_.pack(fill='x', pady=(4, 8))
-        md = tk.StringVar(value='zostrit'); ho = tk.BooleanVar(value=True); rk = dict(font=F(), bg=BG, fg=INK, activebackground=BG, activeforeground=INK, selectcolor=WHITE, highlightthickness=0, bd=0, anchor='w')
+        def key(dx, dy, size):
+            x, y, w, h = S_['box'] or (.35, .35, .3, .3)
+            if S_['box']: x, y, w, h = (x, y, min(1 - x, max(.04, w + dx)), min(1 - y, max(.04, h + dy))) if size else (min(1 - w, max(0, x + dx)), min(1 - h, max(0, y + dy)), w, h)
+            P = lambda a, b: type('E', (), dict(x=round(a * CW), y=round(b * CH))); down(P(x, y)); move(P(x + w, y + h)); return 'break'
+        [C_.bind('<%s%s>' % (m, k), lambda e, a=dx, b=dy, z=bool(m): key(a, b, z)) for m in ('', 'Shift-') for k, dx, dy in (('Left', -.02, 0), ('Right', .02, 0), ('Up', 0, -.02), ('Down', 0, .02))]
+        C_.bind('<FocusIn>', lambda e: CB.config(bg=GO)); C_.bind('<FocusOut>', lambda e: CB.config(bg=BG)); C_.bind('<Button-1>', lambda e: (C_.focus_set(), down(e))); C_.bind('<B1-Motion>', move); text(X, t_('Co na tom místě má být'), 11, True).pack(anchor='w'); w_ = area(X, 2); w_.pack(fill='x', pady=(4, 8))
+        md = tk.StringVar(value='zostrit'); ho = tk.BooleanVar(value=True); rk = dict(font=F(), bg=BG, fg=INK, activebackground=BG, activeforeground=INK, selectcolor=WHITE, highlightthickness=2, highlightbackground=BG, highlightcolor=GO, bd=0, anchor='w')
         for v, n in (('zostrit', t_('Zostřit detaily (tvar a pohyb zůstanou)')), ('znovu', t_('Vymyslet znovu podle tohoto snímku a popisu (nejvýš 5,9 s)'))): tk.Radiobutton(X, text=n, value=v, variable=md, **rk).pack(anchor='w')
         tk.Checkbutton(X, text=t_('Vrátit se na konci k tomuto snímku (drží tvar, vhodné pro klidné věci)'), variable=ho, **rk).pack(anchor='w', padx=(22, 0))
         q = tk.Frame(X, bg=BG); q.pack(fill='x', pady=(8, 0)); a, b_, tn = tk.StringVar(value='0'), tk.StringVar(value='%.1f' % O['sec']), tk.StringVar(value='2')
@@ -983,7 +993,7 @@ def gui():                                                                      
         def run():
             try: od, do = [float(x.get().replace(',', '.')) for x in (a, b_)]; nt_ = min(4, max(1, int(tn.get())))
             except ValueError: ei.set(t_('Začátek a konec musí být čísla.')); return
-            if not S_['box']: ei.set(t_('Označ prosím myší větší místo.')); return
+            if not S_['box']: ei.set(t_('Označ prosím větší místo.')); return
             sb3.config(state='disabled'); T_ = dict(text='', stop=False); A = (S_['box'], od, do, S_['at'], w_.get('1.0', 'end').strip(), md.get() == 'znovu', ho.get(), nt_)
             def tell(x): T_['text'] = x; D = T_.get('dl'); later(ei.set, x + ('\n%d %%  –  ' % gb(D)[0] + gb(D)[1] if D else ''))
             def done(): X.destroy(); E.destroy(); page('work')
@@ -994,7 +1004,7 @@ def gui():                                                                      
                     except Exception as x: tell(t_('Chyba: ') + repr(x)[:200]); later(lambda: sb3.config(state='normal'))
             threading.Thread(target=w, daemon=True).start()
         sb3 = button(q, t_('Opravit'), run, font=F(12, 'bold'), fg=DARK, bg=GO, activebackground=GO2, activeforeground=DARK, disabledforeground=SEA, padx=22, pady=8); sb3.pack(side='left'); wrap(tk.Label(q, textvariable=ei, font=F(10), bg=BG, fg=INK, anchor='w', justify='left')).pack(side='left', fill='x', expand=True, padx=12)
-        X.bind('<Escape>', lambda e: X.destroy()); X.lift(); X.focus_set(); R._pl = dict(win=X, S=S_, what=w_, run=run, down=down, move=move, md=md, msg=ei, a=a, b=b_, tn=tn, slide=slide)
+        X.bind('<Escape>', lambda e: X.destroy()); X.lift(); X.focus_set(); R._pl = dict(win=X, cv=C_, key=key, S=S_, what=w_, run=run, down=down, move=move, md=md, msg=ei, a=a, b=b_, tn=tn, slide=slide)
     def tell_us(kind_='chyba'):
         X = tk.Toplevel(R, bg=BG, padx=22, pady=18); X.title(t_('Nahlásit')); X.transient(R); X.geometry('680x600'); kv = tk.StringVar(value=kind_); text(X, t_('Co se děje?'), 20, True).pack(anchor='w', pady=(0, 10)); q = tk.Frame(X, bg=BG); q.pack(anchor='w', pady=(0, 10)); bs = {}
         def pick(k): kv.set(k); [b.config(bg=SEA if n == k else BTN) for n, b in bs.items()]
@@ -1066,6 +1076,15 @@ def gui():                                                                      
     def wheel(e, d=0):
         f = getattr(e.widget.winfo_toplevel(), '_f', None) if hasattr(e.widget, 'winfo_toplevel') else None
         if f and f.winfo_exists() and f._bar.winfo_ismapped() and not isinstance(e.widget, (tk.Text, ttk.Combobox)): f._cv.yview_scroll(d or (-1 if e.delta > 0 else 1), 'units')
+    def seen(e):                                                                   # what the keyboard has reached is scrolled into view
+        w = e.widget; f = getattr(w.winfo_toplevel(), '_f', None) if hasattr(w, 'winfo_toplevel') else None
+        if not (f and f.winfo_exists() and str(w).startswith(str(f) + '.') and f._bar.winfo_ismapped()): return
+        c = f._cv; R.update_idletasks(); y = w.winfo_rooty() - c.winfo_rooty(); over = y + w.winfo_height() - c.winfo_height(); d = y - 12 if y < 0 or w.winfo_height() > c.winfo_height() else over + 12 if over > 0 else 0
+        if d: c.yview_moveto((c.canvasy(0) + d) / max(1, f.winfo_reqheight()))
+    def hop(w): w.focus_set(); return 'break'
+    R.bind_all('<FocusIn>', seen); R.bind_class('Text', '<Tab>', lambda e: hop(e.widget.tk_focusNext())); R.bind_class('Text', '<Shift-Tab>', lambda e: hop(e.widget.tk_focusPrev()))
+    if R._windowingsystem == 'x11': R.bind_class('Text', '<ISO_Left_Tab>', lambda e: hop(e.widget.tk_focusPrev()))
+    [R.bind_class(x, y, lambda e: e.widget.invoke()) for x in ('Button', 'Checkbutton', 'Radiobutton') for y in ('<Return>', '<KP_Enter>')]
     R.bind_all('<MouseWheel>', wheel); R.bind_all('<Button-4>', lambda e: wheel(e, -1)); R.bind_all('<Button-5>', lambda e: wheel(e, 1))
     for k, w, h in (('_e', 96, 54), ('_e2', 128, 74), ('_e3', 280, 160)): i = tk.PhotoImage(width=w, height=h); i.put(BTN, to=(0, 0, w, h)); setattr(R, k, i)
     def p_edit(p=None):                                                            # changes by a text (engine/zvuk/upravy.py); speech, music, sounds and repairs are in the detailed window
@@ -1076,7 +1095,7 @@ def gui():                                                                      
             if x: setting(videa=os.path.dirname(x)); page('edit', x)
         if not p: wrap(text(m, t_('Vyber video, které chceš změnit. Originál zůstane beze změny.'), 13, fg=SOFT)).pack(fill='x', pady=(0, 16)); main_button(m, t_('Vybrat video'), choose).pack(anchor='w'); return
         h = tk.Frame(m, bg=BG); h.pack(fill='x', pady=(0, 14)); n = os.path.basename(p)[:-4]
-        try: button(h, '', lambda: reveal(p), image=pic(thumb(p), 260, 150, True), padx=0, pady=0, bg=WHITE, highlightthickness=0).pack(side='left', padx=(0, 16))
+        try: button(h, '', lambda: reveal(p), image=pic(thumb(p), 260, 150, True), padx=0, pady=0, bg=WHITE).pack(side='left', padx=(0, 16))
         except Exception as x: print(repr(x))
         g = tk.Frame(h, bg=BG); g.pack(side='left', fill='both', expand=True); wrap(text(g, names().get(n, os.path.basename(p)), 13, True)).pack(fill='x', pady=(0, 10)); button(g, t_('Vybrat jiné video'), choose).pack(anchor='w', pady=(0, 8)); button(g, t_('Řeč, hudba, zvuky, oprava místa'), lambda: editor(p)).pack(anchor='w')
         text(m, t_('Co se má změnit?'), 13, True).pack(anchor='w', pady=(0, 6)); w = area(m, 3, 13); w.pack(fill='x'); wrap(text(m, t_('Třeba: ořízni na prvních 5 sekund, zrychli 2×, vypni zvuk, přidej titulek "Ahoj"'), 11, fg=SOFT)).pack(fill='x', pady=(6, 14))
