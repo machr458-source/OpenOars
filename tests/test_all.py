@@ -119,6 +119,7 @@ def textem():
     def run(x, src=a): u.edit(src, b, u.parse(x)[0], 'uprava_1'); return v.probe(b)
     for x, w, z in (('nech první 3 s', 3, True), ('odstraň první 2 s', L - 2, True), ('odstraň poslední 2 s', L - 2, True), ('smaž od 1 do 2 s', L - 1, True), ('zrychli 2×', L / 2, True), ('zpomal 2×', L * 2, True), ('nech první 4 s a zrychli 4× a vypni zvuk', 1, False)): r = run(x); ok(x, abs(r[0] - w) < .15 and r[1] == z and r[2] == 'uprava_1', (r, w))
     f0 = np.asarray(v.frame(a, 1, (4000, 4000))).astype(int); run('přidej titulek "50% \'sleva\': C:\\x, žluť"'); f1 = np.asarray(v.frame(b, 1, (4000, 4000))).astype(int); d = abs(f0 - f1).max(2) > 60; H = d.shape[0]; ok('titulek je dole v obraze', d[H * 3 // 4:].sum() > 200 and d[:H // 2].sum() < 50, (d[H * 3 // 4:].sum(), d[:H // 2].sum())); SHOTS and v.frame(b, 1, (4000, 4000)).save(os.path.join(SHOTS, 'titulek.png'))
+    run('přidej titulek "' + 'Velmi dlouhý titulek, který se nevejde na jeden řádek, a proto se musí zalomit"'); f1 = np.asarray(v.frame(b, 1, (4000, 4000))).astype(int); d = abs(f0 - f1).max(2) > 60; ok('dlouhy titulek se vejde', d.sum() > 400 and not d[:, :4].any() and not d[:, -4:].any()); SHOTS and v.frame(b, 1, (4000, 4000)).save(os.path.join(SHOTS, 'titulek2.png'))
     ok('original zustal', open(a, 'rb').read() == h); 
     try: u.edit(a, b, [('drop', 0., 99.)], 'x'); ok('nic nezbude odmitne', False)
     except ValueError: ok('nic nezbude odmitne', True)

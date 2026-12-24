@@ -35,6 +35,18 @@ def left(ops, sec):                                                             
     inside = lambda t: all((a <= t < b) == (k == 'keep') for k, a, b in P)
     return sum(inside(i / 50) for i in range(int(sec * 50))) / 50, '*'.join(('%s(gte(t,%.3f)*lt(t,%.3f))' % ('' if k == 'keep' else 'not', a, b)) for k, a, b in P)
 FONTS = [os.path.join(os.environ.get('WINDIR', r'C:\Windows'), 'Fonts', x) for x in ('segoeuib.ttf', 'arialbd.ttf', 'arial.ttf')] + ['/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf', '/usr/share/fonts/truetype/liberation/LiberationSans-Bold.ttf', '/usr/share/fonts/TTF/DejaVuSans-Bold.ttf', '/usr/share/fonts/dejavu-sans-fonts/DejaVuSans-Bold.ttf']
+def _title(ff, src, t, png, nw):                                                   # drawn here: the ffmpeg for Linux cannot write text
+    import io; from PIL import Image, ImageDraw, ImageFont
+    W, H = Image.open(io.BytesIO(subprocess.run([ff, '-v', 'error', '-i', os.path.abspath(src), '-frames:v', '1', '-f', 'image2pipe', '-c:v', 'png', '-'], capture_output=True, stdin=subprocess.DEVNULL, **nw).stdout)).size
+    font = next((x for x in FONTS if os.path.exists(x)), None)
+    if not font: raise ValueError('pismo')
+    i = Image.new('RGBA', (W, H)); g = ImageDraw.Draw(i); z = max(12, min(W, H) // 11)
+    while True:
+        F = ImageFont.truetype(font, z); L = ['']
+        for w in t.split(): L[-1:] = [L[-1] + ' ' + w] if L[-1] and g.textlength(L[-1] + ' ' + w, F) < W * .9 else [L[-1], w] if L[-1] else [w]
+        if z <= 12 or len(L) < 4 and max(g.textlength(x, F) for x in L) < W * .94: break
+        z = max(12, int(z * .9))
+    g.multiline_text((W / 2, H - H / 14), '\n'.join(L), font=F, fill='white', stroke_width=max(2, z // 12), stroke_fill='black', anchor='md', align='center'); i.save(png)
 def edit(src, dst, ops, name):                                                     # raises ValueError('kratke') when nothing would be left, ValueError('pismo') without a font
     import imageio_ffmpeg; ff = imageio_ffmpeg.get_ffmpeg_exe(); nw = dict(creationflags=0x08000000) if os.name == 'nt' else {}
     sec, fps, snd = _look(ff, src, nw); stays, cond = left(ops, sec); vf, af = ['fps=%.5g' % fps], []; d = tempfile.mkdtemp(prefix='openoars_')
@@ -52,15 +64,10 @@ def edit(src, dst, ops, name):                                                  
         while speed < .5: af.append('atempo=0.5'); speed *= 2
         af.append('atempo=%.6f' % speed)
     try:
-        T = [o[1] for o in ops if o[0] == 'title']
-        if T:                                                                      # font and text lie next to ffmpeg, so no path or sign in the text has to be escaped
-            font = next((x for x in FONTS if os.path.exists(x)), None)
-            if not font: raise ValueError('pismo')
-            shutil.copy(font, os.path.join(d, 'pismo.ttf')); t = ' '.join(T); open(os.path.join(d, 'titulek.txt'), 'w', encoding='utf-8', newline='').write(t)
-            vf.append("drawtext=fontfile=pismo.ttf:textfile=titulek.txt:expansion=none:fontsize='min(h/13,w*1.5/%d)':fontcolor=white:borderw=3:bordercolor=black:x=(w-text_w)/2:y=h-text_h-h/12" % max(1, len(t)))
-        vf.append('crop=trunc(iw/2)*2:trunc(ih/2)*2'); part = os.path.join(d, 'x.mp4')
+        T = ' '.join(o[1] for o in ops if o[0] == 'title'); part = os.path.join(d, 'x.mp4'); vf.append('crop=trunc(iw/2)*2:trunc(ih/2)*2'); inp, pic = [], ''
+        if T: _title(ff, src, T, os.path.join(d, 't.png'), nw); inp = ['-i', 't.png']; pic = '[p];[p][1:v]overlay=0:0'
         a = ['-map', '0:a:0', '-af', ','.join(af) or 'anull', '-c:a', 'aac', '-b:a', '160k'] if snd else ['-an']
-        r = subprocess.run([ff, '-v', 'error', '-y', '-i', os.path.abspath(src), '-map', '0:v:0', '-vf', ','.join(vf), '-c:v', 'libx264', '-crf', '16', '-pix_fmt', 'yuv420p', *a, '-metadata', 'comment=OpenOars ' + name, '-movflags', '+faststart', part], cwd=d, capture_output=True, stdin=subprocess.DEVNULL, **nw)
+        r = subprocess.run([ff, '-v', 'error', '-y', '-i', os.path.abspath(src), *inp, '-filter_complex', '[0:v:0]' + ','.join(vf) + pic + '[v]', '-map', '[v]', '-c:v', 'libx264', '-crf', '16', '-pix_fmt', 'yuv420p', *a, '-metadata', 'comment=OpenOars ' + name, '-movflags', '+faststart', part], cwd=d, capture_output=True, stdin=subprocess.DEVNULL, **nw)
         if r.returncode: raise RuntimeError(r.stderr.decode('utf-8', 'replace').strip()[-300:])
         with open(src, 'rb') as f: f.seek(max(0, os.path.getsize(src) - 65536)); e = f.read()   # the note "made by AI" stays also in the edited video
         k = e.rfind(b'uuid' + bytes.fromhex('BE7ACFCB97A942E89C71999491E3AFAC'))
