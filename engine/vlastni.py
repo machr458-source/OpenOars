@@ -481,12 +481,17 @@ def install(v):                                                                 
 def stop():
     try: c = socket.create_connection(('127.0.0.1', PORT), 1); c.sendall(b'STOP'); c.close()
     except OSError: pass
-def card():                                                                        # -> name, GB of the NVIDIA card (None when there is none)
+def card():                                                                        # -> name, GB of the card, NVIDIA or AMD (None when there is none: the video then runs on the processor)
     import subprocess
     try:
         o = subprocess.run(['nvidia-smi', '--query-gpu=name,memory.total', '--format=csv,noheader,nounits'], capture_output=True, text=True, timeout=15, creationflags=0x08000000 if os.name == 'nt' else 0).stdout.strip().split('\n')
         n, m = max((x.rsplit(',', 1) for x in o if ',' in x), key=lambda x: float(x[1])); return n.strip(), float(m) / 1024
-    except Exception: return None
+    except Exception: pass
+    try:
+        import torch
+        if torch.cuda.is_available(): p = torch.cuda.get_device_properties(0); return p.name, p.total_memory / 2 ** 30
+    except Exception: pass
+    return None
 def usage():                                                                       # -> [(what, percent, detail)] for the small meters; the card is asked through its driver
     import subprocess; o = []; G = lambda b: '%.1f' % (b / 2 ** 30)
     try:
@@ -500,7 +505,7 @@ def usage():                                                                    
     except Exception: pass
     return o
 def advice(c):                                                                     # -> text for the window, recommended quality, minutes for one part in the best quality before anything is measured
-    if not c: return t_('Nenašel jsem grafickou kartu NVIDIA. Video se na tomhle počítači spočítat nedá.'), 'Rychlý náhled (896 × 512)', 9
+    if not c: return t_('Grafickou kartu jsem nenašel. Video se spočítá na procesoru, bude to trvat velmi dlouho.'), 'Rychlý náhled (896 × 512)', 300
     n, g = c; k = list(QUAL)
     if g < 5.5: return t_('Karta %s má jen %d GB paměti, to na video nejspíš nestačí.') % (n, round(g)), k[0], 9
     big = g > 10.5; q = k[2] if big or g > 9 else k[1] if g > 7 else k[0]
@@ -561,7 +566,7 @@ def thumb(p):                                                                   
 def report(kind_, what, tech):                                                     # -> title and text of a report; nothing is sent from here, the user sees it first and sends it himself
     import platform; home = os.path.expanduser('~'); L = []
     if tech:
-        c = card(); L = ['', '---', 'OpenOars %s, %s %s, %s' % (VERSION, platform.system(), platform.version(), '%s %d GB' % (c[0], round(c[1])) if c else 'no NVIDIA card')]
+        c = card(); L = ['', '---', 'OpenOars %s, %s %s, %s' % (VERSION, platform.system(), platform.version(), '%s %d GB' % (c[0], round(c[1])) if c else 'no GPU, CPU only')]
         for f, n in ((sorted((os.path.join(OUT, x) for x in os.listdir(OUT) if x.endswith('.chyba')), key=os.path.getmtime)[-1:], 900), ([os.path.join(OUT, 'stav.txt')], 900)):
             for x in f:
                 if os.path.exists(x): L += ['', '```', open(x, encoding='utf-8', errors='replace').read().strip()[-n:], '```']

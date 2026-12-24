@@ -34,7 +34,7 @@ Všechno počítá **tvůj vlastní počítač**. Bez účtu, bez poplatků, nic
 ## Co potřebuješ
 
 - Windows 10 nebo 11, případně Linux x86-64 (zatím na zkoušku)
-- kartu NVIDIA s aspoň 6 GB paměti, **doporučeno 12 GB**
+- kartu NVIDIA nebo AMD (ROCm) s aspoň 6 GB paměti, **doporučeno 12 GB**. Bez karty běží video na procesoru, což je velmi pomalé
 - asi 50 GB místa na disku
 
 Na RTX 3060 12 GB trvá pět vteřin v nejlepší kvalitě asi 2,5 minuty.

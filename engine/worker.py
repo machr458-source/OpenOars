@@ -20,9 +20,9 @@ TEST = os.environ.get('VR_TEST', ''); DEV = 'cuda' if torch.cuda.is_available() 
 def say(*a):
     s = time.strftime('%H:%M:%S ') + ' '.join(str(x) for x in a); print(s, flush=True)
     with open(os.path.join(OUT, 'stav.txt'), 'a', encoding='utf-8') as f: f.write(s + '\n')
-if DEV == 'cpu' and not TEST: say('CHYBA: nevidim grafickou kartu NVIDIA (ovladac?)'); sys.exit(1)
+if DEV == 'cpu': say('Grafickou kartu (NVIDIA ani AMD) jsem nenašel. Počítám na procesoru, bude to velmi pomalé.')
 VR = torch.cuda.get_device_properties(0).total_memory / 1e9 if DEV == 'cuda' else 0
-if DEV == 'cuda': say('Karta:', torch.cuda.get_device_name(0), round(VR, 1), 'GB')
+if DEV == 'cuda': say('Karta:', torch.cuda.get_device_name(0), round(VR, 1), 'GB', '(AMD, ROCm)' if torch.version.hip else '')
 from diffusers import LTXConditionPipeline, LTXVideoTransformer3DModel, AutoencoderKLLTXVideo, FlowMatchEulerDiscreteScheduler, GGUFQuantizationConfig
 from diffusers.pipelines.ltx.pipeline_ltx_condition import LTXVideoCondition
 from diffusers.pipelines.ltx.pipeline_ltx_latent_upsample import LTXLatentUpsamplePipeline
