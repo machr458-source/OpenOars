@@ -28,6 +28,7 @@ Everything is computed **on your own computer**. No account, no fees, nothing is
 - **Edits of a finished video**: cut the ends, change the speech, voices, music, sounds and volumes without computing the picture again. The original stays.
 - **Repair of one place**: mark it with the mouse and write what should be there. Only that part is computed again, larger and with more detail, and put back with soft edges. When the thing moves, the repair follows it. For videos made in OpenOars.
 - **Learns from your edits**: when you make the same change twice, it asks whether to do it that way from now on. Everything learnt stays on your computer (`engine/pouceni.json`), can be forgotten in Settings, or the learning can be switched off.
+- **Changes by a text**: open a finished video, press **Edit video** and write for example "cut to the first 5 seconds, speed up 2×, mute, add the title "Hello"". The original stays.
 - **Progress you can follow**: steps, per cent, a countdown and a preview. While downloading it shows what is being downloaded, how much is done and how long it will take. After a restart it continues where it stopped.
 - **Settings by your graphics card** and a window in English, Czech, German, Polish, Spanish and French.
 

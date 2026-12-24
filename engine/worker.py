@@ -3,10 +3,12 @@ import os, sys, json, time, zipfile, io, itertools, traceback
 HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.dirname(HERE)
 if '--hlidac' in sys.argv:                                                         # runs hidden, starts the worker again after an update or a crash; exit code 7 = stopped by the user
     import subprocess, socket; bad = 0
+    try: from zvuk import knihovny; knihovny.repair()
+    except Exception: traceback.print_exc()
     while bad < 3:
         try: socket.create_connection(('127.0.0.1', 47831), 1).close(); break
         except OSError: pass
-        t = time.time(); k = subprocess.run([sys.executable, os.path.abspath(__file__)], creationflags=0x08000000 if os.name == 'nt' else 0).returncode
+        t = time.time(); k = subprocess.run([sys.executable, os.path.abspath(__file__)], stdin=subprocess.DEVNULL, stdout=sys.stdout, stderr=sys.stdout, creationflags=0x08000000 if os.name == 'nt' else 0).returncode
         if k == 7: break
         bad = bad + 1 if k and time.time() - t < 120 else 0; time.sleep(3)
     sys.exit()
