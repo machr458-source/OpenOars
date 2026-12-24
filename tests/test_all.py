@@ -1,5 +1,5 @@
 # Quick tests without the big models: python tests/test_all.py   (Linux needs a display, e.g. xvfb-run). Works on a copy, never on your videos.
-import os, sys, json, time, shutil, tempfile, threading, traceback, subprocess, wave, zipfile, io, hashlib, http.server
+import gc, os, sys, json, time, shutil, tempfile, threading, traceback, subprocess, wave, zipfile, io, hashlib, http.server
 SRC = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); T = tempfile.mkdtemp(prefix='oo_test_'); D = os.path.join(T, 'Open Oars žluťoučký')
 shutil.copytree(SRC, D, ignore=shutil.ignore_patterns('.git', 'env', 'python', 'cache', 'modely', 'ulohy', 'hotovo', 'zdroje', 'nahledy', '__pycache__', '*.json.x', 'nastaveni.json', 'pouceni.json', 'nazvy.json', 'postup.json')); os.environ['OO_MODELS'] = os.path.join(T, 'hf'); os.environ['VR_TEST'] = '1'
 sys.path.insert(0, os.path.join(D, 'engine')); import vlastni as v
@@ -123,7 +123,7 @@ def okno():
         def a():
             R.after(9000, R.destroy); got['bez potvrzeni jen pravidla'] = A['cur']['page'] == 'rules'; A['page']('new'); got['pravidla nejdou preskocit'] = A['cur']['page'] == 'rules'; R._ru[1](); got['bez zaskrtnuti nejde dal'] = A['cur']['page'] == 'rules'; R.update(); time.sleep(.3); R.update(); snap('00_pravidla'); R._ru[0].set(True); R._ru[1](); got['po potvrzeni zadani'] = A['cur']['page'] == 'new' and v.setting()['pravidla']['verze'] == v.TERMS; R.after(200, R.destroy)
         R.attributes('-topmost', True); R.after(1500, a); loop(R)
-    tk.Tk.mainloop = ml; v.gui(); [ok(k, x) for k, x in got.items()]; ok('pravidla bez chyb', len(got) == 4 and not errs, errs[:1])
+    tk.Tk.mainloop = ml; v.gui(); gc.collect(); [ok(k, x) for k, x in got.items()]; ok('pravidla bez chyb', len(got) == 4 and not errs, errs[:1])
     def run(l, size):
         v.UI = l; seen = []
         def ml(R, n=0):
@@ -136,7 +136,7 @@ def okno():
                 if i == len(steps): v._m['prep'] = None; R.eval(R.protocol('WM_DELETE_WINDOW')); return
                 steps[i][1](); R.after(750, go, i + 1)
             R.after(900, go); R.after(40000, R.destroy); loop(R)
-        tk.Tk.mainloop = ml; v._m.pop('page', None); v.gui(); ok('okno %s %dx%d' % (l, *size), not errs and len(seen) == 14, (seen[-1:], errs[:2])); errs.clear()
+        tk.Tk.mainloop = ml; v._m.pop('page', None); v.gui(); gc.collect(); ok('okno %s %dx%d' % (l, *size), not errs and len(seen) == 14, (seen[-1:], errs[:2])); errs.clear()
     for l in ('cs', 'en', 'de', 'es', 'fr', 'pl')[:int(os.environ.get('OO_LANGS', 6))]: run(l, (1060, 760))
     run('de', (860, 560)); ok('rozepsane zadani se ulozi', v.setting()['zadani']['sceny'][0]['text'].startswith('Loď'))
     # deleting, a crash of the worker, two windows
@@ -147,7 +147,7 @@ def okno():
         def b(): zipfile.ZipFile(os.path.join(v.IN, '00_pad.zip'), 'w').writestr('ulohy.json', json.dumps([dict(id='nic_1')])); v._m['mine'] = ['nic_1']; open(os.path.join(v.HERE, 'pozadi.txt'), 'w').write('RuntimeError: zkouska padu'); A['page']('work'); R.after(3500, c)
         def c(): got['pad vypoctu se ukaze'] = A['cur']['page'] == 'fail' and 'zkouska padu' in v._m.get('bad', ''); os.remove(os.path.join(v.IN, '00_pad.zip')); R.destroy()
         R.after(800, a); loop(R)
-    tk.Tk.mainloop = ml; v.gui(); [ok(k, x) for k, x in got.items()]; ok('okno bez chyb', not errs and len(got) == 3, (errs[:1], got)); s = v.single(); ok('druhe spusteni jen ukaze prvni okno', s and v.single() is None and (time.sleep(.3) or v._m.get('front'))); s.close()
+    tk.Tk.mainloop = ml; v.gui(); gc.collect(); [ok(k, x) for k, x in got.items()]; ok('okno bez chyb', not errs and len(got) == 3, (errs[:1], got)); s = v.single(); ok('druhe spusteni jen ukaze prvni okno', s and v.single() is None and (time.sleep(.3) or v._m.get('front'))); s.close()
 def hlaseni():
     v._m['bad'] = 'Error in %s' % os.path.join(os.path.expanduser('~'), 'tajne'); a, b = v.report('chyba', 'Nejde to\nvůbec', True); ok('hlaseni ma verzi', v.VERSION in b and a.startswith('[chyba] Nejde to')); ok('hlaseni neobsahuje domovskou slozku', os.path.expanduser('~') not in b, b[:300]); ok('bez udaju jen text', v.report('napad', 'Text', False)[1].strip() == 'Text')
 if __name__ == '__main__':

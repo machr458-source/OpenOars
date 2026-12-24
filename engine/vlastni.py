@@ -1062,9 +1062,11 @@ def gui():                                                                      
     if not _m.get('prep'): [os.remove(os.path.join(IN, x)) for x in os.listdir(IN) if x.endswith('.tmp')]   # left by an interrupted preparation
     done_jobs(); I_ = pending()
     if I_ and not alive() and not starting(): strip('old', t_('Minule se nedodělalo video: %s') % names().get(I_[0], I_[0])[:60], (t_('Pokračovat'), lambda: (_m.update(mine=I_), start(), page('work'))), (t_('Zahodit'), lambda: threading.Thread(target=cancel, args=(I_,), daemon=True).start()))
-    R.protocol('WM_DELETE_WINDOW', bye); page(_m.pop('page', 'new')); R.after(1500, tick); threading.Thread(target=watch_, daemon=True).start()
+    R.protocol('WM_DELETE_WINDOW', bye); page(_m.pop('page', 'new')); R.after(1500, tick); wt = threading.Thread(target=watch_, daemon=True); wt.start(); import gc; gc.disable()   # parts of the window may only be thrown away by the main thread, otherwise Tk crashes
+    def sweep(): gc.collect(); R.after(20000, sweep)
+    R.after(20000, sweep)
     if REPO and setting().get('kontrola', True) and not _m.get('upd'): _m['upd'] = True; R.after(2000, upd, True)
-    R.mainloop(); R._end = True
+    R.mainloop(); R._end = True; wt.join(5)
     return getattr(R, '_again', False)
 if __name__ == '__main__' and '--encode' in sys.argv: encode_here(sys.argv[-1]); sys.exit()
 def single():                                                                      # a second start only brings the first window to the front
@@ -1084,4 +1086,4 @@ if __name__ == '__main__':
     _one = single()
     if not _one: sys.exit()
     setting(jazyk=UI)
-    while gui(): pass
+    while gui(): import gc; gc.collect()
