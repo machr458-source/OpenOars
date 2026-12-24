@@ -17,7 +17,7 @@ Všechno počítá **tvůj vlastní počítač**. Bez účtu, bez poplatků, nic
 
 ## Co umí
 
-- **Video z textu nebo z obrázku** až 1344 × 768 (volitelně zvětšené na Full HD).
+- **Video z textu nebo z obrázku** až 1344 × 768 (nebo Full HD a 4K, doostřené malým AI modelem).
 - **Videa do 3 minut složená ze scén.** Každá scéna (nejvýš 20 vteřin, délku můžeš nechat na programu) má vlastní text a když chceš, i vlastní fotku na začátku a na konci. Scéna bez fotky buď navazuje na předchozí, nebo začne střihem.
 - **Jednoduše a Podrobně**: buď text a jedno tlačítko, nebo scény, zvuk a obraz ve třech přehledných částech. Okno ukazuje vždy jednu věc: zadání, tvorbu, nebo hotové video.
 - **Rady při psaní**: co se často nepovede, a tlačítka pro kameru, světlo, počasí a styl.

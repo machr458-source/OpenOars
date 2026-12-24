@@ -94,6 +94,14 @@ def znacky():
     box = (300, 180, 160, 120); M, lo, hi = pohyb.follow(iter(F), 20, box); e = max(np.abs(M[i][:2, 2] - (-3 * (i - 20), -2 * (i - 20))).max() for i in range(60)); ok('sleduje pohyb', e < 3 and (lo, hi) == (0, 59), (e, lo, hi))
     M, lo, hi = pohyb.follow(iter(film('d.mp4', False, 40)[1]), 20, box); ok('strih zastavi sledovani', (lo, hi) == (0, 39), (lo, hi)); M, lo, hi = pohyb.follow(iter([np.full((384, 640, 3), 90, np.uint8)] * 20), 5, box); ok('prazdna plocha se nehne', pohyb.moved(M, box) < .1 and hi == 19)
     f = F[30].copy(); pohyb.put_back(f, F[30][180:300, 300:460], np.ones((120, 160), np.float32), np.eye(3), box); ok('vlozeni na stejne misto nic nezmeni', (f == F[30]).all()); z = pohyb.Seat(160, 120)(F[30][180:300, 300:460], F[30][180:300, 300:460]); ok('stejny kus se neohne', np.abs(z.astype(int) - F[30][180:300, 300:460]).mean() < 1)
+def zvetseni():
+    import torch; from zvuk import zvetsi as Z, znacka; a = video('zv', sec=1); b = os.path.join(T, 'zv.mp4'); st = torch.get_num_threads(); torch.manual_seed(0); Z._m['net'] = Z.Net(8, 1).eval(); [torch.nn.init.zeros_(x) for x in Z._m['net'].body[-1].parameters()]; Z._m['net'].load_state_dict(Z._m['net'].state_dict())   # an empty model: only the way of the picture is tested
+    Z.film(a, b, (960, 540), T, 'cpu', lambda x: znacka.picture(np.ascontiguousarray(x))); ok('zvetseni ma rozmer a delku', v.frame(b, .5, (4000, 4000)).size == (960, 540) and abs(v.probe(b)[0] - 1) < .1); x, y = (np.asarray(v.frame(q, .5, (4000, 4000)).resize((96, 54))).astype(int) for q in (a, b)); ok('zvetseni nemeni obraz', abs(x - y).mean() < 14, abs(x - y).mean()); ok('zvetseni ma znacku', znacka.seen(b) > 7.5, znacka.seen(b))
+    Z._m.clear(); d = os.path.join(T, 'zvm'); os.makedirs(d); open(os.path.join(d, 'realesr-general-x4v3.pth'), 'wb').write(b'jiny soubor'); u = Z.URL; Z.URL = 'file://' + os.path.join(d, 'realesr-general-x4v3.pth').replace(os.sep, '/') if os.name != 'nt' else 'file:///' + os.path.join(d, 'realesr-general-x4v3.pth').replace(os.sep, '/')
+    ok('podvrzeny model odmitne', refused2(lambda: Z.load(d))); Z.URL = u; Z._m.clear()
+def refused2(f):
+    try: f(); return False
+    except (ValueError, OSError): return True
 def kontrola():
     from zvuk import kontrola as K; real = K.scores; f = np.zeros((40, 8, 8, 3), np.uint8)
     for s, bad in (([.1] * 8, False), ([.9] + [.1] * 7, False), ([.9, .9] + [.1] * 6, True), ([.99] + [0] * 7, True)): K.scores = lambda x, s=s: s; ok('kontrola videa %s' % s[:2], K.bad_video(f) == bad)
@@ -167,6 +175,6 @@ def hlaseni():
     v._m['bad'] = 'Error in %s' % os.path.join(os.path.expanduser('~'), 'tajne'); a, b = v.report('chyba', 'Nejde to\nvůbec', True); ok('hlaseni ma verzi', v.VERSION in b and a.startswith('[chyba] Nejde to')); ok('hlaseni neobsahuje domovskou slozku', os.path.expanduser('~') not in b, b[:300]); ok('bez udaju jen text', v.report('napad', 'Text', False)[1].strip() == 'Text')
 if __name__ == '__main__':
     only = sys.argv[1:]
-    for f in (texty, planovani, hlasy, nastaveni, uceni, stahovani, aktualizace, hlaseni, znacky, kontrola, upravy, textem, okno):
+    for f in (texty, planovani, hlasy, nastaveni, uceni, stahovani, aktualizace, hlaseni, znacky, zvetseni, kontrola, upravy, textem, okno):
         if not only or f.__name__ in only: group(f)
     print('\nHOTOVO: %d v poradku, %d chyb' % (good, bad)); v.halt_all(); shutil.rmtree(T, ignore_errors=True); os._exit(bool(bad))

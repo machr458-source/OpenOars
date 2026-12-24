@@ -107,12 +107,21 @@ KEEP = 9                                                                        
 def matched(new, old):                                                             # same colours as the end of the previous part, fading back is not needed
     a = new[:KEEP].reshape(-1, 3).astype(np.float32); b = old[-KEEP:].reshape(-1, 3).astype(np.float32); k = np.clip(b.std(0) / (a.std(0) + 1e-3), .85, 1.15); o = b.mean(0) - a.mean(0) * k
     lut = np.clip(np.arange(256)[:, None] * k + o, 0, 255).astype(np.uint8); return np.stack([lut[:, c][new[..., c]] for c in range(3)], -1)
-def write(f, fps, smooth, dst, hd=False, sign=False):
-    import imageio_ffmpeg; short = 2160 if hd == 2160 else 1080; a, b = short * 16 // 9, short; size = '%d:%d' % ((b, a) if f.shape[1] > f.shape[2] else (a, b))
-    vf = (['minterpolate=fps=30:mi_mode=mci:mc_mode=aobmc:me_mode=bidir:vsbmc=1'] if smooth else []) + (['scale=%s:force_original_aspect_ratio=increase:flags=lanczos,crop=%s,unsharp=5:5:0.6' % (size, size)] if hd else [])
-    w_ = imageio_ffmpeg.write_frames(dst, (f.shape[2], f.shape[1]), fps=fps, codec='libx264', macro_block_size=1, output_params=(['-vf', ','.join(vf)] if vf else []) + ['-crf', '14']); w_.send(None)
-    for x in f: w_.send(np.ascontiguousarray(znacka.picture(np.ascontiguousarray(x)) if sign else x).tobytes())   # the invisible mark "made by AI"
-    w_.close()
+def write(f, fps, smooth, dst, hd=False, sign=False):                              # hd: True = Full HD, 2160 = 4K; enlarged by a small model, by plain scaling when that is not possible
+    import imageio_ffmpeg; short = 2160 if hd == 2160 else 1080; size = (short * 16 // 9, short); size = size[::-1] if f.shape[1] > f.shape[2] else size; mark_ = lambda x: znacka.picture(np.ascontiguousarray(x)) if sign else x
+    vf = ['minterpolate=fps=30:mi_mode=mci:mc_mode=aobmc:me_mode=bidir:vsbmc=1'] if smooth else []
+    def save(to, vf, crf, mk, enc=None):
+        w_ = imageio_ffmpeg.write_frames(to, (f.shape[2], f.shape[1]), fps=fps, codec=enc[1] if enc else 'libx264', macro_block_size=1, output_params=(['-vf', ','.join(vf)] if vf else []) + (enc[2:] if enc else ['-crf', str(crf)])); w_.send(None)
+        for x in f: w_.send(np.ascontiguousarray(mk(x)).tobytes())                 # the invisible mark "made by AI"
+        w_.close()
+    if not hd: return save(dst, vf, 14, mark_)
+    from zvuk import zvetsi; m = dst + '.maly.mp4'
+    try:
+        if DEV != 'cuda': raise RuntimeError('bez karty by to trvalo moc dlouho')
+        prog(text='Zostřuji a zvětšuji'); save(m, vf, 8, lambda x: x); DEV == 'cuda' and torch.cuda.empty_cache(); t = time.time(); zvetsi.film(m, dst, size, os.path.join(os.environ['HF_HOME'], 'zvetseni'), DEV, mark_); say('  zvetseno', '%dx%d' % size, round(time.time() - t), 's')
+    except Exception as ex:
+        say('  zvetseni modelem se nepovedlo, zvetsuji obycejne', repr(ex)[:200]); z = '%d:%d' % size; save(dst, vf + ['scale=%s:force_original_aspect_ratio=increase:flags=lanczos,crop=%s,unsharp=5:5:0.6' % (z, z)], 14, mark_, zvetsi.codec(imageio_ffmpeg.get_ffmpeg_exe()))
+    finally: os.path.exists(m) and os.remove(m)
 def make(p, q, job, img, embs, dst):                                               # parts are joined into scenes, scenes into the video; a cut starts again from the picture
     fps = job.get('fps', 24); parts = job.get('parts') or [job['frames']]; cuts = set(job.get('cuts') or []) | {0}; f = None; files = []; sec = 0
     part = lambda k: dst + '.%d.%03d.mp4' % (job.get('w', 672), k); st_ = sorted(cuts); skip = set()

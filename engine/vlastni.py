@@ -107,7 +107,7 @@ VOICES = {'Jirka': ('j', .82, 1.), 'Kasandra': ('k', 1., 1.), 'Vypravěč': ('j'
 CREDITS = {'es@k': 'Voice: Sharvard (Piper), University of Edinburgh / Aubanel et al., CC BY 3.0, modified.', 'fr@k': 'Voix: SIWIS (Piper), Honnet et al., University of Edinburgh, CC BY 4.0, modified.'}
 CREDIT = 'Hlas: Kasandra (Piper), autor Ondřej Šimek, https://huggingface.co/ondrazarici/Cassandra-Kasandra-piper-cz, licence CC BY 4.0, upraveno.'
 CZ = re.compile('[áčďéěíňóřšťúůýž]', re.I)
-QUAL = {'Rychlý náhled (896 × 512)': (448, 256, .45), 'Střední (1088 × 640)': (544, 320, .7), 'Nejlepší (1344 × 768)': (672, 384, 1.), 'Full HD (1920 × 1080, zvětšené)': (672, 384, 1.05), 'Ultra HD 4K (3840 × 2160, zvětšené)': (672, 384, 1.05)}
+QUAL = {'Rychlý náhled (896 × 512)': (448, 256, .45), 'Střední (1088 × 640)': (544, 320, .7), 'Nejlepší (1344 × 768)': (672, 384, 1.), 'Full HD (1920 × 1080, zvětšené)': (672, 384, 1.15), 'Ultra HD 4K (3840 × 2160, zvětšené)': (672, 384, 1.35)}
 AUTO = 'Automaticky'
 MUS = re.compile(r'(?<!\w)(hudb\w*|hudeb\w*|p[íi]s(eň|n[íiě])\w*|melodi\w*|muzik\w*|mus[iy]\w*|m[úu]sica\w*|musique\w*|muzyk\w*|soundtrack|song|canción|chanson|piosenk\w*)', re.I); NOMUS = re.compile(r'(bez|žádn\w*|no|without|ohne|keine|sin|sans|pas de) (hudb|mu[sz])', re.I)
 def music(text, en, force, style=''):                                                        # style comes from the sentences that talk about music
@@ -508,7 +508,7 @@ def advice(c):                                                                  
     if not c: return t_('Grafickou kartu jsem nenašel. Video se spočítá na procesoru, bude to trvat velmi dlouho.'), 'Rychlý náhled (896 × 512)', 300
     n, g = c; k = list(QUAL)
     if g < 5.5: return t_('Karta %s má jen %d GB paměti, to na video nejspíš nestačí.') % (n, round(g)), k[0], 9
-    big = g > 10.5; q = k[2] if big or g > 9 else k[1] if g > 7 else k[0]
+    big = g > 10.5; q = k[3] if big else k[2] if g > 9 else k[1] if g > 7 else k[0]
     return t_('Karta: %s, %d GB  –  model %s, doporučená kvalita: %s') % (n, round(g), '13B' if big else '2B', t_(q)), q, 2.5 if big else 1.5
 def pace(d):                                                                       # measured by the worker on this very card
     try: return json.load(open(os.path.join(HERE, 'rychlost.json')))['min']
