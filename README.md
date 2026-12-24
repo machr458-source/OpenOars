@@ -17,7 +17,7 @@ Everything is computed **on your own computer**. No account, no fees, nothing is
 
 ## What it does
 
-- **Video from text or from a picture**, up to 1344 × 768 (or Full HD and 4K, sharpened by a small AI model). Small faces of invented people are computed once more in detail.
+- **Video from text or from a picture**, up to 1344 × 768 (or Full HD and 4K, sharpened by a small AI model). Small faces of invented people are computed once more in detail. A built-in dictionary of about 700 things tells the model how they really look (“a fox” → orange-red fur, black legs…).
 - **Videos up to 3 minutes made of scenes.** Every scene (up to 20 seconds, the length can be left to the program) has its own text and, if you like, its own photo at the start and at the end. A scene without a photo either continues the previous one or starts with a cut.
 - **Simple and Detailed**: a text and one button, or scenes, sound and picture sorted into three parts. The window always shows one thing: the assignment, the making, the finished video.
 - **Hints while you write**: what tends to go wrong and buttons for camera, light, weather and style.

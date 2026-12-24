@@ -1,5 +1,14 @@
 {
  "en": {
+  "Popis scény": "Description of the scene",
+  "Doplnit vzhled": "Add the look",
+  "program přidá, jak věci vypadají": "the program adds how things look",
+  "Jen můj text": "Only my text",
+  "přesně jak jsem ho napsal": "exactly as I wrote it",
+  "Plynulost": "Frame rate",
+  "Běžná": "Normal",
+  "24 snímků za vteřinu": "24 frames per second",
+  "ostřejší obraz, klidnější pohyb, trvá déle": "sharper picture, calmer movement, takes longer",
   "Obličeje lidí": "Faces of people",
   "Zpřesnit": "Refine",
   "malé obličeje se dopočítají, trvá to déle": "small faces are computed again, takes longer",
@@ -305,6 +314,15 @@
   "Uloží se jen v tomhle počítači: verze pravidel, verze programu, datum a čas.": "Saved only on this computer: version of the rules, version of the program, date and time."
  },
  "de": {
+  "Popis scény": "Beschreibung der Szene",
+  "Doplnit vzhled": "Aussehen ergänzen",
+  "program přidá, jak věci vypadají": "das Programm ergänzt, wie Dinge aussehen",
+  "Jen můj text": "Nur mein Text",
+  "přesně jak jsem ho napsal": "genau wie geschrieben",
+  "Plynulost": "Bildrate",
+  "Běžná": "Normal",
+  "24 snímků za vteřinu": "24 Bilder pro Sekunde",
+  "ostřejší obraz, klidnější pohyb, trvá déle": "schärferes Bild, ruhigere Bewegung, dauert länger",
   "Obličeje lidí": "Gesichter",
   "Zpřesnit": "Verfeinern",
   "malé obličeje se dopočítají, trvá to déle": "kleine Gesichter werden neu berechnet, dauert länger",
@@ -610,6 +628,15 @@
   "Uloží se jen v tomhle počítači: verze pravidel, verze programu, datum a čas.": "Nur auf diesem Computer gespeichert: Version der Regeln, Version des Programms, Datum und Uhrzeit."
  },
  "es": {
+  "Popis scény": "Descripción de la escena",
+  "Doplnit vzhled": "Añadir el aspecto",
+  "program přidá, jak věci vypadají": "el programa añade cómo son las cosas",
+  "Jen můj text": "Solo mi texto",
+  "přesně jak jsem ho napsal": "tal como lo escribí",
+  "Plynulost": "Fluidez",
+  "Běžná": "Normal",
+  "24 snímků za vteřinu": "24 fotogramas por segundo",
+  "ostřejší obraz, klidnější pohyb, trvá déle": "imagen más nítida, movimiento más tranquilo, tarda más",
   "Obličeje lidí": "Caras de personas",
   "Zpřesnit": "Refinar",
   "malé obličeje se dopočítají, trvá to déle": "las caras pequeñas se recalculan, tarda más",
@@ -915,6 +942,15 @@
   "Uloží se jen v tomhle počítači: verze pravidel, verze programu, datum a čas.": "Se guarda solo en este ordenador: versión de las reglas, versión del programa, fecha y hora."
  },
  "fr": {
+  "Popis scény": "Description de la scène",
+  "Doplnit vzhled": "Ajouter l’apparence",
+  "program přidá, jak věci vypadají": "le programme ajoute à quoi ressemblent les choses",
+  "Jen můj text": "Seulement mon texte",
+  "přesně jak jsem ho napsal": "exactement comme je l’ai écrit",
+  "Plynulost": "Fluidité",
+  "Běžná": "Normale",
+  "24 snímků za vteřinu": "24 images par seconde",
+  "ostřejší obraz, klidnější pohyb, trvá déle": "image plus nette, mouvement plus calme, plus long",
   "Obličeje lidí": "Visages",
   "Zpřesnit": "Affiner",
   "malé obličeje se dopočítají, trvá to déle": "les petits visages sont recalculés, plus long",
@@ -1220,6 +1256,15 @@
   "Uloží se jen v tomhle počítači: verze pravidel, verze programu, datum a čas.": "Enregistré uniquement sur cet ordinateur : version des règles, version du programme, date et heure."
  },
  "pl": {
+  "Popis scény": "Opis sceny",
+  "Doplnit vzhled": "Dodaj wygląd",
+  "program přidá, jak věci vypadají": "program doda, jak wyglądają rzeczy",
+  "Jen můj text": "Tylko mój tekst",
+  "přesně jak jsem ho napsal": "dokładnie tak, jak napisałem",
+  "Plynulost": "Płynność",
+  "Běžná": "Zwykła",
+  "24 snímků za vteřinu": "24 klatki na sekundę",
+  "ostřejší obraz, klidnější pohyb, trvá déle": "ostrzejszy obraz, spokojniejszy ruch, trwa dłużej",
   "Obličeje lidí": "Twarze ludzi",
   "Zpřesnit": "Dopracuj",
   "malé obličeje se dopočítají, trvá to déle": "małe twarze są obliczane ponownie, trwa dłużej",

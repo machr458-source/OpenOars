@@ -1,0 +1,346 @@
+# Look of animals, plants and things from Wikipedia, for names that slovnik.txt does not have.
+# Text: authors of the English and Simple English Wikipedia, licence CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0/). This file is under the same licence.
+# Changes: only sentences about the look were taken from the articles (dump of 1 November 2023), a pronoun at the start was sometimes replaced by the name.
+# name <tab> article (en: = https://en.wikipedia.org/wiki/, simple: = https://simple.wikipedia.org/wiki/) <tab> text
+aardvark	simple:Aardvark	The aardvark is pale yellowish-gray in color and often stained reddish-brown by soil. Its hair is short on its head and tail.
+abalone	simple:Abalone	The inside of the shell is shiny, from silvery white to green-red mother-of-pearl.
+abyssinian cat	simple:Abyssinian%20cat	The ears are pointed, large, and curved forward.
+african wild ass	en:African%20wild%20ass	The short, smooth coat is a light grey to fawn colour, fading quickly to white on the undersides and legs. The ears are large with black margins.
+albacore	en:Albacore	The albacore has an elongate, fusiform body with a conical snout, large eyes, and remarkably long pectoral fins. Its body is dark blue dorsally, shades of silvery white ventrally, and covered by small scales.
+allis shad	en:Allis%20shad	The back is a bluish-green colour and the head brownish with a golden tinge on the operculum.
+aloe	en:Aloe	Aloe flowers are tubular, frequently yellow, orange, pink, or red, and are borne, densely clustered and pendant, at the apex of simple or branched, leafless stems.
+alpine salamander	en:Alpine%20salamander	Alpine salamanders are often small in size, and dark brown or black. The color is often bright yellow, but can range to shades of white or even gray.
+american cockroach	en:American%20cockroach	They are reddish brown and have a yellowish margin on the pronotum, the body region behind the head.
+american kestrel	en:American%20kestrel	The wings are moderately long, fairly narrow, and taper to a point.
+american lobster	en:American%20lobster	American lobsters are usually bluish green to brown with red spines, but several color variations have been observed.
+american marten	en:American%20marten	American marten have a roughly triangular head and sharp nose.
+american mink	en:American%20mink	The guard hairs are bright and dark-tawny, often approaching black on the spine.
+american robin	simple:American%20robin	It is dark gray-brown on its head, back, wings, and tail.
+andean condor	en:Andean%20condor	The head and neck, kept meticulously clean, are red to blackish-red, and have few feathers.
+anteater	en:Anteater	The forelegs are mostly white, marked with black at the wrists and just above the claws.
+artemisia cana	en:Artemisia%20cana	The leaves have a narrow blade shape, are evergreen, grey-green in colour, and have a distinct aroma.
+asian tiger mosquito	simple:Asian%20tiger%20mosquito	The asian tiger mosquito has black and white striped legs, and small black and white striped body.
+atlantic puffin	en:Atlantic%20puffin	Its broad, boldly marked red-and-black beak and orange legs contrast with its plumage. The irises are brown or very dark blue, and each has a red orbital ring.
+australian magpie	en:Australian%20magpie	Its robust wedge-shaped bill is bluish-white bordered with black, with a small hook at the tip. The black legs are long and strong.
+bald eagle	en:Bald%20eagle	The beak, feet and irises are bright yellow.
+band-tailed pigeon	en:Band-tailed%20pigeon	The bill and feet are yellow, with good identification marks at sufficiently close range.
+bandana	simple:Bandana	A bandana is a triangular or square piece of cloth tied around the head, face or neck.
+banded stilt	en:Banded%20stilt	The central part of the base of the upper tail is tinted a pale grey-brown. The irises are dark brown and the legs and feet are a dark red-pink.
+banded water snake	en:Banded%20water%20snake	The banded water snake is typically gray, greenish-gray, or brown in color, with dark crossbanding.
+barn owl	en:Barn%20owl	The barn owl is a medium-sized, pale-coloured owl with long wings and a short, squarish tail. The toes, like the bill, vary in colour, ranging from pink to dark pinkish-grey, and the talons are black.
+barn spider	en:Barn%20spider	Barn spiders are predominantly yellow and brown in coloration with striped legs.
+barred owl	en:Barred%20owl	Barred owls are brown to gray overall, with dark striping on the underside.
+beagle	en:Beagle	The beagle has a muscular body and a medium-length, smooth, hard coat.
+bearded seal	simple:Bearded%20seal	Bearded seal pups are born with a greyish-brown fur with scattered patches of white on the back and head.
+beech marten	en:Beech%20marten	Its summer coat is short, sparse and coarse, and the tail is sparsely furred.
+belted kingfisher	en:Belted%20kingfisher	The back and wings are slate blue with black feather tips with little white dots.
+bighorn sheep	simple:Bighorn%20sheep	They are grayish brown to dark brown in color with white faces and rear ends.
+birch	en:Birch	The bark of all birches is characteristically marked with long, horizontal lenticels, and often separates into thin, papery plates, especially upon the paper birch.
+black crappie	en:Black%20crappie	They are usually silvery-gray to green in color and show irregular or mottled black splotches over the entire body.
+black fly	en:Black%20fly	They are usually small, black or gray, with short legs, and antennae.
+black kite	en:Black%20kite	The upper plumage is brown but the head and neck tend to be paler. The outer flight feathers are black and the feathers have dark cross bars and are mottled at the base.
+black margate	en:Black%20margate	The black margate has a deep, compressed body with a high back and a short, blunt head.
+black sea bass	en:Black%20sea%20bass	The colour pattern is normally smoky grey, dusky brown or blue-black on the back and upper body, fading towards the underside.
+black squirrel	en:Black%20squirrel	The black coloration in both eastern gray squirrels and fox squirrels is believed to stem from a variant pigment gene.
+black stork	en:Black%20stork	The black stork has brown irises, and bare red skin around its eyes.
+black swan	en:Black%20swan	The black swan is a large bird with black plumage and a red bill. Black swans are black-feathered birds, with white flight feathers.
+black vulture	en:Black%20vulture	The black vulture has black plumage, a featherless, grayish-black head and neck, and a short, hooked beak. The head and neck are featherless and the skin is dark gray and wrinkled.
+black-crowned night heron	en:Black-crowned%20night%20heron	They have pale grey wings and white under parts.
+black-footed ferret	simple:Black-footed%20ferret	The neck is long and the legs short.
+black-necked stilt	en:Black-necked%20stilt	They have long pink legs and a long thin black bill. They are white below and have black wings and backs.
+black-necked stork	en:Black-necked%20stork	The black-necked stork is a large bird, tall having a wingspan.
+bloodhound	simple:Bloodhound	Its fur is short and its coat is usually a brown and black color.
+blue jay	simple:Blue%20jay	Its plumage is lavender-blue to mid-blue in the crest, back, wings, and tail, and its face is white. The main wing and tail feathers are deep with black, sky-blue and white.
+blue mockingbird	en:Blue%20mockingbird	The blue mockingbird is uniformly blue on its back, tail, wings, head and underbelly.
+blue whale	simple:Blue%20whale	The blue whale's body is long and slender.
+bluegill	en:Bluegill	The sides of its head and chin are commonly a dark shade of blue.
+boat-billed heron	en:Boat-billed%20heron	Their upper bill is black and they have green-yellow legs.
+bobcat	en:Bobcat	The ears are black-tipped and pointed, with short, black tufts. The nose of the bobcat is pinkish-red, and it has a base color of gray or yellowish- or brownish-red on its face, sides, and back.
+bolt cutter	en:Bolt%20cutter	It typically has long handles and short blades, with compound hinges to maximize leverage and cutting force.
+bonobo	en:Bonobo	It has a black face with pink lips, small ears, wide nostrils, and long hair on its head that forms a parting.
+brook trout	en:Brook%20trout	The belly and lower fins are reddish in color, the latter with white leading edges.
+brown thrasher	en:Brown%20thrasher	The brown thrasher has brown upper parts with a white under part with dark streaks.
+bull shark	simple:Bull%20shark	Bull sharks are usually pale to dark grey above, and their undersides are white.
+bulldog	en:Bulldog	They have large heads with thick folds of skin around the face and shoulders, and a relatively flat face with a protruding lower jaw. The coat is short, flat, and sleek with colours of red, fawn, white, brindle, and piebald.
+bulldog clip	en:Bulldog%20clip	It consists of a rectangular sheet of springy steel curved into a cylinder, with two flat steel strips inserted to form combined handles and jaws.
+buttercup	simple:Buttercup	The buttercup has yellow, shiny petals, and grows wild in many places.
+cabbage	en:Cabbage	The fruit is a silique that opens at maturity through dehiscence to reveal brown or black seeds that are small and round in shape.
+cactus wren	en:Cactus%20wren	Its plumage is brown, with black and white spots as markings. Its twelve rectrices are barred, alternating between brownish-black and pale gray-brown.
+calico cat	simple:Calico%20cat	A calico cat has a coat of orange or brown and black spots on a white background.
+california condor	en:California%20condor	The california condor has gray legs and feet, an ivory-colored bill, a frill of black feathers surrounding the base of the neck, and brownish red eyes. It has mottled gray instead of white on the underside of its flight feathers.
+camellia japonica	en:Camellia%20japonica	The flowers appear along the branches, particularly towards the ends, and have very short stems.
+canada jay	en:Canada%20jay	The long tail is medium grey with lighter tips.
+canada lynx	en:Canada%20lynx	The backs of the ears are brown with a silvery-grey spot at the centre.
+candy cane	simple:Candy%20cane	The candy cane is usually white with red stripes and tastes like peppermint.
+canna indica	en:Canna%20indica	It forms branched rhizomes long that are divided into bulbous segments and covered in two lines by pale green or purple flaky leaves. The alternate and spiral or two-line arranged, very large, simple leaves are divided into leaf sheaths, short petioles and leaf blades.
+canvas	simple:Canvas	The canvas is often a white or pale tan color.
+carabao	en:Carabao	The horns are sickle-shaped or curve backward toward the neck.
+carolina wren	en:Carolina%20wren	Its chin and throat are grey that becomes buff on its chest, flank and belly, though the latter two are of a warmer color.
+cassowary	simple:Cassowary	The necks are brightly colored in red, blue, purple and yellow.
+cattle egret	en:Cattle%20egret	The cattle egret has a relatively short, thick neck, a sturdy bill, and a hunched posture.
+cauliflower	simple:Cauliflower	Cauliflower is a variety of cabbage, whose white flower head is eaten.
+cheetah	simple:Cheetah	Its long thin legs and long spotted tail are necessary for fast running.
+chimney swift	en:Chimney%20swift	The chimney swift is a medium-sized, sooty gray bird with very long, slender wings and very short legs. Its feet are small but strong, with very short toes that are tipped with sharp, curved claws.
+chinook salmon	en:Chinook%20salmon	The chinook salmon has black spots on its tail and the upper half of its body.
+chlorophyll a	en:Chlorophyll%20a	It absorbs most energy from wavelengths of violet-blue and orange-red light, and it is a poor absorber of green and near-green portions of the spectrum.
+chuck-will's-widow	en:Chuck-will%27s-widow	The chuck-will's-widow has a short bill and a long tail typical of the nightjars.
+clark's nutcracker	en:Clark%27s%20nutcracker	The wings and tail are black and white. The central tail feathers are black and the outer ones white.
+coca	en:Coca	The branches are straight, and the leaves are thin, opaque, oval, and taper at the extremities.
+coconut	en:Coconut	The exocarp is the glossy outer skin, usually yellow-green to yellow-brown in color.
+coffee bean	en:Coffee%20bean	The coffee bean is the pip inside the red or purple fruit.
+collared pika	en:Collared%20pika	The soles of their feet are covered with long fur, while still exposing their digital pads on the soles of their feet and their curved claws.
+collie	en:Collie	They were large, strong collies, with white or black-and-white fur, and floppy-ears.
+common shrew	en:Common%20shrew	The common shrew has small eyes, a pointed, mobile snout and red-tipped teeth.
+common starling	en:Common%20starling	The plumage is iridescent black, glossed purple or green, and spangled with white, especially in winter.
+coral snake	simple:Coral%20snake	Coral snakes have notable red, yellow/white, and black colored banding.
+corn snake	en:Corn%20snake	The natural corn snake is usually orange or brown bodied with large red blotches outlined in black down their backs. The belly has distinctive rows of alternating black and white marks.
+cotton mouse	en:Cotton%20mouse	They have dark brown bodies and white feet and bellies.
+cougar	en:Cougar	The head of the cougar is round, and the ears are erect. The coat is typically tawny, but it otherwise ranges from silvery-grey to reddish with lighter patches on the underbody, including the jaws, chin, and throat.
+coyote	simple:Coyote	The forelegs, sides of the head, muzzle and feet are reddish brown. The ears of the coyote are long and pointed.
+crab-eating fox	en:Crab-eating%20fox	The crab-eating fox is predominantly greyish-brown, with areas of red on the face and legs, and black-tipped ears and tail. It has short, strong legs and its tail is long and bushy.
+crab-eating macaque	en:Crab-eating%20macaque	The upper parts of the body are dark brown with light golden brown tips. The under parts are light grey with a dark grey/brown tail.
+cream cheese	simple:Cream%20cheese	Cream cheese is a soft, mild-tasting, white cheese.
+cucumber	en:Cucumber	The vine has large leaves that form a canopy over the fruits.
+cushion	simple:Cushion	A cushion is a soft bag of material, filled with wool, hair, feathers, or even paper in small pieces .
+damson	en:Damson	The damson has small, roundish, black fruit, with a blue bloom, and is a very heavy bearer.
+darter	en:Darter	It alludes to their manner of procuring food, as they impale fishes with their thin, pointed beak. The darters have completely webbed feet, and their legs are short and set far back on the body.
+desert iguana	en:Desert%20iguana	They are pale gray-tan to cream in color with a light brown reticulated pattern on their backs and sides.
+desert tortoise	en:Desert%20tortoise	The front limbs have sharp, claw-like scales and are flattened for digging.
+dingo	en:Dingo	The dingo's three main coat colourations are light ginger or tan, black and tan, or creamy white. The head is the widest part of the body, wedge-shaped, and large in proportion to the body.
+dowel	en:Dowel	A dowel is a cylindrical shape made of wood, plastic, or metal.
+downy woodpecker	en:Downy%20woodpecker	They have a black tail with white outer feathers barred with black.
+dragon's mouth	en:Dragon%27s%20mouth	It forms a large, single, pink terminal flower, with a showy lip and white and yellow fringed crests.
+dromedary	en:Dromedary	The coat is generally brown but can range from black to nearly white.
+eastern chipmunk	en:Eastern%20chipmunk	The eastern chipmunk has reddish-brown fur on its upper body and five dark brown stripes contrasting with light brown stripes along its back, ending in a dark tail.
+eastern fence lizard	en:Eastern%20fence%20lizard	The eastern fence lizard is typically colored in shades of gray or brown, and has keeled scales, with a dark line running along the rear of the thigh.
+eastern gray squirrel	en:Eastern%20gray%20squirrel	The eastern gray squirrel has predominantly gray fur, but it can have a brownish color. It has a large bushy tail.
+egyptian cobra	en:Egyptian%20cobra	The head is large and depressed and slightly distinct from the neck.
+egyptian vulture	en:Egyptian%20vulture	The neck feathers are long and form a hackle.
+emperor penguin	en:Emperor%20penguin	Emperor penguin chicks are typically covered with silver-grey down and have black heads and white masks.
+eurasian woodcock	en:Eurasian%20woodcock	The wings are rounded and the base of the bill is flesh-coloured with a dark tip.
+european roller	en:European%20roller	The european roller is mainly blue with an orange-brown back.
+european wildcat	en:European%20wildcat	Its fur is brownish to grey with stripes on the forehead and on the sides and has a bushy tail with a black tip. Its tail is bushy with two to three black, transverse rings and rounded at the black tip.
+ferret	en:Ferret	Ferrets have a typical mustelid body-shape, being long and slender. Their pelage has various colorations including brown, black, white or mixed.
+field sparrow	en:Field%20sparrow	They have a grey face, a rusty crown, a white eye ring and a pink bill.
+fin whale	en:Fin%20whale	The fin whale's body is long and slender, coloured brownish-grey with a paler underside. The fin whale is brownish to dark or light gray dorsally and white ventrally.
+flathead catfish	en:Flathead%20catfish	The fins are otherwise brown, though the body's mottling may extend into the fins.
+gannet	en:Gannet	Gannets are large white birds with yellowish heads, black-tipped wings and long bills.
+gar	en:Gar	Gars have elongated bodies that are heavily armored with ganoid scales, and fronted by similarly elongated jaws filled with long, sharp teeth. Gar bodies are elongated, heavily armored with ganoid scales, and fronted by similarly elongated jaws filled with long, sharp teeth.
+gaur	en:Gaur	The muzzle is pale coloured, and the lower part of the legs are pure white or tan.
+gazelle	en:Gazelle	The gazelle is around in shoulder height and is coloured brown and white with a distinguishing black stripe.
+giant armadillo	en:Giant%20armadillo	Its body is dark brown in color, with a lighter, yellowish band running along the sides, and a pale, yellow-white head.
+giant panda	simple:Giant%20panda	They have black and white fur all around them. The black fur is on their ears, around their eyes, on their legs, and on their shoulders.
+giant tortoise	en:Giant%20tortoise	They move slowly and have small, thick legs and round, almost flat feet that assist them in walking on sand.
+gila monster	simple:Gila%20monster	Its skin looks like beads and is black, pink, orange, and yellow.
+gnat	en:Gnat	They are generally slender-bodied with long and narrow wings.
+golden eagle	en:Golden%20eagle	The bill is dark at the tip, fading to a lighter horn colour, with a yellow cere. They are equipped with broad, long wings with somewhat finger-like indentations on the tips of the wing.
+golden shiner	en:Golden%20shiner	The back is dark green or olive, and the belly is a silvery white.
+great barracuda	en:Great%20barracuda	The head is quite large and is pointed and pike-like in appearance.
+great black-backed gull	en:Great%20black-backed%20gull	The great black-backed gull is bulky and imposing in appearance with a large, powerful bill.
+great blue heron	en:Great%20blue%20heron	The cocoi is distinguished by a striking white neck and solid black crown, but the duller juveniles are more easily confused.
+great horned owl	simple:Great%20horned%20owl	The feathers of the horned owl are gray to brown to buff to black. The eyes are yellow with round black pupils.
+grebe	simple:Grebe	Grebes can have long or short bills. Most grebes are brown, white and red/orange.
+ground roller	en:Ground%20roller	They lack the highly colourful appearance of the true rollers, and are duller in appearance, with striped or flecked plumage.
+grouse	simple:Grouse	The grouse are henlike terrestrial birds, their plumage is protectively shaded of brown, gray, and red.
+harbor seal	en:Harbor%20seal	The body and flippers are short, heads are rounded.
+harp seal	simple:Harp%20seal	The harp seal has a black face with silvery-gray body.
+harpy eagle	en:Harpy%20eagle	The upperside of the tail is black with three gray bands, while the underside of it is black with three white bands. The irises are gray or brown or red, the cere and bill are black or blackish and the tarsi and toes are yellow.
+hermit thrush	en:Hermit%20thrush	They have pink legs and a white eye ring.
+hickory	simple:Hickory	Hickory flowers are small, yellow-green catkins produced in spring.
+hog badger	simple:Hog%20badger	The hog badger has medium-length brown hair, stocky body, white throat, two black stripes on face and a pink, pig-like snout. Its tail has long white hairs.
+hog-nosed skunk	en:Hog-nosed%20skunk	The western distinction is a wide stripe, with a predominantly white tail.
+holly	en:Holly	The inconspicuous flower is greenish white, with four petals.
+honey badger	simple:Honey%20badger	The sides of the heads and lower body are pure black in colour.
+hooded seal	simple:Hooded%20seal	They are born with a slate blue-grey coat with a pale cream color on the belly.
+horned lizard	simple:Horned%20lizard	The horned lizard has pointed scales, as well as horns behind its head.
+horned puffin	en:Horned%20puffin	The cheeks are white, with a yellow wattle at the base of the bill. The legs and feet are orange.
+humpback whale	en:Humpback%20whale	The body is bulky with a thin rostrum and proportionally long flippers, each around one-third of its body length.
+indian python	en:Indian%20python	The rock python's color pattern is whitish or yellowish with the blotched patterns varying from tan to dark brown shades.
+indigo bunting	en:Indigo%20bunting	The wings and tail are black with cerulean blue edges. The feet and legs are black or gray.
+ivory gull	en:Ivory%20gull	The thick bill is blue with a yellow tip, and the legs are black.
+ivory-billed woodpecker	en:Ivory-billed%20woodpecker	The plumage of the ivory-billed woodpecker is predominated by a shiny black or purple tint.
+jackdaw	simple:Jackdaw	The jackdaw is black, with the back of the head grey.
+jonah crab	en:Jonah%20crab	Jonah crabs possess a rounded, rough-edged carapace with small light spots, and robust claws with dark brown-black tips.
+jungle cat	en:Jungle%20cat	The face is long and narrow, with a white muzzle.
+kangaroo rat	en:Kangaroo%20rat	Kangaroo rats are four or five-toed heteromyid rodents with big hind legs, small front legs, and relatively large heads.
+kea	en:Kea	It has orange feathers on the undersides of its wings.
+king cobra	en:King%20cobra	Its hood is oval shaped and covered with olive green smooth scales and two black spots between the two lowest scales. Its cylindrical tail is yellowish green above and marked with black.
+king penguin	simple:King%20penguin	They have silvery-grey backs, black heads, and bright orange patches of feathers on the sides of their necks.
+king vulture	en:King%20vulture	The bird has broad wings and a short, broad, and square tail.
+kit fox	en:Kit%20fox	The ears are tan or gray on the back, turning to buff or orange at the base.
+koala	simple:Koala	Koalas have brownish-grey or silver-grey fur, and a big pink, dark red or/and black nose.
+komodo dragon	simple:Komodo%20dragon	Its tail is as long as its body.
+kudu	simple:Kudu	They are a brown-grey color with white stripes that go down the center of their body.
+labrador tea	en:Labrador%20tea	The leaves are smooth on top with often wrinkled edges, and fuzzy white to red-brown underneath.
+lady beetle	simple:Lady%20beetle	Lady beetles vary in color as red, orange, pink, or yellow with black spots.
+lake trout	simple:Lake%20trout	The lake trout is dark gray to olive green in color.
+laughing owl	en:Laughing%20owl	The laughing owl's plumage was yellowish-brown striped with dark brown. The facial disc was white behind and below the eyes, fading to grey with brown stripes towards the centre.
+lemming	en:Lemming	They have a very short tail, a stubby, hairy snout, short legs, and small ears.
+lemon sole	en:Lemon%20sole	The lemon sole is a right-eyed flatfish with a small head and mouth and smooth, slimy skin.
+lentil	en:Lentil	The lentil has many hairy branches and its stem is slender and angular. The leaves are alternate, of oblong-linear and obtuse shape and from yellowish green to dark bluish green in colour.
+leopard cat	en:Leopard%20cat	Its small head is marked with two prominent dark stripes and a short and narrow white muzzle. The backs of its moderately long and rounded ears are black with central white spots.
+limestone salamander	en:Limestone%20salamander	The limestone salamander has a flattened body, head, webbed toes, and a short tail.
+little blue heron	en:Little%20blue%20heron	Their eyes are yellow and their legs are greenish.
+little brown bat	en:Little%20brown%20bat	The little brown bat has a small body size and glossy brown fur.
+little egret	en:Little%20egret	The little egret is a white bird with a slender black beak, long black legs and, in the western race, yellow feet. Its plumage is normally entirely white, although there are dark forms with largely bluish-grey plumage.
+little owl	en:Little%20owl	The little owl is a small owl with a flat-topped head, a plump, compact body and a short tail. The plumage is greyish-brown, spotted, streaked and barred with white.
+long-eared owl	en:Long-eared%20owl	The legs are relatively long and thin and, while needle-sharp, the talons are relatively fine and the feet relatively weak for an owl.
+long-tailed porcupine	en:Long-tailed%20porcupine	Long-tailed porcupines are commonly black or brown in colour while their underbody is usually white. Long-tailed porcupines' tails are brown in colour and are mostly covered with scales.
+luna moth	en:Luna%20moth	The eyespots, one per wing, are oval in shape on the forewings and round on the hindwings.
+lychee	en:Lychee	The bark is grey-black, the branches a brownish-red. The panicles grow in clusters of ten or more, reaching or longer, holding hundreds of small white, yellow, or green flowers that are distinctively fragrant.
+mallard	simple:Mallard	The mallard has a body and a long and a broad bill.
+manta ray	en:Manta%20ray	Manta rays have broad heads, triangular pectoral fins, and horn-shaped cephalic fins located on both sides of their mouths.
+mantis	en:Mantis	They have triangular heads with bulging eyes supported on flexible necks. Mantises have large, triangular heads with a beak-like snout and mandibles.
+maple	en:Maple	Maple flowers are green, yellow, orange or red.
+marsh wren	en:Marsh%20wren	The back is black with white stripes. They have a dark cap with a white line over the eyes and a short thin bill.
+marten	simple:Marten	Their fur is usually brown with pale chest.
+mastiff	simple:Mastiff	They have a rectangular body, thick muscles and a massive head with a wrinkled forehead.
+meadow jumping mouse	en:Meadow%20jumping%20mouse	The sides are usually a lighter color, usually bright yellow to orange, and the under body is usually white, matching the color of its feet. The head is small, and narrow, and it is considered to be relatively high crowned.
+mediterranean flour moth	en:Mediterranean%20flour%20moth	Their forewings are gray with black zigzag markings while the hindwings are an off-white color.
+meerkat	en:Meerkat	The meerkat is characterised by a broad head, large eyes, a pointed snout, long legs, a thin tapering tail, and a brindled coat pattern.
+monarch butterfly	simple:Monarch%20butterfly	The monarch caterpillar is banded with yellow, black, and white stripes. The underside of the wings is a tan-orange color with black veins.
+monitor lizard	simple:Monitor%20lizard	Monitor lizards have long necks, powerful tails and claws, and well-developed limbs.
+mourning dove	simple:Mourning%20dove	The beak is small and dark, usually a mixture of brown and black. Its feathers are generally light gray-brown and lighter and more pink below.
+mung bean	en:Mung%20bean	The green gram is an annual vine with yellow flowers and fuzzy brown pods. The green gram is an annual vine with yellow flowers and fuzzy brown pods.
+musk duck	en:Musk%20duck	Musk ducks float very low in the water, almost like a cormorant, and the large, webbed feet are well back on the body.
+mute swan	en:Mute%20swan	The plumage is white, while the legs are dark grey. The beak of the mute swan is bright orange, with black around the nostrils and a black nail.
+nautilus	en:Nautilus	The innermost portion of the shell is a pearlescent blue-gray.
+newfoundland dog	simple:Newfoundland%20dog	Their coat of fur is usually long and a black, brown or gray color.
+night lizard	en:Night%20lizard	Their heads are covered by large, smooth plates, while their bodies have rougher, granular skin.
+northern bog lemming	en:Northern%20bog%20lemming	They have small eyes, a hairy snout, and a short tail.
+northern pike	en:Northern%20pike	Northern pike are most often olive green, shading from yellow to white along the belly. The flank is marked with short, light bar-like spots and a few to many dark spots on the fins.
+northern pocket gopher	en:Northern%20pocket%20gopher	Northern pocket gophers have long rich brown to yellowish brown fur, paler below, with a black patch behind the ear.
+nuthatch	simple:Nuthatch	They have large heads, short tails, and powerful bills and feet.
+ocelot	en:Ocelot	The ocelot's fur is extensively marked with solid black markings on a creamy, tawny, yellowish, reddish gray or gray background color.
+onion	en:Onion	The leaves are yellowish- to bluish green and grow alternately in a flattened, fan-shaped swathe.
+oriental cockroach	en:Oriental%20cockroach	The oriental cockroach is dark brown or black in color and has a glossy body.
+oryx	en:Oryx	Their pelage is pale with contrasting dark markings in the face and on the legs, and their long horns are almost straight.
+osprey	simple:Osprey	The back of the bird is brown and the belly is white. The head is white with a dark stripe across the eyes.
+paca	en:Paca	Pacas are large rodents with dots and stripes on their sides, short ears, and barely visible tails. Their small ears are set high on their heads.
+pacific giant salamander	en:Pacific%20giant%20salamander	Pacific giant salamanders are defined by their wide protruding eyes, costal grooves, thick arms, and dark background coloring.
+pacific spiny dogfish	en:Pacific%20spiny%20dogfish	The dogfish has a cylindrical shaped body. The top half of the shark has a gray color with scattered white spots while the bottom half has a white/light gray color.
+painted turtle	simple:Painted%20turtle	Its skin is green to black with red, orange, or yellow stripes on its neck, legs, and tail.
+palomino	en:Palomino	Palomino horses have a yellow or gold coat, with a white or light cream mane and tail.
+paper mulberry	en:Paper%20mulberry	The infructescence is a spherical cluster wide containing many red or orange fruits.
+parasitic jaeger	en:Parasitic%20jaeger	The head and neck are yellowish-white with a black cap and there is a pointed central tail projection.
+partridge	simple:Partridge	Most partridges are brown, gray and white. They have short legs and short bills.
+pectoral sandpiper	en:Pectoral%20sandpiper	The legs are yellowish, and the bill is olive with a darker tip.
+pelican	en:Pelican	They have a long neck and short stout legs with large, fully webbed feet. The tail is short and square.
+peregrine falcon	en:Peregrine%20falcon	The cere is yellow, as are the feet, and the beak and claws are black.
+pharaoh ant	en:Pharaoh%20ant	They are light yellow to reddish brown in color with a darker abdomen.
+pheasant cuckoo	en:Pheasant%20cuckoo	The pheasant cuckoo is a large cuckoo with a short crest tipped with rusty brown. The feathers of the large tail are of varying lengths, with the central ones being the longest.
+pineapple	en:Pineapple	The plant has a short, stocky stem with tough, waxy leaves.
+pinus nigra	en:Pinus%20nigra	The bark is gray to yellow-brown, and is widely split by flaking fissures into scaly plates, becoming increasingly fissured with age.
+piping plover	en:Piping%20plover	The piping plover is a stout bird with a large rounded head, a short thick neck, and a stubby bill. Its bill is orange with a black tip.
+pitchfork	simple:Pitchfork	Its long handle, made of wood or hard plastic, is for use while standing.
+pony	en:Pony	They have a short head, large eyes and small ears.
+prairie vole	en:Prairie%20vole	The vole has long, coarse grayish-brown fur on the upper portion of the body and yellowish fur on the lower portion of the body.
+proboscis monkey	en:Proboscis%20monkey	The underfur is light-grey, yellowish, or greyish to light-orange.
+pronghorn	simple:Pronghorn	The pronghorn has a yellowish-brown to reddish-brown colored fur with a white underside, and white stripes on the neck and around the mouth.
+prunus mexicana	en:Prunus%20mexicana	Its dark gray bark is banded with horizontal lenticels.
+prunus nigra	en:Prunus%20nigra	The bark is gray-brown, older layers coming off in thick plates. The flower stalks are slender and dark red.
+puff adder	en:Puff%20adder	The belly is yellow or white, with a few scattered dark spots.
+puffin	en:Puffin	The head has a black cap, the face is mainly white, and the feet are orange-red.
+pug	simple:Pug	The pug has a square, muscular body with a large head, big eyes, and small ears.
+purple finch	en:Purple%20finch	The purple finch has a short forked brown tail and brown wings.
+quercus alba	en:Quercus%20alba	The leaves grow to be long and wide and have a deep glossy green upper surface. They come out of the bud conduplicate, are bright red above, pale below, and covered with white tomentum.
+radish	en:Radish	The root skin colour ranges from white through pink, red, purple, yellow, and green to black, but the flesh is usually white.
+rainbow runner	en:Rainbow%20runner	The upper body is a dark olive blue to green and fades to white underneath.
+rainbow smelt	en:Rainbow%20smelt	The body of the rainbow smelt is slender and cylindrical. It has a silvery, pale green back and is iridescent purple, blue, and pink on the sides, with a light underside.
+red drum	en:Red%20drum	The most distinguishing mark on the red drum is one large black spot on the upper part of the tail base.
+red grouse	en:Red%20grouse	The tail is black and the legs are white. They are oval, glossy and pale yellow with dark brown blotches.
+red-legged partridge	en:Red-legged%20partridge	The bill is bright red, the iris is medium brown, and the legs are pinkish-red.
+red-winged blackbird	en:Red-winged%20blackbird	The shoulder spot is generally orange with black speckles, especially on the yellow stripe.
+rice weevil	en:Rice%20weevil	The body color appears to be brown/black, but on close examination, four orange/red spots are arranged in a cross on the wing covers.
+ring-necked snake	simple:Ring-necked%20snake	Ring-necked snakes are usually dark-colored, with a bright stripe around their necks.
+river dolphin	en:River%20dolphin	River dolphin skulls have small eye orbits, a long snout and eyes placed on the sides of the head.
+roadrunner	simple:Roadrunner	The roadrunner has long legs, strong feet, and a big dark beak.
+rock beauty	en:Rock%20beauty	The rock beauty has an deep oval and strongly compressed body, with a short snout, ending in a small mouth equipped with bristle-like teeth.
+rock dove	en:Rock%20dove	The rock dove has a dark bluish-grey head, neck, and chest with glossy yellowish, greenish, and reddish-purple iridescence along its neck and wing feathers. The iris is orange, red, or golden with a paler inner ring, and the bare skin round the eye is bluish-grey.
+rock squirrel	en:Rock%20squirrel	They have a marked light-colored ring around their eyes and pointed ears that project well above their heads.
+rodent	en:Rodent	Most rodents are small animals with robust bodies, short limbs, and long tails. Rodents have wide-ranging morphologies, but typically have squat bodies and short limbs.
+rottweiler	simple:Rottweiler	Their coat of fur is mostly black, with brown on the legs and face.
+round whitefish	en:Round%20whitefish	Its back has a green tinge to its appearance with scales that range from sepia brown to bronze and are edged with black.
+ruddy duck	en:Ruddy%20duck	They have slightly peaked heads and fairly short, thick necks.
+saddle shoe	en:Saddle%20shoe	Saddle shoes are typically constructed of leather and are most frequently white with a black or dark blue saddle, although any color combination is possible.
+salix nigra	en:Salix%20nigra	The bark is dark brown to blackish, becoming fissured in older trees, and frequently forking near the base.
+sand shark	en:Sand%20shark	The body tends to be brown with dark markings in the upper half.
+sandbar shark	en:Sandbar%20shark	Its body color can vary from a bluish to a brownish grey to a bronze, with a white or pale underside.
+sandpiper	en:Sandpiper	Sandpipers have long bodies and legs, and narrow wings.
+scots pine	simple:Scots%20pine	The scots pine has fairly short, blue-green leaves and orange-red bark.
+screech owl	en:Screech%20owl	They have prominent, wide-set feather tufts with bright yellow/green eyes.
+sea otter	en:Sea%20otter	The coloration of the pelage is usually deep brown with silver-gray speckles, but it can range from yellowish or grayish brown to almost black. The front paws are short with retractable claws, with tough pads on the palms that enable gripping slippery prey.
+sea spider	en:Sea%20spider	Sea spiders have long legs in contrast to a small body size.
+sea trout	en:Sea%20trout	Their most striking feature is the long, elongated, torpedo-shaped body.
+sedge wren	en:Sedge%20wren	Their head and back are tawny brown streaked with black and white.
+sei whale	en:Sei%20whale	The fin whale's lower jaw's right side is white, and the left side is grey.
+serval	en:Serval	The serval is characterised by a small head, large ears, a golden-yellow to buff coat spotted and striped with black, and a short, black-tipped tail. The coat is basically golden-yellow to buff and extensively marked with black spots and stripes.
+shetland pony	en:Shetland%20pony	The shetland pony has a small head, widely spaced eyes and small and alert ears. It has a long thick mane and tail, and a dense double winter coat to withstand harsh weather.
+siamese cat	simple:Siamese%20cat	Its head is in the shape of a triangle, with a thin snout-like muzzle. It's neck and tail are long and thin.
+sitar	simple:Sitar	It uses sympathetic strings along with a long hollow neck and a gourd resonating chamber to make a rich sound with complex harmonic resonance.
+skye terrier	simple:Skye%20terrier	The skye terrier is medium sized with short legs, a long body, and a large head. It has a long coat of hair that protects the animal from injury and bad weather.
+slender loris	simple:Slender%20loris	The slender loris has two brown eyes, and has white fur on its chest.
+slippery dick	en:Slippery%20dick	The background body coloration is mainly whitish with pink shade, and the sides have two dark longitudinal stripes. The median one is usually black extending from the snout and via the eye to the base of the tail.
+snake mackerel	simple:Snake%20mackerel	The coloration is metallic brown, with dark fins.
+snow bunting	en:Snow%20bunting	The plumage is white underneath and the wings and back have black and white on them.
+snow leopard	simple:Snow%20leopard	They have grey and white fur with dark rosettes and spots, and their tails have stripes.
+snowshoe hare	en:Snowshoe%20hare	The snowshoe hare's fur is rusty brown in the spring and summer, and white in the winter. It has very large hind feet, and dense fur on their soles.
+song sparrow	en:Song%20sparrow	They have a brown cap and a long brown rounded tail.
+song thrush	en:Song%20thrush	The underwing is warm yellow, the bill is yellowish and the legs and feet are pink.
+southeastern pocket gopher	en:Southeastern%20pocket%20gopher	The feet and tail are white or pale buff.
+southern bog lemming	en:Southern%20bog%20lemming	Southern bog lemmings are covered with thick, brownish fur on their backs that ranges in color from reddish to dark brown and have a grizzled appearance. They have relatively large heads and small eyes.
+southern flying squirrel	en:Southern%20flying%20squirrel	They have large dark eyes and flattened tails.
+spanish moss	en:Spanish%20moss	Its flowers are yellow-green and small, with spreading petals.
+spiny dogfish	simple:Spiny%20dogfish	The spiny dogfish has a slim, long body and a flattened head. The snout is narrow, with a pointed tip.
+spotted bat	en:Spotted%20bat	The spotted bat has three distinctive white spots on its black back.
+spotted eagle ray	simple:Spotted%20eagle%20ray	They have flat disk-shaped bodies, the top is dark blue or black in colour and is covered in white spots, and the belly is white.
+spotted hyena	en:Spotted%20hyena	The limbs are spotted, though the feet vary in colour, from light brown to blackish.
+spotted salamander	en:Spotted%20salamander	The spotted salamander's spots near the top of its head are more orange, while the spots on the rest of its body are more yellow. The underside of the spotted salamander is slate gray and pink.
+spotted sandpiper	simple:Spotted%20sandpiper	The body is brown on top and white underneath with black spots.
+squirrel monkey	en:Squirrel%20monkey	Squirrel monkeys have short and close fur colored black at the shoulders, green or purple fur along the back and extremities, and white on the face. A squirrel monkey's fur is short and close, coloured black at the shoulders and yellowish orange on its back and extremities.
+stoat	simple:Stoat	Stoats are long and thin with short legs, small ears, and thick warm fur. Their fur is brown, but changes to white in the winter.
+strawberry ice cream	en:Strawberry%20ice%20cream	Most strawberry ice cream is colored pink or light red.
+striped hyena	en:Striped%20hyena	The eyes are small, while the sharply pointed ears are very large, broad and set high on the head. The hairs of the mane are light grey or white at the base, and black or dark brown at the tips.
+swallow-tailed kite	en:Swallow-tailed%20kite	The body is a contrasting deep black and white. The flight feathers, tail, feet, bill are all black.
+swamp sparrow	en:Swamp%20sparrow	They have a short bill and fairly long legs.
+tapir	simple:Tapir	They have a rounded body and very short stubby tails. Tapirs have a short fur, with colors that are reddish-brown to grey to nearly black.
+tawny owl	en:Tawny%20owl	Its large rounded head lacks ear tufts, and the facial disc surrounding the dark brown eyes is usually rather plain.
+tench	en:Tench	Tench have a stocky, carp-like shape and olive-green skin, darker above and almost golden below. The eyes are small and red-orange in colour.
+tern	en:Tern	They are slender, lightly built birds with long, forked tails, narrow wings, long bills, and relatively short legs.
+thistle	en:Thistle	Thistle flowers are the favourite nectar sources of the pearl-bordered fritillary, small pearl-bordered fritillary, high brown fritillary, and dark green fritillary butterflies.
+thrush nightingale	en:Thrush%20nightingale	The beak, legs and feet are brown and the irises are dark brown.
+tiger beetle	simple:Tiger%20beetle	They have long legs, big eyes, and a wide head.
+tiger salamander	en:Tiger%20salamander	They have short snouts, thick necks, strong legs, and lengthy tails.
+tiger shark	simple:Tiger%20shark	The tiger shark has a large, strong head with big eyes and a very blunt snout.
+tiger snake	en:Tiger%20snake	The common tiger snake has a flat, blunt head, slightly distinct from a robust body.
+timber rattlesnake	simple:Timber%20rattlesnake	Their scales are usually yellowish-brown or gray with dark brown or black stripes.
+toucan	en:Toucan	They are brightly marked and have large, often colorful bills.
+tree cricket	en:Tree%20cricket	The fore wings are located closer to the head and are hard and leathery in appearance.
+turkey vulture	en:Turkey%20vulture	The body feathers are mostly brownish-black, but the flight feathers on the wings appear to be silvery-gray beneath, contrasting with the darker wing linings.
+upland sandpiper	en:Upland%20sandpiper	The upland sandpiper is heavily marbled black and brown on the back and wings.
+victoria plum	en:Victoria%20plum	The victoria plum has a yellow flesh with a red or mottled skin.
+vulpes	en:Vulpes	They have long, dense fur, and a bushy, rounded tail that is at least half as long, or fully as long as, the head and body.
+wallet	simple:Wallet	A wallet is a small flat container, mostly of leather or fabric, that a person uses to hold cash, credit cards, identification cards, etc.
+walnut	en:Walnut	Walnuts are the round, single-seed stone fruits of the walnut tree.
+wandering albatross	en:Wandering%20albatross	The large bill is pink, as are the feet.
+water deer	simple:Water%20deer	The water deer has yellowish-brown fur, with a white chin and throat.
+western diamondback rattlesnake	simple:Western%20diamondback%20rattlesnake	The western diamondback rattlesnake is then covered with dark gray-brown blotches and white stripes.
+western lowland gorilla	en:Western%20lowland%20gorilla	They have short muzzles, prominent brow ridges, large nostrils and small eyes and ears.
+whale shark	simple:Whale%20shark	Whale sharks are grey, blue or brown above, with a surface pattern of creamy white spots between pale, vertical and horizontal stripes.
+white rhinoceros	en:White%20rhinoceros	The white rhinoceros has a massive body and large head, a short neck and broad chest.
+white stork	simple:White%20stork	Its plumage is mainly white, with black on the wings.
+white-tailed deer	en:White-tailed%20deer	The white-tailed deer's coat is a reddish-brown in the spring and summer, and turns to a grey-brown throughout the fall and winter.
+white-throated sparrow	en:White-throated%20sparrow	The wings are rufous with two distinct white wing bars.
+wildcat	en:Wildcat	Its eyes are large, with vertical pupils and yellowish-green irises.
+willet	en:Willet	Willets are identified on the ground by their gray legs and shortish, heavy but straight bill.
+wilson's snipe	en:Wilson%27s%20snipe	They have short greenish-grey legs and a very long straight dark bill. The body is mottled brown on top and pale underneath.
+winter savory	en:Winter%20savory	The winter savory has dark green leaves and summer flowers ranging from pale lavender, or pink to white.
+winter wren	en:Winter%20wren	The bill is dark brown, the legs pale brown.
+wood duck	en:Wood%20duck	The speculum is iridescent blue-green with a white border on the trailing edge.
+wood mouse	simple:Wood%20mouse	They have a solid brown coat with a white belly as shown in the picture.
+wood stork	en:Wood%20stork	The black downward-curved bill is long and very wide at the base.
+wood thrush	en:Wood%20thrush	It has white eye rings and pink legs.
+woolly monkey	en:Woolly%20monkey	They have a thick brown coat with dark gray appendages. The stomach area is black and heads are light brown.
+yellow-crowned night heron	en:Yellow-crowned%20night%20heron	The body and back are a smooth grey-blue, with a black scaled pattern on the wings.
+yellow-throated marten	en:Yellow-throated%20marten	Its fur is brightly colored, consisting of a unique blend of black, white, golden-yellow and brown. The top of the head is blackish brown with shiny brown highlights, while the cheeks are somewhat more reddish, with a mixture of white hair tips.
+zebra-tailed lizard	en:Zebra-tailed%20lizard	The underside of the tail is white with black crossbars.

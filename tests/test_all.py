@@ -1,10 +1,10 @@
 # Quick tests without the big models: python tests/test_all.py   (Linux needs a display, e.g. xvfb-run). Works on a copy, never on your videos.
-import gc, os, sys, json, time, shutil, tempfile, threading, traceback, subprocess, wave, zipfile, io, hashlib, http.server
+import gc, os, re, sys, json, time, shutil, tempfile, threading, traceback, subprocess, wave, zipfile, io, hashlib, http.server
 SRC = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); T = tempfile.mkdtemp(prefix='oo_test_'); D = os.path.join(T, 'Open Oars žluťoučký')
 shutil.copytree(SRC, D, ignore=shutil.ignore_patterns('.git', 'env', 'python', 'cache', 'modely', 'ulohy', 'hotovo', 'zdroje', 'nahledy', '__pycache__', '*.json.x', 'nastaveni.json', 'pouceni.json', 'nazvy.json', 'postup.json')); os.environ['OO_MODELS'] = os.path.join(T, 'hf'); os.environ['VR_TEST'] = '1'
 sys.path.insert(0, os.path.join(D, 'engine')); import vlastni as v
 import imageio_ffmpeg; from PIL import Image; import numpy as np
-FF = imageio_ffmpeg.get_ffmpeg_exe(); SHOTS = os.environ.get('OO_SHOTS'); good = bad = 0; say = lambda s: None
+FF = imageio_ffmpeg.get_ffmpeg_exe(); SHOTS = os.environ.get('OO_SHOTS'); SHOTS and os.makedirs(SHOTS, exist_ok=True); good = bad = 0; say = lambda s: None
 def ok(name, c, more=''):
     global good, bad
     good += bool(c); bad += not c; print('ok   ' if c else 'CHYBA', name, more if not c else '', flush=True)
@@ -40,6 +40,7 @@ def planovani():
     for n in (1, 2, 3, 9):
         q = v.scenes_of([dict(N, text='Věta číslo %d o moři.' % i, sec=20, img='x' if i % 2 else None) for i in range(n)]); L, P, W, C, S, E = v.plan(q); sec = (sum(P) - 9 * (len(P) - len(C))) / 15
         ok('%d scen: delka' % n, abs(sec - 20 * n) < 1.5 * n, sec); ok('%d scen: kusy' % n, all(25 <= p <= 89 and p % 8 == 1 for p in P) and len(W) == len(P) and C[0] == 0, P)
+    q = v.scenes_of([dict(N, text='Loď pluje.', sec=s_, img='x') for s_ in (3, 5, 8, 20)]); A, B = v.plan(q), v.plan(q, 24); ok('24 snimku: stejna delka, kusy se vejdou', abs((sum(B[1]) - 9 * (len(B[1]) - 4)) / 24 - 36) < 1.5 and max(B[1]) <= 89 and all(n % 8 == 1 for n in B[1]) and len(B[1]) > len(A[1]), B[1])
     ok('prazdny radek = nova scena', len(v.scenes_of([dict(N, text='Jedna věta.\n\nDruhá věta.')])) == 2); ok('odhad delky', 5 <= v.guess('Loď pluje.') <= 12); q = v.scenes_of([dict(N, text='Loď pluje.', end='k', sec=12)]); ok('fotka na konci patri poslednimu kusu', list(v.plan(q)[5]) == [len(v.plan(q)[1]) - 1])
 def hlasy():
     c = v.cast('Babička: Pojďte jíst!\nObr: Mám hlad!\nBabička: Tak honem!', '', v.AUTO); ok('kazdy mluvci ma svuj hlas', c[0][1] == c[2][1] != c[1][1], c); ok('naucený hlas', v.cast('Babička: Pojďte jíst!', '', v.AUTO, {'babička': 'Skřítek'})[0][1] == 'Skřítek')
@@ -108,6 +109,11 @@ def obliceje():
     O._m['d'] = D(); L = O.tracks(fr, T); O._m.clear(); ok('obliceje: jen male a stale', len(L) == 2, len(L)); G = O.groups(L, W, H, 2); ok('obliceje: sousede v jednom vyrezu', len(G) == 1 and len(G[0][0]) == 2, len(G)); F, P, w, h = G[0]
     ok('obliceje: vyrez je v obraze', (P >= 0).all() and (P[:, 0] + w <= W).all() and (P[:, 1] + h <= H).all() and w <= W / 3 + 2, (w, h)); new = np.stack([fr[i, y:y + h, x:x + w] for i, (x, y) in enumerate(P)]); b = O.back(fr, new, F, P, w, h); ok('obliceje: stejny vyrez nic nezmeni', np.abs(b.astype(int) - fr).max() <= 1)
     b = O.back(fr, 255 - new, F, P, w, h); d = np.abs(b.astype(int) - fr).max(-1).max(0); ok('obliceje: meni jen obliceje', d[115, 125] > 5 and not d[:, 300:].any() and not d[200:].any()); ok('bez obliceju nic', O.groups([], W, H) == [])
+def slovnik():                                                                     # the look of things added to a short idea
+    from zvuk import slovnik as L; e = L.enrich; D = L.load(); a = e('A fox walks through snow.'); ok('slovnik: liska', a.startswith('A fox walks through snow. The fox has thick orange-red fur') and 'covers the ground' in a and 'camera stays still' in a, a)
+    ok('slovnik: barva od cloveka', 'glossy blue paint' in e('A blue car drives.') and 'silver' not in e('A blue car drives.')); ok('slovnik: delsi jmeno ma prednost', 'plush' in e('A teddy bear sits.') and 'muzzle' not in e('A teddy bear sits.')); ok('slovnik: mnozne cislo', 'Each of the wolves has' in e('Three wolves run at night.') and 'daylight' not in e('Three wolves run at night.'))
+    ok('slovnik: kamera a svetlo od cloveka', 'camera stays' not in e('A fox runs. The camera follows it.')); f = e('The outdoor cloth blinds slowly go down in the garden.', True); ok('slovnik: k fotce jen pohyb', 'without any folds' in f and 'flower beds' not in f and 'camera' not in f, f); ok('slovnik: bouri neuklidni', 'small regular waves' not in e('A ship sails on a stormy sea.') and 'small regular waves' in e('A ship sails on the sea.')); x = 'word ' * 70; ok('slovnik: dlouhy popis nemeni', e(x) == x)
+    bad = [k for k, _, _, look in D if v.STOP.search(k + ' ' + look) or '{' in re.sub(r'\{[^{}]+\}', '', look)]; ok('slovnik: bez zakazanych slov a chyb', not bad and len(D) > 700, (len(D), bad[:5])); w = [l.split('\t') for l in open(L.FILE.replace('.txt', '_wiki.txt'), encoding='utf-8') if '\t' in l and l[0] != '#']; ok('slovnik: kazda vec z Wikipedie ma odkaz', len(w) > 300 and all(re.match('(en|simple):.', x[1]) for x in w))
 def refused2(f):
     try: f(); return False
     except (ValueError, OSError): return True
@@ -205,6 +211,6 @@ def hlaseni():
     v._m['bad'] = 'Error in %s' % os.path.join(os.path.expanduser('~'), 'tajne'); a, b = v.report('chyba', 'Nejde to\nvůbec', True); ok('hlaseni ma verzi', v.VERSION in b and a.startswith('[chyba] Nejde to')); ok('hlaseni neobsahuje domovskou slozku', os.path.expanduser('~') not in b, b[:300]); ok('bez udaju jen text', v.report('napad', 'Text', False)[1].strip() == 'Text')
 if __name__ == '__main__':
     only = sys.argv[1:]
-    for f in (texty, planovani, hlasy, nastaveni, uceni, stahovani, aktualizace, hlaseni, znacky, zvetseni, obliceje, kontrola, upravy, textem, klavesnice, okno):
+    for f in (texty, planovani, hlasy, nastaveni, uceni, stahovani, aktualizace, hlaseni, znacky, zvetseni, obliceje, slovnik, kontrola, upravy, textem, klavesnice, okno):
         if not only or f.__name__ in only: group(f)
     print('\nHOTOVO: %d v poradku, %d chyb' % (good, bad)); v.halt_all(); shutil.rmtree(T, ignore_errors=True); os._exit(bool(bad))

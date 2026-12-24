@@ -1,0 +1,40 @@
+# Adds the true look of things to a short idea (slovnik.txt written by hand, slovnik_wiki.txt from Wikipedia with a link to every article). The video model was taught on long concrete descriptions: "a fox" gives a brown shape, "orange-red fur, black legs" gives a fox.
+import os, re
+FILE = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'slovnik.txt'); _m = {}
+COL = 'white|black|grey|gray|brown|red|blue|green|yellow|orange|pink|purple|violet|golden|gold|silver|beige|cream|turquoise|ginger|spotted|striped|colou?rful'
+TIME = r'\b(night|evening|morning|noon|dawn|dusk|sunset|sunrise|sunny|sun|sunlight|moon\w*|dark\w*|light\w*|lamps?|cloud\w*|overcast|neon|candle\w*|fire\w*|campfire|storm\w*|space|underwater)\b'
+CAMERA = r'\b(camera|zoom\w*|close-?ups?|aerial|drone|pan(?:s|ning)?|tracking shot|view from)\b'
+def load():
+    if 'd' not in _m:
+        d = []; part = ''
+        for l in open(FILE, encoding='utf-8'):
+            l = l.strip()
+            if not l or l[0] == '#': continue
+            if l[0] == '[': part = l[1:-1]; continue
+            k, look = l.lstrip('! ').split(' = ', 1); F = k.split('|')
+            for n, f in enumerate(F): d.append((f, F[0], part, look))
+        own = {x[0] for x in d}
+        for l in open(FILE.replace('.txt', '_wiki.txt'), encoding='utf-8'):
+            x = l.rstrip('\n').split('\t')
+            if len(x) == 3 and x[0] not in own: d.append((x[0], x[0], 'wiki', x[2]))
+        _m['d'] = sorted(d, key=lambda x: -len(x[0]))                              # "teddy bear" is found before "bear"
+    return _m['d']
+def enrich(en, photo=False, most=3):                                               # photo: the scene starts from a picture, which already shows how things look
+    if len(en.split()) > 60: return en                                             # long enough already
+    text = en.lower(); taken = []; used = set(); T, A, P = [], [], []
+    for form, name, part, look in load():
+        m = re.search(r'(?:\b(%s)\s+(?:and\s+(?:%s)\s+)?)?\b(%s)(e?s)?\b' % (COL, COL, re.escape(form)), text)
+        if not m or (photo and part != 'always') or (name, part) in used or any(m.start(2) < b and a < m.end(2) for a, b in taken): continue
+        taken.append((m.start(2), m.end(2))); used.add((name, part))
+        if part == 'wiki': m[1] or T.append((m.start(2), look)); continue            # a colour from the idea decides
+        if part == 'places' and name in ('sea', 'lake', 'river', 'beach') and re.search(r'\b(storm\w*|rough|wild|frozen|high waves|big waves|huge waves)\b', text): continue   # the usual calm water would fight with the idea
+        if look[0] == '*': (A if part == 'always' else P).append((m.start(2), look[1:])); continue
+        w = m[2] + (m[3] or ''); many = bool(m[3]) or form != name and re.search(r'(ves|ies|mice|men|geese|es)$', form)
+        look = re.sub(r'\{(.*?)\}', lambda q: re.split(r'\s+(?=%s)' % re.escape(form), m[0])[0].strip() if m[1] else q[1], look); T.append((m.start(2), ('Each of the %s has ' if many else 'The %s has ') % w + look + '.'))
+    o = [x for _, x in sorted(T)[:most]] + [x for _, x in sorted(A)[:2]] + [x for _, x in sorted(P)[:2]]
+    if not photo:
+        if not re.search(TIME, text): o.append('Natural daylight falls from the side and makes soft shadows.')
+        if not re.search(CAMERA, text): o.append('The camera stays still and shows the whole action from a short distance, nothing is cut off.')
+    return ' '.join([en.strip().rstrip('.') + '.'] + o) if o else en
+if __name__ == '__main__':
+    import sys; print(enrich(' '.join(sys.argv[1:])))
