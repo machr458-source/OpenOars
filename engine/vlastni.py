@@ -37,11 +37,12 @@ STOP = re.compile(r'\b(nah(?:[áaéeýyíi](?:ho|mu|ch|mi|m)?|ou|ot[ayouěeáé]
 class No(Exception): pass
 class Cancel(Exception): pass
 _m = {}
-def english(text):
+def english(text, l=None):                                                         # l = the language when it is known
     for a, b in ((r'\bscreen(ov\w*)?\s+(rolet\w*)', r'venkovní látkové \2'), (r'\bscreen(y|ů|ům|ech)\b', 'venkovní látkové rolety'), (r'\bscreen(em|u)?\b(?=.*[ěščřžýáíéůú])', 'venkovní látková roleta'), (r'\bpředokenní\s+(rolet\w*)', r'venkovní rolovací \1'), (r'\bmarkýz(a|y|u|ou|e)\b', r'plátěná stříška')): text = re.sub(a, b, text, flags=re.I)   # words the translation does not know
-    if lang(text) == 'en': return text.strip()
+    l = l or lang(text)
+    if l == 'en': return text.strip()
     from transformers import MarianMTModel, MarianTokenizer
-    l = lang(text); rev = {'cs': 'refs/pr/1', 'de': 'refs/pr/6', 'pl': 'refs/pr/1', 'es': 'refs/pr/2', 'fr': 'main', 'sk': 'refs/pr/1'}[l]
+    rev = {'cs': 'refs/pr/1', 'de': 'refs/pr/6', 'pl': 'refs/pr/1', 'es': 'refs/pr/2', 'fr': 'main', 'sk': 'refs/pr/1'}[l]
     if 'mt' + l not in _m: n = f'Helsinki-NLP/opus-mt-{l}-en'; from zvuk.verze import at; k = at(n, rev); _m['mt' + l] = (MarianTokenizer.from_pretrained(n, **k), MarianMTModel.from_pretrained(n, use_safetensors=True, **k))
     t, m = _m['mt' + l]; s = [x.strip() for x in re.split(r'(?<=[.!?])\s+|\n+', text) if x.strip()]
     return ' '.join(t.batch_decode(m.generate(**t(s, return_tensors='pt', padding=True), max_new_tokens=200, num_beams=4), skip_special_tokens=True))
@@ -210,7 +211,7 @@ def plan(S, fps=15):                                                            
         if x['end']: ends[len(parts) - 1] = n
     return lines, parts, which, cuts, shots, ends
 FACE = 'Close view of the same people, natural faces, clear eyes, the same hair, beards and hats, realistic skin, sharp focus.'   # for the second pass over small faces
-def make(S, common, tries, tall, say, speech='', voice=AUTO, sounds='', tune=False, style='', quality='Nejlepší (1344 × 768)', faces=True, fluent=False, detail=True, lora=(), pairs=False):
+def make(S, common, tries, tall, say, speech='', voice=AUTO, sounds='', tune=False, style='', quality='Nejlepší (1344 × 768)', faces=True, fluent=False, detail=True, lora=(), pairs=False, watch=True):
     from PIL import Image, ImageOps
     from safetensors.torch import save
     S = scenes_of(S); text = '\n'.join(x['text'] for x in S); common = common.strip() if len(S) > 1 else ''; png = {}
@@ -236,6 +237,7 @@ def make(S, common, tries, tall, say, speech='', voice=AUTO, sounds='', tune=Fal
         if miss > .1: raise No(t_('Řeč trvá %.0f s, na tolik scén je moc dlouhá. Přidej prosím další scénu.') % d)
     say(t_('Překládám popis…')); lines, parts, which, cuts, shots, ends = plan(S, 24 if fluent else 15); ce = english(common) if common else ''; ens = {x: english(x) for x in dict.fromkeys(lines)}; en = ' '.join(ens.values()) + (' ' + ce if ce else '')
     if STOP.search(text + ' ' + common) or STOP.search(en) or style and (STOP.search(style) or STOP.search(english(style))): raise No(t_('Tohle téma program nedělá, zkus prosím jiný popis.'))
+    from zvuk.slovnik import things; veci = {x: [y for y in things(e) if not STOP.search(y)] for x, e in ens.items()} if watch else {}   # what the worker looks for in the picture
     if detail:                                                                     # the true look of the things from the dictionary; the line of a scene with a photo gets only what moves or appears
         from zvuk.slovnik import enrich
         from zvuk import poznatky; seen_ = {lines[which[k]] for k in shots}; long_ = {x: ' '.join([e.rstrip('. ') + '.'] + poznatky.used(x, e)) for x, e in ens.items()}; long_ = {x: enrich(e, x in seen_) for x, e in long_.items()}; ens.update({x: e for x, e in long_.items() if not STOP.search(e)})
@@ -248,7 +250,7 @@ def make(S, common, tries, tall, say, speech='', voice=AUTO, sounds='', tune=Fal
         [Z.writestr('a%d.emb' % i, save({'e': e, 'm': m})) for i, (e, m) in enumerate(enc)]
         if wav: Z.write(wav, 'a.wav')
         sd = int(time.time()) % 100000; tr = [((sd + i // 2) % 100000, 1 - 2 * (i % 2)) if pairs and (i ^ 1) < tries else None for i in range(tries)]   # a pair differs only in the fine settings, so it can be compared
-        for i in range(tries): J.append(dict(id=f'{tag}_{i + 1}', shots={str(k): 'img%d.png' % n for k, n in shots.items()}, ends={str(k): 'end%d.png' % n for k, n in ends.items()}, emb=['a%d.emb' % i for i in at], frames=parts[0], parts=parts, cuts=cuts, hd=2160 if quality.startswith('Ultra') else quality.startswith('Full'), fps=fps, seed=sd + (i // 2 if tr[i] else i), w=w, h=h, smooth=not fluent, vol=vol, **({'obl': 'a%d.emb' % (len(enc) - 1)} if faces else {}), **({'tahla': tr[i]} if tr[i] else {}), **({'lora': [(x['soubor'], x['sila']) for x in lora]} if lora else {}), **({'voice': 'a.wav'} if wav else {}), **({'sfx': en, 'sfxm': sounds} if sounds else {}), **({'music': mu} if mu else {})))
+        for i in range(tries): J.append(dict(id=f'{tag}_{i + 1}', shots={str(k): 'img%d.png' % n for k, n in shots.items()}, ends={str(k): 'end%d.png' % n for k, n in ends.items()}, emb=['a%d.emb' % i for i in at], frames=parts[0], parts=parts, cuts=cuts, veci=[veci.get(lines[i], []) for i in which], hd=2160 if quality.startswith('Ultra') else quality.startswith('Full'), fps=fps, seed=sd + (i // 2 if tr[i] else i), w=w, h=h, smooth=not fluent, vol=vol, **({'obl': 'a%d.emb' % (len(enc) - 1)} if faces else {}), **({'tahla': tr[i]} if tr[i] else {}), **({'lora': [(x['soubor'], x['sila']) for x in lora]} if lora else {}), **({'voice': 'a.wav'} if wav else {}), **({'sfx': en, 'sfxm': sounds} if sounds else {}), **({'music': mu} if mu else {})))
         Z.writestr('ulohy.json', json.dumps(J))
     for j in J: source(j['id'], koren=j['id'], popis=text.strip(), rec=speech.strip(), hlasy=seen, hudba=style or (mu and next((x.strip() for x in re.split(r'(?<=[.!?])\s+|\n+', text) if MUS.search(x)), '')) or '', zvuky=text.strip() if sounds else '', druh=sounds, uvest=used if wav else [], vol=vol, **({'tahla': j['tahla']} if j.get('tahla') else {}))
     credit(tag, used if wav else [], [t_('POZOR: zvuky (MMAudio) jsou jen pro nekomerční použití.')] if sounds == 'mmaudio' else [])
@@ -350,24 +352,53 @@ def change_video(O, od, do, speech, voices, style, sounds, vol, again, say):    
     if O['ours'] or speech or style or sounds: source(name, koren=root if O['ours'] else name, popis=i['popis'], rec=speech, hlasy=seen, hudba=style, zvuky=sounds, druh=i['druh'] if 'ruchy' in tr else 'moss', uvest=used if wav else i['uvest'] if 'hlas' in tr else [], cizi=not O['ours'] or i['cizi'], vol=vol)
     credit(name, used if wav else i['uvest'] if 'hlas' in tr else [], [t_('POZOR: zvuky (MMAudio) jsou jen pro nekomerční použití.')] if 'ruchy' in tr and i['druh'] == 'mmaudio' else []); os.replace(tmp, os.path.join(IN, '10_' + name + '.zip'))
     return name, watch(root, i, dict(vol=vol, hlasy=seen, mel=has)) if O['ours'] and not i['cizi'] else []
-def repair(O, box, od, do, at, what, again, hold, tries, say):                     # -> names of new videos with one place computed again
+def repair(O, box, od, do, at, what, again, hold, tries, say, wish=None):           # -> names of new videos with one place computed again; wish = from place(): something is added, changed or removed
+    new = again == 'zmenit' or bool(wish); again = again is True
     from random import randrange; from safetensors.torch import save
     i = O['info']; do = min(do, O['sec']); od = max(0, od); x, y, w, h = box
     if not O['ours'] or i['cizi']: raise No(t_('Opravit místo jde jen u videí vytvořených v OpenOars.'))
-    if len(what) < 8: raise No(t_('Napiš prosím, co na tom místě má být.'))
-    if w < .05 or h < .05: raise No(t_('Označ prosím větší místo.'))
+    if len(what) < (4 if new else 8): raise No(t_('Napiš prosím, co na tom místě má být.'))
+    if not wish and (w < .05 or h < .05): raise No(t_('Označ prosím větší místo.'))
     if do - od < .5 or do - od > (5.9 if again else 20): raise No(t_('Vymyslet znovu jde nejvýš 5,9 s, zostřit nejvýš 20 s. Zkrať prosím úsek.'))
-    say(t_('Překládám popis…')); en = english(what)
+    say(t_('Překládám popis…')); from zvuk import misto; en = '' if wish else english(what); z = wish or new and (misto.wish(en) or dict(co=en, kde='', veta=en))
     if STOP.search(what) or STOP.search(en): raise No(t_('Tohle téma program nedělá, zkus prosím jiný text.'))
-    mx, my = w * .15, h * .15; x, y, x2, y2 = max(0, x - mx), max(0, y - my), min(1, x + w + mx), min(1, y + h + my)   # some room around, so the whole movement fits in
-    e, m = encode([en.rstrip('. ') + '. ' + calm(en) + 'Static camera, locked shot. Realistic natural motion, sharp fine detail.'], say)[0]
+    if wish and wish.get('box'): x, y, w, h = wish['box']
+    mx, my = (0, 0) if new else (w * .15, h * .15); x, y, x2, y2 = max(0, x - mx), max(0, y - my), min(1, x + w + mx), min(1, y + h + my)   # some room around, so the whole movement fits in
+    e, m = encode([scene(O, z) if new else en.rstrip('. ') + '. ' + calm(en) + 'Static camera, locked shot. Realistic natural motion, sharp fine detail.'], say)[0]
     base = re.sub(r'_[uo]\d+(_\d)?$', '', O['name']) + '_o' + time.strftime('%m%d%H%M%S'); J = []
-    for k in range(tries): J.append(dict(id='%s_%d' % (base, k + 1), seed=randrange(100000), vol=i['vol'], fix=dict(box=[x, y, x2 - x, y2 - y], od=od, do=do, cele=od < .05 and do > O['sec'] - .05, vzor=min(at, O['sec'] - .1), znovu=again, drzet=hold), edit=dict(src=os.path.abspath(O['path']), od=0, do=O['sec'], copy=True, keep=O['tr'])))
+    for k in range(tries): J.append(dict(id='%s_%d' % (base, k + 1), seed=randrange(100000), vol=i['vol'], fix=dict(box=[x, y, x2 - x, y2 - y], od=od, do=do, cele=od < .05 and do > O['sec'] - .05, vzor=min(at, O['sec'] - .1), znovu=again, drzet=hold, **(dict(zmena=True, slovo=wish['kde'] if wish else '', co=z['co'], pryc=not z['co'], znam=known(O, z)) if new else {})), edit=dict(src=os.path.abspath(O['path']), od=0, do=O['sec'], copy=True, keep=O['tr'])))
     tmp = os.path.join(IN, base + '.tmp')
     with zipfile.ZipFile(tmp, 'w') as Z: Z.writestr('a0.emb', save({'e': e, 'm': m})); Z.writestr('ulohy.json', json.dumps(J))
     for j in J: source(j['id'], **i)
     credit(base, i['uvest'] if 'hlas' in O['tr'] else [], [t_('POZOR: zvuky (MMAudio) jsou jen pro nekomerční použití.')] if i['druh'] == 'mmaudio' and 'ruchy' in O['tr'] else [])
     os.replace(tmp, os.path.join(IN, '10_' + base + '.zip')); return [j['id'] for j in J]
+EYES = [('CIDAS/clipseg-rd64-refined', ['*.json', 'merges.txt', 'model.safetensors'])]
+def eyes(tell, P_):                                                                # the small model for the check; without it (no internet) videos are made as before
+    try: fetch_models(EYES, tell, P_); return True
+    except Cancel: raise
+    except Exception as x: print('eyes', repr(x)); return False
+def night_ready(c, tell, P_):                                                      # everything night learning needs: the models and the texts of its ideas turned into numbers
+    from zvuk import noc; fetch_models(needed(c) + EYES, tell, P_)
+    if os.path.exists(noc.EMB): return
+    from safetensors.torch import save_file; X = encode([s + ' Realistic photo, high detail.' for s, _ in noc.ideas()], tell); save_file({k + str(i): y for i, x in enumerate(X) for k, y in zip('em', x)}, noc.EMB + '.x'); os.replace(noc.EMB + '.x', noc.EMB)
+def place(O, what, say):                                                           # a request such as "add clouds to the sky" -> what misto.wish understood, with the text for the model
+    from zvuk import misto; say(t_('Překládám popis…')); l = lang(what); en = english(what, UI if l == 'en' and not misto.wish(what) else l); z = misto.wish(en)
+    if STOP.search(what) or STOP.search(en): raise No(t_('Tohle téma program nedělá, zkus prosím jiný text.'))
+    if not z: raise No(t_('Tomuhle nerozumím: %s') % what[:120] + '\n' + t_('Zkus to napsat třeba takhle: přidej mraky na oblohu, změň trávník na sníh, odstraň stůl.'))
+    if not z['kde'] and z['co']:                                                   # the program finds a free place on the ground by itself
+        say(t_('Hledám místo v obraze…')); z['box'] = misto.spot(frame(O['path'], O['sec'] * .5, (704, 704)), z['co'], known(O, z))
+        if z['box']: return z
+    if not z['kde']: raise No(t_('Nevím, kam to dát. Napiš místo (třeba „na trávník“), nebo ho označ ručně přes „Řeč, hudba, zvuky, oprava místa“ a tam „Opravit místo“.'))
+    say(t_('Hledám místo v obraze…')); c = max(misto.found(frame(O['path'], O['sec'] * k, (704, 704)), z['kde'])[0] for k in (.05, .5, .95))
+    if c < misto.SEEN: raise No(t_('Tohle místo jsem v obraze nenašel: %s. Označ ho ručně přes „Řeč, hudba, zvuky, oprava místa“ a tam „Opravit místo“.') % z['kde'])
+    return z
+def known(O, z):                                                                   # things that were in the video; after a change they must not turn up at the changed place
+    from zvuk.slovnik import things; w = things(english(O['info']['popis'].strip()), 5) if O['info']['popis'].strip() else []; own = set((z['co'] + ' ' + z['kde']).lower().split()); return [x for x in dict.fromkeys(w + ['house', 'tree']) if not own & set(x.split())][:5]
+def scene(O, z):                                                                   # the sentence for the model: what was in the video before, without the thing that goes away, and what is new
+    from zvuk.slovnik import enrich; old = english(O['info']['popis'].strip()) if O['info']['popis'].strip() else ''
+    if z['kde'] and z['kde'] != 'sky': old = ' '.join(re.sub(r'\b(?:the |a |an )?%s\b' % re.escape(z['kde']), z['co'] or 'an empty place', x, flags=re.I) for x in re.split(r'(?<=[.!?])\s+', old))
+    new = 'The wide open sky is filled with %s, large and clearly visible. ' % z['co'] if z['kde'] == 'sky' and z['co'] and 'sky' not in z['co'] else ''   # said twice, otherwise the model continues the house into the sky
+    return ('%s %s' % (' '.join(old.split()[:50]), new + enrich(z['veta'], True) if z['veta'] else 'Empty clean place, nothing there.')).strip().rstrip('.') + '. Static camera. Realistic natural motion, sharp fine detail.'
 def credit(name, used, more=()):                                                   # some voices ask for a mention of the author
     note = [c for x, c in CREDITS.items() if any(t_(n) + ' ' + x[:2].upper() in used for n, v in VOICES.items() if v[0] == 'k')] + ([CREDIT] if any(v[0] == 'k' and t_(n) in used for n, v in VOICES.items()) else []) + list(more)
     if note: open(os.path.join(OUT, name + ' - ' + t_('co uvest') + '.txt'), 'w', encoding='utf-8').write('\n'.join(note) + '\n')
@@ -416,7 +447,7 @@ def needed(c, tune=False, moss=False):                                          
     v = c[1] * 1.0737 if c else 0; big = size_of(c) == '13b' and not os.environ.get('VR_TEST'); L = [('city96/t5-v1_1-xxl-encoder-bf16', ['model.safetensors', 'config.json']), ('Lightricks/LTX-Video', ['tokenizer/*'] + ([] if big else ['ltxv-2b-0.9.8-distilled.safetensors'])), ('Lightricks/ltxv-spatial-upscaler-0.9.7', ['latent_upsampler/*']), ('Falconsai/nsfw_image_detection', ['model.safetensors', 'config.json'])]
     if big: L += [('QuantStack/LTXV-13B-0.9.8-distilled-GGUF', ['LTXV-13B-0.9.8-distilled-%s.gguf' % ('Q8_0' if v > 22 else 'Q6_K' if v > 15 else 'Q4_K_S')]), ('Lightricks/LTX-Video-0.9.8-13B-distilled', ['transformer/config.json', 'vae/config.json', 'vae/diffusion_pytorch_model.safetensors'])]
     return L + ([('ACE-Step/acestep-v15-xl-turbo-diffusers', ['*'])] if tune else []) + ([('OpenMOSS-Team/MOSS-SoundEffect-v2.0', ['text_encoder/*', 'tokenizer/*', '*/config.json', 'transformer/*', 'vae/vae_128d_48k.pth'])] if moss else [])
-def label(r): return t_('kontrola obsahu') if 'nsfw' in r else t_('model pro hudbu') if 'ACE' in r else t_('model pro zvuky') if 'MOSS' in r else t_('model pro porozumění textu') if 't5' in r else t_('model pro video')
+def label(r): return t_('kontrola obsahu') if 'nsfw' in r else t_('kontrola obrazu') if 'clipseg' in r else t_('model pro hudbu') if 'ACE' in r else t_('model pro zvuky') if 'MOSS' in r else t_('model pro porozumění textu') if 't5' in r else t_('model pro video')
 def mark(r, p): return os.path.join(os.environ['HF_HOME'], 'mam_' + hashlib.md5((r + '|'.join(p)).encode()).hexdigest()[:12])
 def missing(L): return [x for x in L if not os.path.exists(mark(*x))]
 def pull(url, dst, size, sha, seen, tell, text):                                   # one file; continues where it stopped, after a lost connection and after closing the program too
@@ -660,7 +691,7 @@ def gui():                                                                      
         return pics[k]
     # --- the assignment
     C = card(); ct, best, mins = advice(C); NEW = dict(text='', img=None, end=None, sec=None, join=True)
-    S = dict(sceny=[dict(NEW)], spolecne='', rec=False, rec_text='', hlas=AUTO, hudba=False, styl='', zvuky=False, druh='moss', kvalita=best, obliceje=True, plynule=False, vzhled=True, tall=False, pokusu=1, podrobne=False)
+    S = dict(sceny=[dict(NEW)], spolecne='', rec=False, rec_text='', hlas=AUTO, hudba=False, styl='', zvuky=False, druh='moss', kvalita=best, obliceje=True, plynule=False, vzhled=True, hlidat=True, tall=False, pokusu=1, podrobne=False)
     try: k = setting().get('zadani') or {}; S.update({x: k[x] for x in S if x in k}); S['sceny'] = [{**NEW, **{a: b for a, b in x.items() if a in NEW}} for x in S['sceny']] or [dict(NEW)]; [x.update({a: None for a in ('img', 'end') if x[a] and not os.path.exists(x[a])}) for x in S['sceny']]
     except Exception as x: print('zadani', repr(x))
     if S['kvalita'] not in QUAL: S['kvalita'] = best
@@ -806,6 +837,7 @@ def gui():                                                                      
             text(m, t, 14, True).pack(anchor='w', pady=(0, 6)); g = tk.Frame(m, bg=BG); g.pack(fill='x', pady=(0, 18))
             for n, (v, a, b) in enumerate(V_): button(g, a + ('  ✓' if S[k] == v else '') + ('\n' + b if b else ''), lambda v=v: (store(), S.update({k: v}), page('new')), bg=SEA if S[k] == v else BTN, justify='left', anchor='w', padx=14, pady=10).grid(row=n // 2, column=n % 2, sticky='nsew', padx=(0, 8), pady=(0, 8)); g.columnconfigure(n % 2, weight=1, uniform='o')
         opts(t_('Kvalita'), 'kvalita', [(q, t_(q).split(' (')[0], '%s   ·   %s' % (t_(q).split(' (')[1].rstrip(')'), t_('asi %d min na 5 s') % max(1, round(pace(mins) * QUAL[q][2])))) for q in QUAL])
+        opts(t_('Hlídat zadání'), 'hlidat', [(True, t_('Kontrolovat obraz'), t_('když něco z popisu chybí, zkusí jiný náčrt')), (False, t_('Nekontrolovat'), t_('rychlejší'))])
         opts(t_('Popis scény'), 'vzhled', [(True, t_('Doplnit vzhled'), t_('program přidá, jak věci vypadají')), (False, t_('Jen můj text'), t_('přesně jak jsem ho napsal'))])
         opts(t_('Plynulost'), 'plynule', [(False, t_('Běžná'), t_('rychlejší')), (True, t_('24 snímků za vteřinu'), t_('ostřejší obraz, klidnější pohyb, trvá déle'))])
         opts(t_('Obličeje lidí'), 'obliceje', [(True, t_('Zpřesnit'), t_('malé obličeje se dopočítají, trvá to déle')), (False, t_('Nechat, jak vyjdou'), t_('rychlejší'))])
@@ -814,7 +846,7 @@ def gui():                                                                      
     def go():
         store(); Z, common, tries, q, kind_, style, voice = job(); Z = [dict(x) for x in Z]
         if any(len(x['text']) < 8 for x in Z): n = next(k for k, x in enumerate(Z) if len(x['text']) < 8); S['podrobne'] and (cur.update(tab='sceny', at=n), page('new')); messagebox.showinfo(APP, t_('Napiš prosím aspoň jednu větu, co se má stát.')); return
-        k = dict(speech=S['rec_text'] if S['rec'] else '', voice=voice, sounds=kind_ if S['zvuky'] else '', tune=S['hudba'], style=style if S['hudba'] else '', quality=q, faces=S['obliceje'], fluent=S['plynule'] and S['podrobne'], detail=S['vzhled'] or not S['podrobne'], lora=addons(C, True), pairs=bool(setting().get('pomoc'))); mu_ = S['hudba'] or MUS.search(' '.join(x['text'] for x in Z)); title = Z[0]['text'].split('\n')[0].strip(); T_ = dict(text='', od=time.time(), stop=False, celkem=minutes()[0]); _m['prep'] = T_; _m['odhad'] = T_['celkem']; page('work')
+        k = dict(speech=S['rec_text'] if S['rec'] else '', voice=voice, sounds=kind_ if S['zvuky'] else '', tune=S['hudba'], style=style if S['hudba'] else '', quality=q, faces=S['obliceje'], fluent=S['plynule'] and S['podrobne'], detail=S['vzhled'] or not S['podrobne'], watch=S['hlidat'] or not S['podrobne'], lora=addons(C, True), pairs=bool(setting().get('pomoc'))); mu_ = S['hudba'] or MUS.search(' '.join(x['text'] for x in Z)); title = Z[0]['text'].split('\n')[0].strip(); T_ = dict(text='', od=time.time(), stop=False, celkem=minutes()[0]); _m['prep'] = T_; _m['odhad'] = T_['celkem']; page('work')
         def tell(x):                                                               # every message is also the place where a cancelled job ends
             if T_['stop']: raise Cancel()
             T_['text'] = x
@@ -822,7 +854,7 @@ def gui():                                                                      
             with LOCK:
                 bad = None
                 try:
-                    tell(''); fetch_models(needed(C, mu_, k['sounds'] == 'moss'), tell, T_); en, fs = make(Z, common, tries, S['tall'], tell, **k); names(**{f[:-4]: title + (' (%d)' % (i + 1) if len(fs) > 1 else '') for i, f in enumerate(fs)}); 
+                    tell(''); fetch_models(needed(C, mu_, k['sounds'] == 'moss'), tell, T_); k['watch'] = k['watch'] and eyes(tell, T_); en, fs = make(Z, common, tries, S['tall'], tell, **k); names(**{f[:-4]: title + (' (%d)' % (i + 1) if len(fs) > 1 else '') for i, f in enumerate(fs)}); 
                     if T_['stop']: cancel([f[:-4] for f in fs]); raise Cancel()
                     _m['mine'] = [f[:-4] for f in fs]; _m['en'] = en; start()
                 except Cancel: pass
@@ -867,6 +899,8 @@ def gui():                                                                      
         if n in L_ and len(L_) > 1:                                                # more attempts: pick the better one
             f = tk.Frame(m, bg=BG); f.pack(fill='x', pady=(10, 0)); text(f, t_('Pokusy:'), fg=SOFT).pack(side='left', padx=(0, 8)); [button(f, str(k + 1), lambda x=x: page('done', os.path.join(OUT, x + '.mp4')), bg=SEA if x == n else BTN, pady=4).pack(side='left', padx=(0, 6)) for k, x in enumerate(L_)]
             choice(m, L_, n)
+        ch = (source(n) or {}).get('chybi') or []
+        if ch: wrap(text(m, t_('Kontrola: v obraze jsem nenašel %s') % '; '.join('%s (%s)' % (', '.join(w), t_('od %.0f s') % s) for s, w in ch[:4]) + '. ' + t_('Zkus to popsat jinak, nebo to doplň přes Úpravy videa.'), 11, fg=SOFT)).pack(fill='x', pady=(10, 0))
         f = tk.Frame(m, bg=BG); f.pack(fill='x', pady=(14, 0))
         def again():
             if busy(): page('work')
@@ -946,6 +980,18 @@ def gui():                                                                      
         sb = button(f, t_('Uložit do slovníku'), learn); sb.pack(anchor='w', pady=(8, 0)); R._sl = dict(a=a_, l=l_, learn=learn)
         f = part(t_('Pomoct s vývojem')); wrap(text(f, t_('Když uděláš dva pokusy, budou se lišit jen jemným nastavením modelu a ty vybereš lepší. Volby zůstanou v tomhle počítači, dokud je sám nepošleš.'), 11, fg=SOFT)).pack(fill='x', pady=(0, 8)); hp = tk.BooleanVar(value=bool(setting().get('pomoc'))); f.v = hp; tickbox(f, t_('Porovnávat pokusy a pomáhat ladit model'), hp, lambda: setting(pomoc=hp.get())).pack(anchor='w'); c_ = K.count()
         text(f, t_('Ve slovníku: %d, nových: %d   ·   volby: %d, nových: %d') % tuple(c_), 11, fg=SOFT).pack(anchor='w', pady=(6, 0)); q = tk.Frame(f, bg=WHITE); q.pack(fill='x', pady=(8, 0)); button(q, t_('Poslat, co jsem zjistil'), share).pack(side='left'); button(q, t_('Navrhnout, co model neumí'), lambda: tell_us('neumi')).pack(side='left', padx=8)
+        from zvuk import noc; f = part(t_('Noční učení')); wrap(text(f, t_('Když nic netvoříš, program kreslí malé fotky náhodných věcí, sám kontroluje, jestli sedí s popisem, a podle toho ladí model. Nech okno otevřené, nejlíp přes noc. Změna se použije, jen když projde dvěma zkouškami.'), 11, fg=SOFT)).pack(fill='x', pady=(0, 8)); nv = tk.BooleanVar(value=bool(setting().get('noc'))); f.v = nv; ns = noc.state(size_of(C)); nm = tk.StringVar(value=t_('Kroků: %d   ·   zlepšení ve zkoušce: %.1f %%') % (ns['n'], 100 * ns['zisk']))
+        def nightly():
+            if not nv.get(): setting(noc=False); return
+            T_ = dict(text='', stop=False)
+            def tell(x): D = T_.get('dl'); later(nm.set, x + ('   %d %%' % gb(D)[0] if D else ''))
+            def w():
+                with LOCK:
+                    try: night_ready(C, tell, T_); setting(noc=True); start(); later(nm.set, t_('Zapnuto, učí se, když nic netvoříš.'))
+                    except Exception as x: later(lambda x=x: (nv.set(False), nm.set(t_('Chyba: ') + repr(x)[:200])))
+            threading.Thread(target=w, daemon=True).start()
+        if C: tickbox(f, t_('Učit se, když je karta volná'), nv, nightly).pack(anchor='w')
+        wrap(tk.Label(f, textvariable=nm, font=F(11), bg=WHITE, fg=SOFT, anchor='w', justify='left')).pack(fill='x', pady=(6, 0)); R._noc = nv, nightly, nm
         from zvuk import pamet
         if C and pamet.choice(C[1] * 1.0737):                                      # only cards that can run both
             f = part(t_('Model pro video')); bg_ = tk.BooleanVar(value=pamet.large(C[1] * 1.0737)); f.v = bg_; wrap(text(f, t_('Velký model kreslí lepší obraz, ale na téhle kartě počítá po částech a trvá to několikrát déle. Poprvé se stáhne asi 11 GB. Změna platí od dalšího videa.'), 11, fg=SOFT)).pack(fill='x', pady=(0, 8))
@@ -1068,7 +1114,7 @@ def gui():                                                                      
         [C_.bind('<%s%s>' % (m, k), lambda e, a=dx, b=dy, z=bool(m): key(a, b, z)) for m in ('', 'Shift-') for k, dx, dy in (('Left', -.02, 0), ('Right', .02, 0), ('Up', 0, -.02), ('Down', 0, .02))]
         C_.bind('<FocusIn>', lambda e: CB.config(bg=GO)); C_.bind('<FocusOut>', lambda e: CB.config(bg=BG)); C_.bind('<Button-1>', lambda e: (C_.focus_set(), down(e))); C_.bind('<B1-Motion>', move); text(X, t_('Co na tom místě má být'), 11, True).pack(anchor='w'); w_ = area(X, 2); w_.pack(fill='x', pady=(4, 8))
         md = tk.StringVar(value='zostrit'); ho = tk.BooleanVar(value=True); rk = dict(font=F(), bg=BG, fg=INK, activebackground=BG, activeforeground=INK, selectcolor=WHITE, highlightthickness=2, highlightbackground=BG, highlightcolor=GO, bd=0, anchor='w')
-        for v, n in (('zostrit', t_('Zostřit detaily (tvar a pohyb zůstanou)')), ('znovu', t_('Vymyslet znovu podle tohoto snímku a popisu (nejvýš 5,9 s)'))): tk.Radiobutton(X, text=n, value=v, variable=md, **rk).pack(anchor='w')
+        for v, n in (('zostrit', t_('Zostřit detaily (tvar a pohyb zůstanou)')), ('znovu', t_('Vymyslet znovu podle tohoto snímku a popisu (nejvýš 5,9 s)')), ('zmenit', t_('Přidat nebo změnit, co popíšu (okolí zůstane beze změny)'))): tk.Radiobutton(X, text=n, value=v, variable=md, **rk).pack(anchor='w')
         tk.Checkbutton(X, text=t_('Vrátit se na konci k tomuto snímku (drží tvar, vhodné pro klidné věci)'), variable=ho, **rk).pack(anchor='w', padx=(22, 0))
         q = tk.Frame(X, bg=BG); q.pack(fill='x', pady=(8, 0)); a, b_, tn = tk.StringVar(value='0'), tk.StringVar(value='%.1f' % O['sec']), tk.StringVar(value='2')
         for n, v, m in ((t_('Od (s)'), a, O['sec']), (t_('Do (s)'), b_, O['sec']), (t_('Počet pokusů'), tn, 4)): text(q, n, 10).pack(side='left', padx=(0, 6)); ttk.Spinbox(q, from_=0 if m != 4 else 1, to=round(m, 1), increment=.5 if m != 4 else 1, textvariable=v, width=5, font=F()).pack(side='left', padx=(0, 14))
@@ -1077,7 +1123,7 @@ def gui():                                                                      
             try: od, do = [float(x.get().replace(',', '.')) for x in (a, b_)]; nt_ = min(4, max(1, int(tn.get())))
             except ValueError: ei.set(t_('Začátek a konec musí být čísla.')); return
             if not S_['box']: ei.set(t_('Označ prosím větší místo.')); return
-            sb3.config(state='disabled'); T_ = dict(text='', stop=False); A = (S_['box'], od, do, S_['at'], w_.get('1.0', 'end').strip(), md.get() == 'znovu', ho.get(), nt_)
+            sb3.config(state='disabled'); T_ = dict(text='', stop=False); A = (S_['box'], od, do, S_['at'], w_.get('1.0', 'end').strip(), md.get() if md.get() == 'zmenit' else md.get() == 'znovu', ho.get(), nt_)
             def tell(x): T_['text'] = x; D = T_.get('dl'); later(ei.set, x + ('\n%d %%  –  ' % gb(D)[0] + gb(D)[1] if D else ''))
             def done(): X.destroy(); E.destroy(); page('work')
             def w():
@@ -1181,11 +1227,26 @@ def gui():                                                                      
         try: button(h, '', lambda: reveal(p), image=pic(thumb(p), 260, 150, True), padx=0, pady=0, bg=WHITE).pack(side='left', padx=(0, 16))
         except Exception as x: print(repr(x))
         g = tk.Frame(h, bg=BG); g.pack(side='left', fill='both', expand=True); wrap(text(g, names().get(n, os.path.basename(p)), 13, True)).pack(fill='x', pady=(0, 10)); button(g, t_('Vybrat jiné video'), choose).pack(anchor='w', pady=(0, 8)); button(g, t_('Řeč, hudba, zvuky, oprava místa'), lambda: editor(p)).pack(anchor='w')
-        text(m, t_('Co se má změnit?'), 13, True).pack(anchor='w', pady=(0, 6)); w = area(m, 3, 13); w.pack(fill='x'); wrap(text(m, t_('Třeba: ořízni na prvních 5 sekund, zrychli 2×, vypni zvuk, přidej titulek "Ahoj"'), 11, fg=SOFT)).pack(fill='x', pady=(6, 14))
+        text(m, t_('Co se má změnit?'), 13, True).pack(anchor='w', pady=(0, 6)); w = area(m, 3, 13); w.pack(fill='x'); wrap(text(m, t_('Třeba: ořízni na prvních 5 sekund, zrychli 2×, vypni zvuk, přidej titulek "Ahoj"') + '\n' + t_('Nebo změna obrazu: přidej mraky na oblohu, změň trávník na sníh, odstraň stůl.'), 11, fg=SOFT)).pack(fill='x', pady=(6, 14))
         msg = tk.StringVar(); b = main_button(m, t_('Upravit'), lambda: run()); b.pack(anchor='w'); l = wrap(tk.Label(m, textvariable=msg, font=F(12), bg=BG, fg=INK, anchor='w', justify='left')); l.pack(fill='x', pady=(12, 0))
+        def redraw(what):                                                          # a change of the picture itself, computed by the video model
+            b.config(state='disabled'); T_ = dict(text='', stop=False)
+            def tell(x): D = T_.get('dl'); later(lambda: l.winfo_exists() and msg.set(x + ('\n%d %%  –  ' % gb(D)[0] + gb(D)[1] if D else '')))
+            def work():
+                with LOCK:
+                    try:
+                        O = opened(p)
+                        if not O['ours'] or O['info']['cizi']: raise No(t_('Měnit obraz jde jen u videí vytvořených v OpenOars.'))
+                        if O['sec'] > 20: raise No(t_('Změnit obraz jde u videa dlouhého nejvýš 20 s. Nejdřív ho prosím zkrať.'))
+                        fetch_models(EYES + needed(C), tell, T_); z = place(O, what, tell); N_ = repair(O, (0, 0, 1, 1), 0, O['sec'], 0, what, 'zmenit', False, 1, tell, z); names(**{y: '%s (%s)' % (names().get(n, n), what[:40]) for y in N_}); _m['mine'] = N_; _m['odhad'] = 4 * max(1, O['sec'] / 6); start(); later(lambda: page('work')); return
+                    except No as x: bad = str(x)
+                    except Exception as x: bad = t_('Chyba: ') + repr(x)[:200]
+                    later(lambda: l.winfo_exists() and (msg.set(bad), b.config(state='normal')))
+            threading.Thread(target=work, daemon=True).start()
         def run():
             ops, rest = upravy.parse(w.get('1.0', 'end'))
-            if rest: msg.set(t_('Tomuhle nerozumím: %s') % ', '.join(rest)[:150] + '\n' + t_('Podle textu umím střih, rychlost, titulek a hlasitost. Kus obrazu předěláš přes „Řeč, hudba, zvuky, oprava místa“ a tam „Opravit místo“.')); return
+            if rest and ops: msg.set(t_('Změnu obrazu napiš prosím samostatně, bez střihu, titulku a zvuku: %s') % ', '.join(rest)[:150]); return
+            if rest: return redraw(w.get('1.0', 'end').strip())
             if not ops: w.focus_set(); return
             if any(o[0] == 'title' and STOP.search(o[1]) for o in ops): msg.set(t_('Tohle téma program nedělá, zkus prosím jiný text.')); return
             b.config(state='disabled'); msg.set(t_('Upravuji…')); new = 'uprava_' + time.strftime('%m%d_%H%M%S'); dst = os.path.join(OUT, new + '.mp4')

@@ -37,13 +37,14 @@ def add(T, items):                                                              
             H.append(m.register_forward_hook(lambda m, a, o, n=n, q=q: o + torch.nn.functional.linear(torch.nn.functional.linear(a[0], getattr(m, '_loa%d' % n).to(a[0].dtype)), getattr(m, '_lob%d' % n).to(a[0].dtype)).to(o.dtype) * q)); done += 1
     if items and not done: raise Bad('Doplněk se s modelem nepotkal.')
     return done
-def common(model):                                                                 # the setting everybody has; nothing = the model as its authors made it
+def common(model): from zvuk import noc; return [a + b for a, b in zip(shared(model), noc.used(model))]   # the setting everybody has + what this computer has learnt at night
+def shared(model):                                                                 # nothing = the model as its authors made it
     try: z = json.load(open(SET, encoding='utf-8')).get(model) or []
     except (OSError, ValueError): z = []
     return z if len(z) == GROUPS * len(PARTS) and all(isinstance(x, (int, float)) and abs(x) <= .25 for x in z) else [0.] * (GROUPS * len(PARTS))
 def shift(seed, sign): r = random.Random(int(seed)); return [sign * STEP * (1 if r.random() < .5 else -1) for _ in range(GROUPS * len(PARTS))]   # a try is fully given by one number and a direction
-def tune(T, model, tr=None):                                                       # tr = (seed, direction) of a try
-    z = [a + b for a, b in zip(common(model), shift(*tr) if tr else [0.] * (GROUPS * len(PARTS)))]; B = T.transformer_blocks; H = T.__dict__.setdefault('_dop', [])
+def tune(T, model, tr=None, own=None):                                             # tr = (seed, direction) of a try; own = a whole setting, for night learning
+    z = own or [a + b for a, b in zip(common(model), shift(*tr) if tr else [0.] * (GROUPS * len(PARTS)))]; B = T.transformer_blocks; H = T.__dict__.setdefault('_dop', [])
     for i, b in enumerate(B):
         for j, p in enumerate(PARTS):
             k = 1 + z[i * GROUPS // len(B) * len(PARTS) + j]

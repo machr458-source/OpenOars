@@ -7,7 +7,7 @@ HERE = os.path.dirname(os.path.abspath(__file__)); E = os.path.join(os.path.dirn
 from zvuk.verze import at
 LTX = 'LTX-Video Open Weights License 0.X'
 OK = {'Lightricks/LTX-Video': LTX, 'Lightricks/ltxv-spatial-upscaler-0.9.7': LTX, 'Lightricks/LTX-Video-0.9.8-13B-distilled': LTX, 'QuantStack/LTXV-13B-0.9.8-distilled-GGUF': LTX,
-      'city96/t5-v1_1-xxl-encoder-bf16': 'Apache 2.0 (T5 v1.1, Google)', 'Falconsai/nsfw_image_detection': 'Apache 2.0', 'hustvl/yolos-small': 'Apache 2.0', 'Helsinki-NLP/opus-mt-cs-en': 'Apache 2.0',
+      'city96/t5-v1_1-xxl-encoder-bf16': 'Apache 2.0 (T5 v1.1, Google)', 'Falconsai/nsfw_image_detection': 'Apache 2.0', 'hustvl/yolos-small': 'Apache 2.0', 'CIDAS/clipseg-rd64-refined': 'Apache 2.0', 'Helsinki-NLP/opus-mt-cs-en': 'Apache 2.0',
       'rhasspy/piper-voices': 'MIT, every voice has its own terms, see LICENCES.md of OpenOars', 'ACE-Step/acestep-v15-xl-turbo-diffusers': 'MIT', 'OpenMOSS-Team/MOSS-SoundEffect-v2.0': 'Apache 2.0'}
 MORE = [('Lightricks/LTX-Video', ['ltxv-2b-0.9.8-distilled.safetensors'], 6.3, 'maly video model'), ('OpenMOSS-Team/MOSS-SoundEffect-v2.0', ['text_encoder/*', 'tokenizer/*', '*/config.json', 'transformer/*', 'vae/vae_128d_48k.pth'], 11.2, 'zvuky')]   # this computer need not have them, other users do
 def fill(hub):                                                                     # downloads what is missing here, if there is room

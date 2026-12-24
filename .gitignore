@@ -27,3 +27,4 @@ uceni/data_*/
 uceni/popisy.csv
 uceni/*_navrh.*
 engine/poznatky.db
+engine/noc.*

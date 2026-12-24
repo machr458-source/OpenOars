@@ -36,5 +36,21 @@ def enrich(en, photo=False, most=3):                                            
         if not re.search(TIME, text): o.append('Natural daylight falls from the side and makes soft shadows.')
         if not re.search(CAMERA, text): o.append('The camera stays still and shows the whole action from a short distance, nothing is cut off.')
     return ' '.join([en.strip().rstrip('.') + '.'] + o) if o else en
+def things(en, most=4):                                                            # the things the picture should show, for the check of the finished picture: "a red tractor on a field" -> ["red tractor", "field"]
+    text = en.lower(); o = []
+    for form, name, part, look in load():
+        if part in ('always', 'light') or look[:1] == '*' and part != 'places': continue
+        for m in re.finditer(r'(?:\b(%s)\s+)?\b%s(e?s)?\b' % (COL, re.escape(form)), text):
+            if not any(m.start() < b and a < m.end() for a, b, _ in o): o.append((m.start(), m.end(), re.sub(r'\s+', ' ', m[0])))
+    for m in re.finditer(r"\b(an?|the|two|three|four|some|his|her|its|with|and)\s+(?=((?:[a-z-]+\s?)+))", text):   # and whatever stands after an article
+        w = []
+        for x in m[2].split():
+            if x in STOPS or (w or m[1] == 'and') and (x.endswith(('s', 'ed', 'ing')) and not x.endswith('ss')): break
+            w.append(x)
+        w = w[-3:]; i = m.start(2) + m[2].find(' '.join(w)); j = i + len(' '.join(w))
+        if w and w[-1] not in VAGUE and len(w[-1]) > 2 and not any(i < b and a < j for a, b, _ in o): o.append((i, j, ' '.join(w)))
+    return [x for _, _, x in sorted(o)][:most]
+STOPS = set('a an the two three four some his her its that which who and or with without on in at of to from by over under near behind before after above below into onto across along through around between is are was were be has have had as while when where then slowly quickly gently very down up out off away fly run go'.split())
+VAGUE = set('day night morning evening camera wind background foreground way end side middle distance air scene picture video shot front back top bottom left right centre center light time moment weather'.split())
 if __name__ == '__main__':
     import sys; print(enrich(' '.join(sys.argv[1:])))

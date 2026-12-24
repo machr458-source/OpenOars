@@ -9,6 +9,7 @@ This is an overview, not legal advice. Please read the original terms.
 | [T5 v1.1 XXL encoder](https://huggingface.co/city96/t5-v1_1-xxl-encoder-bf16) | understanding the description | Apache-2.0 (original model by Google; the page of this repackaged copy names no licence) | yes |
 | [Opus-MT](https://huggingface.co/Helsinki-NLP) | translation to English | Apache-2.0 (please check the page of each language) | yes |
 | [YOLOS small](https://huggingface.co/hustvl/yolos-small) | refusing pictures with people | Apache-2.0 | yes |
+| [CLIPSeg](https://huggingface.co/CIDAS/clipseg-rd64-refined) | finding a place in the picture by a word | Apache-2.0 | yes |
 | [NSFW image detection](https://huggingface.co/Falconsai/nsfw_image_detection) | refusing nudity in pictures and videos | Apache-2.0 | yes |
 | [Real-ESRGAN general x4v3](https://github.com/xinntao/Real-ESRGAN) | sharper Full HD and 4K | BSD-3-Clause, © 2021 Xintao Wang | yes |
 | [YuNet](https://huggingface.co/opencv/face_detection_yunet) | finding small faces to refine | MIT, © 2020 Shiqi Yu | yes |
