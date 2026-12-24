@@ -107,7 +107,7 @@ VOICES = {'Jirka': ('j', .82, 1.), 'Kasandra': ('k', 1., 1.), 'Vypravěč': ('j'
 CREDITS = {'es@k': 'Voice: Sharvard (Piper), University of Edinburgh / Aubanel et al., CC BY 3.0, modified.', 'fr@k': 'Voix: SIWIS (Piper), Honnet et al., University of Edinburgh, CC BY 4.0, modified.'}
 CREDIT = 'Hlas: Kasandra (Piper), autor Ondřej Šimek, https://huggingface.co/ondrazarici/Cassandra-Kasandra-piper-cz, licence CC BY 4.0, upraveno.'
 CZ = re.compile('[áčďéěíňóřšťúůýž]', re.I)
-QUAL = {'Rychlý náhled (896 × 512)': (448, 256, .45), 'Střední (1088 × 640)': (544, 320, .7), 'Nejlepší (1344 × 768)': (672, 384, 1.), 'Full HD (1920 × 1080, zvětšené)': (672, 384, 1.05)}
+QUAL = {'Rychlý náhled (896 × 512)': (448, 256, .45), 'Střední (1088 × 640)': (544, 320, .7), 'Nejlepší (1344 × 768)': (672, 384, 1.), 'Full HD (1920 × 1080, zvětšené)': (672, 384, 1.05), 'Ultra HD 4K (3840 × 2160, zvětšené)': (672, 384, 1.05)}
 AUTO = 'Automaticky'
 MUS = re.compile(r'(?<!\w)(hudb\w*|hudeb\w*|p[íi]s(eň|n[íiě])\w*|melodi\w*|muzik\w*|mus[iy]\w*|m[úu]sica\w*|musique\w*|muzyk\w*|soundtrack|song|canción|chanson|piosenk\w*)', re.I); NOMUS = re.compile(r'(bez|žádn\w*|no|without|ohne|keine|sin|sans|pas de) (hudb|mu[sz])', re.I)
 def music(text, en, force, style=''):                                                        # style comes from the sentences that talk about music
@@ -242,7 +242,7 @@ def make(S, common, tries, tall, say, speech='', voice=AUTO, sounds='', tune=Fal
         for n, b in png.items(): Z.writestr(n + '.png', b)
         [Z.writestr('a%d.emb' % i, save({'e': e, 'm': m})) for i, (e, m) in enumerate(enc)]
         if wav: Z.write(wav, 'a.wav')
-        for i in range(tries): J.append(dict(id=f'{tag}_{i + 1}', shots={str(k): 'img%d.png' % n for k, n in shots.items()}, ends={str(k): 'end%d.png' % n for k, n in ends.items()}, emb=['a%d.emb' % i for i in at], frames=parts[0], parts=parts, cuts=cuts, hd=quality.startswith('Full'), fps=fps, seed=int(time.time()) % 100000 + i, w=w, h=h, smooth=True, vol=vol, **({'voice': 'a.wav'} if wav else {}), **({'sfx': en, 'sfxm': sounds} if sounds else {}), **({'music': mu} if mu else {})))
+        for i in range(tries): J.append(dict(id=f'{tag}_{i + 1}', shots={str(k): 'img%d.png' % n for k, n in shots.items()}, ends={str(k): 'end%d.png' % n for k, n in ends.items()}, emb=['a%d.emb' % i for i in at], frames=parts[0], parts=parts, cuts=cuts, hd=2160 if quality.startswith('Ultra') else quality.startswith('Full'), fps=fps, seed=int(time.time()) % 100000 + i, w=w, h=h, smooth=True, vol=vol, **({'voice': 'a.wav'} if wav else {}), **({'sfx': en, 'sfxm': sounds} if sounds else {}), **({'music': mu} if mu else {})))
         Z.writestr('ulohy.json', json.dumps(J))
     for j in J: source(j['id'], koren=j['id'], popis=text.strip(), rec=speech.strip(), hlasy=seen, hudba=style or (mu and next((x.strip() for x in re.split(r'(?<=[.!?])\s+|\n+', text) if MUS.search(x)), '')) or '', zvuky=text.strip() if sounds else '', druh=sounds, uvest=used if wav else [], vol=vol)
     credit(tag, used if wav else [], [t_('POZOR: zvuky (MMAudio) jsou jen pro nekomerční použití.')] if sounds == 'mmaudio' else [])

@@ -106,7 +106,8 @@ def matched(new, old):                                                          
     a = new[:KEEP].reshape(-1, 3).astype(np.float32); b = old[-KEEP:].reshape(-1, 3).astype(np.float32); k = np.clip(b.std(0) / (a.std(0) + 1e-3), .85, 1.15); o = b.mean(0) - a.mean(0) * k
     lut = np.clip(np.arange(256)[:, None] * k + o, 0, 255).astype(np.uint8); return np.stack([lut[:, c][new[..., c]] for c in range(3)], -1)
 def write(f, fps, smooth, dst, hd=False, sign=False):
-    import imageio_ffmpeg; vf = (['minterpolate=fps=30:mi_mode=mci:mc_mode=aobmc:me_mode=bidir:vsbmc=1'] if smooth else []) + (['scale=%s:force_original_aspect_ratio=increase:flags=lanczos,crop=%s,unsharp=5:5:0.6' % (('1080:1920', '1080:1920') if f.shape[1] > f.shape[2] else ('1920:1080', '1920:1080'))] if hd else [])
+    import imageio_ffmpeg; short = 2160 if hd == 2160 else 1080; a, b = short * 16 // 9, short; size = '%d:%d' % ((b, a) if f.shape[1] > f.shape[2] else (a, b))
+    vf = (['minterpolate=fps=30:mi_mode=mci:mc_mode=aobmc:me_mode=bidir:vsbmc=1'] if smooth else []) + (['scale=%s:force_original_aspect_ratio=increase:flags=lanczos,crop=%s,unsharp=5:5:0.6' % (size, size)] if hd else [])
     w_ = imageio_ffmpeg.write_frames(dst, (f.shape[2], f.shape[1]), fps=fps, codec='libx264', macro_block_size=1, output_params=(['-vf', ','.join(vf)] if vf else []) + ['-crf', '14']); w_.send(None)
     for x in f: w_.send(np.ascontiguousarray(znacka.picture(np.ascontiguousarray(x)) if sign else x).tobytes())   # the invisible mark "made by AI"
     w_.close()
