@@ -9,6 +9,7 @@ These are the rules of the project: of the official version, its repository and 
 **Please do not use OpenOars for:**
 
 - imitating a real person without their consent, or videos meant to make others believe that a real person said or did something
+- add-ons (LoRA) that imitate a real person or are made for nudity
 - nudity and sexual content, and anything sexual involving children
 - harassment, threats, blackmail, fraud and hate
 - presenting generated videos as real footage of events

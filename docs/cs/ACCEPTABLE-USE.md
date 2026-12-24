@@ -9,6 +9,7 @@ Tohle jsou pravidla projektu: oficiální verze, repozitáře a Issues. Nemění
 **OpenOars prosím nepoužívej na:**
 
 - napodobování skutečného člověka bez jeho souhlasu a videa, která mají vzbudit dojem, že skutečný člověk něco řekl nebo udělal
+- doplňky (LoRA), které napodobují skutečného člověka nebo jsou určené na nahotu
 - nahotu a sexuální obsah a cokoli sexuálního s dětmi
 - obtěžování, vyhrožování, vydírání, podvody a nenávist
 - vydávání vytvořených videí za skutečné záběry událostí

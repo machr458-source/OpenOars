@@ -16,7 +16,7 @@ if '--hlidac' in sys.argv:                                                      
 os.environ.setdefault('HF_HUB_DISABLE_SYMLINKS_WARNING', '1')
 os.environ.setdefault('PYTORCH_CUDA_ALLOC_CONF', 'expandable_segments:True')
 import numpy as np, torch
-from PIL import Image; from zvuk import pohyb, znacka, kontrola
+from PIL import Image; from zvuk import pohyb, znacka, kontrola, doplnky; from zvuk.verze import at
 IN, OUT = os.path.join(ROOT, 'ulohy'), os.path.join(ROOT, 'hotovo'); os.makedirs(IN, exist_ok=True); os.makedirs(OUT, exist_ok=True)
 TEST = os.environ.get('VR_TEST', ''); DEV = 'cuda' if torch.cuda.is_available() else 'cpu'; DT = torch.bfloat16
 def say(*a):
@@ -71,13 +71,13 @@ def load():
     limit(); say('Volna pamet karty', free(), 'GB'); big = VR > 10.5 or TEST == '13b'; say('Nacitam model', '13B' if big else '2B', '(poprve se stahuje, chvili to trva)')
     R13 = 'Lightricks/LTX-Video-0.9.8-13B-distilled'
     if big:
-        g = hf_hub_download('QuantStack/LTXV-13B-0.9.8-distilled-GGUF', 'LTXV-13B-0.9.8-distilled-%s.gguf' % ('Q2_K' if TEST else 'Q8_0' if VR > 22 else 'Q6_K' if VR > 15 else 'Q4_K_S'))
-        T = LTXVideoTransformer3DModel.from_single_file(g, quantization_config=GGUFQuantizationConfig(compute_dtype=DT), config=R13, subfolder='transformer', torch_dtype=DT)
-        V = AutoencoderKLLTXVideo.from_pretrained(R13, subfolder='vae', torch_dtype=DT)
+        g = hf_hub_download('QuantStack/LTXV-13B-0.9.8-distilled-GGUF', 'LTXV-13B-0.9.8-distilled-%s.gguf' % ('Q2_K' if TEST else 'Q8_0' if VR > 22 else 'Q6_K' if VR > 15 else 'Q4_K_S'), **at('QuantStack/LTXV-13B-0.9.8-distilled-GGUF'))
+        T = LTXVideoTransformer3DModel.from_single_file(g, quantization_config=GGUFQuantizationConfig(compute_dtype=DT), config=R13, subfolder='transformer', torch_dtype=DT, **at(R13))
+        V = AutoencoderKLLTXVideo.from_pretrained(R13, subfolder='vae', torch_dtype=DT, **at(R13))
     else:
-        g = os.environ.get('VR_2B') or hf_hub_download('Lightricks/LTX-Video', 'ltxv-2b-0.9.8-distilled.safetensors')
+        g = os.environ.get('VR_2B') or hf_hub_download('Lightricks/LTX-Video', 'ltxv-2b-0.9.8-distilled.safetensors', **at('Lightricks/LTX-Video'))
         T = LTXVideoTransformer3DModel.from_single_file(g, torch_dtype=DT); V = AutoencoderKLLTXVideo.from_single_file(g, torch_dtype=DT)
-    U = LTXLatentUpsamplerModel.from_pretrained('Lightricks/ltxv-spatial-upscaler-0.9.7', subfolder='latent_upsampler', torch_dtype=DT)
+    U = LTXLatentUpsamplerModel.from_pretrained('Lightricks/ltxv-spatial-upscaler-0.9.7', subfolder='latent_upsampler', torch_dtype=DT, **at('Lightricks/ltxv-spatial-upscaler-0.9.7'))
     V.enable_tiling(); V.use_framewise_decoding = True; S = FlowMatchEulerDiscreteScheduler(num_train_timesteps=1000, shift=1.0, use_dynamic_shifting=False)
     p = Pipe(scheduler=S, vae=V, text_encoder=None, tokenizer=None, transformer=T); q = LTXLatentUpsamplePipeline(vae=V, latent_upsampler=U)
     for m in (T, V, U): m.eval()
@@ -270,6 +270,13 @@ def edit(job, dst, p=None, q=None):                                             
     tr.update(invent(job, sec, v, True)); prog(text='Upravuji video', pct=.9)
     if job.get('wav'): o = os.path.join(HERE, 'hlas.wav'); open(o, 'wb').write(job['wav']); tr['hlas'] = o
     mix(v, dst + '.zvuk.mp4', tr, sec, job.get('vol') or {}, job['id'], '' if e.get('cizi') else 'trainedAlgorithmicMedia'); keep(job['id'], tr); os.replace(dst + '.zvuk.mp4', dst); os.remove(v)
+def equip(T, j):                                                                   # add-ons and fine settings of this job; the ones of the job before are taken off
+    doplnky.off(T); m = doplnky.DIMS.get(T.config.num_attention_heads * T.config.attention_head_dim, ''); home = os.path.join(ROOT, 'doplnky')
+    L = [(os.path.join(home, os.path.basename(f)), min(1.5, max(0., float(s)))) for f, s in j.get('lora') or []]; L = [x for x in L if os.path.exists(x[0])]
+    try:
+        if L: say('  doplnky:', ', '.join(os.path.basename(f) for f, _ in L), '-', doplnky.add(T, L), 'vrstev')
+    except doplnky.Bad as x: raise RuntimeError(str(x)) from x
+    doplnky.tune(T, m, j.get('tahla'))
 def measure(j, t, w, h, W0, H0):                                                   # minutes for one part of the best size: the window uses it for its estimate
     if j['id'].startswith('vlastni') and not j.get('edit') and not j.get('sfx') and not j.get('music') and w == W0:
         f = os.path.join(HERE, 'rychlost.json'); m = (time.time() - t) / 60 / max(len(j.get('parts') or [1]), 1) / {448: .45, 544: .7}.get(max(w, h), 1.)
@@ -323,10 +330,10 @@ def main():
         try:
             if j.get('edit'):
                 with zipfile.ZipFile(os.path.join(IN, z)) as Z: j = dict(j, wav=Z.read(j['voice'])) if j.get('voice') else j; j = dict(j, fix=dict(j['fix'], emb=st(Z.read('a0.emb')))) if j.get('fix') else j
-                edit(j, d, p, q); say('HOTOVO', name, round(time.time() - t), 's'); prog(pct=1, text='Hotovo'); continue
+                p and equip(p.transformer, j); edit(j, d, p, q); say('HOTOVO', name, round(time.time() - t), 's'); prog(pct=1, text='Hotovo'); continue
             with zipfile.ZipFile(os.path.join(IN, z)) as Z:
                 pic = lambda a: Image.open(io.BytesIO(Z.read(a))).convert('RGB'); im = {int(k): [(pic(a), 0, 1.0)] for k, a in j['shots'].items()} if 'shots' in j else dict.fromkeys(set(j.get('cuts') or []) | {0}, [(pic(a), i, s) for a, i, s in j['images']]); j = dict(j, last={int(k): pic(a) for k, a in (j.get('ends') or {}).items()}); e = [st(Z.read(x)) for x in (j['emb'] if isinstance(j['emb'], list) else [j['emb']])]; j = dict(j, wav=Z.read(j['voice'])) if j.get('voice') else j; j = dict(j, obl=st(Z.read(j['obl']))) if j.get('obl') else j
-            W0, H0 = j.get('w', 672), j.get('h', 384)
+            equip(p.transformer, j); W0, H0 = j.get('w', 672), j.get('h', 384)
             for w_, h_ in [(W0, H0)] + [(b, a) if H0 > W0 else (a, b) for a, b in ((608, 352), (544, 320), (480, 256)) if a < max(W0, H0)]:
                 try: make(p, q, dict(j, w=w_, h=h_), im, e, d); break
                 except torch.OutOfMemoryError:

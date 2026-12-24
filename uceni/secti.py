@@ -1,0 +1,30 @@
+# For the author of OpenOars: joins what people sent (issues "[poznatky]") into a new common setting. Nothing is changed by itself, the result is written next to this file for checking.
+#   python secti.py poslane.json          poslane.json = output of: gh api --paginate "repos/machr458-source/OpenOars/issues?state=all&per_page=100"
+import os, sys, re, json, collections
+HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, os.path.join(os.path.dirname(HERE), 'engine')); from zvuk import doplnky as D
+LEAST, MOST, PACE = 100, 200, .5                                                   # fewest votes for a change; most votes counted from one person; how far one round may go
+def read(issues):                                                                  # one person has one vote for one try, the last one counts
+    V, W = {}, collections.Counter(); per = collections.Counter(); who = collections.defaultdict(set)
+    for i in sorted(issues, key=lambda x: x.get('created_at', '')):
+        if 'pull_request' in i or not str(i.get('title', '')).startswith('[poznatky]'): continue
+        u = (i.get('user') or {}).get('login', '?')
+        for l in (i.get('body') or '')[:60000].split('\n'):
+            try: x = json.loads(l)
+            except ValueError: continue
+            if isinstance(x, dict) and isinstance(x.get('volba'), list) and len(x['volba']) == 3:
+                m, n, w = x['volba']
+                if m in ('13b', '2b') and isinstance(n, int) and 0 <= n < 100000 and w in (1, -1) and ((u, m, n) in V or per[u] < MOST): per[u] += (u, m, n) not in V; V[u, m, n] = w
+            if isinstance(x, dict) and isinstance(x.get('slovo'), list) and len(x['slovo']) == 4 and all(isinstance(y, str) and len(y) < 520 for y in x['slovo']): who[tuple(x['slovo'])].add(u)
+    return V, [(len(u), w) for w, u in sorted(who.items(), key=lambda q: -len(q[1]))]
+def step(model, V):                                                                # -> new setting, number of votes, how much the votes agree (0 = chance)
+    L = [(n, w) for (u, m, n), w in V.items() if m == model]; z = D.common(model); N = len(L)
+    if N < LEAST: return None, N, 0.
+    g = [sum(w * s for (n, w), s in ((x, D.shift(x[0], 1)[k] / D.STEP) for x in L)) / N for k in range(len(z))]; sure = [x if abs(x) * N ** .5 > 2 else 0. for x in g]   # only what is clearly more than chance
+    return [round(max(-.25, min(.25, a + PACE * D.STEP * b / max(.2, max(map(abs, sure)) or 1))), 4) for a, b in zip(z, sure)], N, max(map(abs, g))
+def main():
+    V, W = read(json.load(open(sys.argv[1], encoding='utf-8'))); o = json.load(open(D.SET, encoding='utf-8'))
+    for m in ('13b', '2b'):
+        z, n, a = step(m, V); print('%s: %d hlasu%s' % (m, n, '' if z else ', na zmenu je potreba aspon %d' % LEAST))
+        if z and any(z): o[m] = z; print('  nove nastaveni:', z)
+    o['hlasu'] = len(V); json.dump(o, open(os.path.join(HERE, 'tahla_navrh.json'), 'w')); open(os.path.join(HERE, 'slova_navrh.txt'), 'w', encoding='utf-8').write(''.join('%dx\t%s\n' % (n, '\t'.join(w)) for n, w in W)); print('slov ke kontrole:', len(W))
+if __name__ == '__main__': main()

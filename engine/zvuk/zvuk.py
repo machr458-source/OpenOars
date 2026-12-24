@@ -12,10 +12,10 @@ def mod(n, **k): m = types.ModuleType(n); m.__dict__.update(k); sys.modules[n] =
 mod('timm').layers = mod('timm.layers', trunc_normal_=nn.init.trunc_normal_, to_2tuple=lambda x: (x, x)); mod('omegaconf', OmegaConf=type('O', (), dict(load=staticmethod(yload))))
 mod('requests'); 'tqdm' in sys.modules or __import__('tqdm')
 from safetensors.torch import load_file
-from huggingface_hub import hf_hub_download
+from huggingface_hub import hf_hub_download; from verze import at
 import imageio_ffmpeg
 DEV = 'cuda' if torch.cuda.is_available() else 'cpu'; DT = torch.bfloat16; W = os.environ.get('ZV_W')
-def w(n): return load_file(os.path.join(W, n) if W else hf_hub_download('Kijai/MMAudio_safetensors', n))
+def w(n): return load_file(os.path.join(W, n) if W else hf_hub_download('Kijai/MMAudio_safetensors', n, **at('Kijai/MMAudio_safetensors')))
 class Blk(nn.Module):
     def __init__(s, d, h): super().__init__(); s.h = h; s.ln_1 = nn.LayerNorm(d); s.ln_2 = nn.LayerNorm(d); s.attn = nn.Module(); s.attn.in_proj_weight = nn.Parameter(torch.empty(3 * d, d)); s.attn.in_proj_bias = nn.Parameter(torch.empty(3 * d)); s.attn.out_proj = nn.Linear(d, d); s.mlp = nn.Module(); s.mlp.c_fc = nn.Linear(d, 4 * d); s.mlp.c_proj = nn.Linear(4 * d, d)
     def forward(s, x, causal):
@@ -49,7 +49,7 @@ def main(vid, out, sec, seed, text, neg='music, singing, speech, voice over'):
     a = fit(frames(vid, 'fps=8,scale=384:384:flags=bicubic', 384, 384), int(np.ceil(sec * 8)) + 24); b = fit(frames(vid, 'fps=25,scale=224:224:force_original_aspect_ratio=increase:flags=bicubic,crop=224:224', 224, 224), int(np.ceil(sec * 25)) + 75)
     M, S = torch.tensor([.48145466, .4578275, .40821073]).view(3, 1, 1), torch.tensor([.26862954, .26130258, .27577711]).view(3, 1, 1)
     from transformers import CLIPTokenizer
-    tk = CLIPTokenizer.from_pretrained('openai/clip-vit-large-patch14'); t = torch.zeros(2, 77, dtype=torch.long)
+    tk = CLIPTokenizer.from_pretrained('openai/clip-vit-large-patch14', **at('openai/clip-vit-large-patch14')); t = torch.zeros(2, 77, dtype=torch.long)
     for i, s in enumerate((text, neg)): x = tk(s, truncation=True, max_length=77).input_ids; t[i, :len(x)] = torch.tensor(x)
     m = build(Clip, w('apple_DFN5B-CLIP-ViT-H-14-384_fp16.safetensors'), DT); tf = m.text(t.to(DEV)); cf = torch.cat([m.image(((x / 255 - M) / S).to(DEV, DT)) for x in a.split(8)]); del m; free(); print('  zvuk: popis a obraz hotovo', flush=True)
     m = build(Synchformer, {k: v for k, v in w('mmaudio_synchformer_fp16.safetensors').items() if k.startswith('vfeat')}, DT); sf = []
@@ -67,7 +67,7 @@ def main(vid, out, sec, seed, text, neg='music, singing, speech, voice over'):
         v = get_my_vae('44k'); return v
     v = build(V, {k: x for k, x in w('mmaudio_vae_44k_fp16.safetensors').items()}, torch.float32); v.remove_weight_norm(); mel = [v.decode(z.transpose(1, 2)) for z in Z]; del v; free()
     from mmaudio.ext.bigvgan_v2.bigvgan import BigVGAN, load_hparams_from_json
-    R = 'nvidia/bigvgan_v2_44khz_128band_512x'; bg = BigVGAN(load_hparams_from_json(hf_hub_download(R, 'config.json')), use_cuda_kernel=False); bg.load_state_dict(torch.load(hf_hub_download(R, 'bigvgan_generator.pt'), map_location='cpu', weights_only=True)['generator']); bg.remove_weight_norm(); bg.eval().to(DEV)
+    R = 'nvidia/bigvgan_v2_44khz_128band_512x'; bg = BigVGAN(load_hparams_from_json(hf_hub_download(R, 'config.json', **at(R))), use_cuda_kernel=False); bg.load_state_dict(torch.load(hf_hub_download(R, 'bigvgan_generator.pt', **at(R)), map_location='cpu', weights_only=True)['generator']); bg.remove_weight_norm(); bg.eval().to(DEV)
     o = np.zeros(int(sec * SR) + SR * 9, np.float32); O = int((L - H_) * SR)
     for i, (s, k) in enumerate(zip(st, mel)):
         y = bg(k).float().cpu().numpy().reshape(-1); p = int(s * SR); r = np.sin(np.linspace(0, np.pi / 2, O))

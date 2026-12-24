@@ -4,7 +4,7 @@ import os, sys, json, types, wave, gc
 H = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, H); os.environ['TORCHDYNAMO_DISABLE'] = '1'
 import numpy as np, torch
 a = types.ModuleType('audiotools'); a.AudioSignal = object; b = types.ModuleType('audiotools.ml'); b.BaseModel = torch.nn.Module; a.ml = b; sys.modules.update({'audiotools': a, 'audiotools.ml': b})
-from huggingface_hub import hf_hub_download, snapshot_download
+from huggingface_hub import hf_hub_download, snapshot_download; from verze import at
 from safetensors.torch import load_file
 from transformers import AutoTokenizer, AutoModel
 from mossfx.wan_audio_dit import WanAudioModel, sinusoidal_embedding_1d
@@ -15,7 +15,7 @@ R = 'OpenMOSS-Team/MOSS-SoundEffect-v2.0'; DEV = 'cuda' if torch.cuda.is_availab
 def free(): gc.collect(); DEV == 'cuda' and torch.cuda.empty_cache()
 @torch.inference_mode()
 def main(out, sec, seed, text):
-    s = min(sec, FULL); d = snapshot_download(R, allow_patterns=['text_encoder/*', 'tokenizer/*', '*/config.json']); tk = AutoTokenizer.from_pretrained(os.path.join(d, 'tokenizer'))
+    s = min(sec, FULL); d = snapshot_download(R, allow_patterns=['text_encoder/*', 'tokenizer/*', '*/config.json'], **at(R)); tk = AutoTokenizer.from_pretrained(os.path.join(d, 'tokenizer'))
     t = tk([' '.join(text.split()) + f' duration: {s:.1f}s'], padding='max_length', truncation=True, max_length=512, return_tensors='pt'); n = int(t.attention_mask.sum())
     m = AutoModel.from_pretrained(os.path.join(d, 'text_encoder'), dtype=DT).eval().to(DEV); c = m(input_ids=t.input_ids.to(DEV), attention_mask=t.attention_mask.to(DEV), use_cache=False).last_hidden_state.clone(); del m; free()
     c[:, n:] = 0; ctx = torch.cat([c, torch.zeros_like(c)]).to(DT); print('  zvuk: popis hotov', flush=True)
@@ -23,7 +23,7 @@ def main(out, sec, seed, text):
     M = WanAudioModel(**{x: (tuple(k[x]) if x == 'patch_size' else k[x]) for x in ('in_dim', 'out_dim', 'text_dim', 'freq_dim', 'eps', 'patch_size', 'has_image_input', 'dim', 'ffn_dim', 'num_heads', 'num_layers')}, vae_type=k.get('vae_type', 'dac')); torch.set_default_dtype(torch.float32)
     from safetensors import safe_open
     P_ = dict(M.named_parameters()); P_.update(M.named_buffers()); left = set(M.state_dict())
-    with safe_open(hf_hub_download(R, 'transformer/diffusion_pytorch_model.safetensors'), 'pt') as f:   # one tensor at a time, saves memory
+    with safe_open(hf_hub_download(R, 'transformer/diffusion_pytorch_model.safetensors', **at(R)), 'pt') as f:   # one tensor at a time, saves memory
         for n_ in f.keys():
             q_ = next(iter(conv({n_: 0}))); P_[q_].data.copy_(f.get_tensor(n_)); left.discard(q_)
     assert not left, left
@@ -43,7 +43,7 @@ def main(out, sec, seed, text):
             p, q = M.unpatchify(M.head(h, e2), (f,)).float().chunk(2); x = S.step(q + 4.0 * (p - q), ts, x)
             if i % 20 == 19: print('  zvuk: krok', i + 1, 'z', STEPS, flush=True)
     P_ = None; del M; free()
-    w = torch.load(hf_hub_download(R, 'vae/vae_128d_48k.pth'), map_location='cpu', weights_only=True, mmap=True); V = DAC(**w['metadata']['kwargs']); assert V.hop_length == hop; del V.encoder; V.load_state_dict({a_: b_ for a_, b_ in w['state_dict'].items() if not a_.startswith('encoder.')}); del w; free()
+    w = torch.load(hf_hub_download(R, 'vae/vae_128d_48k.pth', **at(R)), map_location='cpu', weights_only=True, mmap=True); V = DAC(**w['metadata']['kwargs']); assert V.hop_length == hop; del V.encoder; V.load_state_dict({a_: b_ for a_, b_ in w['state_dict'].items() if not a_.startswith('encoder.')}); del w; free()
     V.eval().to(DEV); y = V.decode(x[:, :, :min(x.shape[2], int(s * 50) + 26)].float()); y = (y if torch.is_tensor(y) else y[0]).float().cpu().numpy().reshape(-1)[:int(s * 48000)]; o = y; F = 48000
     while len(o) < sec * 48000: r = np.linspace(0, 1, F); o = np.concatenate([o[:-F], o[-F:] * (1 - r) + y[:F] * r, y[F:]])   # longer video: the background goes round with a soft join
     o = o[:int(sec * 48000)]; q = min(4800, len(o) // 4); o[-q:] *= np.linspace(1, 0, q); o = o / max(1e-3, np.abs(o).max()) * .9

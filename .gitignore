@@ -20,3 +20,10 @@ engine/zdroje/
 engine/pouceni.json*
 *.lnk
 engine/nahledy/
+doplnky/
+uceni/videa/
+uceni/klipy/
+uceni/data_*/
+uceni/popisy.csv
+uceni/*_navrh.*
+engine/poznatky.db

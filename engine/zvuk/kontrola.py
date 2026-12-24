@@ -3,7 +3,7 @@ import numpy as np
 REPO, FILES_ = 'Falconsai/nsfw_image_detection', ['model.safetensors', 'config.json']
 _m = {}
 def load():
-    if not _m: from transformers import ViTForImageClassification; m = ViTForImageClassification.from_pretrained(REPO, use_safetensors=True).eval(); _m.update(m=m, i=next(int(k) for k, v in m.config.id2label.items() if v == 'nsfw'))
+    if not _m: from zvuk.verze import at; from transformers import ViTForImageClassification; m = ViTForImageClassification.from_pretrained(REPO, use_safetensors=True, **at(REPO)).eval(); _m.update(m=m, i=next(int(k) for k, v in m.config.id2label.items() if v == 'nsfw'))
     return _m['m'], _m['i']
 def scores(ims):                                                                   # PIL pictures or arrays -> 0..1 for each
     import torch; from PIL import Image; m, i = load(); o = []

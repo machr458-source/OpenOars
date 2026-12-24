@@ -70,6 +70,18 @@ def stahovani():
     try: v.pull(u, p, len(data), sha, say, stop, 't')
     except v.Cancel: pass
     a = os.path.getsize(p + '.part'); f = []; v.pull(u, p, len(data), sha, f.append, say, 't'); ok('po zruseni navaze', 0 < a == f[0] and open(p, 'rb').read() == data, (a, f[:1])); os.remove(p); st['bad'] = True; ok('poskozeny soubor pozna', refused(lambda: v.pull(u, p, len(data), sha, say, say, 't')) and not os.path.exists(p) and not os.path.exists(p + '.part')); h.shutdown()
+def verze():
+    from zvuk import verze as V; from types import SimpleNamespace as N; from huggingface_hub.errors import RepositoryNotFoundError; old = os.environ['HF_HOME']; os.environ['HF_HOME'] = os.path.join(T, 'hf2'); r = 'Lightricks/LTX-Video'; ok('verze je presna', V.at(r)['revision'] == V.PIN[r] and all(re.fullmatch('[0-9a-f]{40}', x) for x in V.PIN.values()))
+    d = os.path.join(T, 'hf2', 'hub', 'models--Lightricks--LTX-Video', 'refs'); os.makedirs(d); open(os.path.join(d, 'main'), 'w').write('a' * 40); ok('stazene modely se nestahuji znovu', V.at(r)['revision'] == 'a' * 40); os.environ['HF_HOME'] = old
+    miss = [x for c in (None, ('RTX', 11.9)) for x, _ in v.needed(c, True, True) if x not in V.PIN]; src = ' '.join(open(os.path.join(p_, f), encoding='utf-8').read() for p_, _, F in os.walk(os.path.join(D, 'engine')) for f in F if f.endswith('.py') and os.path.basename(p_) in ('engine', 'zvuk')); free_ = [m_[0] for m_ in re.finditer(r"(?:hf_hub_download|snapshot_download|(?:Tokenizer|Model|Pipeline|Classification|Detection|Processor|Video|3DModel)\.from_pretrained)\((?!os\.path)[^\n]{0,260}", src) if 'at(' not in m_[0] and '**k' not in m_[0]]; ok('kazdy model ma verzi', not miss and not free_, (miss, free_[:3]))
+    class Api:
+        def model_info(s, repo, revision=None, files_metadata=True):
+            if repo == r: raise RepositoryNotFoundError.__new__(RepositoryNotFoundError)
+            return N(siblings=[N(rfilename='Lightricks--LTX-Video/tokenizer/a.json'), N(rfilename='jiny--model/b.bin')])
+    def gone():
+        try: v.whereabouts(Api(), r, 'c' * 40); return False
+        except RepositoryNotFoundError: return True
+    a = gone(); V.MIRROR = 'my/zaloha'; w, F = v.whereabouts(Api(), r, 'c' * 40); V.MIRROR = ''; ok('kdyz original zmizi, vezme se nase kopie', a and w == ('my/zaloha', 'main') and [n for _, n in F] == ['tokenizer/a.json'], (a, w))
 def aktualizace():
     b = io.BytesIO(); top = 'openoars-main/'
     with zipfile.ZipFile(b, 'w') as Z:
@@ -114,6 +126,37 @@ def slovnik():                                                                  
     ok('slovnik: barva od cloveka', 'glossy blue paint' in e('A blue car drives.') and 'silver' not in e('A blue car drives.')); ok('slovnik: delsi jmeno ma prednost', 'plush' in e('A teddy bear sits.') and 'muzzle' not in e('A teddy bear sits.')); ok('slovnik: mnozne cislo', 'Each of the wolves has' in e('Three wolves run at night.') and 'daylight' not in e('Three wolves run at night.'))
     ok('slovnik: kamera a svetlo od cloveka', 'camera stays' not in e('A fox runs. The camera follows it.')); f = e('The outdoor cloth blinds slowly go down in the garden.', True); ok('slovnik: k fotce jen pohyb', 'without any folds' in f and 'flower beds' not in f and 'camera' not in f, f); ok('slovnik: bouri neuklidni', 'small regular waves' not in e('A ship sails on a stormy sea.') and 'small regular waves' in e('A ship sails on the sea.')); x = 'word ' * 70; ok('slovnik: dlouhy popis nemeni', e(x) == x)
     bad = [k for k, _, _, look in D if v.STOP.search(k + ' ' + look) or '{' in re.sub(r'\{[^{}]+\}', '', look)]; ok('slovnik: bez zakazanych slov a chyb', not bad and len(D) > 700, (len(D), bad[:5])); w = [l.split('\t') for l in open(L.FILE.replace('.txt', '_wiki.txt'), encoding='utf-8') if '\t' in l and l[0] != '#']; ok('slovnik: kazda vec z Wikipedie ma odkaz', len(w) > 300 and all(re.match('(en|simple):.', x[1]) for x in w))
+def tiny(n=2):                                                                     # the same model as the real one, only very small
+    import torch; from diffusers import LTXVideoTransformer3DModel as M; torch.manual_seed(0); return M(in_channels=8, out_channels=8, num_attention_heads=2, attention_head_dim=16, cross_attention_dim=32, num_layers=n, caption_channels=16).eval()
+def doplnky():
+    import torch; from safetensors.torch import save_file; from zvuk import doplnky as D, poznatky as K; keep = dict(D.DIMS); D.DIMS[32] = '2b'; T_ = tiny(6); x = dict(hidden_states=torch.randn(1, 24, 8), encoder_hidden_states=torch.randn(1, 5, 16), timestep=torch.full((1, 24), 500.), encoder_attention_mask=torch.ones(1, 5), num_frames=2, height=3, width=4, return_dict=False)
+    def run():
+        with torch.no_grad(): return T_(**x)[0]
+    a = run(); W = {'%s%s.%s.weight' % (pre, k, n): torch.randn(*z) for pre, k, z1, z2 in (('transformer.', 'transformer_blocks.0.attn1.to_q', (4, 32), (32, 4)), ('diffusion_model.', 'transformer_blocks.1.ff.net.2', (4, 128), (32, 4))) for n, z in (('lora_A', z1), ('lora_B', z2))}
+    p = os.path.join(T, 'Muj screen.safetensors'); save_file(W, p, metadata=dict(name='Screeny', trigger='SCREENX')); i = D.read(p); ok('doplnek se pozna', i['model'] == '2b' and i['rank'] == 4 and i['jmeno'] == 'Screeny' and i['spoustec'] == 'SCREENX', i)
+    n = D.add(T_, [(p, 1.)]); b = run(); D.off(T_); D.add(T_, [(p, 0.)]); c = run(); D.off(T_); ok('doplnek meni obraz a jde sundat', n == 2 and (a - b).abs().max() > 1e-3 and torch.equal(a, c) and torch.equal(a, run()) and not [k for m in T_.modules() for k in m._buffers if k.startswith('_lo')])
+    L = T_.transformer_blocks[0].attn1.to_q; q = torch.randn(3, 32); D.add(T_, [(p, .5)]); e = L(q); D.off(T_); A, B = W['transformer.transformer_blocks.0.attn1.to_q.lora_A.weight'].bfloat16().float(), W['transformer.transformer_blocks.0.attn1.to_q.lora_B.weight'].bfloat16().float(); ok('doplnek pocita spravne', torch.allclose(e, L(q) + .5 * q @ A.T @ B.T, atol=1e-4))
+    save_file({'transformer.transformer_blocks.0.attn1.to_q.lora_A.weight': torch.randn(4, 99), 'transformer.transformer_blocks.0.attn1.to_q.lora_B.weight': torch.randn(99, 4)}, os.path.join(T, 'cizi.safetensors')); open(os.path.join(T, 'zly.safetensors'), 'wb').write(b'x' * 99); open(os.path.join(T, 'zly.pt'), 'wb').write(b'x')
+    def no(f):
+        try: D.read(os.path.join(T, f)); return False
+        except D.Bad: return True
+    ok('cizi, rozbity a nebezpecny doplnek odmitne', no('cizi.safetensors') and no('zly.safetensors') and no('zly.pt')); s1, s2 = D.shift(77, 1), D.shift(77, -1); ok('tahla: dvojice je zrcadlova a opakovatelna', s1 == [-y for y in s2] and s1 == D.shift(77, 1) and s1 != D.shift(78, 1) and len(s1) == 18)
+    D.tune(T_, '2b'); ok('tahla: bez hlasu se nic nemeni', torch.equal(a, run())); D.tune(T_, '2b', (77, 1)); ok('tahla: pokus obraz zmeni', not torch.equal(a, run())); D.off(T_)
+    v.setting(doplnky=None); f = v.add_addon(p); L_ = v.addons(('RTX', 7.9)); ok('doplnek je v programu', len(L_) == 1 and L_[0]['zap'] and L_[0]['sedi'] and len(v.addons(('RTX', 7.9), True)) == 1 and v.addons(('RTX', 11.9), True) == [], L_); x2 = os.path.join(T, 'nude_style.safetensors'); shutil.copy(p, x2); ok('doplnek na nahotu odmitne', refused(lambda: v.add_addon(x2))); D.DIMS.clear(); D.DIMS.update(keep); v.setting(doplnky=None)
+    K.FILE = os.path.join(T, 'p.db'); K.add('screenová roleta', 'rovná látka bez záhybů', 'screen blind', 'The screen blind: flat fabric without folds.'); ok('vlastni slovo se najde i sklonovane', K.used('Dům se screenovou roletou.', '') and K.used('', 'A screen blind goes down.') and not K.used('Obrazovka svítí.', 'The screen shines.'))
+    K.vote('13b', 77, 1); K.vote('13b', 77, -1); g = K.parcel(); ok('odejde jen slovo a cislo', len(g.split('\n')) == 2 and json.loads(g.split('\n')[1]) == {'volba': ['13b', 77, -1]} and K.voted('13b', 77) == -1, g); K.sent(); ok('nic se neposle dvakrat', K.parcel() == '' and K.count() == [1, 0, 1, 0]); K.drop('screenová roleta'); ok('slovo jde smazat', K.words() == [])
+def doucovani():
+    import torch, random; sys.path.insert(0, os.path.join(D, 'uceni')); import uc, secti; from zvuk import doplnky as A; T_ = tiny(2); T_.requires_grad_(False); T_.enable_gradient_checkpointing(); T_.train(); P = uc.grow(T_, 4, 'cpu'); W = [x for y in P.values() for x in y]; O = torch.optim.AdamW(W, lr=2e-2); x = torch.randn(1, 8, 3, 4, 4); e, m = torch.randn(1, 5, 16), torch.ones(1, 5)
+    f = lambda: sum(float(uc.loss_of(T_, x, e, m, 15, k % 2 == 0, torch.Generator().manual_seed(k))) for k in range(12)) / 12
+    with torch.no_grad(): a = f()
+    for k in range(150): uc.loss_of(T_, x, e, m, 15, k % 3 == 0, torch.Generator().manual_seed(100 + k)).backward(); O.step(); O.zero_grad()
+    with torch.no_grad(): b = f()
+    ok('uceni snizuje chybu', b < .8 * a, (a, b)); q = os.path.join(T, 'nauceny.safetensors'); uc.save(P, q, dict(name='X', trigger='SLOVO')); A.DIMS[32] = '2b'; i = A.read(q); G = dict(hidden_states=torch.randn(1, 48, 8), encoder_hidden_states=e, timestep=torch.full((1, 48), 500.), encoder_attention_mask=m, num_frames=3, height=4, width=4, return_dict=False); N = tiny(2)
+    with torch.no_grad(): n = A.add(N, [(q, 1.)]); r = (N(**G)[0] - T_.eval()(**G)[0]).abs().max(); A.DIMS.pop(32)
+    ok('nauceny doplnek program pouzije stejne', i['spoustec'] == 'SLOVO' and n == len(P) == 16 and r < .02, (n, len(P), float(r)))
+    want = [random.Random(5).choice((1, -1)) if k < 5 else 0 for k in range(18)]; rnd = random.Random(1); I = []                  # people who like some settings and are often wrong
+    for u in range(60): I.append(dict(title='[poznatky] 1', user=dict(login='u%d' % u), created_at=str(u), body='```\n' + '\n'.join(json.dumps(dict(volba=['13b', n, 1 if sum(a_ * b_ for a_, b_ in zip(want, A.shift(n, 1))) / A.STEP + rnd.gauss(0, 2) > 0 else -1])) for n in (rnd.randrange(99999) for _ in range(20))) + '\n{"slovo": ["liška", "zrzavá", "fox", "red"]}\nnesmysl\n```'))
+    V, S_ = secti.read(I); z, n, _ = secti.step('13b', V); ok('hlasy najdou spravny smer', n > 1100 and all(z[k] * want[k] > 0 for k in range(5)) and sum(x != 0 for x in z[5:]) <= 3 and S_[0][0] == 60, (n, z)); few, n, _ = secti.step('2b', V); cheat = [dict(title='[poznatky] 1', user=dict(login='zly'), created_at='1', body='\n'.join(json.dumps(dict(volba=['2b', n, 1])) for n in range(5000)))]; ok('malo hlasu nic nemeni a jeden clovek neprehlasuje', few is None and len(secti.read(cheat)[0]) == secti.MOST)
 def refused2(f):
     try: f(); return False
     except (ValueError, OSError): return True
@@ -211,6 +254,6 @@ def hlaseni():
     v._m['bad'] = 'Error in %s' % os.path.join(os.path.expanduser('~'), 'tajne'); a, b = v.report('chyba', 'Nejde to\nvůbec', True); ok('hlaseni ma verzi', v.VERSION in b and a.startswith('[chyba] Nejde to')); ok('hlaseni neobsahuje domovskou slozku', os.path.expanduser('~') not in b, b[:300]); ok('bez udaju jen text', v.report('napad', 'Text', False)[1].strip() == 'Text')
 if __name__ == '__main__':
     only = sys.argv[1:]
-    for f in (texty, planovani, hlasy, nastaveni, uceni, stahovani, aktualizace, hlaseni, znacky, zvetseni, obliceje, slovnik, kontrola, upravy, textem, klavesnice, okno):
+    for f in (texty, planovani, hlasy, nastaveni, uceni, stahovani, verze, aktualizace, hlaseni, znacky, zvetseni, obliceje, slovnik, doplnky, doucovani, kontrola, upravy, textem, klavesnice, okno):
         if not only or f.__name__ in only: group(f)
     print('\nHOTOVO: %d v poradku, %d chyb' % (good, bad)); v.halt_all(); shutil.rmtree(T, ignore_errors=True); os._exit(bool(bad))

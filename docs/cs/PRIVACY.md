@@ -2,9 +2,9 @@
 
 [English](../../PRIVACY.md) | **Čeština**
 
-Autoři OpenOars od tebe nedostávají nic: žádný účet, statistiky, obrázky, texty, hlasy ani videa. Nic z toho, co vytvoříš, se nepoužívá k trénování.
+Autoři OpenOars od tebe nedostávají nic: žádný účet, statistiky, obrázky, texty, hlasy ani videa. Nic z toho, co vytvoříš, se nepoužívá k trénování, pokud se sám nerozhodneš něco poslat (viz níže).
 
-**Co zůstává v tvém počítači**, ve složce programu: hotová videa (`hotovo`), jejich oddělená řeč, hudba a zvuky (`engine/zdroje`), čekající úlohy (`ulohy`), nastavení, co se program naučil z tvých úprav, potvrzení pravidel (verze pravidel a programu, datum a čas) a záznamy o běhu. Smazáním složky smažeš všechno.
+**Co zůstává v tvém počítači**, ve složce programu: hotová videa (`hotovo`), jejich oddělená řeč, hudba a zvuky (`engine/zdroje`), čekající úlohy (`ulohy`), nastavení, co se program naučil z tvých úprav, tvoje slova ve slovníku a volby mezi pokusy (`engine/poznatky.db`), tvoje doplňky (`doplnky`), potvrzení pravidel (verze pravidel a programu, datum a čas) a záznamy o běhu. Smazáním složky smažeš všechno.
 
 **Kdy se program připojí k internetu**
 
@@ -17,6 +17,10 @@ Autoři OpenOars od tebe nedostávají nic: žádný účet, statistiky, obrázk
 Tyhle služby vidí tvoji IP adresu jako u každého stahování a mají vlastní pravidla.
 
 **Hlášení.** Text hlášení nejdřív uvidíš. Odešle se, jen když ho na GitHubu odešleš sám, a je tam veřejné.
+
+**Pomoc s vývojem** (Nastavení, na začátku vypnutá). Když ji zapneš, program si pamatuje, který ze dvou pokusů se ti líbil víc, jako číslo nastavení a směr. Tlačítko „Poslat, co jsem zjistil“ nejdřív ukáže přesný text: tvoje slova ze slovníku s popisem a tahle čísla. Popisy videí, obrázky ani videa v něm nejsou. Na GitHubu ho odesíláš sám a je tam veřejný pod tvým účtem, můžeš ho tam upravit nebo smazat. Z těchhle voleb se počítá společné nastavení modelu.
+
+**Učení doplňků** (`uceni`) běží jen v tvém počítači, tvoje videa v něm zůstávají.
 
 **AI značky.** Videa nesou název programu a údaj, že vznikla pomocí AI. Údaj v souboru obsahuje i vnitřní název videa s datem a časem vytvoření. O tobě ani o tvém počítači tam nic není.
 

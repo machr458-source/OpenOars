@@ -1,7 +1,7 @@
 # Finds faces of invented people in a freshly computed scene, so the video model can compute them again larger. Detector: YuNet (Shiqi Yu, MIT), 0.2 MB, downloaded once.
 import os, hashlib, urllib.request
 import numpy as np, cv2
-URL = 'https://huggingface.co/opencv/face_detection_yunet/resolve/main/face_detection_yunet_2023mar.onnx'; SHA = '8f2383e4dd3cfbb4553ea8718107fc0423210dc964f9f4280604804ed2552fa4'; _m = {}
+URL = 'https://huggingface.co/opencv/face_detection_yunet/resolve/3cc26e7f1014a5ee5d74a42acee58bafc9d0a310/face_detection_yunet_2023mar.onnx'; SHA = '8f2383e4dd3cfbb4553ea8718107fc0423210dc964f9f4280604804ed2552fa4'; _m = {}
 def finder(folder):
     if 'd' in _m: return _m['d']
     p = os.path.join(folder, 'yunet_2023mar.onnx'); good = lambda: os.path.exists(p) and hashlib.sha256(open(p, 'rb').read()).hexdigest() == SHA
