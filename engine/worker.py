@@ -132,16 +132,18 @@ def render(p, q, job, img, emb, words=()):
     souhra.on(T, n, job.get('souhra', 0.))
     with torch.no_grad():
         best = None; was = None; T_ = []; t0 = time.time()
-        for r in range(1 + (job.get('hlidat', 2) if words else 0)):                # the rough picture is checked against the description at once; when something is missing, another one is tried and the best goes on
+        for r in range(1 + (job.get('hlidat', 2) if words else 0)):
+            if r and 'e2' in emb: kw.update(prompt_embeds=emb['e2'].to(DEV, DT), prompt_attention_mask=emb['m2'].to(DEV)); r == 1 and say('  pridavam popis z knihovny')   # the model does not know the thing by its name
+            # the rough picture is checked against the description at once; when something is missing, another one is tried and the best goes on
             prog('a', 0, faze='a', text='Hrubý obraz' if not r else 'Něco chybí, zkouším jiný náčrt'); _s[0] = time.time(); on(V, all_=A); lat = p(conditions=cond(w, h), width=w, height=h, timesteps=[1000, 993, 987, 981, 975, 909, 725], generator=torch.Generator('cpu').manual_seed(seed + 1000 * r), output_type='latent', **kw).frames
             on(V, all_=A); see = rough(V, p._denormalize_latents(lat, V.latents_mean, V.latents_std, V.config.scaling_factor) if lat.ndim == 5 else lat)
-            if not words or not see: best = (1., lat); break
-            z, miss = watch(see, words); T_.append((100 * z, [x.replace('movement: ', '>') for x in miss])); say('  kontrola nacrtu:', round(100 * z), '%', 'chybi: ' + ', '.join(miss) if miss else 'v poradku'); best = (z, lat) if best is None or z > best[0] else best
+            if not words or not see: best = (1., lat, kw); break
+            z, miss = watch(see, words); T_.append((100 * z, [x.replace('movement: ', '>') for x in miss])); say('  kontrola nacrtu:', round(100 * z), '%', 'chybi: ' + ', '.join(miss) if miss else 'v poradku'); best = (z, lat, dict(kw)) if best is None or z > best[0] else best
             if not miss or miss == was: break                                      # twice the same missing: the model does not know it, more tries would not help
             was = miss
         if T_: denik.add('video', [w.split('|')[0] for w in words], T_, time.time() - t0)
         if souhra.now['seen']: say('  souhra: nejvic', round(max(souhra.now['seen']), 3), 'prumer', round(sum(souhra.now['seen']) / len(souhra.now['seen']), 3))
-        lat = best[1]; say('  zvetsuji'); on(U, V, all_=A); prog('b', 0, faze='b', text='Detaily'); up = q(latents=lat, output_type='latent', adain_factor=1.0, tone_map_compression_ratio=0.6).frames   # as the authors recommend for 0.9.8: colours of the rough picture, more detail
+        lat, kw = best[1:]; say('  zvetsuji'); on(U, V, all_=A); prog('b', 0, faze='b', text='Detaily'); up = q(latents=lat, output_type='latent', adain_factor=1.0, tone_map_compression_ratio=0.6).frames   # as the authors recommend for 0.9.8: colours of the rough picture, more detail
         _s[0] = time.time(); on(V, all_=A); lat = p(conditions=cond(2 * w, 2 * h), width=2 * w, height=2 * h, denoise_strength=0.999, timesteps=[1000, 909, 725, 421], latents=up, generator=gen(), output_type='latent', **kw).frames
         souhra.now['weight'] = 0.
         say('  dokresleno, skladam obraz'); prog('c', 0, text='Skládám obraz'); on(V, all_=A); lat = p._denormalize_latents(lat, V.latents_mean, V.latents_std, V.config.scaling_factor).to(DT)

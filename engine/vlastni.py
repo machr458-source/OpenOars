@@ -246,13 +246,15 @@ def make(S, common, tries, tall, say, speech='', voice=AUTO, sounds='', tune=Fal
     if detail:                                                                     # the true look of the things from the dictionary; the line of a scene with a photo gets only what moves or appears
         from zvuk.slovnik import enrich
         seen_ = {lines[which[k]] for k in shots}; long_ = {x: e.rstrip('. ') + '.' for x, e in ens.items()}; long_ = {x: enrich(e, x in seen_) for x, e in long_.items()}; ens.update({x: e for x, e in long_.items() if not STOP.search(e)})
+    from zvuk.slovnik import remind; from zvuk import denik; weak_ = {w for w, _, a, b in denik.hard(most=200) if a > 1} if detail else (); know = {x: remind(e) for x, e in ens.items()} if watch and detail and sketches else {}   # the look from the library waits for the second sketch; things that were missing twice get it at once
+    ens = {x: (e.rstrip('. ') + '. ' + remind(e, weak_)).strip() if weak_ and remind(e, weak_) else e for x, e in ens.items()}; know = {x: k for x, k in know.items() if k and k not in ens[x] and not STOP.search(k)}
     if lora: trig = ' '.join(x['spoustec'] for x in lora if x['spoustec']); ens = {x: (trig + '. ' if trig else '') + e for x, e in ens.items()}
-    mu = music(text, en, tune, style); enc = encode([x.rstrip('. ') + '. ' + calm(x) + (ce.rstrip('. ') + '. ' if ce else '') + 'Cinematic film, realistic natural motion, high detail.' for x in ens.values()] + ([FACE] if faces else []), say); at = [list(ens).index(lines[i]) for i in which]
+    mu = music(text, en, tune, style); enc = encode([x.rstrip('. ') + '. ' + calm(x) + (ce.rstrip('. ') + '. ' if ce else '') + 'Cinematic film, realistic natural motion, high detail.' for x in list(ens.values()) + [ens[x].rstrip('. ') + '. ' + k for x, k in know.items()]] + ([FACE] if faces else []), say); at = [list(ens).index(lines[i]) for i in which]
     fps = 24 if fluent else 15; tag = 'vlastni_' + time.strftime('%m%d_%H%M%S'); J = []
     tmp = os.path.join(IN, tag + '.tmp')
     with zipfile.ZipFile(tmp, 'w') as Z:
         for n, b in png.items(): Z.writestr(n + '.png', b)
-        [Z.writestr('a%d.emb' % i, save({'e': e, 'm': m})) for i, (e, m) in enumerate(enc)]
+        more_ = {list(ens).index(x): enc[len(ens) + n] for n, x in enumerate(know)}; [Z.writestr('a%d.emb' % i, save({'e': e, 'm': m, **(dict(zip(('e2', 'm2'), more_[i])) if i in more_ else {})})) for i, (e, m) in enumerate(enc)]
         if wav: Z.write(wav, 'a.wav')
         sd = int(time.time()) % 100000; tr = [((sd + i // 2) % 100000, 1 - 2 * (i % 2)) if pairs and (i ^ 1) < tries else None for i in range(tries)]   # a pair differs only in the fine settings, so it can be compared
         for i in range(tries): J.append(dict(id=f'{tag}_{i + 1}', shots={str(k): 'img%d.png' % n for k, n in shots.items()}, ends={str(k): 'end%d.png' % n for k, n in ends.items()}, emb=['a%d.emb' % i for i in at], frames=parts[0], parts=parts, cuts=cuts, veci=[veci.get(lines[i], []) for i in which], hlidat=sketches, hd=2160 if quality.startswith('Ultra') else quality.startswith('Full'), fps=fps, seed=sd + (i // 2 if tr[i] else i), w=w, h=h, smooth=not fluent, vol=vol, **({'obl': 'a%d.emb' % (len(enc) - 1)} if faces else {}), **({'tahla': tr[i]} if tr[i] else {}), **({'lora': [(x['soubor'], x['sila']) for x in lora]} if lora else {}), **({'voice': 'a.wav'} if wav else {}), **({'sfx': en, 'sfxm': sounds} if sounds else {}), **({'music': mu} if mu else {})))

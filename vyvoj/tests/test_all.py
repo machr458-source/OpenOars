@@ -140,6 +140,24 @@ def slovnik():                                                                  
     ok('slovnik: barva od cloveka', 'glossy blue paint' in e('A blue car drives.') and 'silver' not in e('A blue car drives.')); ok('slovnik: delsi jmeno ma prednost', 'plush' in e('A teddy bear sits.') and 'muzzle' not in e('A teddy bear sits.')); ok('slovnik: mnozne cislo', 'Each of the wolves has' in e('Three wolves run at night.') and 'daylight' not in e('Three wolves run at night.'))
     ok('slovnik: kamera a svetlo od cloveka', 'camera stays' not in e('A fox runs. The camera follows it.')); f = e('The outdoor cloth blinds slowly go down in the garden.', True); ok('slovnik: k fotce jen pohyb', 'without any folds' in f and 'flower beds' not in f and 'camera' not in f, f); ok('slovnik: bouri neuklidni', 'small regular waves' not in e('A ship sails on a stormy sea.') and 'small regular waves' in e('A ship sails on the sea.')); x = 'word ' * 70; ok('slovnik: dlouhy popis nemeni', e(x) == x)
     bad = [k for k, _, _, look in D if v.STOP.search(k + ' ' + look) or '{' in re.sub(r'\{[^{}]+\}', '', look)]; ok('slovnik: bez zakazanych slov a chyb', not bad and len(D) > 700, (len(D), bad[:5])); w = [l.split('\t') for l in open(L.FILE.replace('.txt', '_wiki.txt'), encoding='utf-8') if '\t' in l and l[0] != '#']; ok('slovnik: kazda vec z Wikipedie ma odkaz', len(w) > 300 and all(re.match('(en|simple):.', x[1]) for x in w))
+def nacrt():                                                                       # the second sketch gets the look from the library, the text of the better one goes on
+    from zvuk import slovnik as L, denik as Y; from safetensors.torch import load; import torch, types; z = L.remind('A milling machine stands in a hall.'); ok('frezka ma popis z knihovny, liska ho nepotrebuje', z.startswith('The milling machine is a machine tool') and not L.remind('A fox runs.') and not L.remind('A milling machine.', {'fox'}), z)
+    keep = v.encode, v.english, Y.hard; got = []; v.english = lambda t, l=None: 'A milling machine stands in a hall.'; v.encode = lambda X, say: got.append(X) or [(torch.full((1, 2, 4), float(i)), torch.ones(1, 2)) for i in range(len(X))]; old = set(os.listdir(v.IN)); N = dict(text='Frézka stojí v hale.', img=None, end=None, sec=None, join=True)
+    def job(**k):
+        got.clear(); v.make([dict(N)], '', 1, False, say, **k); f = (set(os.listdir(v.IN)) - old).pop(); r = load(zipfile.ZipFile(os.path.join(v.IN, f)).read('a0.emb')); os.remove(os.path.join(v.IN, f)); return got[0], r
+    try:
+        X, e = job(); ok('popis ceka na druhy nacrt', 'machine tool' not in X[0] and 'machine tool' in X[1] and float(e['e2'][0, 0, 0]) == 1, X); X1, e1 = job(detail=False); ok('bez doplnovani popisu nic nepridava', 'e2' not in e1 and not any('machine tool' in x for x in X1), X1)
+        Y.hard = lambda **k: [('milling machine', 3, 2, 0)]; X2, e2 = job(); ok('co dvakrat chybelo, dostane popis hned', 'machine tool' in X2[0] and 'e2' not in e2, X2)
+    finally: v.encode, v.english, Y.hard = keep
+    src = open(os.path.join(v.HERE, 'worker.py'), encoding='utf-8').read(); src = src[src.index('def render('):src.index('def refine(')]
+    for marks, want in (((.2, 1.), [0, 1, 1]), ((.6, .2), [0, 1, 0]), ((1.,), [0, 0])):                 # (marks of the sketches, which text each computing got); the last one is the big picture
+        used = []; m = iter(marks); mod = types.SimpleNamespace(config=types.SimpleNamespace(scaling_factor=1), latents_mean=0, latents_std=1)
+        def p(**k): used.append(int(k['prompt_embeds'][0, 0, 0])); return types.SimpleNamespace(frames=torch.zeros(1)) if 'denoise_strength' not in k else 1 / 0
+        p.transformer = p.vae = mod; q = lambda **k: types.SimpleNamespace(frames=torch.zeros(1)); q.latent_upsampler = mod
+        g = dict(torch=torch, np=np, time=time, DEV='cpu', DT=torch.float32, step=None, _s=[0], say=lambda *a: None, prog=lambda *a, **k: None, on=lambda *a, **k: None, rough=lambda *a: [1], souhra=types.SimpleNamespace(on=lambda *a: None, now=dict(seen=[], weight=0)), denik=types.SimpleNamespace(add=lambda *a: None)); g['watch'] = lambda see, w: (lambda z: (z, [] if z == 1 else ['milling machine']))(next(m)); exec(src, g)
+        try: g['render'](p, q, dict(frames=25), None, e, ['milling machine'])
+        except ZeroDivisionError: pass
+        ok('nacrt %s' % (marks,), used == want, used)
 def tiny(n=2):                                                                     # the same model as the real one, only very small
     import torch; from diffusers import LTXVideoTransformer3DModel as M; torch.manual_seed(0); return M(in_channels=8, out_channels=8, num_attention_heads=2, attention_head_dim=16, cross_attention_dim=32, num_layers=n, caption_channels=16).eval()
 def doplnky():
@@ -318,6 +336,6 @@ def hlaseni():
     v._m['bad'] = 'Error in %s' % os.path.join(os.path.expanduser('~'), 'tajne'); a, b = v.report('chyba', 'Nejde to\nvůbec', True); ok('hlaseni ma verzi', v.VERSION in b and a.startswith('[chyba] Nejde to')); ok('hlaseni neobsahuje domovskou slozku', os.path.expanduser('~') not in b, b[:300]); ok('bez udaju jen text', v.report('napad', 'Text', False)[1].strip() == 'Text')
 if __name__ == '__main__':
     only = sys.argv[1:]
-    for f in (texty, planovani, hlasy, nastaveni, uceni, stahovani, verze, aktualizace, hlaseni, znacky, zvetseni, obliceje, slovnik, doplnky, pamet, dohled, doucovani, kontrola, upravy, textem, klavesnice, okno):
+    for f in (texty, planovani, hlasy, nastaveni, uceni, stahovani, verze, aktualizace, hlaseni, znacky, zvetseni, obliceje, slovnik, nacrt, doplnky, pamet, dohled, doucovani, kontrola, upravy, textem, klavesnice, okno):
         if not only or f.__name__ in only: group(f)
     print('\nHOTOVO: %d v poradku, %d chyb' % (good, bad)); v.halt_all(); shutil.rmtree(T, ignore_errors=True); os._exit(bool(bad))

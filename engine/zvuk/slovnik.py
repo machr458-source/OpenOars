@@ -52,6 +52,12 @@ def things(en, most=4):                                                         
         w = w[-3:]; i = m.start(2) + m[2].find(' '.join(w)); j = i + len(' '.join(w))
         if w and w[-1] not in VAGUE and len(w[-1]) > 2 and not any(i < b and a < j for a, b, _ in o): o.append((i, j, ' '.join(w)))
     o = [x for _, _, x in sorted(o)]; b = blind(en); return [b[0]] if b[1] and b[0] in o and story(en) else o[:most]   # a moving blind fills the picture, the house around need not be seen
+def remind(en, only=None, most=2):                                                 # what things of the text are, from the library, for those this dictionary does not describe: used when the model did not draw them by itself. only = names to describe
+    from zvuk.opravy import library; B = library(); mine = {f for f, *_ in load()}; o = []
+    for t in things(en):
+        w = re.sub(r'^(?:%s)\s+' % COL, '', t).split(); n = next((x for k in range(len(w)) for x in (' '.join(w[k:]), re.sub(r's$', '', ' '.join(w[k:]))) if x in B), None)
+        if n and n not in mine and (only is None or t in only): d = re.split(r'[;(:]', B[n][2])[0].strip().rstrip('.'); d = re.sub(r'^(?:an?|the) %s (?:is|was) ' % re.escape(n), '', d, flags=re.I); o.append('The %s is %s%s.' % (t, '' if re.match(r'(?:an?|the|any|one) ', d, re.I) else 'an ' if d[:1].lower() in 'aeiou' else 'a ', d[:1].lower() + d[1:160]))
+    return ' '.join(o[:most])
 GOES = r'\b(?:driv|rid|walk|sail|crawl|march|travel|float|jump|speed|climb|gallop|roll|glid|slid|cross|chas|rac|mov|ris|com|ru(?=n)|swi(?=m)|pass|go|run|swim|fly|fl)(?:e|es|s|ing|ning|ming|nning|mming|ies|n|m)?\b'
 BLIND = r'\b((?:roller |window |fabric |cloth |canvas |lacquer |venetian |rolling )*(?:blinds?|shutters?|awnings?))\b'
 DOWN, UP_ = r'\b(?:down\w*|clos\w*|lower\w*|cover\w*|shut|shuts|shutting|extend\w*|unroll\w*|unfold\w*|falls?|falling|descend\w*)\b', r'\b(?:up|upwards|open\w*|rais\w*|lift\w*|retract\w*|uncover\w*|rises?|rising)\b'
