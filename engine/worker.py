@@ -378,14 +378,14 @@ def equip(T, j):                                                                
 _night = {}
 def night(p, q):                                                                   # one step of night learning when the user has switched it on; a new job waits at most for its end
     from zvuk import noc, misto
-    try: on_ = json.load(open(os.path.join(HERE, 'nastaveni.json'), encoding='utf-8')).get('noc')
-    except (OSError, ValueError): on_ = False
-    if not on_ or not os.path.exists(noc.EMB) or _night.get('bad', 0) > 2: return False
+    try: on_ = json.load(open(os.path.join(HERE, 'nastaveni.json'), encoding='utf-8'))
+    except (OSError, ValueError): on_ = {}
+    if not on_.get('noc') or not os.path.exists(noc.EMB) or _night.get('bad', 0) > 2: return False
     try:
         from safetensors.torch import load_file
         if p is None: prog(text='Noční učení: načítám model'); p, q = load()
         _night['p'] = (p, q); T, V = p.transformer, p.vae; A = (T, V, q.latent_upsampler); m = doplnky.DIMS.get(T.config.num_attention_heads * T.config.attention_head_dim, ''); E = _night.setdefault('e', load_file(noc.EMB)); K = {s: i for i, (s, _) in enumerate(noc.ideas())}
-        def marks(Z, I, salt=0):
+        def marks(Z, I, salt=0, each=False):
             S = []; W, H = (320, 192) if TEST else (672, 384)
             with torch.no_grad():
                 for z in Z:
@@ -393,8 +393,10 @@ def night(p, q):                                                                
                     for s, _ in I: i = K[s]; x = p(prompt_embeds=E['e%d' % i].to(DEV, DT), prompt_attention_mask=E['m%d' % i].to(DEV), width=W, height=H, num_frames=1, frame_rate=15, guidance_scale=1.0, timesteps=[1000, 993, 987, 981, 975, 909, 725], generator=torch.Generator('cpu').manual_seed(7 + i + salt), output_type='latent').frames; L.append(p._denormalize_latents(x, V.latents_mean, V.latents_std, V.config.scaling_factor).to(DT))
                     S.append(L)
                 on(V, all_=A); ts = torch.tensor([.05], device=DEV, dtype=DT) if V.config.timestep_conditioning else None; o = []
-                for L in S: o.append(sum(watch([((V.decode(x, ts, return_dict=False)[0][0, :, 0].float().cpu().permute(1, 2, 0).numpy() + 1) * 127.5).clip(0, 255).astype(np.uint8)], w)[0] for x, (_, w) in zip(L, I)) / len(I))
+                for L in S: R = [watch([((V.decode(x, ts, return_dict=False)[0][0, :, 0].float().cpu().permute(1, 2, 0).numpy() + 1) * 127.5).clip(0, 255).astype(np.uint8)], w)[0] for x, (_, w) in zip(L, I)]; o.append(R if each else sum(R) / len(R))
             return o
+        if on_.get('pomoc') and noc.common(m, marks, say): prog(text='Noční učení: společný test'); _night['bad'] = 0; return True
+        if on_.get('posilat') and not _night.get('poslano'): from zvuk import poznatky; _night['poslano'] = 1; say('  spolecny test odeslan:', poznatky.post())   # tried once after every start
         s = noc.turn(m, marks, say); prog(text='Noční učení', noc=s['n']); _night['bad'] = 0
     except Exception as ex: _night['bad'] = _night.get('bad', 0) + 1; say('  nocni uceni se nepovedlo', repr(ex)[:200])
     finally:

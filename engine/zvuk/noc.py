@@ -20,6 +20,16 @@ def save(m, s):
 def used(m): s = state(m); return s['best'] if s['zisk'] >= GAIN and len(s['best']) == 18 and all(abs(x) <= TOP for x in s['best']) else [0.] * 18
 def move(z, d, a, b, step=.03, lr=.015):                                           # z = setting, d = +1/-1 for every number, a and b = marks with z+d and z-d
     g = max(-1., min(1., (a - b) / .1)); return [max(-TOP, min(TOP, x + lr * g * y)) for x, y in zip(z, d)]
+ROUND, STEPS, PUSH = 1, 84, .06                                                    # the common test: its number (a new one after every change of the common setting), steps of 12 pictures = about 1000, how far the numbers go
+def way(c, k): r = random.Random(c * 1000 + k); return [r.choice((-1, 1)) for _ in range(18)], r.sample(range(EXAM, len(WHAT) * 2), TEAM)   # computer c, step k -> direction of every number, ideas; the author gets the same from the two numbers
+MARK = '0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz'             # one letter = the mark of one picture, 0 = nothing there, z = everything there
+def common(m, marks, say=print):                                                   # one step of the common test, every computer draws other pictures; -> False when it is finished
+    s = state(m); t = s.get('test') or {}
+    if t.get('kolo') != ROUND: t = dict(kolo=ROUND, cislo=random.SystemRandom().randrange(1, 10 ** 6), v='')
+    k = len(t['v']) // (2 * TEAM)
+    if k >= STEPS: return False
+    d, L = way(t['cislo'], k); I = ideas(); a, b = marks([[PUSH * y for y in d], [-PUSH * y for y in d]], [I[i] for i in L], 1000 + 100 * (t['cislo'] * 1000 + k), True)
+    t['v'] += ''.join(MARK[round(61 * max(0., min(1., float(x))))] for x in a + b); s['test'] = t; save(m, s); say('  spolecny test, krok %d z %d: %.3f / %.3f' % (k + 1, STEPS, sum(a) / len(a), sum(b) / len(b))); return True
 def turn(m, marks, say=print):                                                     # one step; marks(settings, ideas, other seeds or not) -> mark of every setting on the same ideas with the same seeds
     s = state(m); I = ideas(); r = random.Random(1000 + s['n'])
     if s['n'] and s['n'] % 20 == 0 and s.get('exam') != s['n']:                    # the exam: new setting against the plain model

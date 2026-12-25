@@ -11,6 +11,20 @@ def vote(model, seed, won):                                                     
     with db() as c: c.execute('INSERT OR REPLACE INTO volby(model, cislo, vyhral, kdy) VALUES(?,?,?,?)', (model, int(seed), 1 if won > 0 else -1, time.strftime('%Y-%m-%d')))
 def voted(model, seed):
     with db() as c: r = c.execute('SELECT vyhral FROM volby WHERE model=? AND cislo=?', (model, int(seed))).fetchone(); return r and r[0]
+SCHRANKA = ''                                                                      # address of the mailbox (vyvoj/schranka); empty = nothing is sent by itself and the window does not offer it
+def test(m):                                                                       # finished common test as text: its number, model, random number of the computer, marks of pictures; '' = not finished
+    t = noc.state(m).get('test') or {}; return json.dumps([t['kolo'], m, t['cislo'], t['v']]) if len(t.get('v') or '') >= 2 * noc.TEAM * noc.STEPS else ''
+def post():                                                                        # sends finished common tests to the mailbox, only when the user has switched it on; -> how many
+    import urllib.request; n = 0
+    for m in ('13b', '2b'):
+        k = test(m)
+        with db() as c: old = c.execute('SELECT stav FROM odeslano WHERE co=?', ('test ' + m,)).fetchone()
+        if not SCHRANKA or not k or old and old[0] == k: continue
+        try: urllib.request.urlopen(urllib.request.Request(SCHRANKA, ('{"test": %s}' % k).encode(), {'User-Agent': 'openoars', 'Content-Type': 'application/json'}), timeout=20).close()
+        except OSError as x: print('schranka', repr(x)[:120]); continue            # no internet or the mailbox is full, next time
+        with db() as c: c.execute('INSERT OR REPLACE INTO odeslano VALUES(?,?)', ('test ' + m, k))
+        n += 1
+    return n
 def more():                                                                        # -> [(what, state, line)] besides the choices: a setting found by night learning that passed its exams, and things missing in finished videos
     from zvuk.slovnik import things
     with db() as c: S = dict(c.execute('SELECT co, stav FROM odeslano'))
@@ -18,6 +32,8 @@ def more():                                                                     
     for m in ('13b', '2b'):
         z = noc.used(m); k = json.dumps([m, noc.state(m)['zisk'], [round(x, 4) for x in z]])
         if any(z) and S.get('noc ' + m) != k: o.append(('noc ' + m, k, '{"noc": %s}' % k))
+        k = test(m)
+        if k and S.get('test ' + m) != k: o.append(('test ' + m, k, '{"test": %s}' % k))
     H = [x for x in denik.hard(most=40, after=S.get('denik', '')) if x[0] in things('A %s.' % x[0])][:10]   # only names from our dictionary, never the user's own words
     if H: o.append(('denik', max(r['t'] for r in denik.read()), json.dumps(dict(chybi=H))))
     return o

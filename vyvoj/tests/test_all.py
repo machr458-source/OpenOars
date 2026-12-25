@@ -193,6 +193,19 @@ def doucovani():
     want = [random.Random(5).choice((1, -1)) if k < 5 else 0 for k in range(18)]; rnd = random.Random(1); I = []                  # people who like some settings and are often wrong
     for u in range(60): I.append(dict(title='[poznatky] 1', user=dict(login='u%d' % u), created_at=str(u), body='```\n' + '\n'.join(json.dumps(dict(volba=['13b', n, 1 if sum(a_ * b_ for a_, b_ in zip(want, A.shift(n, 1))) / A.STEP + rnd.gauss(0, 2) > 0 else -1])) for n in (rnd.randrange(99999) for _ in range(20))) + '\n{"slovo": ["liška", "zrzavá", "fox", "red"]}\nnesmysl\n```'))
     J_ = [dict(title='[poznatky] 1', user=dict(login=u), created_at=u, body='{"noc": ["13b", %s, %s]}\n{"chybi": [["red tractor", 2, 1, 1]]}\n[1]\n{"noc": ["13b", 1, [9]]}' % (q, [y] * 18)) for u, q, y in (('a', .1, .1), ('b', .3, .02))]; ok('noci od lidi se sectou', secti.more(J_) == ({'13b': (2, [.04] * 18)}, [('red tractor', 2, 4, 2, 2)]), secti.more(J_))
+    from zvuk import noc as N_; f_ = N_.FILE; N_.FILE = os.path.join(T, 'n2.json'); eff = [.02, -.02] + [0.] * 16; Q_ = []; seen = set()
+    for c in range(12):
+        os.path.exists(N_.FILE) and os.remove(N_.FILE); rn = random.Random(c)
+        def mk(Z, L, salt=0, each=False): seen.add(salt); return [[.5 + sum(a * b for a, b in zip(eff, Z[0])) / N_.PUSH / 2 * w + rn.gauss(0, .17) for _ in L] for w in (1, -1)]
+        while N_.common('13b', mk, lambda *a: None): pass
+        t = N_.state('13b')['test']; Q_.append(dict(title='[poznatky] 1', user=dict(login='p%d' % c), body=json.dumps(dict(test=[1, '13b', t['cislo'], t['v']]))))
+    c, n, B = secti.tests(Q_ + Q_)['13b']; ok('spolecny test: kazdy pocitac kresli jine obrazky a soucet najde, co pomaha', c == 12 and n == 12 * N_.STEPS == len(seen) and [k for k, (b, e) in enumerate(B) if abs(b) > 3 * e][:2] == [0, 1] and B[0][0] > 0 > B[1][0] and secti.tests(Q_[:1])['13b'][0] == 1 and secti.tests([], [q['body'] for q in Q_])['13b'] == (c, n, B), B)
+    from zvuk import poznatky as K; import http.server; got = []; open('/tmp/oo_test.json' if os.name != 'nt' else os.path.join(T, 'oo.json'), 'w').write(Q_[-1]['body'])
+    class H_(http.server.BaseHTTPRequestHandler):
+        def do_POST(s): got.append(s.rfile.read(int(s.headers['Content-Length'])).decode()); s.send_response(503 if len(got) == 1 else 200); s.end_headers()
+        def log_message(s, *a): pass
+    h_ = http.server.HTTPServer(('127.0.0.1', 0), H_); threading.Thread(target=h_.serve_forever, daemon=True).start(); fk = K.FILE; K.FILE = os.path.join(T, 'p3.db'); a_ = K.post(); K.SCHRANKA = 'http://127.0.0.1:%d' % h_.server_port; r_ = [K.post() for _ in range(3)]
+    ok('schranka: bez adresy nic, po chybe znovu, pak uz ne', a_ == 0 and r_ == [0, 1, 0] and len(got) == 2 and json.loads(got[1]) == json.loads(Q_[-1]['body']), (a_, r_, got)); K.SCHRANKA = ''; K.FILE = fk; h_.shutdown(); N_.FILE = f_
     V, S_ = secti.read(I); z, n, _ = secti.step('13b', V); ok('hlasy najdou spravny smer', n > 1100 and all(z[k] * want[k] > 0 for k in range(5)) and sum(x != 0 for x in z[5:]) <= 3 and S_[0][0] == 60, (n, z)); few, n, _ = secti.step('2b', V); cheat = [dict(title='[poznatky] 1', user=dict(login='zly'), created_at='1', body='\n'.join(json.dumps(dict(volba=['2b', n, 1])) for n in range(5000)))]; ok('malo hlasu nic nemeni a jeden clovek neprehlasuje', few is None and len(secti.read(cheat)[0]) == secti.MOST)
 def refused2(f):
     try: f(); return False

@@ -20,7 +20,6 @@
   "Doplněk je pro jinou velikost modelu, než používá tahle karta.": "The add-on is for another size of the model than this card uses.",
   "Doplněk se s modelem nepotkal.": "The add-on does not fit the model.",
   "Pomoct s vývojem": "Help with development",
-  "Když uděláš dva pokusy, budou se lišit jen jemným nastavením modelu a ty vybereš lepší. Volby zůstanou v tomhle počítači, dokud je sám nepošleš.": "When you make two attempts, they will differ only in the fine settings of the model and you pick the better one. Your choices stay in this computer until you send them yourself.",
   "Porovnávat pokusy a pomáhat ladit model": "Compare attempts and help to tune the model",
   "Poslat, co jsem zjistil": "Send what I found out",
   "Navrhnout, co model neumí": "Suggest what the model cannot do",
@@ -369,7 +368,10 @@
   "Zkouším změnu v malém": "Trying the change in small",
   "Zpřesňuji změnu": "Refining the change",
   "Volby: %d, nových: %d": "Choices: %d, new: %d",
-  "Zatím není co poslat. Porovnej dva pokusy nebo zapni noční učení.": "There is nothing to send yet. Compare two attempts or switch on night learning."
+  "Zatím není co poslat. Porovnej dva pokusy nebo zapni noční učení.": "There is nothing to send yet. Compare two attempts or switch on night learning.",
+  "Když uděláš dva pokusy, budou se lišit jen jemným nastavením modelu a ty vybereš lepší. Když zapneš i noční učení, tvůj počítač nejdřív nakreslí asi 1000 obrázků pro společný test. Výsledky zůstanou v tomhle počítači, dokud je sám nepošleš.": "When you do two attempts, they differ only in fine settings of the model and you pick the better one. If you also switch on night learning, your computer first draws about 1000 pictures for a common test. The results stay on this computer until you send them yourself.",
+  "Noční učení: společný test": "Night learning: common test",
+  "Výsledky společného testu posílat samy (jen čísla, žádné osobní údaje)": "Send results of the common test automatically (numbers only, no personal data)"
  },
  "de": {
   "Popis scény": "Beschreibung der Szene",
@@ -392,7 +394,6 @@
   "Doplněk je pro jinou velikost modelu, než používá tahle karta.": "Die Erweiterung ist für eine andere Modellgröße, als diese Karte benutzt.",
   "Doplněk se s modelem nepotkal.": "Die Erweiterung passt nicht zum Modell.",
   "Pomoct s vývojem": "Bei der Entwicklung helfen",
-  "Když uděláš dva pokusy, budou se lišit jen jemným nastavením modelu a ty vybereš lepší. Volby zůstanou v tomhle počítači, dokud je sám nepošleš.": "Wenn du zwei Versuche machst, unterscheiden sie sich nur in der Feineinstellung des Modells und du wählst den besseren. Deine Wahl bleibt auf diesem Computer, bis du sie selbst sendest.",
   "Porovnávat pokusy a pomáhat ladit model": "Versuche vergleichen und beim Feinabstimmen helfen",
   "Poslat, co jsem zjistil": "Senden, was ich herausgefunden habe",
   "Navrhnout, co model neumí": "Vorschlagen, was das Modell nicht kann",
@@ -741,7 +742,10 @@
   "Zkouším změnu v malém": "Änderung wird klein ausprobiert",
   "Zpřesňuji změnu": "Änderung wird verfeinert",
   "Volby: %d, nových: %d": "Wahlen: %d, neu: %d",
-  "Zatím není co poslat. Porovnej dva pokusy nebo zapni noční učení.": "Es gibt noch nichts zu senden. Vergleiche zwei Versuche oder schalte das nächtliche Lernen ein."
+  "Zatím není co poslat. Porovnej dva pokusy nebo zapni noční učení.": "Es gibt noch nichts zu senden. Vergleiche zwei Versuche oder schalte das Nachtlernen ein.",
+  "Když uděláš dva pokusy, budou se lišit jen jemným nastavením modelu a ty vybereš lepší. Když zapneš i noční učení, tvůj počítač nejdřív nakreslí asi 1000 obrázků pro společný test. Výsledky zůstanou v tomhle počítači, dokud je sám nepošleš.": "Wenn du zwei Versuche machst, unterscheiden sie sich nur in Feineinstellungen des Modells und du wählst den besseren. Wenn du auch das Nachtlernen einschaltest, zeichnet dein Computer zuerst etwa 1000 Bilder für einen gemeinsamen Test. Die Ergebnisse bleiben auf diesem Computer, bis du sie selbst sendest.",
+  "Noční učení: společný test": "Nachtlernen: gemeinsamer Test",
+  "Výsledky společného testu posílat samy (jen čísla, žádné osobní údaje)": "Ergebnisse des gemeinsamen Tests automatisch senden (nur Zahlen, keine persönlichen Daten)"
  },
  "es": {
   "Popis scény": "Descripción de la escena",
@@ -764,7 +768,6 @@
   "Doplněk je pro jinou velikost modelu, než používá tahle karta.": "El complemento es para otro tamaño del modelo que el que usa esta tarjeta.",
   "Doplněk se s modelem nepotkal.": "El complemento no encaja con el modelo.",
   "Pomoct s vývojem": "Ayudar al desarrollo",
-  "Když uděláš dva pokusy, budou se lišit jen jemným nastavením modelu a ty vybereš lepší. Volby zůstanou v tomhle počítači, dokud je sám nepošleš.": "Si haces dos intentos, solo se diferenciarán en el ajuste fino del modelo y tú eliges el mejor. Tus elecciones se quedan en este ordenador hasta que tú mismo las envíes.",
   "Porovnávat pokusy a pomáhat ladit model": "Comparar intentos y ayudar a ajustar el modelo",
   "Poslat, co jsem zjistil": "Enviar lo que he descubierto",
   "Navrhnout, co model neumí": "Proponer lo que el modelo no sabe",
@@ -1113,7 +1116,10 @@
   "Zkouším změnu v malém": "Probando el cambio en pequeño",
   "Zpřesňuji změnu": "Afinando el cambio",
   "Volby: %d, nových: %d": "Elecciones: %d, nuevas: %d",
-  "Zatím není co poslat. Porovnej dva pokusy nebo zapni noční učení.": "Todavía no hay nada que enviar. Compara dos intentos o activa el aprendizaje nocturno."
+  "Zatím není co poslat. Porovnej dva pokusy nebo zapni noční učení.": "Todavía no hay nada que enviar. Compara dos intentos o activa el aprendizaje nocturno.",
+  "Když uděláš dva pokusy, budou se lišit jen jemným nastavením modelu a ty vybereš lepší. Když zapneš i noční učení, tvůj počítač nejdřív nakreslí asi 1000 obrázků pro společný test. Výsledky zůstanou v tomhle počítači, dokud je sám nepošleš.": "Cuando haces dos intentos, solo se diferencian en ajustes finos del modelo y tú eliges el mejor. Si activas también el aprendizaje nocturno, tu ordenador dibuja primero unas 1000 imágenes para una prueba común. Los resultados se quedan en este ordenador hasta que tú los envíes.",
+  "Noční učení: společný test": "Aprendizaje nocturno: prueba común",
+  "Výsledky společného testu posílat samy (jen čísla, žádné osobní údaje)": "Enviar automáticamente los resultados de la prueba común (números, sin datos personales)"
  },
  "fr": {
   "Popis scény": "Description de la scène",
@@ -1136,7 +1142,6 @@
   "Doplněk je pro jinou velikost modelu, než používá tahle karta.": "L’extension est pour une autre taille du modèle que celle de cette carte.",
   "Doplněk se s modelem nepotkal.": "L’extension ne correspond pas au modèle.",
   "Pomoct s vývojem": "Aider au développement",
-  "Když uděláš dva pokusy, budou se lišit jen jemným nastavením modelu a ty vybereš lepší. Volby zůstanou v tomhle počítači, dokud je sám nepošleš.": "Si tu fais deux essais, ils ne différeront que par le réglage fin du modèle et tu choisis le meilleur. Tes choix restent dans cet ordinateur tant que tu ne les envoies pas toi-même.",
   "Porovnávat pokusy a pomáhat ladit model": "Comparer les essais et aider à régler le modèle",
   "Poslat, co jsem zjistil": "Envoyer ce que j’ai trouvé",
   "Navrhnout, co model neumí": "Proposer ce que le modèle ne sait pas faire",
@@ -1485,7 +1490,10 @@
   "Zkouším změnu v malém": "Essai de la modification en petit",
   "Zpřesňuji změnu": "Affinage de la modification",
   "Volby: %d, nových: %d": "Choix : %d, nouveaux : %d",
-  "Zatím není co poslat. Porovnej dva pokusy nebo zapni noční učení.": "Il n’y a encore rien à envoyer. Compare deux essais ou active l’apprentissage nocturne."
+  "Zatím není co poslat. Porovnej dva pokusy nebo zapni noční učení.": "Il n’y a encore rien à envoyer. Compare deux essais ou active l’apprentissage de nuit.",
+  "Když uděláš dva pokusy, budou se lišit jen jemným nastavením modelu a ty vybereš lepší. Když zapneš i noční učení, tvůj počítač nejdřív nakreslí asi 1000 obrázků pro společný test. Výsledky zůstanou v tomhle počítači, dokud je sám nepošleš.": "Quand tu fais deux essais, ils ne diffèrent que par des réglages fins du modèle et tu choisis le meilleur. Si tu actives aussi l’apprentissage de nuit, ton ordinateur dessine d’abord environ 1000 images pour un test commun. Les résultats restent sur cet ordinateur jusqu’à ce que tu les envoies toi-même.",
+  "Noční učení: společný test": "Apprentissage de nuit : test commun",
+  "Výsledky společného testu posílat samy (jen čísla, žádné osobní údaje)": "Envoyer automatiquement les résultats du test commun (des chiffres, aucune donnée personnelle)"
  },
  "pl": {
   "Popis scény": "Opis sceny",
@@ -1508,7 +1516,6 @@
   "Doplněk je pro jinou velikost modelu, než používá tahle karta.": "Dodatek jest dla innego rozmiaru modelu niż używa ta karta.",
   "Doplněk se s modelem nepotkal.": "Dodatek nie pasuje do modelu.",
   "Pomoct s vývojem": "Pomóż w rozwoju",
-  "Když uděláš dva pokusy, budou se lišit jen jemným nastavením modelu a ty vybereš lepší. Volby zůstanou v tomhle počítači, dokud je sám nepošleš.": "Gdy zrobisz dwie próby, będą się różnić tylko drobnym ustawieniem modelu, a ty wybierzesz lepszą. Wybory zostają na tym komputerze, dopóki sam ich nie wyślesz.",
   "Porovnávat pokusy a pomáhat ladit model": "Porównuj próby i pomagaj dostroić model",
   "Poslat, co jsem zjistil": "Wyślij, co odkryłem",
   "Navrhnout, co model neumí": "Zaproponuj, czego model nie umie",
@@ -1857,6 +1864,9 @@
   "Zkouším změnu v malém": "Próbuję zmianę w małym rozmiarze",
   "Zpřesňuji změnu": "Dopracowuję zmianę",
   "Volby: %d, nových: %d": "Wybory: %d, nowych: %d",
-  "Zatím není co poslat. Porovnej dva pokusy nebo zapni noční učení.": "Nie ma jeszcze czego wysłać. Porównaj dwie próby albo włącz nocną naukę."
+  "Zatím není co poslat. Porovnej dva pokusy nebo zapni noční učení.": "Nie ma jeszcze czego wysłać. Porównaj dwie próby albo włącz naukę nocną.",
+  "Když uděláš dva pokusy, budou se lišit jen jemným nastavením modelu a ty vybereš lepší. Když zapneš i noční učení, tvůj počítač nejdřív nakreslí asi 1000 obrázků pro společný test. Výsledky zůstanou v tomhle počítači, dokud je sám nepošleš.": "Gdy robisz dwie próby, różnią się tylko drobnymi ustawieniami modelu i wybierasz lepszą. Jeśli włączysz też naukę nocną, komputer najpierw narysuje około 1000 obrazków do wspólnego testu. Wyniki zostają na tym komputerze, dopóki sam ich nie wyślesz.",
+  "Noční učení: společný test": "Nauka nocna: wspólny test",
+  "Výsledky společného testu posílat samy (jen čísla, žádné osobní údaje)": "Wysyłać wyniki wspólnego testu automatycznie (same liczby, żadnych danych osobowych)"
  }
 }
