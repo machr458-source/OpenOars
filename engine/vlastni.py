@@ -237,7 +237,7 @@ def make(S, common, tries, tall, say, speech='', voice=AUTO, sounds='', tune=Fal
         if miss > .1: raise No(t_('Řeč trvá %.0f s, na tolik scén je moc dlouhá. Přidej prosím další scénu.') % d)
     say(t_('Překládám popis…')); lines, parts, which, cuts, shots, ends = plan(S, 24 if fluent else 15); ce = english(common) if common else ''; ens = {x: english(x) for x in dict.fromkeys(lines)}; en = ' '.join(ens.values()) + (' ' + ce if ce else '')
     if STOP.search(text + ' ' + common) or STOP.search(en) or style and (STOP.search(style) or STOP.search(english(style))): raise No(t_('Tohle téma program nedělá, zkus prosím jiný popis.'))
-    from zvuk.slovnik import things; veci = {x: [y for y in things(e) if not STOP.search(y)] for x, e in ens.items()} if watch else {}   # what the worker looks for in the picture
+    from zvuk.slovnik import things, mover; veci = {x: [y for y in things(e) if not STOP.search(y)] + ['>' + y for y in [mover(e)] if y and not STOP.search(y)] for x, e in ens.items()} if watch else {}   # what the worker looks for in the picture
     if detail:                                                                     # the true look of the things from the dictionary; the line of a scene with a photo gets only what moves or appears
         from zvuk.slovnik import enrich
         from zvuk import poznatky; seen_ = {lines[which[k]] for k in shots}; long_ = {x: ' '.join([e.rstrip('. ') + '.'] + poznatky.used(x, e)) for x, e in ens.items()}; long_ = {x: enrich(e, x in seen_) for x, e in long_.items()}; ens.update({x: e for x, e in long_.items() if not STOP.search(e)})

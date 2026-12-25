@@ -50,6 +50,9 @@ def things(en, most=4):                                                         
         w = w[-3:]; i = m.start(2) + m[2].find(' '.join(w)); j = i + len(' '.join(w))
         if w and w[-1] not in VAGUE and len(w[-1]) > 2 and not any(i < b and a < j for a, b, _ in o): o.append((i, j, ' '.join(w)))
     return [x for _, _, x in sorted(o)][:most]
+def mover(en):                                                                     # the thing that should change its place: "a red tractor drives across a field" -> "red tractor"
+    m = re.search(r'\b(?:driv|rid|run|walk|fl(?:y|ies)|sail|swim|gallop|race|roll|crawl|march|travel|float|jump|pass(?:es|ing)|cross|mov(?:e|es|ing)\b|go(?:es|ing)\b|chas|speed)', en, re.I); L = things(en[:m.start()]) if m else []
+    return next((x for x in L if x.split()[-1] not in ('camera', 'house', 'field', 'forest', 'sea')), '')
 STOPS = set('a an the two three four some his her its that which who and or with without on in at of to from by over under near behind before after above below into onto across along through around between is are was were be has have had as while when where then slowly quickly gently very down up out off away fly run go'.split())
 VAGUE = set('day night morning evening camera wind background foreground way end side middle distance air scene picture video shot front back top bottom left right centre center light time moment weather'.split())
 if __name__ == '__main__':

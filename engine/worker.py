@@ -96,7 +96,13 @@ def on(*mods, all_=(), tokens=0):                                               
         else: m.to(DEV)
 def empty(p, q): import gc; on(all_=(p.transformer, p.vae, q.latent_upsampler)); gc.collect(); torch.cuda.empty_cache()   # after a lack of memory
 def watch(fr, words):                                                              # are the things from the description in the picture? -> (mark 0..1, missing things); without the small model nothing is checked
-    try: from zvuk import misto; H = misto.look(fr, words); c = [max(float(y[i].max()) for y in H) for i in range(len(words))]; return sum(min(x / misto.SURE, 1) for x in c) / len(c), [w for w, x in zip(words, c) if x < misto.SEEN]
+    go = [w[1:] for w in words if w[0] == '>']; words = [w for w in words if w[0] != '>']   # ">tractor" = the tractor should also get somewhere
+    try:
+        from zvuk import misto; H = misto.look(fr, words + go); c = [max(float(y[i].max()) for y in H) for i in range(len(words))]
+        for i, w in enumerate(go, len(words)):
+            s = misto.travel(H[0][i], H[-1][i], fr[0], fr[-1]); say('  pohyb:', w, round(100 * s), '%')
+            if s < misto.STILL: return sum(min(x / misto.SURE, 1) for x in c) / max(1, len(c)) * (.6 + 6 * s), [w for w, x in zip(words, c) if x < misto.SEEN] + ['movement: ' + w]
+        return sum(min(x / misto.SURE, 1) for x in c) / len(c), [w for w, x in zip(words, c) if x < misto.SEEN]
     except Exception as ex: say('  kontrola nejde', repr(ex)[:150]); return 1., []
 def render(p, q, job, img, emb, words=()):
     T, V, U = p.transformer, p.vae, q.latent_upsampler; A = (T, V, U)

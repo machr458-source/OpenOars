@@ -23,6 +23,15 @@ def look(ims, words):                                                           
             o.append(M.decoder([h[i + 1].expand(n, -1, -1) for i in M.extract_layers], torch.cat([W[w] for w in words])).logits.sigmoid().float().numpy().reshape(n, 352, 352))
     return o
 def maps(ims, word): return [x[0] for x in look(ims, [word])]
+STILL = .06                                                                        # a thing that got less far (part of the width of the picture) did not really go anywhere
+def travel(a, b, f, g):                                                            # how far a thing got between two pictures; when the camera follows it, the surroundings move instead
+    import cv2; P = []
+    for m in (a, b):
+        k = m > .4
+        if not k.any(): return 1.                                                  # it came or left
+        y, x = np.nonzero(k); P.append((x.mean() / 352, y.mean() / 352, (k.mean()) ** .5))
+    own = max(((P[0][0] - P[1][0]) ** 2 + (P[0][1] - P[1][1]) ** 2) ** .5, abs(P[0][2] - P[1][2])); s = [cv2.resize(cv2.cvtColor(np.ascontiguousarray(z), cv2.COLOR_RGB2GRAY), (160, 160)).astype(np.float32) for z in (f, g)]
+    away = cv2.resize(((a <= .3) & (b <= .3)).astype(np.float32), (160, 160)); (dx, dy), sure = cv2.phaseCorrelate(s[0] * away, s[1] * away); return max(own, (dx * dx + dy * dy) ** .5 / 160 if sure > .15 else 0.)
 def found(im, word): h = maps([im], word)[0]; return float(h.max()), float((h > .4).mean())   # -> certainty, share of the picture
 TREE = r'trees?|spruces?|pines?|firs?|oaks?|birch(?:es)?|palms?|conifers?|willows?|maples?|cypress(?:es)?|bush(?:es)?|forest'; HOME = r'house|cabin|castle|cottage|tower|building|hut|barn'
 TALL = r'trees?|spruces?|pines?|firs?|oaks?|birch(?:es)?|palms?|conifers?|house|cabin|tower|castle|lamps?|windmill|statue|fountain|flagpole'
