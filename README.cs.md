@@ -7,6 +7,9 @@ Všechno počítá **tvůj vlastní počítač**. Bez účtu, bez poplatků, nic
 
 [English](README.md) | **Čeština** | [Deutsch](README.de.md) | [Español](README.es.md) | [Français](README.fr.md) | [Polski](README.pl.md)
 
+## [⬇️ Stáhnout OpenOars](https://github.com/machr458-source/OpenOars/archive/refs/heads/stable.zip)
+Vždy nejnovější otestovaná verze, ZIP 6 MB pro Windows a Linux. Rozbal ho a otevři `START.bat` nebo `start.sh`.
+
 | Jednoduše | Podrobně |
 |---|---|
 | ![Jednoduše](docs/cs/simple.png) | ![Podrobně](docs/cs/detailed.png) |
@@ -61,7 +64,7 @@ Na RTX 3060 12 GB trvá pět vteřin v nejlepší kvalitě asi 2,5 až 4 minuty.
 
 ## Spuštění
 
-1. Stáhni ZIP (zelené tlačítko **Code** → **Download ZIP**) a rozbal ho.
+1. [Stáhni ZIP](https://github.com/machr458-source/OpenOars/archive/refs/heads/stable.zip) a rozbal ho.
 2. Na Windows spusť `START.bat`, na Linuxu poklepej na `start.sh` a zvol **Spustit** (když se nic nestane, napiš v terminálu `bash start.sh`). Na SteamOS to jde jen v režimu Plocha. Průběh prvního stahování je vidět v okně, později stačí klepnout na `OpenOars.desktop`. Poprvé stáhne asi 5 GB programů, modely se stáhnou s prvním videem.
 3. Napiš, co se má stát, a dej **Vytvořit video**.
 

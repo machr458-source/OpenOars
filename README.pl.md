@@ -6,6 +6,9 @@
 
 [English](README.md) | [Čeština](README.cs.md) | [Deutsch](README.de.md) | [Español](README.es.md) | [Français](README.fr.md) | **Polski**
 
+## [⬇️ Pobierz OpenOars](https://github.com/machr458-source/OpenOars/archive/refs/heads/stable.zip)
+Zawsze najnowsza sprawdzona wersja, ZIP 6 MB dla Windows i Linux. Rozpakuj i otwórz `START.bat` albo `start.sh`.
+
 Okno jest po polsku. Pełna instrukcja jest po [angielsku](README.md).
 
 > **Wersja alfa.** Coś może jeszcze nie działać.
@@ -22,7 +25,7 @@ Okno jest po polsku. Pełna instrukcja jest po [angielsku](README.md).
 
 ## Start
 
-1. Pobierz ZIP (**Code** → **Download ZIP** albo w **Releases**) i rozpakuj.
+1. [Pobierz ZIP](https://github.com/machr458-source/OpenOars/archive/refs/heads/stable.zip) i rozpakuj.
 2. Windows: uruchom `START.bat`. Linux: `bash start.sh`. Pierwszy start pobiera około 5 GB, modele przyjdą z pierwszym filmem.
 3. Napisz, co ma się dziać, i kliknij **Utwórz wideo**.
 
