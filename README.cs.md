@@ -17,7 +17,7 @@ Všechno počítá **tvůj vlastní počítač**. Bez účtu, bez poplatků, nic
 
 ## Co umí
 
-- **Video z textu nebo z obrázku** až 1344 × 768 (nebo Full HD a 4K, doostřené malým AI modelem). Malé obličeje vymyšlených lidí dopočítá znovu a podrobněji. Vestavěný slovník asi 700 věcí řekne modelu, jak opravdu vypadají („liška“ → oranžová srst, černé nohy…). Můžeš přidat vlastní slova, načíst doplňky (LoRA) a [naučit vlastní](uceni/README.md).
+- **Video z textu nebo z obrázku** až 1344 × 768 (nebo Full HD a 4K, doostřené malým AI modelem). Malé obličeje vymyšlených lidí dopočítá znovu a podrobněji. Vestavěný slovník asi 700 věcí řekne modelu, jak opravdu vypadají („liška“ → oranžová srst, černé nohy…). Můžeš přidat vlastní slova, načíst doplňky (LoRA) a [naučit vlastní](https://github.com/machr458-source/OpenOars/blob/main/uceni/README.md).
 - **Videa do 3 minut složená ze scén.** Každá scéna (nejvýš 20 vteřin, délku můžeš nechat na programu) má vlastní text a když chceš, i vlastní fotku na začátku a na konci. Scéna bez fotky buď navazuje na předchozí, nebo začne střihem.
 - **Jednoduše a Podrobně**: buď text a jedno tlačítko, nebo scény, zvuk a obraz ve třech přehledných částech. Okno ukazuje vždy jednu věc: zadání, tvorbu, nebo hotové video.
 - **Rady při psaní**: co se často nepovede, a tlačítka pro kameru, světlo, počasí a styl.
@@ -45,7 +45,7 @@ Novinky ve verzi 0.4.8: pohyblivé rolety a garážová vrata, kontrola naučen�
 | **ostřejší a klidnější obraz** | **Podrobně** → **Plynulost** → **24 snímků za vteřinu** (trvá déle) |
 | **naučit ho, jak vypadají moje věci** | **Nastavení** → **Slovník vzhledu**: věc a jak vypadá. Použije se, kdykoli ji zmíníš. |
 | **použít doplněk (LoRA)** | **Nastavení** → **Doplňky (LoRA)** → **Přidat doplněk**. Jen pro LTX-Video 0.9.x, `.safetensors`. |
-| **naučit vlastní doplněk** 🧪 | vlastní videa bez lidí, viz [uceni/README.md](uceni/README.md) |
+| **naučit vlastní doplněk** 🧪 | vlastní videa bez lidí, viz [uceni/README.md](https://github.com/machr458-source/OpenOars/blob/main/uceni/README.md) |
 | **velký model s 8–10 GB** 🧪 | **Nastavení** → **Používat velký model** (potřebuje 16 GB RAM, je několikrát pomalejší) |
 | **nechat ho učit přes noc** 🧪 | **Nastavení** → **Noční učení** → **Učit se, když je karta volná** a nech okno otevřené. Změna se použije, až projde dvěma zkouškami. |
 | **video na slabém počítači** | Nic nenastavuj. Bez karty nebo s méně než 6 GB si program sám zvolí **Úspornou** kvalitu. |

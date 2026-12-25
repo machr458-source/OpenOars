@@ -17,7 +17,7 @@ Everything is computed **on your own computer**. No account, no fees, nothing is
 
 ## What it does
 
-- **Video from text or from a picture**, up to 1344 × 768 (or Full HD and 4K, sharpened by a small AI model). Small faces of invented people are computed once more in detail. A built-in dictionary of about 700 things tells the model how they really look (“a fox” → orange-red fur, black legs…). You can add your own words, load add-ons (LoRA) and [teach your own](uceni/README.md).
+- **Video from text or from a picture**, up to 1344 × 768 (or Full HD and 4K, sharpened by a small AI model). Small faces of invented people are computed once more in detail. A built-in dictionary of about 700 things tells the model how they really look (“a fox” → orange-red fur, black legs…). You can add your own words, load add-ons (LoRA) and [teach your own](https://github.com/machr458-source/OpenOars/blob/main/uceni/README.md).
 - **Videos up to 3 minutes made of scenes.** Every scene (up to 20 seconds, the length can be left to the program) has its own text and, if you like, its own photo at the start and at the end. A scene without a photo either continues the previous one or starts with a cut.
 - **Simple and Detailed**: a text and one button, or scenes, sound and picture sorted into three parts. The window always shows one thing: the assignment, the making, the finished video.
 - **Hints while you write**: what tends to go wrong and buttons for camera, light, weather and style.
@@ -45,7 +45,7 @@ New in 0.4.8: moving blinds, shutters and garage doors, a check taught on 100 00
 | **get a sharper, calmer picture** | **Detailed** → **Frame rate** → **24 frames per second** (takes longer) |
 | **teach it how my things look** | **Settings** → **Dictionary of looks**: the thing and what it looks like. Used whenever you mention it. |
 | **use an add-on (LoRA)** | **Settings** → **Add-ons (LoRA)** → **Add an add-on**. Only for LTX-Video 0.9.x, `.safetensors`. |
-| **teach my own add-on** 🧪 | your own videos without people, see [uceni/README.md](uceni/README.md) |
+| **teach my own add-on** 🧪 | your own videos without people, see [uceni/README.md](https://github.com/machr458-source/OpenOars/blob/main/uceni/README.md) |
 | **use the big model with 8–10 GB** 🧪 | **Settings** → **Use the big model** (needs 16 GB of RAM, several times slower) |
 | **let it learn overnight** 🧪 | **Settings** → **Night learning** → **Learn when the card is free**, and leave the window open. A change is used only after it passes two exams. |
 | **make a video on a weak computer** | Nothing to set. Without a card, or with less than 6 GB, the program picks the **Saving** quality by itself. |
@@ -96,6 +96,6 @@ OpenOars itself is under the **GPL-3.0-or-later**. The models have their own lic
 
 ## For developers
 
-`python tests/test_all.py` runs the quick tests without the big models. GitHub runs them on a clean Windows and Linux after every change. Working notes are in [docs/NOTES.cs.md](docs/NOTES.cs.md) (in Czech).
+`python tests/test_all.py` runs the quick tests without the big models. GitHub runs them on a clean Windows and Linux after every change. Working notes are in [docs/NOTES.cs.md](https://github.com/machr458-source/OpenOars/blob/main/docs/NOTES.cs.md) (in Czech).
 
 A new language needs only a new block in `engine/jazyky.json`.

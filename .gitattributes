@@ -1,3 +1,11 @@
 *.bat text eol=crlf
 *.py text eol=lf
 *.sh text eol=lf
+# the ZIP from the green Code button holds only what is needed to run the program; the rest stays in the repository
+/tests export-ignore
+/nastroje export-ignore
+/uceni export-ignore
+/docs/NOTES.cs.md export-ignore
+/.github export-ignore
+.gitignore export-ignore
+.gitattributes export-ignore
