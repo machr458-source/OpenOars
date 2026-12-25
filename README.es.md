@@ -32,6 +32,7 @@ La ventana está en español. La guía completa está en [inglés](README.md).
 
 | | |
 |---|---|
+| **Una persiana o puerta de garaje en movimiento** | escríbelo: «casa blanca, el estor exterior baja despacio», «la puerta del garaje se abre» |
 | **Cambiar algo en un vídeo terminado 🧪** | **Editar vídeo** → elige el vídeo → «añade nubes al cielo», «quita la mesa». Solo vídeos de OpenOars, hasta 20 s. |
 | **Elegir el lugar a mano 🧪** | **Editar vídeo** → **Voz, música, sonidos, reparar una zona** → **Reparar una zona** |
 | **Comparar el vídeo con el texto 🧪** | funciona solo; para desactivarlo: **Detallado** → **Vigilar la descripción** |

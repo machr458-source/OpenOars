@@ -34,10 +34,11 @@ Everything is computed **on your own computer**. No account, no fees, nothing is
 
 ## How to use the new features
 
-New in 0.4.7. Items marked 🧪 are experimental: tested on the small model or in part only, so reports are welcome.
+New in 0.4.8: moving blinds, shutters and garage doors, a check taught on 100 000 photos, and a change that fails no longer replaces your video. Items marked 🧪 are experimental, so reports are welcome. Changing the sky or the ground works best; adding a thing often fails and then takes about 10 minutes.
 
 | I want to… | Do this |
 |---|---|
+| **show a blind, a shutter or a garage door moving** | Just write it: "a white house, the screen blind slowly comes down", "the garage door opens". Works down and up. Awnings and slatted blinds do not move reliably yet. |
 | **add, change or remove something in a finished video** 🧪 | **Edit video** → pick the video → write "add clouds to the sky", "change the lawn to snow", "remove the table". The program finds the place by itself and leaves the rest alone. For videos made in OpenOars, up to 20 s. |
 | **choose the place myself** 🧪 | **Edit video** → **Speech, music, sounds, repair a spot** → **Repair a place** → draw a rectangle → **Add or change what I describe** |
 | **have the video checked against my text** 🧪 | It is on by itself. When something is missing in the rough picture, the program tries another one, and tells you on the finished page what it still did not find. Off: **Detailed** → **Watch the description** |
@@ -59,7 +60,7 @@ New in 0.4.7. Items marked 🧪 are experimental: tested on the small model or i
 | Graphics card | NVIDIA or AMD (ROCm), 6 GB or more; **12 GB recommended**. Without a card the video runs on the processor, which is very slow. With 8 to 10 GB you can switch on the big model in Settings (better picture, slower; needs 16 GB of RAM) |
 | Disk | about 50 GB free |
 
-On an RTX 3060 12 GB, five seconds in the best quality take about 2.5 minutes.
+On an RTX 3060 12 GB, five seconds in the best quality take about 2.5 to 4 minutes.
 
 ## Start
 

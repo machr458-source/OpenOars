@@ -34,10 +34,11 @@ Všechno počítá **tvůj vlastní počítač**. Bez účtu, bez poplatků, nic
 
 ## Jak používat nové funkce
 
-Novinky ve verzi 0.4.7. Věci se značkou 🧪 jsou pokusné: vyzkoušené jen na malém modelu nebo zčásti, takže hlášení se hodí.
+Novinky ve verzi 0.4.8: pohyblivé rolety a garážová vrata, kontrola naučená na 100 000 fotkách a nepovedená úprava už nenahradí tvoje video. Věci se značkou 🧪 jsou pokusné, takže hlášení se hodí. Nejlíp jdou změny oblohy a země; přidání věci se často nepovede a trvá pak asi 10 minut.
 
 | Chci… | Udělej |
 |---|---|
+| **ukázat roletu nebo garážová vrata v pohybu** | Prostě to napiš: „bílý dům, screenová roleta pomalu sjíždí dolů“, „garážová vrata se otevírají“. Funguje dolů i nahoru. Markýzy a žaluzie se zatím nehýbou spolehlivě. |
 | **přidat, změnit nebo odstranit něco v hotovém videu** 🧪 | **Úpravy videa** → vyber video → napiš „přidej mraky na oblohu“, „změň trávník na sníh“, „odstraň stůl“. Program si místo najde sám a zbytek nechá být. Pro videa z OpenOars do 20 s. |
 | **vybrat místo sám** 🧪 | **Úpravy videa** → **Řeč, hudba, zvuky, oprava místa** → **Opravit místo** → nakresli obdélník → **Přidat nebo změnit, co popíšu** |
 | **hlídat, jestli video sedí se zadáním** 🧪 | Zapnuté samo. Když v hrubém obraze něco chybí, program zkusí jiný a u hotového videa napíše, co ani tak nenašel. Vypnutí: **Podrobně** → **Hlídat zadání** |
@@ -57,7 +58,7 @@ Novinky ve verzi 0.4.7. Věci se značkou 🧪 jsou pokusné: vyzkoušené jen n
 - kartu NVIDIA nebo AMD (ROCm) s aspoň 6 GB paměti, **doporučeno 12 GB**. Bez karty běží video na procesoru, což je velmi pomalé. S 8 až 10 GB jde v Nastavení zapnout velký model (lepší obraz, pomalejší, potřebuje 16 GB RAM)
 - asi 50 GB místa na disku
 
-Na RTX 3060 12 GB trvá pět vteřin v nejlepší kvalitě asi 2,5 minuty.
+Na RTX 3060 12 GB trvá pět vteřin v nejlepší kvalitě asi 2,5 až 4 minuty.
 
 ## Spuštění
 

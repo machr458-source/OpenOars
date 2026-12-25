@@ -32,6 +32,7 @@ Okno jest po polsku. Pełna instrukcja jest po [angielsku](README.md).
 
 | | |
 |---|---|
+| **Roleta lub brama garażowa w ruchu** | po prostu napisz: „biały dom, roleta screenowa powoli zjeżdża w dół”, „brama garażowa się otwiera” |
 | **Zmienić coś w gotowym filmie 🧪** | **Edycja wideo** → wybierz film → „dodaj chmury na niebo”, „usuń stół”. Tylko filmy z OpenOars, do 20 s. |
 | **Wybrać miejsce ręcznie 🧪** | **Edycja wideo** → **Mowa, muzyka, dźwięki, naprawa miejsca** → **Napraw miejsce** |
 | **Porównać film z opisem 🧪** | działa samo; wyłączenie: **Szczegółowo** → **Pilnuj opisu** |

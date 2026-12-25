@@ -9,7 +9,7 @@ This is an overview, not legal advice. Please read the original terms.
 | [T5 v1.1 XXL encoder](https://huggingface.co/city96/t5-v1_1-xxl-encoder-bf16) | understanding the description | Apache-2.0 (original model by Google; the page of this repackaged copy names no licence) | yes |
 | [Opus-MT](https://huggingface.co/Helsinki-NLP) | translation to English | Apache-2.0 (please check the page of each language) | yes |
 | [YOLOS small](https://huggingface.co/hustvl/yolos-small) | refusing pictures with people | Apache-2.0 | yes |
-| [CLIPSeg](https://huggingface.co/CIDAS/clipseg-rd64-refined) | finding a place in the picture by a word | Apache-2.0 | yes |
+| [CLIPSeg](https://huggingface.co/CIDAS/clipseg-rd64-refined) | finding a place in the picture by a word. The small file `engine/zvuk/kontrola.safetensors` is its decoder, taught further by OpenOars on Open Images | Apache-2.0 | yes |
 | [NSFW image detection](https://huggingface.co/Falconsai/nsfw_image_detection) | refusing nudity in pictures and videos | Apache-2.0 | yes |
 | [Real-ESRGAN general x4v3](https://github.com/xinntao/Real-ESRGAN) | sharper Full HD and 4K | BSD-3-Clause, © 2021 Xintao Wang | yes |
 | [YuNet](https://huggingface.co/opencv/face_detection_yunet) | finding small faces to refine | MIT, © 2020 Shiqi Yu | yes |
@@ -19,7 +19,7 @@ This is an overview, not legal advice. Please read the original terms.
 | [MMAudio](https://github.com/hkchengrex/MMAudio) | sounds from the picture (optional) | code MIT, weights **CC BY-NC 4.0** | **no** |
 | [DFN5B-CLIP](https://huggingface.co/apple/DFN5B-CLIP-ViT-H-14-384) | part of MMAudio | Apple research licence | **no, research only** |
 | [BigVGAN v2](https://huggingface.co/nvidia/bigvgan_v2_44khz_128band_512x) | part of MMAudio | MIT | yes |
-| [Open Images](https://storage.googleapis.com/openimages/web/index.html) | photos for teaching the check (`uceni/kontrola.py`), never part of the program | marks CC BY 4.0 (Google LLC), photos listed as CC BY 2.0 by their authors | yes, with credit |
+| [Open Images](https://storage.googleapis.com/openimages/web/index.html) | photos the check was taught on (`uceni/kontrola.py`, about 100 000 of them); the photos are not part of the program, only what the check learnt from them | marks CC BY 4.0 (Google LLC), photos listed as CC BY 2.0 by their authors | yes, with credit |
 | `engine/zvuk/slovnik_wiki.txt`, texts from [Wikipedia](https://en.wikipedia.org) (English and Simple English) | dictionary of looks | CC BY-SA 4.0 | the file stays under the same licence; every line names its article |
 
 ### Rules of the video model

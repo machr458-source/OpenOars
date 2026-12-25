@@ -32,6 +32,7 @@ Das Fenster gibt es auf Deutsch. Die ausführliche Anleitung ist auf [Englisch](
 
 | | |
 |---|---|
+| **Rollladen oder Garagentor in Bewegung** | einfach schreiben: „weißes Haus, das Screen-Rollo fährt langsam herunter“, „das Garagentor öffnet sich“ |
 | **Etwas im fertigen Video ändern 🧪** | **Video bearbeiten** → Video wählen → „füge Wolken am Himmel hinzu“, „entferne den Tisch“. Nur Videos aus OpenOars, bis 20 s. |
 | **Die Stelle selbst wählen 🧪** | **Video bearbeiten** → **Sprache, Musik, Geräusche, Stelle reparieren** → **Stelle reparieren** |
 | **Video mit dem Text abgleichen 🧪** | läuft von selbst; abschalten: **Ausführlich** → **Beschreibung prüfen** |

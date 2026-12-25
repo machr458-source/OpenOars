@@ -32,6 +32,7 @@ La fenêtre est en français. Le guide complet est en [anglais](README.md).
 
 | | |
 |---|---|
+| **Un store ou une porte de garage en mouvement** | écris-le : « maison blanche, le store screen descend lentement », « la porte de garage s'ouvre » |
 | **Changer quelque chose dans une vidéo finie 🧪** | **Modifier la vidéo** → choisis la vidéo → « ajoute des nuages dans le ciel », « enlève la table ». Vidéos OpenOars seulement, 20 s au plus. |
 | **Choisir l'endroit à la main 🧪** | **Modifier la vidéo** → **Voix, musique, sons, réparer un endroit** → **Réparer une zone** |
 | **Comparer la vidéo au texte 🧪** | automatique ; pour désactiver : **Détaillé** → **Surveiller la description** |
