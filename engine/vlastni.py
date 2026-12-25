@@ -8,7 +8,7 @@ os.environ.setdefault('HF_HUB_DISABLE_SYMLINKS_WARNING', '1'); os.environ.setdef
 IN, OUT = [os.path.join(ROOT, x) for x in ('ulohy', 'hotovo')]
 for d in (IN, OUT): os.makedirs(d, exist_ok=True)
 PORT = 47831; PY = os.path.join(os.path.dirname(sys.executable), 'python.exe') if os.name == 'nt' else sys.executable   # with a console the output can be read
-VERSION = '0.4.9'; TERMS = 1; REPO = 'machr458-source/openoars'                                 # where the update button looks for a new version
+VERSION = '0.4.10'; TERMS = 1; REPO = 'machr458-source/openoars'                                 # where the update button looks for a new version
 SET = os.path.join(HERE, 'nastaveni.json')
 _lock = threading.RLock()
 def write(p, d):                                                                   # whole file at once: a crash or two writers can never leave a half of it
@@ -38,6 +38,7 @@ class No(Exception): pass
 class Cancel(Exception): pass
 _m = {}
 def english(text, l=None):                                                         # l = the language when it is known
+    from zvuk import opravy; l = l or lang(text); text = opravy.fix(text, l)       # accents left out and typing errors first: the translator does not understand them
     for a, b in ((r'\bscreen(ov\w*)?\s+(rolet\w*)', r'venkovní látkové \2'), (r'\bscreen(y|ů|ům|ech)\b', 'venkovní látkové rolety'), (r'\bscreen(em|u)?\b(?=.*[ěščřžýáíéůú])', 'venkovní látková roleta'), (r'\bpředokenní\s+(rolet\w*)', r'venkovní rolovací \1'), (r'\bmarkýz(a|y|u|ou|e)\b', r'plátěná stříška'), (r'\bjde(?=\s+(?:po|do|k|ke|na|přes|kolem|lesem|loukou|městem|ulicí|vedle|za|před|mezi|pomalu|rychle|sám|sama)\b)', 'kráčí'), (r'\bjdou(?=\s+(?:po|do|k|ke|na|přes|kolem|lesem|loukou|městem|ulicí|vedle|za|před|mezi|pomalu|rychle|spolu)\b)', 'kráčejí'), (r'\b(rolet[ay])\s+(?:jede|jedou)\b', r'\1 sjíždí')): text = re.sub(a, b, text, flags=re.I)   # words the translation does not know
     l = l or lang(text)
     if l == 'en': return text.strip()
@@ -130,6 +131,8 @@ import unicodedata; WORDS = {k: set(v.split()) | set(''.join(c for c in unicoded
 def lang(t):                                                                       # which of the seven languages a text is written in
     w = re.findall(r"\w+", t.lower()); p = {l: sum(x in WORDS[l] for x in w) + 2 * sum(c in t.lower() for c in MARK.get(l, '')) for l in WORDS}
     if CZ.search(t): p['en'] = 0
+    try: from zvuk import opravy; q = opravy.tongue(t); p = {l: p[l] + max(4, 2 * len(w)) * q[l] for l in p}   # the whole vocabulary knows a text without accents, too
+    except OSError: pass
     p[UI] = p.get(UI, 0) + .5; return max(p, key=p.get)
 LV = {'de': (PV('de_DE', 'thorsten'), PV('de_DE', 'kerstin', 'low')), 'pl': (PV('pl_PL', 'darkman'), PV('pl_PL', 'gosia')), 'es': (PV('es_ES', 'davefx'), PV('es_ES', 'sharvard')), 'fr': (PV('fr_FR', 'gilles', 'low'), PV('fr_FR', 'siwis'))}
 def fit(v, t):                                                                     # a character speaks the language of its sentence
@@ -168,7 +171,7 @@ def speak(text, voice, say=lambda s: None, scene='', got=None, mine={}, seen=Non
     ff = [imageio_ffmpeg.get_ffmpeg_exe(), '-v', 'error', '-y']; nw = dict(check=True, creationflags=0x08000000 if os.name == 'nt' else 0); d = tempfile.mkdtemp(prefix='openoars_'); P = []; import atexit, shutil; atexit.register(shutil.rmtree, d, True)
     for i, (t, v) in enumerate(cast(text, scene, voice, mine, seen)):
         if got is not None: got.append(t_(v.split('@')[0]) + (' ' + v.split('@')[1].upper() if '@' in v else ''))
-        n, speed, pitch = VOICES[v.split('@')[0]]; t = english(t) if n.startswith('en') and CZ.search(t) else t
+        from zvuk import opravy; t = opravy.fix(t, lang(t)); n, speed, pitch = VOICES[v.split('@')[0]]; t = english(t) if n.startswith('en') and CZ.search(t) else t
         sp_ = 0
         if '@' in v: f_ = n == 'k'; l = v.split('@')[1]; speed = speed if f_ else speed / .82; sp_ = int(f_ and l == 'es'); n, R_ = l + n, LV[l][f_]
         else: R_ = BASE[n]
@@ -324,7 +327,10 @@ def opened(p):                                                                  
     sec, snd, name = probe(p); i = source(name) if name else None; tr = {}
     if i: d = os.path.join(SRC, name); tr = {k: os.path.join(d, k + '.flac') for k in KINDS + ('puvodni',) if os.path.exists(os.path.join(d, k + '.flac'))}
     ours_ = bool(i and (tr or not snd)); i = i if ours_ else {}
-    if not ours_ and snd: tr = {'puvodni': p}
+    if not ours_ or i.get('cizi'):                                                 # no notes about it here (another computer, moved files): the invisible mark tells it as well
+        from zvuk import znacka
+        if znacka.drawn(p) > znacka.SURE: name = name or re.sub(r'[^A-Za-z0-9_-]', '_', os.path.splitext(os.path.basename(p))[0])[:40] or 'video'; i = {**i, 'cizi': False, 'koren': i.get('koren') or name}; ours_ = True
+    if not tr and snd: tr = {'puvodni': p}
     return dict(path=p, sec=sec, ours=ours_, name=name if ours_ else None, tr=tr, info={**dict(koren='', popis='', rec='', hlasy={}, hudba='', zvuky='', druh='', uvest=[], cizi=False, vol={}), **i})
 def change_video(O, od, do, speech, voices, style, sounds, vol, again, say):       # -> name of the new video, questions about what to remember; the original file is never touched
     from random import randrange
@@ -1051,9 +1057,11 @@ def gui():                                                                      
         if p: setting(videa=os.path.dirname(p)); editor(p)
     def editor(p):
         if busy(): messagebox.showinfo(APP, t_('Počkej prosím, až se dodělá video, které se právě tvoří.')); return
+        R.config(cursor='watch'); R.update_idletasks()                             # a video without notes is searched for the mark, a few seconds
         try: O = opened(p); im = frame(p, O['sec'] / 2, (230, 150))
         except No as x: messagebox.showinfo(APP, str(x)); return
         except Exception as x: messagebox.showinfo(APP, t_('Tohle video neumím otevřít.')); print(repr(x)); return
+        finally: R.config(cursor='')
         i, tr = O['info'], O['tr']; E = tk.Toplevel(R, bg=BG); E.title(t_('Upravit video')); E.transient(R); E.geometry('760x%d' % min(740, R.winfo_screenheight() - 90)); E.minsize(620, 420)
         foot = tk.Frame(E, bg=BG, padx=20, pady=12); foot.pack(side='bottom', fill='x'); c = tk.Canvas(E, bg=BG, highlightthickness=0, bd=0); s_ = ttk.Scrollbar(E, command=c.yview); c.config(yscrollcommand=s_.set, yscrollincrement=30); s_.pack(side='right', fill='y'); c.pack(fill='both', expand=True)
         M = tk.Frame(c, bg=BG, padx=20, pady=16); mw = c.create_window(0, 0, window=M, anchor='nw'); c.bind('<Configure>', lambda e: c.itemconfig(mw, width=e.width)); M.bind('<Configure>', lambda e: c.config(scrollregion=(0, 0, 1, M.winfo_reqheight())))
