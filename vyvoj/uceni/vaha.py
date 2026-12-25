@@ -1,4 +1,4 @@
-# How much to trust whom: votes of many people about many pictures, every field (blinds, stairs, animals) by itself. Not connected to anything yet, "python skoly.py" tries it on made-up schools.
+# How much to trust whom: votes of many people about many pictures, every field (blinds, stairs, animals) by itself. Not connected to anything yet, "python vaha.py" tries it on made-up people.
 #   weight of a person in a field = how well he answers pictures with a known answer (they look like any other), at most TOP; who only guesses or answers the opposite has none
 #   field = how much the weighted people agree; where they do not, nothing is decided and more work is sent there
 import math, random, collections
