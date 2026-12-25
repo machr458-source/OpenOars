@@ -12,7 +12,8 @@ def look(ims, words):                                                           
         f = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'kontrola_uceni.safetensors')   # taught by uceni/kontrola.py, exists only when it passed its exam
         if os.path.exists(f):
             from safetensors.torch import load_file
-            try: _m['m'].decoder.load_state_dict(load_file(f))
+            try:                                                                   # half of what it learnt and half of what it knew: fewer invented things, and what was not in the photos is not forgotten; blinds are asked of the untaught one only
+                import copy; D = _m['m'].decoder; old = copy.deepcopy(D); a = D.state_dict(); D.load_state_dict({k: (v.float() + a[k]) / 2 for k, v in load_file(f).items()}); _m['old'] = old
             except Exception as x: print('kontrola_uceni', repr(x)[:150])
     M, P, W = _m['m'], _m['p'], _m['w']; o = []
     with torch.no_grad():
@@ -20,7 +21,9 @@ def look(ims, words):                                                           
             if w not in W: W[w] = M.get_conditional_embeddings(batch_size=1, **{k: v for k, v in P.tokenizer([w], return_tensors='pt', truncation=True).items() if k in ('input_ids', 'attention_mask')})
         for x in ims:
             x = x if isinstance(x, Image.Image) else Image.fromarray(np.ascontiguousarray(x)); h = M.clip.vision_model(P.image_processor(images=x, return_tensors='pt')['pixel_values'], output_hidden_states=True, interpolate_pos_encoding=True).hidden_states; n = len(words)
-            o.append(M.decoder([h[i + 1].expand(n, -1, -1) for i in M.extract_layers], torch.cat([W[w] for w in words])).logits.sigmoid().float().numpy().reshape(n, 352, 352))
+            e = torch.cat([W[w] for w in words]); L = [h[i + 1].expand(n, -1, -1) for i in M.extract_layers]; r = M.decoder(L, e).logits.reshape(n, 352, 352); u = [i for i, w in enumerate(words) if 'old' in _m and re.search(r'blind|shutter|awning|screen', w)]
+            if u: r[u] = _m['old']([x[u] for x in L], e[u]).logits.reshape(len(u), 352, 352)
+            o.append(r.sigmoid().float().numpy())
     return o
 def maps(ims, word): return [x[0] for x in look(ims, [word])]
 def slid(H, ims, way):                                                              # did a blind go down (up)? H = its maps in three pictures; the glass and the blind light up alike, so the change of the picture inside is measured -> 0..1
