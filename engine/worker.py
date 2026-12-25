@@ -92,7 +92,8 @@ def on(*mods, all_=(), tokens=0):                                               
     if DEV == 'cuda': torch.cuda.empty_cache()
     for m in mods:
         if tokens and DEV == 'cuda' and hasattr(m, 'transformer_blocks'):
-            n = pamet.place(m, DEV, LIM[0] - torch.cuda.memory_allocated() - pamet.need(tokens))
+            own = sum(x.numel() * x.element_size() for x in [*m.parameters(), *m.buffers()] if x.device.type == 'cuda')   # it may still be there from the picture before
+            n = pamet.place(m, DEV, LIM[0] - torch.cuda.memory_allocated() + own - pamet.need(tokens))
             if n: say('  velky model po castech:', len(m.transformer_blocks) - n, 'bloku na karte,', n, 'v pameti pocitace')
         else: m.to(DEV)
 def empty(p, q): import gc; on(all_=(p.transformer, p.vae, q.latent_upsampler)); gc.collect(); torch.cuda.empty_cache()   # after a lack of memory
