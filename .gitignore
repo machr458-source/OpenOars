@@ -29,3 +29,5 @@ uceni/*_navrh.*
 engine/poznatky.db
 engine/noc.*
 engine/kontrola_uceni.*
+*.desktop
+engine/start.log
