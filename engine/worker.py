@@ -16,7 +16,7 @@ if '--hlidac' in sys.argv:                                                      
 os.environ.setdefault('HF_HUB_DISABLE_SYMLINKS_WARNING', '1')
 os.environ.setdefault('PYTORCH_CUDA_ALLOC_CONF', 'expandable_segments:True')
 import numpy as np, torch
-from PIL import Image; from zvuk import pohyb, znacka, kontrola, doplnky, pamet; from zvuk.verze import at
+from PIL import Image; from zvuk import pohyb, znacka, kontrola, doplnky, pamet, souhra; from zvuk.verze import at
 IN, OUT = os.path.join(ROOT, 'ulohy'), os.path.join(ROOT, 'hotovo'); os.makedirs(IN, exist_ok=True); os.makedirs(OUT, exist_ok=True)
 TEST = os.environ.get('VR_TEST', ''); DEV = 'cuda' if torch.cuda.is_available() else 'cpu'; DT = torch.bfloat16
 def say(*a):
@@ -110,6 +110,7 @@ def render(p, q, job, img, emb, words=()):
     E, M = emb['e'].to(DEV, DT), emb['m'].to(DEV); gen = lambda: torch.Generator('cpu').manual_seed(seed)
     def cond(W, H): return None if not img else [LTXVideoCondition(video=[x.resize((W, H), Image.LANCZOS) for x in im], frame_index=int(i), strength=float(s)) if isinstance(im, list) else LTXVideoCondition(image=im.resize((W, H), Image.LANCZOS), frame_index=int(i), strength=float(s)) for im, i, s in img]
     kw = dict(prompt_embeds=E, prompt_attention_mask=M, num_frames=n, frame_rate=fps, guidance_scale=1.0, image_cond_noise_scale=0.0, callback_on_step_end=step)
+    souhra.on(T, n, job.get('souhra', 0.))
     with torch.no_grad():
         best = None; was = None
         for r in range(1 + (job.get('hlidat', 2) if words else 0)):                # the rough picture is checked against the description at once; when something is missing, another one is tried and the best goes on
@@ -119,8 +120,10 @@ def render(p, q, job, img, emb, words=()):
             z, miss = watch(see, words); say('  kontrola nacrtu:', round(100 * z), '%', 'chybi: ' + ', '.join(miss) if miss else 'v poradku'); best = (z, lat) if best is None or z > best[0] else best
             if not miss or miss == was: break                                      # twice the same missing: the model does not know it, more tries would not help
             was = miss
+        if souhra.now['seen']: say('  souhra: nejvic', round(max(souhra.now['seen']), 3), 'prumer', round(sum(souhra.now['seen']) / len(souhra.now['seen']), 3))
         lat = best[1]; say('  zvetsuji'); on(U, V, all_=A); prog('b', 0, faze='b', text='Detaily'); up = q(latents=lat, output_type='latent', adain_factor=1.0, tone_map_compression_ratio=0.6).frames   # as the authors recommend for 0.9.8: colours of the rough picture, more detail
         _s[0] = time.time(); on(V, all_=A); lat = p(conditions=cond(2 * w, 2 * h), width=2 * w, height=2 * h, denoise_strength=0.999, timesteps=[1000, 909, 725, 421], latents=up, generator=gen(), output_type='latent', **kw).frames
+        souhra.now['weight'] = 0.
         say('  dokresleno, skladam obraz'); prog('c', 0, text='Skládám obraz'); on(V, all_=A); lat = p._denormalize_latents(lat, V.latents_mean, V.latents_std, V.config.scaling_factor).to(DT)
         ts = None
         if V.config.timestep_conditioning:

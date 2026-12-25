@@ -42,6 +42,7 @@ def things(en, most=4):                                                         
         if part in ('always', 'light') or look[:1] == '*' and part != 'places': continue
         for m in re.finditer(r'(?:\b(%s)\s+)?\b%s(e?s)?\b' % (COL, re.escape(form)), text):
             if not any(m.start() < b and a < m.end() for a, b, _ in o): o.append((m.start(), m.end(), re.sub(r'\s+', ' ', m[0])))
+    for m in re.finditer(BLIND, text): any(m.start() < b and a < m.end() for a, b, _ in o) or o.append((m.start(), m.end(), 'roller shutter' if 'shutter' in m[0] else 'awning' if 'awning' in m[0] else 'window blind'))   # the check knows these names best
     for m in re.finditer(r"\b(an?|the|two|three|four|some|his|her|its|with|and)\s+(?=((?:[a-z-]+\s?)+))", text):   # and whatever stands after an article
         w = []
         for x in m[2].split():
@@ -50,8 +51,12 @@ def things(en, most=4):                                                         
         w = w[-3:]; i = m.start(2) + m[2].find(' '.join(w)); j = i + len(' '.join(w))
         if w and w[-1] not in VAGUE and len(w[-1]) > 2 and not any(i < b and a < j for a, b, _ in o): o.append((i, j, ' '.join(w)))
     return [x for _, _, x in sorted(o)][:most]
+GOES = r'\b(?:driv|rid|walk|sail|crawl|march|travel|float|jump|speed|climb|gallop|roll|glid|slid|cross|chas|rac|mov|ris|com|ru(?=n)|swi(?=m)|pass|go|run|swim|fly|fl)(?:e|es|s|ing|ning|ming|nning|mming|ies|n|m)?\b'
+BLIND = r'\b((?:roller |window |fabric |cloth |canvas |lacquer |venetian |rolling )*(?:blinds?|shutters?|awnings?))\b'
 def mover(en):                                                                     # the thing that should change its place: "a red tractor drives across a field" -> "red tractor"
-    m = re.search(r'\b(?:driv|rid|run|walk|fl(?:y|ies)|sail|swim|gallop|race|roll|crawl|march|travel|float|jump|pass(?:es|ing)|cross|mov(?:e|es|ing)\b|go(?:es|ing)\b|chas|speed)', en, re.I); L = things(en[:m.start()]) if m else []
+    b = re.search(BLIND, en, re.I)
+    if b and re.search(r'\b(?:down|up|open\w*|clos\w*|lower\w*|rais\w*|roll\w* (?:down|up))\b', en, re.I): return 'roller shutter' if 'shutter' in b[1].lower() else 'awning' if 'awning' in b[1].lower() else 'window blind'
+    m = re.search(GOES, en, re.I); L = things(en[:m.start()]) if m else []
     return next((x for x in L if x.split()[-1] not in ('camera', 'house', 'field', 'forest', 'sea')), '')
 STOPS = set('a an the two three four some his her its that which who and or with without on in at of to from by over under near behind before after above below into onto across along through around between is are was were be has have had as while when where then slowly quickly gently very down up out off away fly run go'.split())
 VAGUE = set('day night morning evening camera wind background foreground way end side middle distance air scene picture video shot front back top bottom left right centre center light time moment weather'.split())
