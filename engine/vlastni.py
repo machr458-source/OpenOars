@@ -8,7 +8,7 @@ os.environ.setdefault('HF_HUB_DISABLE_SYMLINKS_WARNING', '1'); os.environ.setdef
 IN, OUT = [os.path.join(ROOT, x) for x in ('ulohy', 'hotovo')]
 for d in (IN, OUT): os.makedirs(d, exist_ok=True)
 PORT = 47831; PY = os.path.join(os.path.dirname(sys.executable), 'python.exe') if os.name == 'nt' else sys.executable   # with a console the output can be read
-VERSION = '0.4.10'; TERMS = 1; REPO = 'machr458-source/openoars'                                 # where the update button looks for a new version
+VERSION = '0.4.11'; TERMS = 1; REPO = 'machr458-source/openoars'                                 # where the update button looks for a new version
 SET = os.path.join(HERE, 'nastaveni.json')
 _lock = threading.RLock()
 def write(p, d):                                                                   # whole file at once: a crash or two writers can never leave a half of it
@@ -984,7 +984,7 @@ def gui():                                                                      
         from zvuk import poznatky as K
         f = part(t_('Pomoct s vývojem')); wrap(text(f, t_('Když uděláš dva pokusy, budou se lišit jen jemným nastavením modelu a ty vybereš lepší. Volby zůstanou v tomhle počítači, dokud je sám nepošleš.'), 11, fg=SOFT)).pack(fill='x', pady=(0, 8)); hp = tk.BooleanVar(value=bool(setting().get('pomoc'))); f.v = hp; tickbox(f, t_('Porovnávat pokusy a pomáhat ladit model'), hp, lambda: setting(pomoc=hp.get())).pack(anchor='w'); c_ = K.count()
         text(f, t_('Volby: %d, nových: %d') % tuple(c_), 11, fg=SOFT).pack(anchor='w', pady=(6, 0)); q = tk.Frame(f, bg=WHITE); q.pack(fill='x', pady=(8, 0)); button(q, t_('Poslat, co jsem zjistil'), share).pack(side='left'); button(q, t_('Navrhnout, co model neumí'), lambda: tell_us('neumi')).pack(side='left', padx=8)
-        from zvuk import noc; f = part(t_('Noční učení')); wrap(text(f, t_('Když nic netvoříš, program kreslí malé fotky náhodných věcí, sám kontroluje, jestli sedí s popisem, a podle toho ladí model. Nech okno otevřené, nejlíp přes noc. Změna se použije, jen když projde dvěma zkouškami.'), 11, fg=SOFT)).pack(fill='x', pady=(0, 8)); nv = tk.BooleanVar(value=bool(setting().get('noc'))); f.v = nv; ns = noc.state(size_of(C)); nm = tk.StringVar(value=t_('Kroků: %d   ·   zlepšení ve zkoušce: %.1f %%') % (ns['n'], 100 * ns['zisk']))
+        from zvuk import noc; f = part(t_('Noční učení')); wrap(text(f, t_('Když nic netvoříš, program kreslí malé fotky náhodných věcí, sám kontroluje, jestli sedí s popisem, a podle toho ladí model. Nech okno otevřené, nejlíp přes noc. Změna se použije, jen když projde zkouškou na 96 obrázcích a nezhorší ostrost.'), 11, fg=SOFT)).pack(fill='x', pady=(0, 8)); nv = tk.BooleanVar(value=bool(setting().get('noc'))); f.v = nv; ns = noc.state(size_of(C)); nm = tk.StringVar(value=t_('Kroků: %d   ·   zlepšení ve zkoušce: %.1f %%') % (ns['n'], 100 * ns['zisk']))
         def nightly():
             if not nv.get(): setting(noc=False); return
             T_ = dict(text='', stop=False)
