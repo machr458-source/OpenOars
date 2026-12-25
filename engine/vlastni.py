@@ -187,7 +187,9 @@ def split(secs, fps=15):                                                        
 TIPS = [(r'\b(l[žz][ií]c|vidli[čc]k|jehl|kl[íi][čc]e?\b|prsten|minc|spoon|fork|needle|\bkeys?\b|\bring\b|\bcoin|l[öo]ffel|gabel|cuchara|tenedor|cuill[èe]re|fourchette|[łl]y[żz]k|widelec)', 'Drobný předmět v ruce se často mění a mizí. Raději ho vynech.'),
         (r'\b(h[áa]z[íe]|hod[íi]|vyhod|žongl|throw|toss|juggl|wirf|werfen|lanza|\bjette|rzuca)', 'Věc hozená do vzduchu často zůstane viset. Raději ji nech na zemi nebo na stole.'),
         (r'\b(n[áa]pis|p[íi]smen|map[auy]\b|noviny|sign\b|letters|\bmap\b|newspaper|schrift|landkarte|letrero|mapa|pancarte|carte\b|napis)', 'Nápisy a mapy model sám nenapíše. Dej je na fotku scény.'),
-        (r'(pt[áa]k|rac(ek|k)|orel|orl|vr[áa]n|\bbirds?\b|gull|eagle|crow|vogel|m[öo]we|adler|p[áa]jaro|gaviota|oiseau|mouette|ptak|mewa).{0,40}(nese|dr[žz][íi]|carr|holds|tr[äa]gt|lleva|porte|niesie)', 'Co pták nese, ať je malé a tuhé. Velký kus se zkroutí.')]
+        (r'(pt[áa]k|rac(ek|k)|orel|orl|vr[áa]n|\bbirds?\b|gull|eagle|crow|vogel|m[öo]we|adler|p[áa]jaro|gaviota|oiseau|mouette|ptak|mewa).{0,40}(nese|dr[žz][íi]|carr|holds|tr[äa]gt|lleva|porte|niesie)', 'Co pták nese, ať je malé a tuhé. Velký kus se zkroutí.'),
+        (r'\b(energick|zběsil|divoce|šílen|zuřiv|dup(e|ou|á)\b|energetic|frantic|wildly|furious|stomp|wütend|energisch|frenétic|énergique|frénétique|energiczn|szalon)', 'Rychlý a divoký pohyb se rozmaže. Piš raději pomalu a klidně.'),
+        (r'\b(potom|poté|nakonec|a pak|and then|afterwards|finally|und dann|danach|luego|después|puis|ensuite|potem|następnie)\b', 'Víc dějů po sobě model vynechává. Dej každý do vlastní scény.')]
 TIPS = [(re.compile(r, re.I | re.S), t) for r, t in TIPS]                          # learnt from mistakes in real videos
 def tip(text, sec, photo): return next((t_(t) for r, t in TIPS if r.search(text)), t_('Nad 8 vteřin scénu uklidní fotka na konci, nebo ji rozděl na dvě.') if sec > 8 and not photo else '')
 def calm(en): return 'The bird glides calmly with open wings. ' if re.search(r'\b(bird|gull|seagull|eagle|crow|raven|owl|hawk|falcon|goose|swan|stork)s?\b', en, re.I) and re.search(r'\b(fl(y|ies|ying|ew)|soar\w*|glid\w*|wings?)\b', en, re.I) else ''   # flapping wings grow extra legs and heads
@@ -570,7 +572,12 @@ def usage():                                                                    
         t, u, g, c = max(([y.strip() for y in l.split(',')] for l in x), key=lambda y: float(y[0])); t, u = float(t) * 2 ** 20, float(u) * 2 ** 20
         if g.replace('.', '').isdigit(): o.append(('gpu', float(g), c + ' °C' if c.isdigit() else ''))
         o.append(('vram', 100 * u / t, G(u) + ' / ' + G(t) + ' GB'))
-    except Exception: pass
+    except Exception:                                                              # AMD on Linux tells it in files; small cards inside processors are not used for computing
+        import glob
+        for d in glob.glob('/sys/class/drm/card*/device'):
+            try: g, t, u = [int(open(os.path.join(d, f)).read()) for f in ('gpu_busy_percent', 'mem_info_vram_total', 'mem_info_vram_used')]
+            except (OSError, ValueError): continue
+            if t > 5.5e9: o += [('gpu', g, ''), ('vram', 100 * u / t, G(u) + ' / ' + G(t) + ' GB')]; break
     return o
 def advice(c):                                                                     # -> text for the window, recommended quality, minutes for one part in the best quality before anything is measured
     k = list(QUAL)
@@ -875,7 +882,7 @@ def gui():                                                                      
         m = column(720); f = tk.Frame(m, bg=WHITE, width=720, height=380); f.pack(); f.pack_propagate(False); big = tk.Label(f, bg=WHITE, fg=SOFT, font=F(13), text=t_('První náhled se ukáže za chvíli.')); big.pack(expand=True)
         q = tk.Frame(m, bg=BG); q.pack(fill='x', pady=(12, 0)); st = []
         for n in range(5): q.columnconfigure(n, weight=1, uniform='k'); l = tk.Label(q, font=F(11), bg=BG, fg=SOFT, anchor='w'); l.grid(row=0, column=n, sticky='ew'); st.append(l)
-        h = tk.Frame(m, bg=BG); h.pack(fill='x', pady=(10, 6)); pc = text(h, '', 26, True, fg=GO); pc.pack(side='left'); a = text(h, '', 15); a.pack(side='left', padx=12); b = text(h, '', 18, True); b.pack(side='right'); bar = gauge(m, 20); bar.pack(fill='x'); f = tk.Frame(m, bg=BG); f.pack(fill='x', pady=(10, 0)); c = button(f, t_('Zrušit'), stop_it); c.pack(side='right'); d = text(f, '', 12, fg=SOFT, wraplength=560); d.pack(side='left', fill='x', expand=True); R._work = dict(big=big, a=a, b=b, bar=bar, d=d, c=c, st=st, pc=pc, t=0, k=0)
+        h = tk.Frame(m, bg=BG); h.pack(fill='x', pady=(10, 6)); pc = text(h, '', 26, True, fg=GO); pc.pack(side='left'); a = text(h, '', 15); a.pack(side='left', padx=12); b = text(h, '', 18, True); b.pack(side='right'); bar = gauge(m, 20); bar.pack(fill='x'); f = tk.Frame(m, bg=BG); f.pack(fill='x', pady=(10, 0)); c = button(f, t_('Zrušit'), stop_it); c.pack(side='right'); d = text(f, '', 12, fg=SOFT, wraplength=560); d.pack(side='left', fill='x', expand=True); u = text(m, '', 11, fg=SOFT); u.pack(anchor='w', pady=(10, 0)); R._work = dict(u=u, big=big, a=a, b=b, bar=bar, d=d, c=c, st=st, pc=pc, t=0, k=0)
     def stop_it():
         P_ = _m.get('prep')
         if P_: P_['stop'] = True; _m['prep'] = None; page('new'); return
@@ -1010,6 +1017,8 @@ def gui():                                                                      
             later(lambda: l.winfo_exists() and l.config(text=x))
         threading.Thread(target=w, daemon=True).start()
     def meters(o):
+        w = getattr(R, '_work', None)
+        if w and w['u'].winfo_exists(): N = dict(cpu=t_('Procesor'), ram='RAM', gpu=t_('Karta'), vram=t_('Paměť karty')); w['u'].config(text='   ·   '.join('%s %s' % (N[k], d if k in ('ram', 'vram') else '%d %%' % round(v) + (', ' + d if d else '')) for k, v, d in o))
         for k, v, d in o:
             y, l = getattr(R, '_mt', {}).get(k, (None, None))
             if y is not None and y.winfo_exists(): y.put(v); l.config(text='%d %%' % round(v) + ('   ' + d if d else ''))
@@ -1109,7 +1118,7 @@ def gui():                                                                      
         C_.bind('<FocusIn>', lambda e: CB.config(bg=GO)); C_.bind('<FocusOut>', lambda e: CB.config(bg=BG)); C_.bind('<Button-1>', lambda e: (C_.focus_set(), down(e))); C_.bind('<B1-Motion>', move); text(X, t_('Co na tom místě má být'), 11, True).pack(anchor='w'); w_ = area(X, 2); w_.pack(fill='x', pady=(4, 8))
         md = tk.StringVar(value='zostrit'); ho = tk.BooleanVar(value=True); rk = dict(font=F(), bg=BG, fg=INK, activebackground=BG, activeforeground=INK, selectcolor=WHITE, highlightthickness=2, highlightbackground=BG, highlightcolor=GO, bd=0, anchor='w')
         for v, n in (('zostrit', t_('Zostřit detaily (tvar a pohyb zůstanou)')), ('znovu', t_('Vymyslet znovu podle tohoto snímku a popisu (nejvýš 5,9 s)')), ('zmenit', t_('Přidat nebo změnit, co popíšu (okolí zůstane beze změny)'))): tk.Radiobutton(X, text=n, value=v, variable=md, **rk).pack(anchor='w')
-        tk.Checkbutton(X, text=t_('Vrátit se na konci k tomuto snímku (drží tvar, vhodné pro klidné věci)'), variable=ho, **rk).pack(anchor='w', padx=(22, 0))
+        tk.Checkbutton(X, text=t_('Vrátit se na konci k tomuto snímku (drží tvar, vhodné pro klidné věci)'), variable=ho, **rk).pack(anchor='w', padx=(22, 0)); wrap(text(X, t_('Popiš všechny lidi v označeném místě, popis platí pro každého z nich. U skupiny lidí zvol Zostřit, vymyšlení znovu je deformuje.'), 10, fg=SOFT), 640).pack(anchor='w', pady=(4, 0))
         q = tk.Frame(X, bg=BG); q.pack(fill='x', pady=(8, 0)); a, b_, tn = tk.StringVar(value='0'), tk.StringVar(value='%.1f' % O['sec']), tk.StringVar(value='2')
         for n, v, m in ((t_('Od (s)'), a, O['sec']), (t_('Do (s)'), b_, O['sec']), (t_('Počet pokusů'), tn, 4)): text(q, n, 10).pack(side='left', padx=(0, 6)); ttk.Spinbox(q, from_=0 if m != 4 else 1, to=round(m, 1), increment=.5 if m != 4 else 1, textvariable=v, width=5, font=F()).pack(side='left', padx=(0, 14))
         ei = tk.StringVar(); q = tk.Frame(X, bg=BG); q.pack(fill='x', pady=(12, 0))
@@ -1153,7 +1162,7 @@ def gui():                                                                      
             if j.get('kusu', 1) > 1: d += '   ·   ' + t_('část %d z %d') % (j['kus'], j['kusu'])
             if len(mi) > 1: d += '   ·   ' + t_('pokus %d z %d') % (len(mi) - len(rest), len(mi))
             return 4 if snd else 3, max(5, one - (j.get('cas', now) - j['od'])) + one * len(rest), t_('Tvořím zvuk') if snd else t_('Tvořím obraz'), d + '\n' + t_('Okno nech otevřené, můžeš dělat něco jiného.')
-        if on_: return 2, max(5, load_ - (now - _m.setdefault('nacita', now))) + make_, t_('Načítám model'), t_('Asi půl minuty, poprvé i déle.')
+        if on_: return 2, max(5, load_ - (now - _m.setdefault('nacita', now))) + make_, t_('Načítám model'), ''
         return None, None, '', ''
     def tick(loop=True):
         try:
@@ -1162,8 +1171,8 @@ def gui():                                                                      
             now = time.time(); k_, left, a, d = progress(P_, D, on_, run, v, j, mi, I_, tot, now); c = 0
             if on_ and k_ is not None:
                 if D: c, b = gb(D)[0], (t_('zbývá %s') % clock(left) if left is not None else '')
-                elif left is not None:                                             # counts down every second; a new measurement only moves the end
-                    E = _m.setdefault('konec', now + left); E = _m['konec'] = E + (now + left - E) * (.5 if abs(now + left - E) > 20 else .12); r = max(3, E - now); c = min(99, max(_m.get('pct', 0), 100 * (1 - r / (r + now - _m.setdefault('zacatek', now))))); _m['pct'] = c; b = t_('zbývá %s') % clock(r)
+                elif left is not None:                                             # counts down every second; a new measurement only moves the end; at most 20 % before the picture begins
+                    E = _m.setdefault('konec', now + left); E = _m['konec'] = E + (now + left - E) * (.5 if abs(now + left - E) > 20 else .12); r = max(3, E - now); c = min(99 if k_ > 2 else 20, max(_m.get('pct', 0), 100 * (1 - r / (r + now - _m.setdefault('zacatek', now))))); _m['pct'] = c; b = t_('zbývá %s') % clock(r)
                 else: b = ''
             else: b = ''; [_m.pop(x, None) for x in ('konec', 'zacatek', 'pct', 'nacita')]
             nav['new'].config(text=(t_('Tvořím') if not D else t_('Stahuji')) + ' %d %%' % c if on_ else t_('Nové video')); w = getattr(R, '_work', None)
@@ -1189,7 +1198,7 @@ def gui():                                                                      
         n_ = 0
         while not getattr(R, '_end', False):
             _m['up'] = alive(); n_ = (n_ + 1) % 2
-            if cur['page'] == 'set' and n_: later(meters, usage())
+            if cur['page'] in ('set', 'work') and n_: later(meters, usage())
             time.sleep(1)
     def bye():                                                                     # closing the window also stops the work
         if busy() and not messagebox.askokcancel(APP, t_('Právě se tvoří video. Když okno zavřeš, přeruší se a příště se nabídne pokračování.')): return

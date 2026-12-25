@@ -15,6 +15,18 @@ Sem se zapisuje, co jsme se naučili a co se má ještě udělat. Nové věci pa
 - Jeden obrázek na 1–3 minuty nestačí, scény se pletou. Každá scéna má mít svou fotku a popis.
 - Po výpočtu zkontrolovat začátek, prostředek a konec. *(náhled je střídá)*
 
+### Z oprav celého klipu (36 záběrů, 25. 12.)
+
+- „Zostřit“ prošlo všude, 2 až 4 minuty na místo. „Vymyslet znovu“ skupinu lidí zdeformuje. *(okno na to upozorní)*
+- Popis opravy platí na všechny lidi ve výřezu: „bearded men“ dá vousy i tomu, kdo je nemá. *(okno na to upozorní)*
+- Slova jako energetic nebo stomp dělají šmouhy, zostření je neodstraní. *(program na to upozorní)*
+- Víc dějů za sebou (nejdřív, potom) model vynechá, jeden hlavní splní. *(program na to upozorní)*
+- V širokém záběru rozhýbe loď a vodu, malé lidi skoro ne. Obecné „natural motion“ nestačí, pomohl popis pohybu vlevo, uprostřed i vpravo.
+- Drobný předmět vydrží jen tehdy, když je už na prvním snímku.
+- Hodně záleží na náhodě, dva pokusy se vyplatí.
+- Statický obličej z fotky nalepený na hlavu je horší než šmouha.
+- **Udělat:** měřit pohyb zvlášť vlevo, uprostřed a vpravo a hlídat stojící část i rozmazání; oprava více míst a více videí najednou; po výpočtu ukázat, co ze zadání vyšlo.
+
 ## Hodně detailů v pozadí: počítat po částech
 
 Platí pro obrázky i video, vyzkoušeno na klipu.

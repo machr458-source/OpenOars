@@ -307,7 +307,6 @@
   "Tvořím zvuk": "Making the sound",
   "Tvořím obraz": "Making the picture",
   "Načítám model": "Loading the model",
-  "Asi půl minuty, poprvé i déle.": "About half a minute, longer the first time.",
   "Značka AI": "AI mark",
   "Každé video z OpenOars nese neviditelnou značku, že ho vytvořila AI. Tady ji můžeš v jakémkoli videu vyhledat.": "Every video from OpenOars carries an invisible mark that it was made by AI. Here you can look for it in any video.",
   "Zkontrolovat video": "Check a video",
@@ -371,7 +370,10 @@
   "Zatím není co poslat. Porovnej dva pokusy nebo zapni noční učení.": "There is nothing to send yet. Compare two attempts or switch on night learning.",
   "Když uděláš dva pokusy, budou se lišit jen jemným nastavením modelu a ty vybereš lepší. Když zapneš i noční učení, tvůj počítač nejdřív nakreslí asi 1000 obrázků pro společný test. Výsledky zůstanou v tomhle počítači, dokud je sám nepošleš.": "When you do two attempts, they differ only in fine settings of the model and you pick the better one. If you also switch on night learning, your computer first draws about 1000 pictures for a common test. The results stay on this computer until you send them yourself.",
   "Noční učení: společný test": "Night learning: common test",
-  "Výsledky společného testu posílat samy (jen čísla, žádné osobní údaje)": "Send results of the common test automatically (numbers only, no personal data)"
+  "Výsledky společného testu posílat samy (jen čísla, žádné osobní údaje)": "Send results of the common test automatically (numbers only, no personal data)",
+  "Rychlý a divoký pohyb se rozmaže. Piš raději pomalu a klidně.": "Fast and wild movement gets blurred. Better write slowly and calmly.",
+  "Víc dějů po sobě model vynechává. Dej každý do vlastní scény.": "The model leaves out several actions in a row. Give each one its own scene.",
+  "Popiš všechny lidi v označeném místě, popis platí pro každého z nich. U skupiny lidí zvol Zostřit, vymyšlení znovu je deformuje.": "Describe everybody in the marked place, the description applies to each of them. For a group of people choose Sharpen, inventing again deforms them."
  },
  "de": {
   "Popis scény": "Beschreibung der Szene",
@@ -681,7 +683,6 @@
   "Tvořím zvuk": "Ton wird erstellt",
   "Tvořím obraz": "Bild wird erstellt",
   "Načítám model": "Modell wird geladen",
-  "Asi půl minuty, poprvé i déle.": "Etwa eine halbe Minute, beim ersten Mal länger.",
   "Značka AI": "KI-Markierung",
   "Každé video z OpenOars nese neviditelnou značku, že ho vytvořila AI. Tady ji můžeš v jakémkoli videu vyhledat.": "Jedes Video aus OpenOars trägt eine unsichtbare Markierung, dass es von KI erstellt wurde. Hier kannst du in jedem Video danach suchen.",
   "Zkontrolovat video": "Video prüfen",
@@ -745,7 +746,10 @@
   "Zatím není co poslat. Porovnej dva pokusy nebo zapni noční učení.": "Es gibt noch nichts zu senden. Vergleiche zwei Versuche oder schalte das Nachtlernen ein.",
   "Když uděláš dva pokusy, budou se lišit jen jemným nastavením modelu a ty vybereš lepší. Když zapneš i noční učení, tvůj počítač nejdřív nakreslí asi 1000 obrázků pro společný test. Výsledky zůstanou v tomhle počítači, dokud je sám nepošleš.": "Wenn du zwei Versuche machst, unterscheiden sie sich nur in Feineinstellungen des Modells und du wählst den besseren. Wenn du auch das Nachtlernen einschaltest, zeichnet dein Computer zuerst etwa 1000 Bilder für einen gemeinsamen Test. Die Ergebnisse bleiben auf diesem Computer, bis du sie selbst sendest.",
   "Noční učení: společný test": "Nachtlernen: gemeinsamer Test",
-  "Výsledky společného testu posílat samy (jen čísla, žádné osobní údaje)": "Ergebnisse des gemeinsamen Tests automatisch senden (nur Zahlen, keine persönlichen Daten)"
+  "Výsledky společného testu posílat samy (jen čísla, žádné osobní údaje)": "Ergebnisse des gemeinsamen Tests automatisch senden (nur Zahlen, keine persönlichen Daten)",
+  "Rychlý a divoký pohyb se rozmaže. Piš raději pomalu a klidně.": "Schnelle, wilde Bewegung verwischt. Schreib lieber langsam und ruhig.",
+  "Víc dějů po sobě model vynechává. Dej každý do vlastní scény.": "Mehrere Handlungen nacheinander lässt das Modell aus. Gib jeder eine eigene Szene.",
+  "Popiš všechny lidi v označeném místě, popis platí pro každého z nich. U skupiny lidí zvol Zostřit, vymyšlení znovu je deformuje.": "Beschreibe alle Menschen an der markierten Stelle, die Beschreibung gilt für jeden. Bei einer Gruppe wähle Schärfen, neu erfinden verformt sie."
  },
  "es": {
   "Popis scény": "Descripción de la escena",
@@ -1055,7 +1059,6 @@
   "Tvořím zvuk": "Creando el sonido",
   "Tvořím obraz": "Creando la imagen",
   "Načítám model": "Cargando el modelo",
-  "Asi půl minuty, poprvé i déle.": "Medio minuto, más la primera vez.",
   "Značka AI": "Marca de IA",
   "Každé video z OpenOars nese neviditelnou značku, že ho vytvořila AI. Tady ji můžeš v jakémkoli videu vyhledat.": "Cada vídeo de OpenOars lleva una marca invisible de que lo creó una IA. Aquí puedes buscarla en cualquier vídeo.",
   "Zkontrolovat video": "Comprobar un vídeo",
@@ -1119,7 +1122,10 @@
   "Zatím není co poslat. Porovnej dva pokusy nebo zapni noční učení.": "Todavía no hay nada que enviar. Compara dos intentos o activa el aprendizaje nocturno.",
   "Když uděláš dva pokusy, budou se lišit jen jemným nastavením modelu a ty vybereš lepší. Když zapneš i noční učení, tvůj počítač nejdřív nakreslí asi 1000 obrázků pro společný test. Výsledky zůstanou v tomhle počítači, dokud je sám nepošleš.": "Cuando haces dos intentos, solo se diferencian en ajustes finos del modelo y tú eliges el mejor. Si activas también el aprendizaje nocturno, tu ordenador dibuja primero unas 1000 imágenes para una prueba común. Los resultados se quedan en este ordenador hasta que tú los envíes.",
   "Noční učení: společný test": "Aprendizaje nocturno: prueba común",
-  "Výsledky společného testu posílat samy (jen čísla, žádné osobní údaje)": "Enviar automáticamente los resultados de la prueba común (números, sin datos personales)"
+  "Výsledky společného testu posílat samy (jen čísla, žádné osobní údaje)": "Enviar automáticamente los resultados de la prueba común (números, sin datos personales)",
+  "Rychlý a divoký pohyb se rozmaže. Piš raději pomalu a klidně.": "El movimiento rápido y salvaje sale borroso. Mejor escribe despacio y con calma.",
+  "Víc dějů po sobě model vynechává. Dej každý do vlastní scény.": "El modelo omite varias acciones seguidas. Pon cada una en su propia escena.",
+  "Popiš všechny lidi v označeném místě, popis platí pro každého z nich. U skupiny lidí zvol Zostřit, vymyšlení znovu je deformuje.": "Describe a todas las personas del lugar marcado, la descripción vale para cada una. Para un grupo elige Mejorar, inventar de nuevo las deforma."
  },
  "fr": {
   "Popis scény": "Description de la scène",
@@ -1429,7 +1435,6 @@
   "Tvořím zvuk": "Création du son",
   "Tvořím obraz": "Création de l'image",
   "Načítám model": "Chargement du modèle",
-  "Asi půl minuty, poprvé i déle.": "Environ une demi-minute, plus la première fois.",
   "Značka AI": "Marque IA",
   "Každé video z OpenOars nese neviditelnou značku, že ho vytvořila AI. Tady ji můžeš v jakémkoli videu vyhledat.": "Chaque vidéo d'OpenOars porte une marque invisible indiquant qu'elle a été créée par une IA. Tu peux la chercher ici dans n'importe quelle vidéo.",
   "Zkontrolovat video": "Vérifier une vidéo",
@@ -1493,7 +1498,10 @@
   "Zatím není co poslat. Porovnej dva pokusy nebo zapni noční učení.": "Il n’y a encore rien à envoyer. Compare deux essais ou active l’apprentissage de nuit.",
   "Když uděláš dva pokusy, budou se lišit jen jemným nastavením modelu a ty vybereš lepší. Když zapneš i noční učení, tvůj počítač nejdřív nakreslí asi 1000 obrázků pro společný test. Výsledky zůstanou v tomhle počítači, dokud je sám nepošleš.": "Quand tu fais deux essais, ils ne diffèrent que par des réglages fins du modèle et tu choisis le meilleur. Si tu actives aussi l’apprentissage de nuit, ton ordinateur dessine d’abord environ 1000 images pour un test commun. Les résultats restent sur cet ordinateur jusqu’à ce que tu les envoies toi-même.",
   "Noční učení: společný test": "Apprentissage de nuit : test commun",
-  "Výsledky společného testu posílat samy (jen čísla, žádné osobní údaje)": "Envoyer automatiquement les résultats du test commun (des chiffres, aucune donnée personnelle)"
+  "Výsledky společného testu posílat samy (jen čísla, žádné osobní údaje)": "Envoyer automatiquement les résultats du test commun (des chiffres, aucune donnée personnelle)",
+  "Rychlý a divoký pohyb se rozmaže. Piš raději pomalu a klidně.": "Un mouvement rapide et violent devient flou. Écris plutôt lentement et calmement.",
+  "Víc dějů po sobě model vynechává. Dej každý do vlastní scény.": "Le modèle oublie les actions qui se suivent. Donne à chacune sa propre scène.",
+  "Popiš všechny lidi v označeném místě, popis platí pro každého z nich. U skupiny lidí zvol Zostřit, vymyšlení znovu je deformuje.": "Décris toutes les personnes de la zone marquée, la description vaut pour chacune. Pour un groupe, choisis Affiner : réinventer les déforme."
  },
  "pl": {
   "Popis scény": "Opis sceny",
@@ -1803,7 +1811,6 @@
   "Tvořím zvuk": "Tworzę dźwięk",
   "Tvořím obraz": "Tworzę obraz",
   "Načítám model": "Ładuję model",
-  "Asi půl minuty, poprvé i déle.": "Około pół minuty, za pierwszym razem dłużej.",
   "Značka AI": "Znacznik AI",
   "Každé video z OpenOars nese neviditelnou značku, že ho vytvořila AI. Tady ji můžeš v jakémkoli videu vyhledat.": "Każdy film z OpenOars ma niewidoczny znacznik, że stworzyła go AI. Tutaj możesz go wyszukać w dowolnym filmie.",
   "Zkontrolovat video": "Sprawdź film",
@@ -1867,6 +1874,9 @@
   "Zatím není co poslat. Porovnej dva pokusy nebo zapni noční učení.": "Nie ma jeszcze czego wysłać. Porównaj dwie próby albo włącz naukę nocną.",
   "Když uděláš dva pokusy, budou se lišit jen jemným nastavením modelu a ty vybereš lepší. Když zapneš i noční učení, tvůj počítač nejdřív nakreslí asi 1000 obrázků pro společný test. Výsledky zůstanou v tomhle počítači, dokud je sám nepošleš.": "Gdy robisz dwie próby, różnią się tylko drobnymi ustawieniami modelu i wybierasz lepszą. Jeśli włączysz też naukę nocną, komputer najpierw narysuje około 1000 obrazków do wspólnego testu. Wyniki zostają na tym komputerze, dopóki sam ich nie wyślesz.",
   "Noční učení: společný test": "Nauka nocna: wspólny test",
-  "Výsledky společného testu posílat samy (jen čísla, žádné osobní údaje)": "Wysyłać wyniki wspólnego testu automatycznie (same liczby, żadnych danych osobowych)"
+  "Výsledky společného testu posílat samy (jen čísla, žádné osobní údaje)": "Wysyłać wyniki wspólnego testu automatycznie (same liczby, żadnych danych osobowych)",
+  "Rychlý a divoký pohyb se rozmaže. Piš raději pomalu a klidně.": "Szybki i gwałtowny ruch się rozmywa. Lepiej napisz powoli i spokojnie.",
+  "Víc dějů po sobě model vynechává. Dej každý do vlastní scény.": "Model pomija kilka działań po kolei. Daj każdemu osobną scenę.",
+  "Popiš všechny lidi v označeném místě, popis platí pro každého z nich. U skupiny lidí zvol Zostřit, vymyšlení znovu je deformuje.": "Opisz wszystkich ludzi w zaznaczonym miejscu, opis dotyczy każdego. Dla grupy wybierz wyostrzenie, wymyślanie od nowa ją zniekształca."
  }
 }
