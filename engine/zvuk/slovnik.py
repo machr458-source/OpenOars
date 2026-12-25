@@ -61,6 +61,10 @@ def blind(en):                                                                  
     n = b[1].lower(); d, u = re.search(DOWN, en, re.I), re.search(UP_, en, re.I)
     return 'roller shutter' if 'shutter' in n or 'outdoor roller' in en.lower() else 'awning' if 'awning' in n else 'window blind', 'up' if u and not d else 'down' if d else ''
 def story(en):                                                                     # a moving blind told as a change from ... to ...; "slowly coming down" alone gives a blind that is already down and stands
+    g = re.search(r'\bgarage (?:door|gate)s?\b', en, re.I); u, d = re.search(UP_, en, re.I), re.search(DOWN, en, re.I)
+    if g and (u or d):
+        return 'A modern family house with a paved driveway. At first the garage is completely ' + ('closed by a light grey sectional garage door. Then the door slides straight up, its straight lower edge moves steadily from the ground to the top, until the garage is completely open and a car is visible inside.' if u and not d else
+                'open and a car is visible inside. Then a light grey sectional garage door slides straight down, its straight lower edge moves steadily from the top to the ground, until the garage is completely closed.') + ' The camera stays still.'
     n, way = blind(en); part = next((x for x in re.split(r'(?<=[.!?])\s+|,\s*|\s+(?:and|while|where|with|on which)\s+(?=[^,.]*(?:%s))' % BLIND[2:-2].replace('(', '(?:', 1).replace('(?:(?:', '(?:(?:'), en) if re.search(BLIND, x, re.I)), '') if way else ''
     if not way or n == 'awning': return ''
     c = re.search(r'\b(%s|dark|light)\b' % COL, part, re.I); c = c[1].lower() if c else 'dark grey'
