@@ -31,7 +31,7 @@ def travel(a, b, f, g):                                                         
         if not k.any(): return 1.                                                  # it came or left
         y, x = np.nonzero(k); P.append((x.mean() / 352, y.mean() / 352, (k.mean()) ** .5))
     own = max(((P[0][0] - P[1][0]) ** 2 + (P[0][1] - P[1][1]) ** 2) ** .5, abs(P[0][2] - P[1][2])); s = [cv2.resize(cv2.cvtColor(np.ascontiguousarray(z), cv2.COLOR_RGB2GRAY), (160, 160)).astype(np.float32) for z in (f, g)]
-    away = cv2.resize(((a <= .3) & (b <= .3)).astype(np.float32), (160, 160)); win = cv2.createHanningWindow((160, 160), cv2.CV_32F); mid = [z - (z * away).sum() / max(1., away.sum()) for z in s]; (dx, dy), sure = cv2.phaseCorrelate(mid[0] * away * win, mid[1] * away * win); return max(own, (dx * dx + dy * dy) ** .5 / 160 if sure > .15 else 0.)
+    away = cv2.resize(((a <= .3) & (b <= .3)).astype(np.float32), (160, 160)); win = cv2.createHanningWindow((160, 160), cv2.CV_32F); mid = [z - (z * away).sum() / max(1., away.sum()) for z in s]; (dx, dy), sure = cv2.phaseCorrelate(mid[0] * away * win, mid[1] * away * win); return max(own * min(2., max(1., .3 / P[0][2])), (dx * dx + dy * dy) ** .5 / 160 if sure > .15 else 0.)   # a small thing far away is judged by its own size
 def found(im, word): h = maps([im], word)[0]; return float(h.max()), float((h > .4).mean())   # -> certainty, share of the picture
 TREE = r'trees?|spruces?|pines?|firs?|oaks?|birch(?:es)?|palms?|conifers?|willows?|maples?|cypress(?:es)?|bush(?:es)?|forest'; HOME = r'house|cabin|castle|cottage|tower|building|hut|barn'
 TALL = r'trees?|spruces?|pines?|firs?|oaks?|birch(?:es)?|palms?|conifers?|house|cabin|tower|castle|lamps?|windmill|statue|fountain|flagpole'
