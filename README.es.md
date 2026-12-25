@@ -8,6 +8,8 @@
 
 La ventana está en español. La guía completa está en [inglés](README.md).
 
+> **Versión alfa.** Algunas cosas aún pueden fallar.
+
 | | |
 |---|---|
 | ![](docs/en/simple.png) | ![](docs/en/done.png) |

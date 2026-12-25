@@ -13,7 +13,7 @@ Everything is computed **on your own computer**. No account, no fees, nothing is
 | **Making** | **Done** |
 | ![Making](docs/en/making.png) | ![Done](docs/en/done.png) |
 
-> **Early version.** Please report problems in Issues.
+> **Alpha version.** Things can still break and change. Please report problems in Issues.
 
 ## What it does
 
