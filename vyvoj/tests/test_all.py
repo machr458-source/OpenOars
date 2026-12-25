@@ -246,6 +246,7 @@ def doucovani():
         def log_message(s, *a): pass
     h_ = http.server.HTTPServer(('127.0.0.1', 0), H_); threading.Thread(target=h_.serve_forever, daemon=True).start(); fk = K.FILE; K.FILE = os.path.join(T, 'p3.db'); a_ = K.post(); K.SCHRANKA = 'http://127.0.0.1:%d' % h_.server_port; r_ = [K.post() for _ in range(3)]
     ok('schranka: bez adresy nic, po chybe znovu, pak uz ne', a_ == 0 and r_ == [0, 1, 0] and len(got) == 2 and json.loads(got[1]) == json.loads(Q_[-1]['body']), (a_, r_, got)); K.SCHRANKA = ''; K.FILE = fk; h_.shutdown(); N_.FILE = f_
+    import skoly; q = [skoly.play(s) for s in range(6)]; m = lambda n, f, k: sum(x[n][f][k] or 0 for x in q) / 6; w_ = 'podle vahy cloveka i oboru'; ok('vaha: znalci plati, hadajici obor nerozhodne, podvodnici neprehlasuji', m(w_, 'rolety', 0) > 95 and m(w_, 'rolety', 1) > 60 and m(w_, 'schody', 1) < 10 and m('jeden clovek jeden hlas', 'vlaky', 0) < 20 and all(x[w_]['vlaky'][0] is None or x[w_]['vlaky'][0] > 80 for x in q), q[0])
     V, S_ = secti.read(I); z, n, _ = secti.step('13b', V); ok('hlasy najdou spravny smer', n > 1100 and all(z[k] * want[k] > 0 for k in range(5)) and sum(x != 0 for x in z[5:]) <= 3 and S_[0][0] == 60, (n, z)); few, n, _ = secti.step('2b', V); cheat = [dict(title='[poznatky] 1', user=dict(login='zly'), created_at='1', body='\n'.join(json.dumps(dict(volba=['2b', n, 1])) for n in range(5000)))]; ok('malo hlasu nic nemeni a jeden clovek neprehlasuje', few is None and len(secti.read(cheat)[0]) == secti.MOST)
 def refused2(f):
     try: f(); return False
