@@ -1157,7 +1157,7 @@ def gui():                                                                      
         if P_ and P_.get('rusim'): return None, None, t_('Ruším…'), ''
         if D: V_ = (D[0] - D[3]) / max(1, now - D[2]); return 0, (D[1] - D[0]) / V_ if V_ > 1e4 and now - D[2] > 4 else None, t_('Stahuji'), P_['text'] + '\n' + t_('%.1f z %.1f GB') % (D[0] / 1e9, D[1] / 1e9) + ('   ·   %.1f MB/s' % (V_ / 1e6) if V_ > 1e4 else '') + '\n' + t_('Jen poprvé. Okno můžeš zavřít, příště to naváže.')
         if P_: q = re.search(r'(\d+) %', P_['text']); return 1, enc * (1 - (int(q[1]) / 100 if q else 0)) + load_ + make_, t_('Připravuji'), P_['text']
-        if on_ and v:
+        if on_ and (v or j.get('faze') and j.get('jmeno') in I_):                  # the first step may take long: say at once that the picture is being made, not that the model is loading
             e = now - j['od']; rest = [x for x in mi if x in I_ and x != j.get('jmeno')]; one = e / v if v > .08 else make_ / max(1, len(mi)); z = j.get('text', ''); snd = 'zvuky' in z or 'hudbu' in z or v >= .97; d = t_(z)
             if j.get('kusu', 1) > 1: d += '   ·   ' + t_('část %d z %d') % (j['kus'], j['kusu'])
             if len(mi) > 1: d += '   ·   ' + t_('pokus %d z %d') % (len(mi) - len(rest), len(mi))
