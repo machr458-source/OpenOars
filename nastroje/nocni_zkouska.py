@@ -69,6 +69,13 @@ def change(k, n, what):
     except Exception as x: say('ZMENA', what, '| CHYBA', repr(x)[:300])
 def main():
     if os.name == 'nt': import ctypes; ctypes.windll.kernel32.SetThreadExecutionState(0x80000001)   # no sleep
+    if '--fronta' in sys.argv:                                                     # only what waits in nocni/ulohy
+        say('Fronta'); take(); v.start()
+        while any(x.endswith('.zip') for x in os.listdir(v.IN)):
+            if busy(): take()
+            if not v.alive() and not v.starting(): v.start()
+            time.sleep(3)
+        return say('Fronta hotova')
     C = v.card(); open(OUT, 'w').close(); say('OpenOars', v.VERSION, 'zkusebni | karta', C, '| model', v.size_of(C)); v.fetch_models(v.needed(C) + v.EYES, tell, {}); done = {}
     for k, text, kw in VIDEOS: done[k] = one(k, text, kw, C)
     for k, what in CHANGES: change(k, done.get(k), what)
