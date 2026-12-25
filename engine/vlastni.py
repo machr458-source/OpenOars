@@ -38,6 +38,7 @@ class No(Exception): pass
 class Cancel(Exception): pass
 _m = {}
 def english(text, l=None):                                                         # l = the language when it is known
+    from zvuk import opravy; l = l or lang(text); text = opravy.fix(text, l)       # accents left out and typing errors first: the translator does not understand them
     for a, b in ((r'\bscreen(ov\w*)?\s+(rolet\w*)', r'venkovní látkové \2'), (r'\bscreen(y|ů|ům|ech)\b', 'venkovní látkové rolety'), (r'\bscreen(em|u)?\b(?=.*[ěščřžýáíéůú])', 'venkovní látková roleta'), (r'\bpředokenní\s+(rolet\w*)', r'venkovní rolovací \1'), (r'\bmarkýz(a|y|u|ou|e)\b', r'plátěná stříška'), (r'\bjde(?=\s+(?:po|do|k|ke|na|přes|kolem|lesem|loukou|městem|ulicí|vedle|za|před|mezi|pomalu|rychle|sám|sama)\b)', 'kráčí'), (r'\bjdou(?=\s+(?:po|do|k|ke|na|přes|kolem|lesem|loukou|městem|ulicí|vedle|za|před|mezi|pomalu|rychle|spolu)\b)', 'kráčejí'), (r'\b(rolet[ay])\s+(?:jede|jedou)\b', r'\1 sjíždí')): text = re.sub(a, b, text, flags=re.I)   # words the translation does not know
     l = l or lang(text)
     if l == 'en': return text.strip()
@@ -130,6 +131,8 @@ import unicodedata; WORDS = {k: set(v.split()) | set(''.join(c for c in unicoded
 def lang(t):                                                                       # which of the seven languages a text is written in
     w = re.findall(r"\w+", t.lower()); p = {l: sum(x in WORDS[l] for x in w) + 2 * sum(c in t.lower() for c in MARK.get(l, '')) for l in WORDS}
     if CZ.search(t): p['en'] = 0
+    try: from zvuk import opravy; q = opravy.tongue(t); p = {l: p[l] + max(4, 2 * len(w)) * q[l] for l in p}   # the whole vocabulary knows a text without accents, too
+    except OSError: pass
     p[UI] = p.get(UI, 0) + .5; return max(p, key=p.get)
 LV = {'de': (PV('de_DE', 'thorsten'), PV('de_DE', 'kerstin', 'low')), 'pl': (PV('pl_PL', 'darkman'), PV('pl_PL', 'gosia')), 'es': (PV('es_ES', 'davefx'), PV('es_ES', 'sharvard')), 'fr': (PV('fr_FR', 'gilles', 'low'), PV('fr_FR', 'siwis'))}
 def fit(v, t):                                                                     # a character speaks the language of its sentence
@@ -168,7 +171,7 @@ def speak(text, voice, say=lambda s: None, scene='', got=None, mine={}, seen=Non
     ff = [imageio_ffmpeg.get_ffmpeg_exe(), '-v', 'error', '-y']; nw = dict(check=True, creationflags=0x08000000 if os.name == 'nt' else 0); d = tempfile.mkdtemp(prefix='openoars_'); P = []; import atexit, shutil; atexit.register(shutil.rmtree, d, True)
     for i, (t, v) in enumerate(cast(text, scene, voice, mine, seen)):
         if got is not None: got.append(t_(v.split('@')[0]) + (' ' + v.split('@')[1].upper() if '@' in v else ''))
-        n, speed, pitch = VOICES[v.split('@')[0]]; t = english(t) if n.startswith('en') and CZ.search(t) else t
+        from zvuk import opravy; t = opravy.fix(t, lang(t)); n, speed, pitch = VOICES[v.split('@')[0]]; t = english(t) if n.startswith('en') and CZ.search(t) else t
         sp_ = 0
         if '@' in v: f_ = n == 'k'; l = v.split('@')[1]; speed = speed if f_ else speed / .82; sp_ = int(f_ and l == 'es'); n, R_ = l + n, LV[l][f_]
         else: R_ = BASE[n]
