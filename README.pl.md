@@ -8,6 +8,8 @@
 
 Okno jest po polsku. Pełna instrukcja jest po [angielsku](README.md).
 
+> **Wersja alfa.** Coś może jeszcze nie działać.
+
 | | |
 |---|---|
 | ![](docs/en/simple.png) | ![](docs/en/done.png) |

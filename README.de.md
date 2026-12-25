@@ -8,6 +8,8 @@
 
 Das Fenster gibt es auf Deutsch. Die ausführliche Anleitung ist auf [Englisch](README.md).
 
+> **Alpha-Version.** Manches kann noch nicht funktionieren.
+
 | | |
 |---|---|
 | ![](docs/en/simple.png) | ![](docs/en/done.png) |

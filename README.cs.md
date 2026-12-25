@@ -13,7 +13,7 @@ Všechno počítá **tvůj vlastní počítač**. Bez účtu, bez poplatků, nic
 | **Tvorba** | **Hotovo** |
 | ![Tvorba](docs/cs/making.png) | ![Hotovo](docs/cs/done.png) |
 
-> **Raná verze.** Když něco zlobí, napiš to prosím do Issues.
+> **Alfa verze.** Něco se ještě může pokazit nebo změnit. Problémy prosím hlas v Issues.
 
 ## Co umí
 
