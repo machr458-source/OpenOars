@@ -65,7 +65,7 @@ On an RTX 3060 12 GB, five seconds in the best quality take about 2.5 to 4 minut
 ## Start
 
 1. Download the ZIP (green **Code** button → **Download ZIP**) and unpack it.
-2. Windows: run `START.bat`. Linux: run `bash start.sh` in a terminal. The first start downloads about 5 GB of programs, the models follow with the first video.
+2. Windows: run `START.bat`. Linux: double-click `start.sh` and choose **Execute**, or run `bash start.sh` in a terminal (SteamOS: desktop mode only); later just click `OpenOars.desktop`. The first start downloads about 5 GB of programs, the models follow with the first video.
 3. Write what should happen and press **Create video**.
 
 Windows may warn that the program is from an unknown publisher, because it has no paid signature. Click **More info** → **Run anyway** only if you downloaded it from this page.
