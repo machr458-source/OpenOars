@@ -335,7 +335,6 @@
   "Nekontrolovat": "Do not check",
   "Něco chybí, zkouším jiný náčrt": "Something is missing, trying another sketch",
   "Noční učení": "Night learning",
-  "Když nic netvoříš, program kreslí malé fotky náhodných věcí, sám kontroluje, jestli sedí s popisem, a podle toho ladí model. Nech okno otevřené, nejlíp přes noc. Změna se použije, jen když projde dvěma zkouškami.": "When you are not making anything, the program draws small photos of random things, checks by itself whether they match the description, and tunes the model accordingly. Leave the window open, best overnight. The change is used only when it passes two exams.",
   "Kroků: %d   ·   zlepšení ve zkoušce: %.1f %%": "Steps: %d   ·   improvement in the exam: %.1f %%",
   "Zapnuto, učí se, když nic netvoříš.": "Switched on, it learns when you are not making anything.",
   "Učit se, když je karta volná": "Learn when the card is free",
@@ -390,7 +389,8 @@
   "Teplý": "Warm",
   "Studený": "Cold",
   "Filmový": "Cinematic",
-  "Snový": "Dreamy"
+  "Snový": "Dreamy",
+  "Když nic netvoříš, program kreslí malé fotky náhodných věcí, sám kontroluje, jestli sedí s popisem, a podle toho ladí model. Nech okno otevřené, nejlíp přes noc. Změna se použije, jen když projde zkouškou na 96 obrázcích a nezhorší ostrost.": "When you are not making anything, the program draws small photos of random things, checks by itself whether they match the description, and tunes the model accordingly. Leave the window open, best overnight. The change is used only when it passes an exam on 96 pictures and does not make them less sharp."
  },
  "de": {
   "Popis scény": "Beschreibung der Szene",
@@ -728,7 +728,6 @@
   "Nekontrolovat": "Nicht prüfen",
   "Něco chybí, zkouším jiný náčrt": "Etwas fehlt, ich versuche einen anderen Entwurf",
   "Noční učení": "Nachtlernen",
-  "Když nic netvoříš, program kreslí malé fotky náhodných věcí, sám kontroluje, jestli sedí s popisem, a podle toho ladí model. Nech okno otevřené, nejlíp přes noc. Změna se použije, jen když projde dvěma zkouškami.": "Wenn du nichts erstellst, zeichnet das Programm kleine Fotos zufälliger Dinge, prüft selbst, ob sie zur Beschreibung passen, und stimmt das Modell danach ab. Lass das Fenster offen, am besten über Nacht. Die Änderung wird nur verwendet, wenn sie zwei Prüfungen besteht.",
   "Kroků: %d   ·   zlepšení ve zkoušce: %.1f %%": "Schritte: %d   ·   Verbesserung in der Prüfung: %.1f %%",
   "Zapnuto, učí se, když nic netvoříš.": "Eingeschaltet, es lernt, wenn du nichts erstellst.",
   "Učit se, když je karta volná": "Lernen, wenn die Karte frei ist",
@@ -783,7 +782,8 @@
   "Teplý": "Warm",
   "Studený": "Kalt",
   "Filmový": "Filmisch",
-  "Snový": "Traumhaft"
+  "Snový": "Traumhaft",
+  "Když nic netvoříš, program kreslí malé fotky náhodných věcí, sám kontroluje, jestli sedí s popisem, a podle toho ladí model. Nech okno otevřené, nejlíp přes noc. Změna se použije, jen když projde zkouškou na 96 obrázcích a nezhorší ostrost.": "Wenn du nichts erstellst, zeichnet das Programm kleine Fotos zufälliger Dinge, prüft selbst, ob sie zur Beschreibung passen, und stimmt das Modell danach ab. Lass das Fenster offen, am besten über Nacht. Die Änderung wird nur benutzt, wenn sie eine Prüfung mit 96 Bildern besteht und die Schärfe nicht verschlechtert."
  },
  "es": {
   "Popis scény": "Descripción de la escena",
@@ -1121,7 +1121,6 @@
   "Nekontrolovat": "No revisar",
   "Něco chybí, zkouším jiný náčrt": "Falta algo, pruebo otro boceto",
   "Noční učení": "Aprendizaje nocturno",
-  "Když nic netvoříš, program kreslí malé fotky náhodných věcí, sám kontroluje, jestli sedí s popisem, a podle toho ladí model. Nech okno otevřené, nejlíp přes noc. Změna se použije, jen když projde dvěma zkouškami.": "Cuando no creas nada, el programa dibuja fotos pequeñas de cosas al azar, comprueba solo si coinciden con la descripción y ajusta el modelo. Deja la ventana abierta, mejor por la noche. El cambio se usa solo si supera dos exámenes.",
   "Kroků: %d   ·   zlepšení ve zkoušce: %.1f %%": "Pasos: %d   ·   mejora en el examen: %.1f %%",
   "Zapnuto, učí se, když nic netvoříš.": "Activado, aprende cuando no creas nada.",
   "Učit se, když je karta volná": "Aprender cuando la tarjeta está libre",
@@ -1176,7 +1175,8 @@
   "Teplý": "Cálido",
   "Studený": "Frío",
   "Filmový": "Cinematográfico",
-  "Snový": "De ensueño"
+  "Snový": "De ensueño",
+  "Když nic netvoříš, program kreslí malé fotky náhodných věcí, sám kontroluje, jestli sedí s popisem, a podle toho ladí model. Nech okno otevřené, nejlíp přes noc. Změna se použije, jen když projde zkouškou na 96 obrázcích a nezhorší ostrost.": "Cuando no creas nada, el programa dibuja fotos pequeñas de cosas al azar, comprueba solo si coinciden con la descripción y ajusta el modelo. Deja la ventana abierta, mejor por la noche. El cambio solo se usa si supera un examen con 96 imágenes y no empeora la nitidez."
  },
  "fr": {
   "Popis scény": "Description de la scène",
@@ -1514,7 +1514,6 @@
   "Nekontrolovat": "Ne pas contrôler",
   "Něco chybí, zkouším jiný náčrt": "Il manque quelque chose, j'essaie une autre esquisse",
   "Noční učení": "Apprentissage de nuit",
-  "Když nic netvoříš, program kreslí malé fotky náhodných věcí, sám kontroluje, jestli sedí s popisem, a podle toho ladí model. Nech okno otevřené, nejlíp přes noc. Změna se použije, jen když projde dvěma zkouškami.": "Quand tu ne crées rien, le programme dessine de petites photos de choses au hasard, vérifie seul si elles correspondent à la description et règle le modèle en conséquence. Laisse la fenêtre ouverte, de préférence la nuit. Le changement n'est utilisé que s'il réussit deux examens.",
   "Kroků: %d   ·   zlepšení ve zkoušce: %.1f %%": "Étapes : %d   ·   progrès à l'examen : %.1f %%",
   "Zapnuto, učí se, když nic netvoříš.": "Activé, il apprend quand tu ne crées rien.",
   "Učit se, když je karta volná": "Apprendre quand la carte est libre",
@@ -1569,7 +1568,8 @@
   "Teplý": "Chaud",
   "Studený": "Froid",
   "Filmový": "Cinéma",
-  "Snový": "Onirique"
+  "Snový": "Onirique",
+  "Když nic netvoříš, program kreslí malé fotky náhodných věcí, sám kontroluje, jestli sedí s popisem, a podle toho ladí model. Nech okno otevřené, nejlíp přes noc. Změna se použije, jen když projde zkouškou na 96 obrázcích a nezhorší ostrost.": "Quand tu ne crées rien, le programme dessine de petites photos de choses au hasard, vérifie seul si elles correspondent à la description et règle le modèle en conséquence. Laisse la fenêtre ouverte, de préférence la nuit. Le changement n’est utilisé que s’il réussit un examen sur 96 images sans perte de netteté."
  },
  "pl": {
   "Popis scény": "Opis sceny",
@@ -1907,7 +1907,6 @@
   "Nekontrolovat": "Nie sprawdzaj",
   "Něco chybí, zkouším jiný náčrt": "Czegoś brakuje, próbuję innego szkicu",
   "Noční učení": "Nauka nocna",
-  "Když nic netvoříš, program kreslí malé fotky náhodných věcí, sám kontroluje, jestli sedí s popisem, a podle toho ladí model. Nech okno otevřené, nejlíp přes noc. Změna se použije, jen když projde dvěma zkouškami.": "Gdy niczego nie tworzysz, program rysuje małe zdjęcia losowych rzeczy, sam sprawdza, czy pasują do opisu, i według tego dostraja model. Zostaw okno otwarte, najlepiej na noc. Zmiana jest używana tylko wtedy, gdy zda dwa egzaminy.",
   "Kroků: %d   ·   zlepšení ve zkoušce: %.1f %%": "Kroki: %d   ·   poprawa w egzaminie: %.1f %%",
   "Zapnuto, učí se, když nic netvoříš.": "Włączone, uczy się, gdy niczego nie tworzysz.",
   "Učit se, když je karta volná": "Ucz się, gdy karta jest wolna",
@@ -1962,6 +1961,7 @@
   "Teplý": "Ciepły",
   "Studený": "Zimny",
   "Filmový": "Filmowy",
-  "Snový": "Senny"
+  "Snový": "Senny",
+  "Když nic netvoříš, program kreslí malé fotky náhodných věcí, sám kontroluje, jestli sedí s popisem, a podle toho ladí model. Nech okno otevřené, nejlíp přes noc. Změna se použije, jen když projde zkouškou na 96 obrázcích a nezhorší ostrost.": "Gdy niczego nie tworzysz, program rysuje małe zdjęcia losowych rzeczy, sam sprawdza, czy pasują do opisu, i według tego dostraja model. Zostaw okno otwarte, najlepiej na noc. Zmiana jest używana tylko wtedy, gdy zda egzamin na 96 obrazach i nie pogorszy ostrości."
  }
 }

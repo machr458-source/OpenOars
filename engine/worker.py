@@ -399,7 +399,7 @@ def equip(T, j):                                                                
     doplnky.tune(T, m, j.get('tahla'))
 _night = {}
 def night(p, q):                                                                   # one step of night learning when the user has switched it on; a new job waits at most for its end
-    from zvuk import noc, misto
+    import cv2; from zvuk import noc
     try: on_ = json.load(open(os.path.join(HERE, 'nastaveni.json'), encoding='utf-8'))
     except (OSError, ValueError): on_ = {}
     if not on_.get('noc') or not os.path.exists(noc.EMB) or _night.get('bad', 0) > 2: return False
@@ -414,8 +414,8 @@ def night(p, q):                                                                
                     doplnky.off(T); doplnky.tune(T, m, own=z); L = []
                     for s, _ in I: i = K[s]; x = p(prompt_embeds=E['e%d' % i].to(DEV, DT), prompt_attention_mask=E['m%d' % i].to(DEV), width=W, height=H, num_frames=1, frame_rate=15, guidance_scale=1.0, timesteps=[1000, 993, 987, 981, 975, 909, 725], generator=torch.Generator('cpu').manual_seed(7 + i + salt), output_type='latent').frames; L.append(p._denormalize_latents(x, V.latents_mean, V.latents_std, V.config.scaling_factor).to(DT))
                     S.append(L)
-                on(V, all_=A); ts = torch.tensor([.05], device=DEV, dtype=DT) if V.config.timestep_conditioning else None; o = []
-                for L in S: R = [watch([((V.decode(x, ts, return_dict=False)[0][0, :, 0].float().cpu().permute(1, 2, 0).numpy() + 1) * 127.5).clip(0, 255).astype(np.uint8)], w)[0] for x, (_, w) in zip(L, I)]; o.append(R if each else sum(R) / len(R))
+                on(V, all_=A); ts = torch.tensor([.05], device=DEV, dtype=DT) if V.config.timestep_conditioning else None; o = []; marks.look = []
+                for L in S: F_ = [((V.decode(x, ts, return_dict=False)[0][0, :, 0].float().cpu().permute(1, 2, 0).numpy() + 1) * 127.5).clip(0, 255).astype(np.uint8) for x in L]; R = [watch([f], w)[0] for f, (_, w) in zip(F_, I)]; G_ = [cv2.cvtColor(f, cv2.COLOR_RGB2GRAY) for f in F_]; marks.look.append((float(np.mean([cv2.Laplacian(g, cv2.CV_64F).var() for g in G_])), float(np.mean([g.std() for g in G_])))); o.append(R if each else sum(R) / len(R))
             return o
         if on_.get('pomoc') and noc.common(m, marks, say): prog(text='Noční učení: společný test'); _night['bad'] = 0; return True
         if on_.get('posilat') and not _night.get('poslano'): from zvuk import poznatky; _night['poslano'] = 1; say('  spolecny test odeslan:', poznatky.post())   # tried once after every start

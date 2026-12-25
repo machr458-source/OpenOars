@@ -48,7 +48,7 @@ def verdict(A, B, vA, vB):                                                      
     if not (m > .02 and m > 2 * se): why.append('zlepseni neni jiste')
     if avg(B, 'chybi') >= avg(A, 'chybi'): why.append('veci chybi porad stejne')
     if ratio['plocha'] > 1.35: why.append('veci jen zvetsuje')
-    if not .7 < ratio['ostrost'] < 1.5 or not .8 < ratio['kontrast'] < 1.25: why.append('obraz se zmenil')
+    if not .9 < ratio['ostrost'] < 1.3 or not .94 < ratio['kontrast'] < 1.2: why.append('obraz se zkazil')   # .86 and .93 were melted wolves and torn bricks
     if mv < .75: why.append('videa se min hybou')
     return not why, why, dict(bez=round(avg(A, 'z'), 4), s=round(avg(B, 'z'), 4), rozdil=round(m, 4), nejistota=round(2 * se, 4), chybi_bez=round(avg(A, 'chybi') / 2, 4), chybi_s=round(avg(B, 'chybi') / 2, 4), pohyb=round(mv, 3), **{k: round(x, 3) for k, x in ratio.items()})
 def main():

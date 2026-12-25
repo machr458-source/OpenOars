@@ -26,7 +26,7 @@ def post():                                                                     
         n += 1
     return n
 def more():                                                                        # -> [(what, state, line)] besides the choices: a setting found by night learning that passed its exams, and things missing in finished videos
-    from zvuk.slovnik import things
+    from zvuk.slovnik import load, COL; from zvuk.opravy import library; import re; mine = {f for f, *_ in load()}; B = library(); known = lambda x: (lambda w: w in mine or w in B or w[:-1] in mine)(re.sub(r'^(?:%s)\s+' % COL, '', x))
     with db() as c: S = dict(c.execute('SELECT co, stav FROM odeslano'))
     o = []
     for m in ('13b', '2b'):
@@ -34,7 +34,7 @@ def more():                                                                     
         if any(z) and S.get('noc ' + m) != k: o.append(('noc ' + m, k, '{"noc": %s}' % k))
         k = test(m)
         if k and S.get('test ' + m) != k: o.append(('test ' + m, k, '{"test": %s}' % k))
-    H = [x for x in denik.hard(most=40, after=S.get('denik', '')) if x[0] in things('A %s.' % x[0])][:10]   # only names from our dictionary, never the user's own words
+    H = [x for x in denik.hard(most=40, after=S.get('denik', '')) if known(x[0])][:10]   # only names that stand in our dictionary or library: whatever else was in a description may be a name of a person
     if H: o.append(('denik', max(r['t'] for r in denik.read()), json.dumps(dict(chybi=H))))
     return o
 def parcel():                                                                      # -> exactly the text that leaves the computer, '' = nothing new
