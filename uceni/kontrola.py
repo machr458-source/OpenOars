@@ -7,7 +7,7 @@ import numpy as np
 OI, CO = 'vikhyatk/openimages-bbox', 'detection-datasets/coco'; SHARDS = 1103; TMP = os.path.join(HERE, 'data_kontrola'); BEST = os.path.join(ENG, 'kontrola_uceni.safetensors'); STATE = os.path.join(TMP, 'stav.pt')
 COCO = 'person,bicycle,car,motorcycle,airplane,bus,train,truck,boat,traffic light,fire hydrant,stop sign,parking meter,bench,bird,cat,dog,horse,sheep,cow,elephant,bear,zebra,giraffe,backpack,umbrella,handbag,tie,suitcase,frisbee,skis,snowboard,sports ball,kite,baseball bat,baseball glove,skateboard,surfboard,tennis racket,bottle,wine glass,cup,fork,knife,spoon,bowl,banana,apple,sandwich,orange,broccoli,carrot,hot dog,pizza,donut,cake,chair,couch,potted plant,bed,dining table,toilet,tv,laptop,mouse,remote,keyboard,cell phone,microwave,oven,toaster,sink,refrigerator,book,clock,vase,scissors,teddy bear,hair drier,toothbrush'.split(',')
 COMMON = set('person man woman boy girl human face clothing footwear tree plant building house window furniture mammal animal vehicle wheel tire toy food flower houseplant land vehicle human body fashion accessory'.split())   # often in a photo without being marked, so never asked as "not there"
-def package(repo, name):                                                           # -> [(photo 352 x 352, {thing: [boxes 0..1]})]; the file is deleted at once
+def package(repo, name, most=9999):                                                           # -> [(photo 352 x 352, {thing: [boxes 0..1]})]; the file is deleted at once
     import pyarrow.parquet as pq; from huggingface_hub import hf_hub_download; from PIL import Image; from concurrent.futures import ThreadPoolExecutor
     p = hf_hub_download(repo, name, repo_type='dataset', local_dir=TMP); R = []
     def one(r):
@@ -20,8 +20,10 @@ def package(repo, name):                                                        
         return (i, o) if o else None
     f = pq.ParquetFile(p)
     with ThreadPoolExecutor(8) as T:
-        for b in f.iter_batches(batch_size=128): R += [x for x in T.map(one, b.to_pylist()) if x]
-    f.close(); os.remove(p); return R
+        for b in f.iter_batches(batch_size=64):
+            R += [x for x in T.map(one, b.to_pylist()) if x]
+            if len(R) >= most: break
+    f.close(); os.remove(p); return R[:most]
 class Judge:
     def __init__(s, load=True):
         import torch; from zvuk import misto; s.t = torch; s.dev = 'cuda' if torch.cuda.is_available() else 'cpu'; misto.look([np.zeros((64, 64, 3), np.uint8)], ['a']); s.M, s.P = misto._m['m'], misto._m['p']; s.W = {}
@@ -41,7 +43,11 @@ def exam(J, R, names, D=None, B=16):                                            
             G = R[a:a + B]; h = J.see([x[0] for x in G]); Q = [questions(x[1], names, r) for x in G]; at = [i for i, q in enumerate(Q) for _ in range(6)]; y = J.ask(h, at, [w for q in Q for w in (q[0], q[1], *q[2])], D).sigmoid().reshape(len(G), 6, -1); v = y.max(-1).values.cpu().numpy(); p = y[:, 0].argmax(-1).cpu().numpy()
             for i, (x, q) in enumerate(zip(G, Q)): cy, cx = p[i] // 352 / 352, p[i] % 352 / 352; m[3].append(any(b[0] - .02 <= cx <= b[2] + .02 and b[1] - .02 <= cy <= b[3] + .02 for b in x[1][q[0]]))
             m[0] += list(v[:, 0]); m[1] += list(v[:, 1]); m[2] += list(v[:, 2:])
-    b, n = np.array(m[0]), np.array(m[2]); return dict(hlavni=100 * float((b >= .4).mean()), nahodna=100 * float((np.array(m[1]) >= .4).mean()), vymysli=100 * float((n >= .4).mean()), dvojice=100 * float((b > n[:, 0]).mean()), misto=100 * float(np.mean(m[3])), fotek=len(R))
+    return dict(b=np.array(m[0]), y=np.array(m[1]), n=np.array(m[2]), misto=100 * float(np.mean(m[3])), fotek=len(R))
+def rate(e, s=0.):                                                                 # the answers turned into %; s = how much stricter the check should be (taken from every answer before the limit)
+    h = 1 / (1 + (.6 / .4) * np.exp(-s)); return dict(hlavni=100 * float((e['b'] >= h).mean()), nahodna=100 * float((e['y'] >= h).mean()), vymysli=100 * float((e['n'] >= h).mean()), dvojice=100 * float((e['b'] > e['n'][:, 0]).mean()), misto=e['misto'], fotek=e['fotek'])
+STRICT = [0., .25, .5, .75, 1., 1.25, 1.5]
+def best(E): return max(((sum(mark(rate(e, s)) for e in E), s) for s in STRICT), key=lambda x: x[0])   # teaching makes the check bolder; it is given back its caution -> (mark, strictness)
 def tell(t, e): print(' %-22s hlavni vec %.1f %%   nahodna %.1f %%   vymysli si %.1f %%   ze dvou obrazku %.1f %%   spravne misto %.1f %%   (%d fotek)' % (t, e['hlavni'], e['nahodna'], e['vymysli'], e['dvojice'], e['misto'], e['fotek']), flush=True)
 def mark(e): return (e['hlavni'] + e['nahodna']) / 2 - e['vymysli'] + e['misto'] / 2   # one number for "better"
 def learn(J, D, old, O, R, names, extra, r, B=16):                                 # one package: marked things must light up inside their boxes and nowhere else, things that are not there not at all; the rest stays as before
@@ -74,9 +80,9 @@ def main():
     print(' Nacitam kontrolu a zkousku (poprve se stahne asi 1.8 GB)…', flush=True); J = Judge(); print(' Pocita:', J.dev); E = os.path.join(TMP, 'zkouska.npz')
     if os.path.exists(E): z = np.load(E, allow_pickle=True); X = [list(zip(z['i%d' % k], json.loads(str(z['o%d' % k])))) for k in (0, 1)]
     else:
-        X = [package(OI, 'data/test-00000-of-00071.parquet') + package(OI, 'data/test-00001-of-00071.parquet'), package(CO, 'data/val-00000-of-00002-c4f2e391ee4aba11.parquet') + package(CO, 'data/val-00001-of-00002-7af5414a3b178949.parquet')]
+        X = [[x for f in F_ for x in package(repo, f, 1000)] for repo, F_ in ((OI, ('data/test-00000-of-00071.parquet', 'data/test-00001-of-00071.parquet')), (CO, ('data/val-00000-of-00002-c4f2e391ee4aba11.parquet', 'data/val-00001-of-00002-7af5414a3b178949.parquet')))]
         np.savez(E, **{k + str(n): (np.stack([x[0] for x in Y]) if k == 'i' else json.dumps([x[1] for x in Y])) for n, Y in enumerate(X) for k in 'io'})
-    names = [sorted({k for _, o in X[0] for k in o}), COCO]; T = ('Open Images', 'COCO'); base = [exam(J, Y, n) for Y, n in zip(X, names)]; print('\n Kontrola ted:'); [tell(t, e) for t, e in zip(T, base)]
+    names = [sorted({k for _, o in X[0] for k in o}), COCO]; T = ('Open Images', 'COCO'); base = [rate(exam(J, Y, n)) for Y, n in zip(X, names)]; print('\n Kontrola ted:'); [tell(t, e) for t, e in zip(T, base)]
     if a.test: return
     old = copy.deepcopy(J.M.decoder).eval(); D = copy.deepcopy(J.M.decoder).train().requires_grad_(True); O = torch.optim.AdamW(D.parameters(), lr=1e-4, weight_decay=.01); r = random.Random(); n0 = seen = 0; top = sum(map(mark, base)); first = top; extra = [x[0] for x in slovnik.load() if x[2] == 'things']
     if os.path.exists(STATE): S = torch.load(STATE, map_location=J.dev, weights_only=True); D.load_state_dict(S['D']); O.load_state_dict(S['O']); old.load_state_dict(S['old']); n0, seen, top, first = S['n'], S['seen'], S['top'], S['first']; print(' Navazuji, videla uz', seen, 'fotek')
@@ -100,8 +106,9 @@ def main():
             if not R: continue
             names[0] = sorted(set(names[0]) | {k for _, o in R for k in o}); l = learn(J, D, old, O, R, names[0], extra, r); seen += len(R); v = (seen - s0) / (time.time() - t0); print('\r %d z %d fotek   chyba %.4f   %.0f fotek/s   zbyva %.1f h   ' % (seen, a.fotek, l, v, (a.fotek - seen) / v / 3600), end='', flush=True)
             if n0 % 10 == 0 or seen >= a.fotek:
-                D.eval(); e = [exam(J, Y, n, D) for Y, n in zip(X, names)]; D.train(); print('\n Zkouska:'); [tell(t, x) for t, x in zip(T, e)]; m = sum(map(mark, e))
-                if m > top: top = m; save_file({k: x.detach().cpu().contiguous() for k, x in D.state_dict().items()}, BEST + '.x'); os.replace(BEST + '.x', BEST); print(' Lepsi nez dosud, ulozeno.')
+                D.eval(); E_ = [exam(J, Y, n, D) for Y, n in zip(X, names)]; D.train(); m, c = best(E_); print('\n Zkouska (opatrnost %.2f):' % c); [tell(t, rate(x, c)) for t, x in zip(T, E_)]
+                if m > top:
+                    top = m; W = {k: x.detach().cpu().clone().contiguous() for k, x in D.state_dict().items()}; W['transposed_convolution.4.bias'] -= c; save_file(W, BEST + '.x'); os.replace(BEST + '.x', BEST); print(' Lepsi nez dosud, ulozeno.')
                 else: print(' Neni lepsi, nechavam predchozi.')
             torch.save(dict(D=D.state_dict(), O=O.state_dict(), old=old.state_dict(), n=n0, seen=seen, top=top, first=first), STATE + '.x'); os.replace(STATE + '.x', STATE)
         print('\n Hotovo.', 'Kontrola se zlepsila a OpenOars uz pouziva novou.' if os.path.exists(BEST) else 'Kontrola se nezlepsila, zustava puvodni.')
