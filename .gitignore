@@ -30,3 +30,5 @@ engine/poznatky.db
 engine/noc.*
 engine/kontrola_uceni.*
 engine/denik.*
+*.desktop
+engine/start.log

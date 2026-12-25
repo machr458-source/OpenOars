@@ -3,6 +3,21 @@
 cd "$(dirname "$(readlink -f "$0")")" || exit 1
 E="$PWD/engine"
 export UV_CACHE_DIR="$E/cache" UV_PYTHON_INSTALL_DIR="$E/python" UV_LINK_MODE=copy HF_HOME="$E/modely" PYTHONUTF8=1
+# Started by a click there is no window with text: the first start opens one, so the download can be seen. Later starts write to engine/start.log.
+if [ ! -t 1 ] && [ -z "$OO_TERM" ]; then
+  if [ ! -f "$E/env/hotovo.txt" ] && [ -n "$DISPLAY$WAYLAND_DISPLAY" ]; then
+    export OO_TERM=1; me="$PWD/start.sh"
+    for t in konsole gnome-terminal kgx ptyxis xfce4-terminal mate-terminal kitty alacritty xterm; do
+      command -v "$t" >/dev/null || continue
+      case "$t" in
+        gnome-terminal|kgx|ptyxis|mate-terminal) "$t" -- bash "$me" ;;
+        xfce4-terminal) "$t" -x bash "$me" ;;
+        *) "$t" -e bash "$me" ;;
+      esac && exit 0
+    done
+  fi
+  exec >"$E/start.log" 2>&1
+fi
 failed() { echo; echo "Something went wrong. Please copy the text of this window into a GitHub issue."; [ -t 0 ] && read -r -p "Press Enter to close. "; exit 1; }
 if [ ! -f "$E/env/hotovo.txt" ]; then
   echo; echo " OPENOARS - AI Video Creator"
@@ -25,4 +40,8 @@ if [ ! -f "$E/env/hotovo.txt" ]; then
   "$E/uv" pip install --python "$E/env/bin/python" -r "$E/requirements.txt" || failed
   echo ok > "$E/env/hotovo.txt"
 fi
+if [ ! -f OpenOars.desktop ]; then                    # an icon for clicking; it can be copied to the desktop
+  printf '[Desktop Entry]\nType=Application\nName=OpenOars\nExec=bash "%s/start.sh"\nIcon=%s/engine/zvuk/ikona.png\nTerminal=false\nCategories=AudioVideo;Video;\nStartupWMClass=openoars\n' "$PWD" "$PWD" > OpenOars.desktop && chmod +x OpenOars.desktop
+fi
+if [ -n "$OO_TERM" ]; then echo " Starting OpenOars, this window can be closed."; setsid "$E/env/bin/python" "$E/vlastni.py" >"$E/start.log" 2>&1 </dev/null & sleep 4; exit 0; fi
 exec "$E/env/bin/python" "$E/vlastni.py"

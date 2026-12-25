@@ -63,7 +63,7 @@ Na RTX 3060 12 GB trvá pět vteřin v nejlepší kvalitě asi 2,5 až 4 minuty.
 ## Spuštění
 
 1. Stáhni ZIP (zelené tlačítko **Code** → **Download ZIP**) a rozbal ho.
-2. Na Windows spusť `START.bat`, na Linuxu v terminálu `bash start.sh`. Poprvé stáhne asi 5 GB programů, modely se stáhnou s prvním videem.
+2. Na Windows spusť `START.bat`, na Linuxu poklepej na `start.sh` a zvol **Spustit** (když se nic nestane, napiš v terminálu `bash start.sh`). Na SteamOS to jde jen v režimu Plocha. Průběh prvního stahování je vidět v okně, později stačí klepnout na `OpenOars.desktop`. Poprvé stáhne asi 5 GB programů, modely se stáhnou s prvním videem.
 3. Napiš, co se má stát, a dej **Vytvořit video**.
 
 Windows může varovat před neznámým vydavatelem, protože program nemá placený podpis. **Další informace** → **Přesto spustit** zvol, jen když jsi ho stáhl z téhle stránky.
