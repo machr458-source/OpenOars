@@ -57,7 +57,7 @@ New in 0.4.8: moving blinds, shutters and garage doors, a check taught on 100 00
 | | |
 |---|---|
 | System | Windows 10 or 11; Linux x86-64 (experimental) |
-| Graphics card | NVIDIA or AMD (ROCm), 6 GB or more; **12 GB recommended**. Without a card the video runs on the processor, which is very slow. With 8 to 10 GB you can switch on the big model in Settings (better picture, slower; needs 16 GB of RAM) |
+| Graphics card | NVIDIA, or AMD on Linux (ROCm, not tested yet), 6 GB or more; **12 GB recommended**. Without a card the video runs on the processor, which is very slow. With 8 to 10 GB you can switch on the big model in Settings (better picture, slower; needs 16 GB of RAM) |
 | Disk | about 50 GB free |
 
 On an RTX 3060 12 GB, five seconds in the best quality take about 2.5 to 4 minutes.

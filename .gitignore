@@ -31,3 +31,4 @@ engine/noc.*
 engine/kontrola_uceni.*
 *.desktop
 engine/start.log
+engine/denik.*
