@@ -2,7 +2,7 @@
 # At the end comes an exam on things and sentences it never learnt from, with and without the add-on. The model itself is never changed and nothing is switched on by itself. Every part can be stopped and goes on next time.
 #   python rozhodci.py [--maly] [--napadu 240] [--pokusu 4] [--kroku 400] [--jmeno poslusnost]
 import os, sys, json, math, time, random, argparse
-HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.dirname(HERE); sys.path.insert(0, HERE); import uc, vlastni as v; from zvuk import doplnky, misto, denik
+HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.dirname(os.path.dirname(HERE)); sys.path.insert(0, HERE); import uc, vlastni as v; from zvuk import doplnky, misto, denik
 S = [1., .993, .987, .981, .975, .909, .725, 0.]                                   # the steps the program draws its rough picture in
 W, H = 672, 384; EXAM, EXAM_K = 48, 2
 THINGS = ('red tractor|white sailing ship|brown horse|orange cat|black dog|yellow bus|blue car|wooden cabin|stone bridge|hot air balloon|green parrot|grey elephant|steam train|red bicycle|white lighthouse|old windmill|brown bear|red fox|wooden boat|yellow taxi|white swan|big oak tree|red umbrella|wooden table|'

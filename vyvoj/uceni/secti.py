@@ -1,7 +1,7 @@
 # For the author of OpenOars: joins what people sent (issues "[poznatky]") into a new common setting. Nothing is changed by itself, the result is written next to this file for checking.
 #   python secti.py poslane.json          poslane.json = output of: gh api --paginate "repos/machr458-source/OpenOars/issues?state=all&per_page=100"
 import os, sys, re, json, collections
-HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, os.path.join(os.path.dirname(HERE), 'engine')); from zvuk import doplnky as D
+HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(HERE)), 'engine')); from zvuk import doplnky as D
 LEAST, MOST, PACE = 100, 200, .5                                                   # fewest votes for a change; most votes counted from one person; how far one round may go
 def read(issues):                                                                  # one person has one vote for one try, the last one counts
     V, W = {}, collections.Counter(); per = collections.Counter(); who = collections.defaultdict(set)

@@ -3,6 +3,8 @@
 **English below** | Česky
 
 ## Česky
+Tahle složka není v ZIPu s programem. Stáhni ji přes `git clone` a polož jako `vyvoj/uceni` do složky programu.
+
 Doplněk naučí model jednu věc nebo styl, který neumí. Nic odsud neodchází, všechno běží na tvém počítači.
 
 1. **Videa.** Do složky `videa` dej 20 až 50 krátkých videí (3 až 5 vteřin) na jedno téma: různé strany, světlo a místa, kamera v klidu. Jen svoje, nebo se souhlasem autora. **Bez lidí, značek firem a SPZ.** Videa s lidmi příprava vynechá, i tak je ale zkontroluj.
@@ -36,6 +38,6 @@ An add-on teaches the model one thing or style it does not know. Nothing leaves 
 4. `2_UCENI.bat` teaches (close OpenOars first; Ctrl+C stops, next time it continues). `--maly` = the small model, `--jmeno`, `--slovo`, `--kroky` = name, trigger word, steps.
 5. The add-on appears in `doplnky`, switch it on in **Settings → Add-ons**.
 
-Linux: `../engine/env/bin/python priprav.py`, then `uc.py`. Teaching the big model on a 12 GB card has not been tried yet. A published add-on is under the LTX-Video licence with its restrictions.
+Linux: `../../engine/env/bin/python priprav.py`, then `uc.py`. Teaching the big model on a 12 GB card has not been tried yet. A published add-on is under the LTX-Video licence with its restrictions.
 
 `secti.py` is for the author: it joins the votes and words people sent.

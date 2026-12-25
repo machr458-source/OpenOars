@@ -1,6 +1,6 @@
 # Teaches the check of the picture in the trial folder (nocni) after the trial videos are done. The installed program goes first: when it gets work, the teaching stops, its progress is kept, and it goes on afterwards.
 import os, sys, time, subprocess, socket
-ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); MAIN = os.environ.get('OO_HLAVNI') or os.path.dirname(ROOT); IN = os.path.join(MAIN, 'ulohy'); FLAG = os.path.join(IN, 'uceni_kontroly.tmp'); LOG = os.path.join(ROOT, 'hotovo', 'uceni_kontroly.txt'); LIB = os.path.join(ROOT, 'knihovny')
+ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))); MAIN = os.environ.get('OO_HLAVNI') or os.path.dirname(ROOT); IN = os.path.join(MAIN, 'ulohy'); FLAG = os.path.join(IN, 'uceni_kontroly.tmp'); LOG = os.path.join(ROOT, 'hotovo', 'uceni_kontroly.txt'); LIB = os.path.join(ROOT, 'knihovny')
 def zips(d): return [x for x in os.listdir(d) if x.endswith('.zip')]
 def port(n):
     try: socket.create_connection(('127.0.0.1', n), .5).close(); return True

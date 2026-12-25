@@ -37,7 +37,6 @@ La fenêtre est en français. Le guide complet est en [anglais](README.md).
 | **Choisir l'endroit à la main 🧪** | **Modifier la vidéo** → **Voix, musique, sons, réparer un endroit** → **Réparer une zone** |
 | **Comparer la vidéo au texte 🧪** | automatique ; pour désactiver : **Détaillé** → **Surveiller la description** |
 | **Image plus nette et plus calme** | **Détaillé** → **Fluidité** → **24 images par seconde** |
-| **Lui apprendre tes objets** | **Réglages** → **Dictionnaire des apparences** |
 | **Utiliser une extension (LoRA)** | **Réglages** → **Extensions (LoRA)** → **Ajouter une extension** |
 | **Grand modèle avec 8–10 Go 🧪** | **Réglages** → **Utiliser le grand modèle** (16 Go de RAM) |
 | **Le laisser apprendre la nuit 🧪** | **Réglages** → **Apprentissage de nuit** |

@@ -19,7 +19,7 @@ This is an overview, not legal advice. Please read the original terms.
 | [MMAudio](https://github.com/hkchengrex/MMAudio) | sounds from the picture (optional) | code MIT, weights **CC BY-NC 4.0** | **no** |
 | [DFN5B-CLIP](https://huggingface.co/apple/DFN5B-CLIP-ViT-H-14-384) | part of MMAudio | Apple research licence | **no, research only** |
 | [BigVGAN v2](https://huggingface.co/nvidia/bigvgan_v2_44khz_128band_512x) | part of MMAudio | MIT | yes |
-| [Open Images](https://storage.googleapis.com/openimages/web/index.html) | photos the check was taught on (`uceni/kontrola.py`, about 100 000 of them); the photos are not part of the program, only what the check learnt from them | marks CC BY 4.0 (Google LLC), photos listed as CC BY 2.0 by their authors | yes, with credit |
+| [Open Images](https://storage.googleapis.com/openimages/web/index.html) | photos the check was taught on (`vyvoj/uceni/kontrola.py`, about 100 000 of them); the photos are not part of the program, only what the check learnt from them | marks CC BY 4.0 (Google LLC), photos listed as CC BY 2.0 by their authors | yes, with credit |
 | `engine/zvuk/slovnik_wiki.txt`, texts from [Wikipedia](https://en.wikipedia.org) (English and Simple English) | dictionary of looks | CC BY-SA 4.0 | the file stays under the same licence; every line names its article |
 
 ### Rules of the video model

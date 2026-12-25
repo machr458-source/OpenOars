@@ -3,7 +3,7 @@ name: tests
 on:
   push:
     branches: [main, zkouska]
-    paths: ['engine/**', 'tests/**', 'START.bat', 'start.sh', '.github/**']
+    paths: ['engine/**', 'vyvoj/tests/**', 'START.bat', 'start.sh', '.github/**']
 permissions:
   contents: read
 jobs:
@@ -42,7 +42,7 @@ jobs:
       - name: Tests
         shell: pwsh
         env: { PYTHONUTF8: '1', OO_SHOTS: 'C:\shots' }
-        run: '& "C:\Open Oars\engine\env\Scripts\python.exe" "C:\Open Oars\tests\test_all.py"'
+        run: '& "C:\Open Oars\engine\env\Scripts\python.exe" "C:\Open Oars\vyvoj\tests\test_all.py"'
       - uses: actions/upload-artifact@v4
         if: always()
         with: { name: windows, path: 'C:\shots' }
@@ -58,7 +58,7 @@ jobs:
           (xvfb-run -a -s "-screen 0 1100x800x24" bash -c 'bash start.sh & for i in $(seq 1 1500); do [ -f engine/env/hotovo.txt ] && break; sleep 1; done; sleep 20; xwininfo -root -tree | grep -i openoars && touch ~/okno; kill %1') 2>&1 | tail -25
           test -f ~/okno
       - name: Tests
-        run: xvfb-run -a -s "-screen 0 1100x800x24" engine/env/bin/python tests/test_all.py 2>&1 | grep -aE "^(ok|CHYBA|---|HOTOVO| )"; exit ${PIPESTATUS[0]}
+        run: xvfb-run -a -s "-screen 0 1100x800x24" engine/env/bin/python vyvoj/tests/test_all.py 2>&1 | grep -aE "^(ok|CHYBA|---|HOTOVO| )"; exit ${PIPESTATUS[0]}
   stable:                                                                          # the update button of the program reads this branch, so people only get versions that passed
     if: github.ref == 'refs/heads/main'
     needs: [windows, linux]

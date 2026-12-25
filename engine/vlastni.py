@@ -240,7 +240,7 @@ def make(S, common, tries, tall, say, speech='', voice=AUTO, sounds='', tune=Fal
     from zvuk.slovnik import things, mover; veci = {x: [y for y in things(e) if not STOP.search(y)] + ['>' + y for y in [mover(e)] if y and not STOP.search(y)] for x, e in ens.items()} if watch else {}   # what the worker looks for in the picture
     if detail:                                                                     # the true look of the things from the dictionary; the line of a scene with a photo gets only what moves or appears
         from zvuk.slovnik import enrich
-        from zvuk import poznatky; seen_ = {lines[which[k]] for k in shots}; long_ = {x: ' '.join([e.rstrip('. ') + '.'] + poznatky.used(x, e)) for x, e in ens.items()}; long_ = {x: enrich(e, x in seen_) for x, e in long_.items()}; ens.update({x: e for x, e in long_.items() if not STOP.search(e)})
+        seen_ = {lines[which[k]] for k in shots}; long_ = {x: e.rstrip('. ') + '.' for x, e in ens.items()}; long_ = {x: enrich(e, x in seen_) for x, e in long_.items()}; ens.update({x: e for x, e in long_.items() if not STOP.search(e)})
     if lora: trig = ' '.join(x['spoustec'] for x in lora if x['spoustec']); ens = {x: (trig + '. ' if trig else '') + e for x, e in ens.items()}
     mu = music(text, en, tune, style); enc = encode([x.rstrip('. ') + '. ' + calm(x) + (ce.rstrip('. ') + '. ' if ce else '') + 'Cinematic film, realistic natural motion, high detail.' for x in ens.values()] + ([FACE] if faces else []), say); at = [list(ens).index(lines[i]) for i in which]
     fps = 24 if fluent else 15; tag = 'vlastni_' + time.strftime('%m%d_%H%M%S'); J = []
@@ -489,7 +489,9 @@ def whereabouts(api, r, c):                                                     
     try: return (r, c), [(x, x.rfilename) for x in api.model_info(r, revision=c, files_metadata=True).siblings]
     except (RepositoryNotFoundError, RevisionNotFoundError, GatedRepoError):
         if not verze.MIRROR: raise
-        q = r.replace('/', '--') + '/'; return (verze.MIRROR, 'main'), [(x, x.rfilename[len(q):]) for x in api.model_info(verze.MIRROR, files_metadata=True).siblings if x.rfilename.startswith(q)]
+        q = r.replace('/', '--') + '/'; F = [(x, x.rfilename[len(q):]) for x in api.model_info(verze.MIRROR, files_metadata=True).siblings if x.rfilename.startswith(q)]
+        if not F: raise                                                            # not in our copy
+        return (verze.MIRROR, 'main'), F
 def fetch_models(L, tell, P_):                                                   # downloads what is missing and keeps P_['dl'] = [done, all, since, done at that time, next since, next done] for the window
     import fnmatch, shutil; from huggingface_hub import HfApi, try_to_load_from_cache; from zvuk import verze
     L = missing(L)
@@ -968,24 +970,9 @@ def gui():                                                                      
                 try: add_addon(p); page('set')
                 except No as e: messagebox.showinfo(APP, str(e))
         button(f, '+ ' + t_('Přidat doplněk'), new_addon).pack(anchor='w', pady=(8, 0))
-        from zvuk import poznatky as K; f = part(t_('Slovník vzhledu')); wrap(text(f, t_('Napiš, jak nějaká věc vypadá. Když ji pak zmíníš v popisu, program to modelu připomene.'), 11, fg=SOFT)).pack(fill='x', pady=(0, 8)); W_ = K.words()
-        for x in W_[:40]: q = tk.Frame(f, bg=WHITE); q.pack(fill='x', pady=1); link(q, '✕', lambda x=x: (K.drop(x['nazev']), page('set'))).pack(side='right'); text(q, x['nazev'], 11, True).pack(side='left'); text(q, x['vzhled'] if len(x['vzhled']) < 70 else x['vzhled'][:68] + '…', 11, fg=SOFT).pack(side='left', padx=10)
-        q = tk.Frame(f, bg=WHITE); q.pack(fill='x', pady=(8, 0)); a_, l_ = tk.StringVar(), tk.StringVar(); q.v = (a_, l_); q.columnconfigure(1, weight=1)
-        for n, (x, v_) in enumerate(((t_('Věc'), a_), (t_('Jak vypadá'), l_))): text(q, x, 11, fg=SOFT).grid(row=n, column=0, sticky='w', padx=(0, 10), pady=3); entry(q, v_).grid(row=n, column=1, sticky='ew', ipady=5, pady=3)
-        def learn():
-            n, l = a_.get().strip(), l_.get().strip()
-            if len(n) < 2 or len(l) < 8: messagebox.showinfo(APP, t_('Napiš název věci a aspoň pár slov, jak vypadá.')); return
-            sb.config(state='disabled', text=t_('Překládám popis…'))
-            def w():
-                try:
-                    e, d = english(n).strip().rstrip('.'), english(l).strip(); bad = any(STOP.search(x) for x in (n, l, e, d))
-                    if not bad: K.add(n, l, e, 'The %s: %s' % (re.sub(r'^(the|an?) ', '', e, flags=re.I).lower(), d))
-                    later(lambda: (messagebox.showinfo(APP, t_('Tohle téma program nedělá, zkus prosím jiný text.')) if bad else None, cur['page'] == 'set' and page('set')))
-                except Exception as x: later(lambda x=x: (messagebox.showinfo(APP, t_('Chyba: ') + repr(x)[:200]), cur['page'] == 'set' and page('set')))
-            threading.Thread(target=w, daemon=True).start()
-        sb = button(f, t_('Uložit do slovníku'), learn); sb.pack(anchor='w', pady=(8, 0)); R._sl = dict(a=a_, l=l_, learn=learn)
+        from zvuk import poznatky as K
         f = part(t_('Pomoct s vývojem')); wrap(text(f, t_('Když uděláš dva pokusy, budou se lišit jen jemným nastavením modelu a ty vybereš lepší. Volby zůstanou v tomhle počítači, dokud je sám nepošleš.'), 11, fg=SOFT)).pack(fill='x', pady=(0, 8)); hp = tk.BooleanVar(value=bool(setting().get('pomoc'))); f.v = hp; tickbox(f, t_('Porovnávat pokusy a pomáhat ladit model'), hp, lambda: setting(pomoc=hp.get())).pack(anchor='w'); c_ = K.count()
-        text(f, t_('Ve slovníku: %d, nových: %d   ·   volby: %d, nových: %d') % tuple(c_), 11, fg=SOFT).pack(anchor='w', pady=(6, 0)); q = tk.Frame(f, bg=WHITE); q.pack(fill='x', pady=(8, 0)); button(q, t_('Poslat, co jsem zjistil'), share).pack(side='left'); button(q, t_('Navrhnout, co model neumí'), lambda: tell_us('neumi')).pack(side='left', padx=8)
+        text(f, t_('Volby: %d, nových: %d') % tuple(c_), 11, fg=SOFT).pack(anchor='w', pady=(6, 0)); q = tk.Frame(f, bg=WHITE); q.pack(fill='x', pady=(8, 0)); button(q, t_('Poslat, co jsem zjistil'), share).pack(side='left'); button(q, t_('Navrhnout, co model neumí'), lambda: tell_us('neumi')).pack(side='left', padx=8)
         from zvuk import noc; f = part(t_('Noční učení')); wrap(text(f, t_('Když nic netvoříš, program kreslí malé fotky náhodných věcí, sám kontroluje, jestli sedí s popisem, a podle toho ladí model. Nech okno otevřené, nejlíp přes noc. Změna se použije, jen když projde dvěma zkouškami.'), 11, fg=SOFT)).pack(fill='x', pady=(0, 8)); nv = tk.BooleanVar(value=bool(setting().get('noc'))); f.v = nv; ns = noc.state(size_of(C)); nm = tk.StringVar(value=t_('Kroků: %d   ·   zlepšení ve zkoušce: %.1f %%') % (ns['n'], 100 * ns['zisk']))
         def nightly():
             if not nv.get(): setting(noc=False); return
@@ -1008,7 +995,7 @@ def gui():                                                                      
         for k, n in (('cpu', t_('Procesor')), ('ram', 'RAM'), ('gpu', t_('Karta')), ('vram', t_('Paměť karty'))): q = tk.Frame(f, bg=WHITE); q.pack(fill='x', pady=2); text(q, n, 11, width=14).pack(side='left'); y = gauge(q, 10, width=280); y.pack(side='left'); l = text(q, '', 11, fg=SOFT); l.pack(side='left', padx=12); R._mt[k] = (y, l)
     def share():                                                                   # shows the exact text first, then opens GitHub, where the user sends it
         from zvuk import poznatky as K; b = K.parcel()
-        if not b: messagebox.showinfo(APP, t_('Zatím není co poslat. Přidej slovo do slovníku nebo porovnej dva pokusy.')); return
+        if not b: messagebox.showinfo(APP, t_('Zatím není co poslat. Porovnej dva pokusy.')); return
         X = tk.Toplevel(R, bg=BG, padx=22, pady=18); X.title(t_('Poslat, co jsem zjistil')); X.transient(R); X.geometry('680x520'); wrap(text(X, t_('Odejde přesně tenhle text a nic jiného. Bude na GitHubu veřejný pod tvým účtem.'), 12), 620).pack(fill='x', pady=(0, 10)); foot = tk.Frame(X, bg=BG); foot.pack(side='bottom', fill='x', pady=(12, 0)); v = tk.Text(X, height=10, width=10, wrap='word', font=F(10), bg=WHITE, fg=INK, relief='flat', bd=0, padx=10, pady=8); v.insert('1.0', b); v.config(state='disabled'); v.pack(fill='both', expand=True)
         def send(): import webbrowser, urllib.parse; webbrowser.open('https://github.com/%s/issues/new?' % REPO + urllib.parse.urlencode(dict(title='[poznatky] ' + VERSION, body='```\n%s\n```' % b))); K.sent(); X.destroy(); cur['page'] == 'set' and page('set')
         main_button(foot, t_('Pokračovat na GitHub'), send, font=F(13, 'bold'), padx=24, pady=9).pack(side='left'); button(foot, t_('Zrušit'), X.destroy, pady=10).pack(side='left', padx=10); X.bind('<Escape>', lambda e: X.destroy()); R._sh = dict(win=X, body=b)

@@ -2,7 +2,7 @@
 # so the big model should fit into a 12 GB card. Can be stopped at any time, it continues where it was.
 #   python uc.py [--jmeno NAME] [--slovo TRIGGER] [--kroky 1500] [--maly]        --maly = the small model (cheap try, cards under 12 GB)
 import os, sys, csv, json, math, time, argparse
-HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.dirname(HERE); sys.path.insert(0, os.path.join(ROOT, 'engine')); import vlastni as v   # sets the folder of the models too
+HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.dirname(os.path.dirname(HERE)); sys.path.insert(0, os.path.join(ROOT, 'engine')); import vlastni as v   # sets the folder of the models too
 def layers(T): return {k: m for k, m in T.named_modules() if k.startswith('transformer_blocks.') and k.endswith(('.to_q', '.to_k', '.to_v', '.to_out.0'))}
 def grow(T, rank, dev):                                                            # -> trainable parts; the same maths as in engine/zvuk/doplnky.py
     import torch; P = {}

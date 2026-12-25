@@ -9,7 +9,7 @@ def look(ims, words):                                                           
     if not _m:
         from transformers import CLIPSegProcessor, CLIPSegForImageSegmentation; from zvuk.verze import at
         _m.update(p=CLIPSegProcessor.from_pretrained(REPO, **at(REPO)), m=CLIPSegForImageSegmentation.from_pretrained(REPO, use_safetensors=True, **at(REPO)).eval(), w={})
-        f = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'kontrola_uceni.safetensors')   # taught by uceni/kontrola.py, exists only when it passed its exam
+        f = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'kontrola_uceni.safetensors')   # taught by vyvoj/uceni/kontrola.py, exists only when it passed its exam
         if not os.path.exists(f): f = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'kontrola.safetensors')   # what comes with the program, taught on 100 000 photos of Open Images
         if os.path.exists(f):
             from safetensors.torch import load_file

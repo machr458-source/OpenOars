@@ -1,7 +1,7 @@
 # A night of trials on a real card, in a folder of its own (nocni), so the installed program stays as it is. Makes videos of different kinds, changes some by text, behaves as a smaller card, then learns until the morning.
 # The installed program always goes first: while it has work, the trial waits and gives it the card. Writes nocni/hotovo/nocni_zkouska.txt.
 import os, sys, time, json, socket, subprocess, traceback
-ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); sys.path.insert(0, os.path.join(ROOT, 'engine')); import vlastni as v
+ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))); sys.path.insert(0, os.path.join(ROOT, 'engine')); import vlastni as v
 MAIN = os.environ.get('OO_HLAVNI') or os.path.dirname(ROOT); QUIET = float(os.environ.get('OO_KLID', 300)); END = os.environ.get('OO_KONEC', '07:30')
 VIDEOS = [('zaklad', 'Červený traktor jede po poli a v dálce stojí kostel.', {}), ('roleta', 'Moderní bílý dům s pergolou, screenová roleta pomalu sjíždí dolů.', {}), ('pohyb', 'Liška běží zasněženým lesem.', {}), ('lod', 'Dřevěná plachetnice pluje po rozbouřeném moři kolem majáku.', {}),
           ('hodne-veci', 'Na dřevěném stole stojí modrá váza, vedle leží otevřená kniha a za oknem prší.', {}), ('plynule', 'Bílá labuť plave po klidném jezeře, za ní jsou hory.', dict(fluent=True)), ('oblicej', 'Starý rybář sedí na molu a dívá se na moře.', {}), ('dve-sceny', 'Horkovzdušný balón stoupá nad loukou.\n\nBalón letí nad řekou a mostem.', {})]
@@ -67,10 +67,10 @@ def change(k, n, what):
         take(); O = v.opened(os.path.join(v.OUT, n + '.mp4')); z = v.place(O, what, tell); N = v.repair(O, (0, 0, 1, 1), 0, min(O['sec'], 20), 0, what, 'zmenit', False, 1, tell, z); r = wait(N, 60)[N[0]]
         say('ZMENA', what, '|', r, '|', round((time.time() - t) / 60, 1), 'min |', N[0]); log(a)
     except Exception as x: say('ZMENA', what, '| CHYBA', repr(x)[:300])
-def teach():                                                                       # uceni/rozhodci.py; it keeps its progress, so the installed program can take the card at any time
+def teach():                                                                       # vyvoj/uceni/rozhodci.py; it keeps its progress, so the installed program can take the card at any time
     log_ = os.path.join(v.OUT, 'uceni_rozhodci.txt'); env = dict(os.environ, PYTHONUTF8='1', PYTHONUNBUFFERED='1'); bad = 0
     while bad < 3:
-        take(); v.halt_all(); say('Ucim podle kontroly'); f = open(log_, 'a', encoding='utf-8'); k = subprocess.Popen([v.PY, os.path.join(ROOT, 'uceni', 'rozhodci.py')], env=env, stdout=f, stderr=f, stdin=subprocess.DEVNULL)
+        take(); v.halt_all(); say('Ucim podle kontroly'); f = open(log_, 'a', encoding='utf-8'); k = subprocess.Popen([v.PY, os.path.join(ROOT, 'vyvoj', 'uceni', 'rozhodci.py')], env=env, stdout=f, stderr=f, stdin=subprocess.DEVNULL)
         try:
             while k.poll() is None and not busy(): time.sleep(2)
             if k.poll() == 0: L = [x for x in open(log_, encoding='utf-8').read().split('\n') if any(w in x for w in ('Vybrano', 'VYSLEDEK', 'PROSEL', 'krok', 'Zavri', 'malo'))]; [say('     ', x) for x in L[:1] + L[-5:]]; return
@@ -84,7 +84,7 @@ def main():
             if busy(): take()
             if not v.alive() and not v.starting(): v.start()
             time.sleep(3)
-        if os.path.exists(os.path.join(ROOT, 'uceni', 'rozhodci.py')): teach(); take()
+        if os.path.exists(os.path.join(ROOT, 'vyvoj', 'uceni', 'rozhodci.py')): teach(); take()
         return say('Fronta hotova')
     C = v.card(); open(OUT, 'w').close(); say('OpenOars', v.VERSION, 'zkusebni | karta', C, '| model', v.size_of(C)); v.fetch_models(v.needed(C) + v.EYES, tell, {}); done = {}
     for k, text, kw in VIDEOS: done[k] = one(k, text, kw, C)
