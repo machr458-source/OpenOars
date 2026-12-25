@@ -16,7 +16,7 @@ if '--hlidac' in sys.argv:                                                      
 os.environ.setdefault('HF_HUB_DISABLE_SYMLINKS_WARNING', '1')
 os.environ.setdefault('PYTORCH_CUDA_ALLOC_CONF', 'expandable_segments:True')
 import numpy as np, torch
-from PIL import Image; from zvuk import pohyb, znacka, kontrola, doplnky, pamet, souhra; from zvuk.verze import at
+from PIL import Image; from zvuk import pohyb, znacka, kontrola, doplnky, pamet, souhra, denik; from zvuk.verze import at
 IN, OUT = os.path.join(ROOT, 'ulohy'), os.path.join(ROOT, 'hotovo'); os.makedirs(IN, exist_ok=True); os.makedirs(OUT, exist_ok=True)
 TEST = os.environ.get('VR_TEST', ''); DEV = 'cuda' if torch.cuda.is_available() else 'cpu'; DT = torch.bfloat16
 def say(*a):
@@ -114,14 +114,15 @@ def render(p, q, job, img, emb, words=()):
     kw = dict(prompt_embeds=E, prompt_attention_mask=M, num_frames=n, frame_rate=fps, guidance_scale=1.0, image_cond_noise_scale=0.0, callback_on_step_end=step)
     souhra.on(T, n, job.get('souhra', 0.))
     with torch.no_grad():
-        best = None; was = None
+        best = None; was = None; T_ = []; t0 = time.time()
         for r in range(1 + (job.get('hlidat', 2) if words else 0)):                # the rough picture is checked against the description at once; when something is missing, another one is tried and the best goes on
             prog('a', 0, faze='a', text='Hrubý obraz' if not r else 'Něco chybí, zkouším jiný náčrt'); _s[0] = time.time(); on(V, all_=A); lat = p(conditions=cond(w, h), width=w, height=h, timesteps=[1000, 993, 987, 981, 975, 909, 725], generator=torch.Generator('cpu').manual_seed(seed + 1000 * r), output_type='latent', **kw).frames
             on(V, all_=A); see = rough(V, p._denormalize_latents(lat, V.latents_mean, V.latents_std, V.config.scaling_factor) if lat.ndim == 5 else lat)
             if not words or not see: best = (1., lat); break
-            z, miss = watch(see, words); say('  kontrola nacrtu:', round(100 * z), '%', 'chybi: ' + ', '.join(miss) if miss else 'v poradku'); best = (z, lat) if best is None or z > best[0] else best
+            z, miss = watch(see, words); T_.append((100 * z, [x.replace('movement: ', '>') for x in miss])); say('  kontrola nacrtu:', round(100 * z), '%', 'chybi: ' + ', '.join(miss) if miss else 'v poradku'); best = (z, lat) if best is None or z > best[0] else best
             if not miss or miss == was: break                                      # twice the same missing: the model does not know it, more tries would not help
             was = miss
+        if T_: denik.add('video', [w.split('|')[0] for w in words], T_, time.time() - t0)
         if souhra.now['seen']: say('  souhra: nejvic', round(max(souhra.now['seen']), 3), 'prumer', round(sum(souhra.now['seen']) / len(souhra.now['seen']), 3))
         lat = best[1]; say('  zvetsuji'); on(U, V, all_=A); prog('b', 0, faze='b', text='Detaily'); up = q(latents=lat, output_type='latent', adain_factor=1.0, tone_map_compression_ratio=0.6).frames   # as the authors recommend for 0.9.8: colours of the rough picture, more detail
         _s[0] = time.time(); on(V, all_=A); lat = p(conditions=cond(2 * w, 2 * h), width=2 * w, height=2 * h, denoise_strength=0.999, timesteps=[1000, 909, 725, 421], latents=up, generator=gen(), output_type='latent', **kw).frames
@@ -245,13 +246,14 @@ def refine(p, q, job, fr, emb, name=None):                                      
         if V.config.timestep_conditioning: ts = torch.tensor([0.05], device=lat.device, dtype=DT); lat = 0.975 * lat + 0.025 * torch.randn(lat.shape, generator=torch.Generator('cpu').manual_seed(1)).to(lat)
         vid = V.decode(lat, ts, return_dict=False)[0]
     return ((vid[0].float().cpu().permute(1, 2, 3, 0).numpy() + 1) * 127.5).clip(0, 255).astype(np.uint8)
-def inpaint(p, q, job, fr, where, emb, known=0):                                   # only the marked pieces of the picture are invented again, everything else is given to the model as finished; where = [piece of time, height, width] True/False
+def inpaint(p, q, job, fr, where, emb, known=0, draft=False):                                   # only the marked pieces of the picture are invented again, everything else is given to the model as finished; where = [piece of time, height, width] True/False
     T, V, U = p.transformer, p.vae, q.latent_upsampler; A = (T, V, U); w, h, n = 2 * job['w'], 2 * job['h'], len(fr); V.use_framewise_encoding = True; gen = torch.Generator('cpu').manual_seed(job.get('seed', 1)); _s[0] = time.time()
     with torch.no_grad():
         on(V, all_=A); x = torch.from_numpy(np.stack(fr)).permute(3, 0, 1, 2)[None].to(DEV, DT) / 127.5 - 1; l0 = p._normalize_latents(V.encode(x).latent_dist.mode().float(), V.latents_mean, V.latents_std, V.config.scaling_factor); del x
         _, c, F_, H, W = l0.shape; pack = lambda y: y.permute(0, 2, 3, 4, 1).reshape(1, -1, c); k = torch.from_numpy(where[:F_].copy()).float(); k[:known] = 0; k = k.reshape(1, -1, 1).to(DEV)
-        X = pack(l0) * (1 - k) + pack(torch.randn(l0.shape, generator=gen).to(l0)) * k; G = torch.stack(torch.meshgrid(torch.arange(F_), torch.arange(H), torch.arange(W), indexing='ij')).reshape(3, -1)[None].float().to(DEV); G = torch.stack([(G[:, 0] * 8 - 7).clamp(min=0) / 15, G[:, 1] * 32, G[:, 2] * 32], 1)
-        E, M = emb['e'].to(DEV, DT), emb['m'].to(DEV); S = [1., .993, .987, .981, .975, .909, .725, .421, 0.]; on(T, all_=A, tokens=X.shape[1]); PG['faze'] = 'z'
+        S = [.909, .725, .421, 0.] if draft else [1., .993, .987, .981, .975, .909, .725, .421, 0.]   # a finished draft only gets its detail
+        X = pack(l0) * (1 - k) + (pack(torch.randn(l0.shape, generator=gen).to(l0)) * S[0] + pack(l0) * (1 - S[0])) * k; G = torch.stack(torch.meshgrid(torch.arange(F_), torch.arange(H), torch.arange(W), indexing='ij')).reshape(3, -1)[None].float().to(DEV); G = torch.stack([(G[:, 0] * 8 - 7).clamp(min=0) / 15, G[:, 1] * 32, G[:, 2] * 32], 1)
+        E, M = emb['e'].to(DEV, DT), emb['m'].to(DEV); on(T, all_=A, tokens=X.shape[1]); PG['faze'] = 'z'
         for i, (a, b) in enumerate(zip(S, S[1:])):
             o = T(hidden_states=X.to(DT), encoder_hidden_states=E, timestep=k[..., 0] * a * 1000, encoder_attention_mask=M, video_coords=G, return_dict=False)[0].float(); X = X + (b - a) * o * k
             m_ = time.time(); say('  krok', i + 1, round(m_ - _s[0], 1), 's, volno', free(), 'GB'); _s[0] = m_; PG['pct'] = round((PG['kus'] - 1 + (i + 1) / len(S)) / PG['kusu'] * .9, 3); prog()
@@ -259,7 +261,7 @@ def inpaint(p, q, job, fr, where, emb, known=0):                                
     return ((vid[0].float().cpu().permute(1, 2, 3, 0).numpy() + 1) * 127.5).clip(0, 255).astype(np.uint8)
 def change(p, q, job, src, dst):                                                   # something is added, changed or removed at the place found by a word or marked by hand; the rest of the picture stays
     import imageio_ffmpeg, cv2; from zvuk import misto; e = job['fix']; g = imageio_ffmpeg.read_frames(src); I = next(g); g.close(); W, H = I['size']; F = 30; A, B = round(e['od'] * F), round(e['do'] * F)
-    z = min(1., (1344 * 768 * job.get('mensi', 1.) * (.25 if TEST else 1) / W / H) ** .5); w, h = [max(8, round(x * z / 32)) * 32 for x in (W, H)]; j = dict(job, w=w // 2, h=h // 2); say('  zmena mista', e['slovo'] or 'oznacene', w, 'x', h)
+    z = min(1., (1344 * 768 * job.get('mensi', 1.) * (.25 if TEST else 1) / W / H) ** .5); w, h = [max(4, round(x * z / 64)) * 64 for x in (W, H)]; j = dict(job, w=w // 2, h=h // 2); say('  zmena mista', e['slovo'] or 'oznacene', w, 'x', h)
     prog('a', 0, text='Hledám místo v obraze', kus=1, kusu=1); old = list(read(src, (w, h), ['-ss', '%.3f' % (A / F), '-t', '%.3f' % ((B - A) / F)], ['-vf', 'scale=%d:%d:flags=lanczos,fps=15' % (w, h)])); R = len(old); N = max(25, -(-(R - 1) // 8) * 8 + 1); old += [old[-1]] * (N - R)
     if e['slovo']:
         L = np.stack(misto.maps(old[::8], e['slovo'])); top = float(L.max())
@@ -279,16 +281,23 @@ def change(p, q, job, src, dst):                                                
         Z = []
         for i, x, y in zip(KS, before, misto.look([v[i] for i in KS], WS)): m = soft_[i // 8] > .5; m = m if m.any() else np.ones_like(m); c = (y[0] > .4)[m].mean(); alien = max([float((y[u] > .4)[m].mean() - (x[u] > .4)[m].mean()) for u in range(1, len(WS) - 1)] + [0.]); right = 1. if float(y[-1][m].max()) >= misto.SEEN else .4; Z.append((min(1., c * (1 if e['slovo'] else 2)) * right if e['co'] else 1 - c) - alien)
         return float(np.mean(Z))
-    soft_ = [cv2.resize(y, (352, 352)) for y in soft]; best = None; TRY = 3
-    for r in range(TRY):                                                           # the result is checked at once, a wrong one is tried again
-        new = list(old)
-        for i, (a, n) in enumerate(parts):                                         # the next piece starts from the finished end of the one before
-            prog(kus=i + 1, kusu=len(parts), text='Kreslím změnu'); g = inpaint(p, q, dict(j, seed=job.get('seed', 1) + 1000 * r), new[a:a + n], D[a // 8:a // 8 + (n - 1) // 8 + 1], e['emb'], 2 if i else 0)
-            for u in range(KEEP if i else 0, n): m = at_(a + u)[..., None]; new[a + u] = (old[a + u] * (1 - m) + g[u] * m).round().astype(np.uint8)
-        if not (e['co'] or e['slovo']): best = (1., new); break
-        z = grade(new); say('  kontrola zmeny:', e['co'] or 'bez: ' + e['slovo'], round(100 * z), '%'); best = (z, new) if best is None or z > best[0] else best
+    soft_ = [cv2.resize(y, (352, 352)) for y in soft]; ask = bool(e['co'] or e['slovo']); T_ = []; t0 = time.time()
+    def draw(base, size, seed, draft=False):                                       # the whole length at one size; the next piece starts from the finished end of the one before
+        W_, H_ = size; new = list(base); C = D if size == (w, h) else D.reshape(len(D), H_ // 32, 2, W_ // 32, 2).any((2, 4)); src_ = small if size != (w, h) else old
+        for i, (a, n) in enumerate(parts):
+            prog(kus=i + 1, kusu=len(parts), text='Zpřesňuji změnu' if draft else 'Zkouším změnu v malém'); g = inpaint(p, q, dict(j, w=W_ // 2, h=H_ // 2, seed=seed), new[a:a + n], C[a // 8:a // 8 + (n - 1) // 8 + 1], e['emb'], 2 if i else 0, draft)
+            for u in range(KEEP if i else 0, n): m = cv2.resize(at_(a + u), (W_, H_))[..., None]; new[a + u] = (src_[a + u] * (1 - m) + g[u] * m).round().astype(np.uint8)
+        return new
+    small = [cv2.resize(x, (w // 2, h // 2), interpolation=cv2.INTER_AREA) for x in old]; best = None
+    for r in range(5 if ask else 1):                                               # tried small first, where the model draws whole things best and a try is quick; only a good one is computed large
+        d = draw(small, (w // 2, h // 2), job.get('seed', 1) + 1000 * r)
+        if not ask: best = (1., d); break
+        z = grade(d); T_.append((100 * z, [] if z >= .3 else [e['co'] or 'bez: ' + e['slovo']])); say('  kontrola zmeny:', e['co'] or 'bez: ' + e['slovo'], round(100 * z), '%'); best = (z, d) if best is None or z > best[0] else best
         if z >= .3: break
-    if best[0] < 0: raise Nejde('Změna se nepovedla ani na třetí pokus, video zůstalo beze změny. Zkus ji napsat jinak nebo označ jiné místo.')   # a spoiled picture helps nobody
+    if T_: denik.add('zmena' if e['co'] else 'odstraneni', [e['co'] or e['slovo']], T_, time.time() - t0)
+    if best[0] < 0: raise Nejde('Změna se nepovedla ani na pátý pokus, video zůstalo beze změny. Zkus ji napsat jinak nebo označ jiné místo.')   # a spoiled picture helps nobody
+    big = [(o * (1 - at_(i)[..., None]) + cv2.resize(d, (w, h), interpolation=cv2.INTER_CUBIC) * at_(i)[..., None]).round().astype(np.uint8) for i, (o, d) in enumerate(zip(old, best[1]))]
+    best = (best[0], draw(big, (w, h), job.get('seed', 1), True))
     new = np.stack(best[1][:R]); clean(new); show(new); on(all_=(p.transformer, p.vae, q.latent_upsampler)); m = HERE + '/vyrez.mp4'; prog(text='Skládám obraz'); write(new, 15, True, m)
     it = read(m, (W, H), [], ['-vf', 'scale=%d:%d:flags=lanczos,fps=%d' % (W, H, F)]); o = imageio_ffmpeg.write_frames(dst, (W, H), fps=F, codec='libx264', macro_block_size=1, output_params=['-crf', '14']); o.send(None); last = None
     for i, f in enumerate(read(src, (W, H), [], ['-vf', 'fps=%d' % F])):

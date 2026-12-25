@@ -348,7 +348,6 @@
   "Tohle místo jsem v obraze nenašel: %s. Označ ho ručně přes „Řeč, hudba, zvuky, oprava místa“ a tam „Opravit místo“.": "I did not find this place in the picture: %s. Mark it by hand in “Speech, music, sounds, repair a spot”, then “Repair a place”.",
   "Nevím, kam to dát. Napiš místo (třeba „na trávník“), nebo ho označ ručně přes „Řeč, hudba, zvuky, oprava místa“ a tam „Opravit místo“.": "I do not know where to put it. Write the place (such as “to the lawn”), or mark it by hand in “Speech, music, sounds, repair a spot”, then “Repair a place”.",
   "Změnit obraz jde u videa dlouhého nejvýš 20 s. Nejdřív ho prosím zkrať.": "The picture can be changed in videos of up to 20 s. Please shorten it first.",
-  "Kreslím změnu": "Drawing the change",
   "Nebo změna obrazu: přidej mraky na oblohu, změň trávník na sníh, odstraň stůl.": "Or a change of the picture: add clouds to the sky, change the lawn to snow, remove the table.",
   "Hledám místo v obraze": "Looking for the place in the picture",
   "Hledám místo v obraze…": "Looking for the place in the picture…",
@@ -372,9 +371,11 @@
   "Úsporná (640 × 384)": "Saving (640 × 384)",
   "Grafickou kartu jsem nenašel. Video spočítá procesor: jde to, ale pomalu. Program proto volí úspornou kvalitu a vynechá náročné kroky.": "I found no graphics card. The processor makes the video: it works, but slowly. So the program picks the saving quality and leaves out demanding steps.",
   "Karta %s má jen %d GB paměti. Program proto volí úspornou kvalitu a vynechá náročné kroky.": "The card %s has only %d GB of memory. So the program picks the saving quality and leaves out demanding steps.",
-  "Změna se nepovedla ani na třetí pokus, video zůstalo beze změny. Zkus ji napsat jinak nebo označ jiné místo.": "The change did not work even on the third try, the video stayed as it was. Try to write it differently or mark another place.",
+  "Změna se nepovedla ani na pátý pokus, video zůstalo beze změny. Zkus ji napsat jinak nebo označ jiné místo.": "The change did not work even on the fifth try, the video stayed as it was. Try to write it differently or mark another place.",
   "Tohle místo jsem v obraze nenašel.": "I did not find this place in the picture.",
-  "pohyb:": "movement:"
+  "pohyb:": "movement:",
+  "Zkouším změnu v malém": "Trying the change in small",
+  "Zpřesňuji změnu": "Refining the change"
  },
  "de": {
   "Popis scény": "Beschreibung der Szene",
@@ -725,7 +726,6 @@
   "Tohle místo jsem v obraze nenašel: %s. Označ ho ručně přes „Řeč, hudba, zvuky, oprava místa“ a tam „Opravit místo“.": "Diese Stelle habe ich im Bild nicht gefunden: %s. Markiere sie von Hand unter „Sprache, Musik, Geräusche, Stelle reparieren“, dann „Stelle reparieren“.",
   "Nevím, kam to dát. Napiš místo (třeba „na trávník“), nebo ho označ ručně přes „Řeč, hudba, zvuky, oprava místa“ a tam „Opravit místo“.": "Ich weiß nicht, wohin damit. Schreibe die Stelle (etwa „auf den Rasen“) oder markiere sie von Hand unter „Sprache, Musik, Geräusche, Stelle reparieren“, dann „Stelle reparieren“.",
   "Změnit obraz jde u videa dlouhého nejvýš 20 s. Nejdřív ho prosím zkrať.": "Das Bild lässt sich nur in Videos bis 20 s ändern. Bitte kürze es zuerst.",
-  "Kreslím změnu": "Ich zeichne die Änderung",
   "Nebo změna obrazu: přidej mraky na oblohu, změň trávník na sníh, odstraň stůl.": "Oder eine Bildänderung: füge Wolken am Himmel hinzu, ändere den Rasen in Schnee, entferne den Tisch.",
   "Hledám místo v obraze": "Ich suche die Stelle im Bild",
   "Hledám místo v obraze…": "Ich suche die Stelle im Bild…",
@@ -749,9 +749,11 @@
   "Úsporná (640 × 384)": "Sparsam (640 × 384)",
   "Grafickou kartu jsem nenašel. Video spočítá procesor: jde to, ale pomalu. Program proto volí úspornou kvalitu a vynechá náročné kroky.": "Ich habe keine Grafikkarte gefunden. Der Prozessor berechnet das Video: das geht, aber langsam. Deshalb wählt das Programm die sparsame Qualität und lässt aufwendige Schritte weg.",
   "Karta %s má jen %d GB paměti. Program proto volí úspornou kvalitu a vynechá náročné kroky.": "Die Karte %s hat nur %d GB Speicher. Deshalb wählt das Programm die sparsame Qualität und lässt aufwendige Schritte weg.",
-  "Změna se nepovedla ani na třetí pokus, video zůstalo beze změny. Zkus ji napsat jinak nebo označ jiné místo.": "Die Änderung hat auch beim dritten Versuch nicht geklappt, das Video blieb unverändert. Formuliere sie anders oder markiere eine andere Stelle.",
+  "Změna se nepovedla ani na pátý pokus, video zůstalo beze změny. Zkus ji napsat jinak nebo označ jiné místo.": "Die Änderung hat auch beim fünften Versuch nicht geklappt, das Video blieb unverändert. Formuliere sie anders oder markiere eine andere Stelle.",
   "Tohle místo jsem v obraze nenašel.": "Diese Stelle habe ich im Bild nicht gefunden.",
-  "pohyb:": "Bewegung:"
+  "pohyb:": "Bewegung:",
+  "Zkouším změnu v malém": "Änderung wird klein ausprobiert",
+  "Zpřesňuji změnu": "Änderung wird verfeinert"
  },
  "es": {
   "Popis scény": "Descripción de la escena",
@@ -1102,7 +1104,6 @@
   "Tohle místo jsem v obraze nenašel: %s. Označ ho ručně přes „Řeč, hudba, zvuky, oprava místa“ a tam „Opravit místo“.": "No he encontrado este lugar en la imagen: %s. Márcalo a mano en «Voz, música, sonidos, reparar una zona» y luego «Reparar una zona».",
   "Nevím, kam to dát. Napiš místo (třeba „na trávník“), nebo ho označ ručně přes „Řeč, hudba, zvuky, oprava místa“ a tam „Opravit místo“.": "No sé dónde ponerlo. Escribe el lugar (por ejemplo «en el césped») o márcalo a mano en «Voz, música, sonidos, reparar una zona» y luego «Reparar una zona».",
   "Změnit obraz jde u videa dlouhého nejvýš 20 s. Nejdřív ho prosím zkrať.": "La imagen se puede cambiar en vídeos de hasta 20 s. Acórtalo primero.",
-  "Kreslím změnu": "Dibujo el cambio",
   "Nebo změna obrazu: přidej mraky na oblohu, změň trávník na sníh, odstraň stůl.": "O un cambio de imagen: añade nubes al cielo, cambia el césped por nieve, quita la mesa.",
   "Hledám místo v obraze": "Busco el lugar en la imagen",
   "Hledám místo v obraze…": "Busco el lugar en la imagen…",
@@ -1126,9 +1127,11 @@
   "Úsporná (640 × 384)": "Ahorro (640 × 384)",
   "Grafickou kartu jsem nenašel. Video spočítá procesor: jde to, ale pomalu. Program proto volí úspornou kvalitu a vynechá náročné kroky.": "No he encontrado tarjeta gráfica. El vídeo lo calcula el procesador: funciona, pero despacio. Por eso el programa elige la calidad de ahorro y omite los pasos exigentes.",
   "Karta %s má jen %d GB paměti. Program proto volí úspornou kvalitu a vynechá náročné kroky.": "La tarjeta %s tiene solo %d GB de memoria. Por eso el programa elige la calidad de ahorro y omite los pasos exigentes.",
-  "Změna se nepovedla ani na třetí pokus, video zůstalo beze změny. Zkus ji napsat jinak nebo označ jiné místo.": "El cambio no salió bien ni al tercer intento, el vídeo quedó como estaba. Escríbelo de otra forma o marca otro lugar.",
+  "Změna se nepovedla ani na pátý pokus, video zůstalo beze změny. Zkus ji napsat jinak nebo označ jiné místo.": "El cambio no salió bien ni al quinto intento, el vídeo quedó como estaba. Escríbelo de otra forma o marca otro lugar.",
   "Tohle místo jsem v obraze nenašel.": "No he encontrado este lugar en la imagen.",
-  "pohyb:": "movimiento:"
+  "pohyb:": "movimiento:",
+  "Zkouším změnu v malém": "Probando el cambio en pequeño",
+  "Zpřesňuji změnu": "Afinando el cambio"
  },
  "fr": {
   "Popis scény": "Description de la scène",
@@ -1479,7 +1482,6 @@
   "Tohle místo jsem v obraze nenašel: %s. Označ ho ručně přes „Řeč, hudba, zvuky, oprava místa“ a tam „Opravit místo“.": "Je n'ai pas trouvé cet endroit dans l'image : %s. Marque-le à la main dans « Voix, musique, sons, réparer un endroit », puis « Réparer une zone ».",
   "Nevím, kam to dát. Napiš místo (třeba „na trávník“), nebo ho označ ručně přes „Řeč, hudba, zvuky, oprava místa“ a tam „Opravit místo“.": "Je ne sais pas où le mettre. Écris l'endroit (par exemple « sur la pelouse ») ou marque-le à la main dans « Voix, musique, sons, réparer un endroit », puis « Réparer une zone ».",
   "Změnit obraz jde u videa dlouhého nejvýš 20 s. Nejdřív ho prosím zkrať.": "L'image peut être changée dans les vidéos de 20 s au plus. Raccourcis-la d'abord.",
-  "Kreslím změnu": "Je dessine le changement",
   "Nebo změna obrazu: přidej mraky na oblohu, změň trávník na sníh, odstraň stůl.": "Ou un changement d'image : ajoute des nuages dans le ciel, change la pelouse en neige, enlève la table.",
   "Hledám místo v obraze": "Je cherche l'endroit dans l'image",
   "Hledám místo v obraze…": "Je cherche l'endroit dans l'image…",
@@ -1503,9 +1505,11 @@
   "Úsporná (640 × 384)": "Économe (640 × 384)",
   "Grafickou kartu jsem nenašel. Video spočítá procesor: jde to, ale pomalu. Program proto volí úspornou kvalitu a vynechá náročné kroky.": "Je n'ai pas trouvé de carte graphique. Le processeur calcule la vidéo : ça marche, mais lentement. Le programme choisit donc la qualité économe et saute les étapes exigeantes.",
   "Karta %s má jen %d GB paměti. Program proto volí úspornou kvalitu a vynechá náročné kroky.": "La carte %s n'a que %d Go de mémoire. Le programme choisit donc la qualité économe et saute les étapes exigeantes.",
-  "Změna se nepovedla ani na třetí pokus, video zůstalo beze změny. Zkus ji napsat jinak nebo označ jiné místo.": "La modification n'a pas réussi, même au troisième essai ; la vidéo est restée inchangée. Formule-la autrement ou marque un autre endroit.",
+  "Změna se nepovedla ani na pátý pokus, video zůstalo beze změny. Zkus ji napsat jinak nebo označ jiné místo.": "La modification n'a pas réussi, même au cinquième essai ; la vidéo est restée inchangée. Formule-la autrement ou marque un autre endroit.",
   "Tohle místo jsem v obraze nenašel.": "Je n'ai pas trouvé cet endroit dans l'image.",
-  "pohyb:": "mouvement :"
+  "pohyb:": "mouvement :",
+  "Zkouším změnu v malém": "Essai de la modification en petit",
+  "Zpřesňuji změnu": "Affinage de la modification"
  },
  "pl": {
   "Popis scény": "Opis sceny",
@@ -1856,7 +1860,6 @@
   "Tohle místo jsem v obraze nenašel: %s. Označ ho ručně přes „Řeč, hudba, zvuky, oprava místa“ a tam „Opravit místo“.": "Nie znalazłem tego miejsca w obrazie: %s. Zaznacz je ręcznie w „Mowa, muzyka, dźwięki, naprawa miejsca”, a potem „Napraw miejsce”.",
   "Nevím, kam to dát. Napiš místo (třeba „na trávník“), nebo ho označ ručně přes „Řeč, hudba, zvuky, oprava místa“ a tam „Opravit místo“.": "Nie wiem, gdzie to dać. Napisz miejsce (na przykład „na trawnik”) albo zaznacz je ręcznie w „Mowa, muzyka, dźwięki, naprawa miejsca”, a potem „Napraw miejsce”.",
   "Změnit obraz jde u videa dlouhého nejvýš 20 s. Nejdřív ho prosím zkrať.": "Obraz można zmienić w filmach do 20 s. Najpierw go skróć.",
-  "Kreslím změnu": "Rysuję zmianę",
   "Nebo změna obrazu: přidej mraky na oblohu, změň trávník na sníh, odstraň stůl.": "Albo zmiana obrazu: dodaj chmury na niebo, zmień trawnik na śnieg, usuń stół.",
   "Hledám místo v obraze": "Szukam miejsca w obrazie",
   "Hledám místo v obraze…": "Szukam miejsca w obrazie…",
@@ -1880,8 +1883,10 @@
   "Úsporná (640 × 384)": "Oszczędna (640 × 384)",
   "Grafickou kartu jsem nenašel. Video spočítá procesor: jde to, ale pomalu. Program proto volí úspornou kvalitu a vynechá náročné kroky.": "Nie znalazłem karty graficznej. Wideo obliczy procesor: działa, ale powoli. Program wybiera więc oszczędną jakość i pomija wymagające kroki.",
   "Karta %s má jen %d GB paměti. Program proto volí úspornou kvalitu a vynechá náročné kroky.": "Karta %s ma tylko %d GB pamięci. Program wybiera więc oszczędną jakość i pomija wymagające kroki.",
-  "Změna se nepovedla ani na třetí pokus, video zůstalo beze změny. Zkus ji napsat jinak nebo označ jiné místo.": "Zmiana nie udała się nawet za trzecim razem, wideo pozostało bez zmian. Napisz ją inaczej albo zaznacz inne miejsce.",
+  "Změna se nepovedla ani na pátý pokus, video zůstalo beze změny. Zkus ji napsat jinak nebo označ jiné místo.": "Zmiana nie udała się nawet za piątym razem, wideo pozostało bez zmian. Napisz ją inaczej albo zaznacz inne miejsce.",
   "Tohle místo jsem v obraze nenašel.": "Nie znalazłem tego miejsca w obrazie.",
-  "pohyb:": "ruch:"
+  "pohyb:": "ruch:",
+  "Zkouším změnu v malém": "Próbuję zmianę w małym rozmiarze",
+  "Zpřesňuji změnu": "Dopracowuję zmianę"
  }
 }
