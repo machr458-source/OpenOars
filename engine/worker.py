@@ -16,7 +16,7 @@ if '--hlidac' in sys.argv:                                                      
 os.environ.setdefault('HF_HUB_DISABLE_SYMLINKS_WARNING', '1')
 os.environ.setdefault('PYTORCH_CUDA_ALLOC_CONF', 'expandable_segments:True')
 import numpy as np, torch
-from PIL import Image; from zvuk import pohyb, znacka, kontrola, doplnky, pamet, souhra, denik; from zvuk.verze import at
+from PIL import Image; from zvuk import pohyb, znacka, kontrola, doplnky, pamet, souhra, denik, filtr; from zvuk.verze import at
 IN, OUT = os.path.join(ROOT, 'ulohy'), os.path.join(ROOT, 'hotovo'); os.makedirs(IN, exist_ok=True); os.makedirs(OUT, exist_ok=True)
 TEST = os.environ.get('VR_TEST', ''); DEV = 'cuda' if torch.cuda.is_available() else 'cpu'; DT = torch.bfloat16
 def say(*a):
@@ -192,7 +192,7 @@ def make(p, q, job, img, embs, dst):                                            
         files.append(part(k)); skip |= set(range(a, b)); sec += (sum(parts[a:b]) - KEEP * (b - a - 1)) / fps
     def flush():
         nonlocal f, sec
-        if f is not None: x = part(len(files)); write(f, fps, job.get('smooth'), x + '.x.mp4', job.get('hd'), True); os.replace(x + '.x.mp4', x); files.append(x); sec += len(f) / fps; f = None
+        if f is not None: x = part(len(files)); write(filtr.use(f, job.get('filtr')), fps, job.get('smooth'), x + '.x.mp4', job.get('hd'), True); os.replace(x + '.x.mp4', x); files.append(x); sec += len(f) / fps; f = None
     NOTE = []
     for i, (e, n) in enumerate(zip(embs, parts)):
         if i in skip: continue

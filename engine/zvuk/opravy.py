@@ -50,7 +50,7 @@ def fix(text, l):
         return w if n == s else n[:1].upper() + n[1:] if w[0].isupper() else n
     return re.sub(r"[^\W\d_]+", one, text)
 @functools.lru_cache(1)
-def library():                                                                     # things that can be seen, from WordNet and Wikipedia: {name: [name, kind, what it is, parts, look and place]}
+def library():                                                                     # things that can be seen, from WordNet and Wikipedia: {name: [name, kind, what it is, parts, look, place]}
     with gzip.open(os.path.join(os.path.dirname(HERE), 'knihovna.gz'), 'rt', encoding='utf-8') as f: return {l.split('\t')[0]: l.rstrip('\n').split('\t') for l in f}
 def slip(text, before, times=3):                                                   # the same scene as in the last videos, only one word is new -> (new word, the usual one), else None. "liska v lese" three times, now "lodka v lese"
     words_ = lambda t: list(dict.fromkeys(w for w in re.findall(r'[^\W\d_]+', t.lower()) if len(w) > 2)); same = lambda a, b: plain(a)[:max(3, min(len(a), len(b)) - 2)] == plain(b)[:max(3, min(len(a), len(b)) - 2)]

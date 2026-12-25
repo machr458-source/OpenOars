@@ -56,7 +56,8 @@ def remind(en, only=None, most=2):                                              
     from zvuk.opravy import library; B = library(); mine = {f for f, *_ in load()}; o = []
     for t in things(en):
         w = re.sub(r'^(?:%s)\s+' % COL, '', t).split(); n = next((x for k in range(len(w)) for x in (' '.join(w[k:]), re.sub(r's$', '', ' '.join(w[k:]))) if x in B), None)
-        if n and n not in mine and (only is None or t in only): d = re.split(r'[;(:]', B[n][2])[0].strip().rstrip('.'); d = re.sub(r'^(?:an?|the) %s (?:is|was) ' % re.escape(n), '', d, flags=re.I); o.append('The %s is %s%s.' % (t, '' if re.match(r'(?:an?|the|any|one) ', d, re.I) else 'an ' if d[:1].lower() in 'aeiou' else 'a ', d[:1].lower() + d[1:160]))
+        if n and n not in mine and (only is None or t in only) and B[n][4]: o.append(B[n][4]); continue      # how it looks is better than what it is
+        if n and n not in mine and (only is None or t in only): d = re.split(r'[;(:]', re.sub(r'^\([^)]*\)\s*', '', B[n][2]))[0].strip().rstrip('.'); d = re.sub(r'^(?:an?|the) %s (?:is|was) ' % re.escape(n), '', d, flags=re.I); o.append('The %s is %s%s.' % (t, '' if re.match(r'(?:an?|the|any|one) ', d, re.I) else 'an ' if d[:1].lower() in 'aeiou' else 'a ', d[:1].lower() + d[1:160]))
     return ' '.join(o[:most])
 GOES = r'\b(?:driv|rid|walk|sail|crawl|march|travel|float|jump|speed|climb|gallop|roll|glid|slid|cross|chas|rac|mov|ris|com|ru(?=n)|swi(?=m)|pass|go|run|swim|fly|fl)(?:e|es|s|ing|ning|ming|nning|mming|ies|n|m)?\b'
 BLIND = r'\b((?:roller |window |fabric |cloth |canvas |lacquer |venetian |rolling )*(?:blinds?|shutters?|awnings?))\b'
