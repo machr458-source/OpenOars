@@ -55,7 +55,7 @@ Novinky ve verzi 0.4.8: pohyblivé rolety a garážová vrata, kontrola naučen�
 ## Co potřebuješ
 
 - Windows 10 nebo 11, případně Linux x86-64 (zatím na zkoušku)
-- kartu NVIDIA nebo AMD (ROCm) s aspoň 6 GB paměti, **doporučeno 12 GB**. Bez karty běží video na procesoru, což je velmi pomalé. S 8 až 10 GB jde v Nastavení zapnout velký model (lepší obraz, pomalejší, potřebuje 16 GB RAM)
+- kartu NVIDIA, na Linuxu i AMD (ROCm, zatím nevyzkoušeno), s aspoň 6 GB paměti, **doporučeno 12 GB**. Bez karty běží video na procesoru, což je velmi pomalé. S 8 až 10 GB jde v Nastavení zapnout velký model (lepší obraz, pomalejší, potřebuje 16 GB RAM)
 - asi 50 GB místa na disku
 
 Na RTX 3060 12 GB trvá pět vteřin v nejlepší kvalitě asi 2,5 až 4 minuty.
