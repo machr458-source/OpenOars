@@ -8,7 +8,7 @@ os.environ.setdefault('HF_HUB_DISABLE_SYMLINKS_WARNING', '1'); os.environ.setdef
 IN, OUT = [os.path.join(ROOT, x) for x in ('ulohy', 'hotovo')]
 for d in (IN, OUT): os.makedirs(d, exist_ok=True)
 PORT = 47831; PY = os.path.join(os.path.dirname(sys.executable), 'python.exe') if os.name == 'nt' else sys.executable   # with a console the output can be read
-VERSION = '0.4.8'; TERMS = 1; REPO = 'machr458-source/openoars'                                 # where the update button looks for a new version
+VERSION = '0.4.9'; TERMS = 1; REPO = 'machr458-source/openoars'                                 # where the update button looks for a new version
 SET = os.path.join(HERE, 'nastaveni.json')
 _lock = threading.RLock()
 def write(p, d):                                                                   # whole file at once: a crash or two writers can never leave a half of it
@@ -570,7 +570,12 @@ def usage():                                                                    
         t, u, g, c = max(([y.strip() for y in l.split(',')] for l in x), key=lambda y: float(y[0])); t, u = float(t) * 2 ** 20, float(u) * 2 ** 20
         if g.replace('.', '').isdigit(): o.append(('gpu', float(g), c + ' °C' if c.isdigit() else ''))
         o.append(('vram', 100 * u / t, G(u) + ' / ' + G(t) + ' GB'))
-    except Exception: pass
+    except Exception:                                                              # AMD on Linux tells it in files; small cards inside processors are not used for computing
+        import glob
+        for d in glob.glob('/sys/class/drm/card*/device'):
+            try: g, t, u = [int(open(os.path.join(d, f)).read()) for f in ('gpu_busy_percent', 'mem_info_vram_total', 'mem_info_vram_used')]
+            except (OSError, ValueError): continue
+            if t > 5.5e9: o += [('gpu', g, ''), ('vram', 100 * u / t, G(u) + ' / ' + G(t) + ' GB')]; break
     return o
 def advice(c):                                                                     # -> text for the window, recommended quality, minutes for one part in the best quality before anything is measured
     k = list(QUAL)
@@ -875,7 +880,7 @@ def gui():                                                                      
         m = column(720); f = tk.Frame(m, bg=WHITE, width=720, height=380); f.pack(); f.pack_propagate(False); big = tk.Label(f, bg=WHITE, fg=SOFT, font=F(13), text=t_('První náhled se ukáže za chvíli.')); big.pack(expand=True)
         q = tk.Frame(m, bg=BG); q.pack(fill='x', pady=(12, 0)); st = []
         for n in range(5): q.columnconfigure(n, weight=1, uniform='k'); l = tk.Label(q, font=F(11), bg=BG, fg=SOFT, anchor='w'); l.grid(row=0, column=n, sticky='ew'); st.append(l)
-        h = tk.Frame(m, bg=BG); h.pack(fill='x', pady=(10, 6)); pc = text(h, '', 26, True, fg=GO); pc.pack(side='left'); a = text(h, '', 15); a.pack(side='left', padx=12); b = text(h, '', 18, True); b.pack(side='right'); bar = gauge(m, 20); bar.pack(fill='x'); f = tk.Frame(m, bg=BG); f.pack(fill='x', pady=(10, 0)); c = button(f, t_('Zrušit'), stop_it); c.pack(side='right'); d = text(f, '', 12, fg=SOFT, wraplength=560); d.pack(side='left', fill='x', expand=True); R._work = dict(big=big, a=a, b=b, bar=bar, d=d, c=c, st=st, pc=pc, t=0, k=0)
+        h = tk.Frame(m, bg=BG); h.pack(fill='x', pady=(10, 6)); pc = text(h, '', 26, True, fg=GO); pc.pack(side='left'); a = text(h, '', 15); a.pack(side='left', padx=12); b = text(h, '', 18, True); b.pack(side='right'); bar = gauge(m, 20); bar.pack(fill='x'); f = tk.Frame(m, bg=BG); f.pack(fill='x', pady=(10, 0)); c = button(f, t_('Zrušit'), stop_it); c.pack(side='right'); d = text(f, '', 12, fg=SOFT, wraplength=560); d.pack(side='left', fill='x', expand=True); u = text(m, '', 11, fg=SOFT); u.pack(anchor='w', pady=(10, 0)); R._work = dict(u=u, big=big, a=a, b=b, bar=bar, d=d, c=c, st=st, pc=pc, t=0, k=0)
     def stop_it():
         P_ = _m.get('prep')
         if P_: P_['stop'] = True; _m['prep'] = None; page('new'); return
@@ -1009,6 +1014,8 @@ def gui():                                                                      
             later(lambda: l.winfo_exists() and l.config(text=x))
         threading.Thread(target=w, daemon=True).start()
     def meters(o):
+        w = getattr(R, '_work', None)
+        if w and w['u'].winfo_exists(): N = dict(cpu=t_('Procesor'), ram='RAM', gpu=t_('Karta'), vram=t_('Paměť karty')); w['u'].config(text='   ·   '.join('%s %s' % (N[k], d if k in ('ram', 'vram') else '%d %%' % round(v) + (', ' + d if d else '')) for k, v, d in o))
         for k, v, d in o:
             y, l = getattr(R, '_mt', {}).get(k, (None, None))
             if y is not None and y.winfo_exists(): y.put(v); l.config(text='%d %%' % round(v) + ('   ' + d if d else ''))
@@ -1147,12 +1154,12 @@ def gui():                                                                      
         if P_ and P_.get('rusim'): return None, None, t_('Ruším…'), ''
         if D: V_ = (D[0] - D[3]) / max(1, now - D[2]); return 0, (D[1] - D[0]) / V_ if V_ > 1e4 and now - D[2] > 4 else None, t_('Stahuji'), P_['text'] + '\n' + t_('%.1f z %.1f GB') % (D[0] / 1e9, D[1] / 1e9) + ('   ·   %.1f MB/s' % (V_ / 1e6) if V_ > 1e4 else '') + '\n' + t_('Jen poprvé. Okno můžeš zavřít, příště to naváže.')
         if P_: q = re.search(r'(\d+) %', P_['text']); return 1, enc * (1 - (int(q[1]) / 100 if q else 0)) + load_ + make_, t_('Připravuji'), P_['text']
-        if on_ and v:
+        if on_ and (v or j.get('faze') and j.get('jmeno') in I_):                  # the first step may take long: say at once that the picture is being made, not that the model is loading
             e = now - j['od']; rest = [x for x in mi if x in I_ and x != j.get('jmeno')]; one = e / v if v > .08 else make_ / max(1, len(mi)); z = j.get('text', ''); snd = 'zvuky' in z or 'hudbu' in z or v >= .97; d = t_(z)
             if j.get('kusu', 1) > 1: d += '   ·   ' + t_('část %d z %d') % (j['kus'], j['kusu'])
             if len(mi) > 1: d += '   ·   ' + t_('pokus %d z %d') % (len(mi) - len(rest), len(mi))
             return 4 if snd else 3, max(5, one - (j.get('cas', now) - j['od'])) + one * len(rest), t_('Tvořím zvuk') if snd else t_('Tvořím obraz'), d + '\n' + t_('Okno nech otevřené, můžeš dělat něco jiného.')
-        if on_: return 2, max(5, load_ - (now - _m.setdefault('nacita', now))) + make_, t_('Načítám model'), t_('Asi půl minuty, poprvé i déle.')
+        if on_: return 2, max(5, load_ - (now - _m.setdefault('nacita', now))) + make_, t_('Načítám model'), ''
         return None, None, '', ''
     def tick(loop=True):
         try:
@@ -1161,8 +1168,8 @@ def gui():                                                                      
             now = time.time(); k_, left, a, d = progress(P_, D, on_, run, v, j, mi, I_, tot, now); c = 0
             if on_ and k_ is not None:
                 if D: c, b = gb(D)[0], (t_('zbývá %s') % clock(left) if left is not None else '')
-                elif left is not None:                                             # counts down every second; a new measurement only moves the end
-                    E = _m.setdefault('konec', now + left); E = _m['konec'] = E + (now + left - E) * (.5 if abs(now + left - E) > 20 else .12); r = max(3, E - now); c = min(99, max(_m.get('pct', 0), 100 * (1 - r / (r + now - _m.setdefault('zacatek', now))))); _m['pct'] = c; b = t_('zbývá %s') % clock(r)
+                elif left is not None:                                             # counts down every second; a new measurement only moves the end; at most 20 % before the picture begins
+                    E = _m.setdefault('konec', now + left); E = _m['konec'] = E + (now + left - E) * (.5 if abs(now + left - E) > 20 else .12); r = max(3, E - now); c = min(99 if k_ > 2 else 20, max(_m.get('pct', 0), 100 * (1 - r / (r + now - _m.setdefault('zacatek', now))))); _m['pct'] = c; b = t_('zbývá %s') % clock(r)
                 else: b = ''
             else: b = ''; [_m.pop(x, None) for x in ('konec', 'zacatek', 'pct', 'nacita')]
             nav['new'].config(text=(t_('Tvořím') if not D else t_('Stahuji')) + ' %d %%' % c if on_ else t_('Nové video')); w = getattr(R, '_work', None)
@@ -1188,7 +1195,7 @@ def gui():                                                                      
         n_ = 0
         while not getattr(R, '_end', False):
             _m['up'] = alive(); n_ = (n_ + 1) % 2
-            if cur['page'] == 'set' and n_: later(meters, usage())
+            if cur['page'] in ('set', 'work') and n_: later(meters, usage())
             time.sleep(1)
     def bye():                                                                     # closing the window also stops the work
         if busy() and not messagebox.askokcancel(APP, t_('Právě se tvoří video. Když okno zavřeš, přeruší se a příště se nabídne pokračování.')): return

@@ -69,7 +69,24 @@ def limit():                                                                    
 _s = [0.]
 def step(p, i, t, k):
     n = time.time(); DEV == 'cuda' and torch.cuda.empty_cache(); say('  krok', i + 1, round(n - _s[0], 1), 's, volno', free(), 'GB'); _s[0] = n; prog(PG.get('faze', 'a'), (i + 1) / (7 if PG.get('faze') == 'a' else 3)); return {}
+def full():                                                                        # processors without bfloat16 (most of them) count in it up to 200x slower: there every layer counts in float32 and only the result is short, memory stays the same
+    import functools; F = torch.nn.functional; c = torch.randn(1, 64, 3, 24, 24); k = torch.randn(64, 64, 3, 3, 3)
+    def took(f):
+        o = []
+        for _ in range(4): t = time.perf_counter(); f(); o.append(time.perf_counter() - t)
+        return min(o)
+    c2, k2 = c.to(DT), k.to(DT)
+    if took(lambda: F.conv3d(c2, k2)) < 3 * took(lambda: F.conv3d(c, k)): return False
+    def wide(f):
+        @functools.wraps(f)
+        def g(*a, **q):
+            if (a[0] if a else next(iter(q.values()))).dtype != DT: return f(*a, **q)
+            up = lambda y: y.float() if torch.is_tensor(y) and y.dtype == DT else y; return f(*map(up, a), **{n: up(y) for n, y in q.items()}).to(DT)
+        return g
+    for n in ('linear', 'conv2d', 'conv3d', 'scaled_dot_product_attention'): setattr(F, n, wide(getattr(F, n)))
+    say('Procesor neumi kratka cisla, pocitam v dlouhych'); return True
 def load():
+    if DEV == 'cpu' and not hasattr(torch.nn.functional.linear, '__wrapped__'): full()
     limit(); say('Volna pamet karty', free(), 'GB'); big = pamet.large(VR) or TEST == '13b'; say('Nacitam model', '13B' if big else '2B', '(poprve se stahuje, chvili to trva)')
     R13 = 'Lightricks/LTX-Video-0.9.8-13B-distilled'
     if big:
