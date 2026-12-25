@@ -48,8 +48,9 @@ def travel(a, b, f, g):                                                         
 def found(im, word): h = maps([im], word)[0]; return float(h.max()), float((h > .4).mean())   # -> certainty, share of the picture
 TREE = r'trees?|spruces?|pines?|firs?|oaks?|birch(?:es)?|palms?|conifers?|willows?|maples?|cypress(?:es)?|bush(?:es)?|forest'; HOME = r'house|cabin|castle|cottage|tower|building|hut|barn'
 TALL = r'trees?|spruces?|pines?|firs?|oaks?|birch(?:es)?|palms?|conifers?|house|cabin|tower|castle|lamps?|windmill|statue|fountain|flagpole'
-def spot(im, what, avoid):                                                         # a free place on the ground for a thing nobody said where to put -> box (x, y, width, height) 0..1, None = no ground in the picture
-    n = 5; H = look([im], ['grass', 'lawn', 'ground', 'field', 'pavement'] + list(avoid))[0]; G = H[:n].max(0) > .4; A = H[n:].max(0) > .4 if len(H) > n else np.zeros_like(G)
+GROUND = ('grass', 'lawn', 'ground', 'field', 'pavement', 'snow', 'sand')
+def spot(im, what, avoid, on=GROUND):                                                         # a free place on the ground for a thing nobody said where to put -> box (x, y, width, height) 0..1, None = no ground in the picture
+    avoid = [x for x in avoid if x not in on and x.split()[-1] not in GROUND + ('meadow', 'beach', 'road', 'garden', 'lake', 'sea', 'river', 'forest')]; n = len(on); H = look([im], list(on) + avoid)[0]; G = H[:n].max(0) > .4; A = H[n:].max(0) > .4 if len(H) > n else np.zeros_like(G)
     w, h = (.26, .5) if re.search(r'\b(?:%s)$' % TALL, what, re.I) else (.24, .28); S = G.shape[0]; best = None
     for x in np.arange(.01, 1 - w, .04):
         c = slice(int(x * S), int((x + w) * S)); R = np.where(G[:, c].mean(1) > .3)[0]
@@ -70,7 +71,7 @@ def wish(en):                                                                   
     m = re.match(r'(?:please )?(?:add|put|place|insert|fill|give|draw|complete|bring|let there be) (?:in )?(.+?)(?: (%s) (.+))?$' % ON, s, re.I)
     if m:
         k = (a(m[3]) if m[3] and not re.fullmatch(BY, m[2], re.I) else 'sky' if not m[3] and re.search(r'\b(?:%s)$' % UP, m[1], re.I) else ''); r = (m[2] or 'in').lower(); r = 'in' if r == 'to' and k == 'sky' else 'on' if r == 'to' else r; q = m[3] or (k and 'the sky')
-        return dict(co=m[1], kde=k, veta=m[1][:1].upper() + m[1][1:] + (' %s %s.' % (r, q) if q else '.'))
+        return dict(co=m[1], kde=k, veta=m[1][:1].upper() + m[1][1:] + (' %s %s.' % (r, q) if q else '.'), **(dict(navic=True) if k and k != 'sky' and r in ('on', 'in', 'onto', 'at', 'over', 'into') else {}))
     m = re.match(r'(?:please )?(?:let|make|paint|colou?r|recolou?r|dye|have) (.+?) (?:be |to be |become |in )?((?:(?:very|more|dark|light|bright|deep) )?\w+)$', s, re.I) or re.match(r'(.+?) (?:should be|will be|to be|is|are) (.+)$', s, re.I)
     if m: return dict(co=m[2] + ' ' + a(m[1]), kde=a(m[1]), veta='%s is %s.' % (m[1][:1].upper() + m[1][1:], m[2]))
     return None

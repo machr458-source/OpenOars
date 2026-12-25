@@ -389,6 +389,9 @@ def place(O, what, say):                                                        
         say(t_('Hledám místo v obraze…')); z['box'] = misto.spot(frame(O['path'], O['sec'] * .5, (704, 704)), z['co'], known(O, z))
         if z['box']: return z
     if not z['kde']: raise No(t_('Nevím, kam to dát. Napiš místo (třeba „na trávník“), nebo ho označ ručně přes „Řeč, hudba, zvuky, oprava místa“ a tam „Opravit místo“.'))
+    if z.pop('navic', False):                                                      # "add a boat to the lake": a free place on the lake, the rest of the lake stays
+        say(t_('Hledám místo v obraze…')); b = misto.spot(frame(O['path'], O['sec'] * .5, (704, 704)), z['co'], known(O, z), (z['kde'],))
+        if b: return dict(z, kde='', box=b)
     say(t_('Hledám místo v obraze…')); c = max(misto.found(frame(O['path'], O['sec'] * k, (704, 704)), z['kde'])[0] for k in (.05, .5, .95))
     if c < misto.SEEN: raise No(t_('Tohle místo jsem v obraze nenašel: %s. Označ ho ručně přes „Řeč, hudba, zvuky, oprava místa“ a tam „Opravit místo“.') % z['kde'])
     return z
