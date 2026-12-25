@@ -38,14 +38,14 @@ class No(Exception): pass
 class Cancel(Exception): pass
 _m = {}
 def english(text, l=None):                                                         # l = the language when it is known
-    for a, b in ((r'\bscreen(ov\w*)?\s+(rolet\w*)', r'venkovní látkové \2'), (r'\bscreen(y|ů|ům|ech)\b', 'venkovní látkové rolety'), (r'\bscreen(em|u)?\b(?=.*[ěščřžýáíéůú])', 'venkovní látková roleta'), (r'\bpředokenní\s+(rolet\w*)', r'venkovní rolovací \1'), (r'\bmarkýz(a|y|u|ou|e)\b', r'plátěná stříška')): text = re.sub(a, b, text, flags=re.I)   # words the translation does not know
+    for a, b in ((r'\bscreen(ov\w*)?\s+(rolet\w*)', r'venkovní látkové \2'), (r'\bscreen(y|ů|ům|ech)\b', 'venkovní látkové rolety'), (r'\bscreen(em|u)?\b(?=.*[ěščřžýáíéůú])', 'venkovní látková roleta'), (r'\bpředokenní\s+(rolet\w*)', r'venkovní rolovací \1'), (r'\bmarkýz(a|y|u|ou|e)\b', r'plátěná stříška'), (r'\bjde(?=\s+(?:po|do|k|ke|na|přes|kolem|lesem|loukou|městem|ulicí|vedle|za|před|mezi|pomalu|rychle|sám|sama)\b)', 'kráčí'), (r'\bjdou(?=\s+(?:po|do|k|ke|na|přes|kolem|lesem|loukou|městem|ulicí|vedle|za|před|mezi|pomalu|rychle|spolu)\b)', 'kráčejí'), (r'\b(rolet[ay])\s+(?:jede|jedou)\b', r'\1 sjíždí')): text = re.sub(a, b, text, flags=re.I)   # words the translation does not know
     l = l or lang(text)
     if l == 'en': return text.strip()
     from transformers import MarianMTModel, MarianTokenizer
     rev = {'cs': 'refs/pr/1', 'de': 'refs/pr/6', 'pl': 'refs/pr/1', 'es': 'refs/pr/2', 'fr': 'main', 'sk': 'refs/pr/1'}[l]
     if 'mt' + l not in _m: n = f'Helsinki-NLP/opus-mt-{l}-en'; from zvuk.verze import at; k = at(n, rev); _m['mt' + l] = (MarianTokenizer.from_pretrained(n, **k), MarianMTModel.from_pretrained(n, use_safetensors=True, **k))
     t, m = _m['mt' + l]; s = [x.strip() for x in re.split(r'(?<=[.!?])\s+|\n+', text) if x.strip()]
-    return ' '.join(t.batch_decode(m.generate(**t(s, return_tensors='pt', padding=True), max_new_tokens=200, num_beams=4), skip_special_tokens=True))
+    o = ' '.join(t.batch_decode(m.generate(**t(s, return_tensors='pt', padding=True), max_new_tokens=200, num_beams=4), skip_special_tokens=True)); return re.sub(r'\b(r)ol(?:let|ler)s?\b(?! blind| shutter)', r'\1oller blinds', o, flags=re.I) if re.search(r'\brolet', text, re.I) else o
 def st_map(p):
     import torch
     T = {'BF16': torch.bfloat16, 'F16': torch.float16, 'F32': torch.float32}; f = open(p, 'rb'); m = mmap.mmap(f.fileno(), 0, access=mmap.ACCESS_READ)
