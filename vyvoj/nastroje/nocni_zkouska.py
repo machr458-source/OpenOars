@@ -1,7 +1,7 @@
 # A night of trials on a real card, in a folder of its own (nocni), so the installed program stays as it is. Makes videos of different kinds, changes some by text, behaves as a smaller card, then learns until the morning.
 # The installed program always goes first: while it has work, the trial waits and gives it the card. Writes nocni/hotovo/nocni_zkouska.txt.
 import os, sys, time, json, socket, subprocess, traceback
-ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); sys.path.insert(0, os.path.join(ROOT, 'engine')); import vlastni as v
+ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))); sys.path.insert(0, os.path.join(ROOT, 'engine')); import vlastni as v
 MAIN = os.environ.get('OO_HLAVNI') or os.path.dirname(ROOT); QUIET = float(os.environ.get('OO_KLID', 300)); END = os.environ.get('OO_KONEC', '07:30')
 VIDEOS = [('zaklad', 'Červený traktor jede po poli a v dálce stojí kostel.', {}), ('roleta', 'Moderní bílý dům s pergolou, screenová roleta pomalu sjíždí dolů.', {}), ('pohyb', 'Liška běží zasněženým lesem.', {}), ('lod', 'Dřevěná plachetnice pluje po rozbouřeném moři kolem majáku.', {}),
           ('hodne-veci', 'Na dřevěném stole stojí modrá váza, vedle leží otevřená kniha a za oknem prší.', {}), ('plynule', 'Bílá labuť plave po klidném jezeře, za ní jsou hory.', dict(fluent=True)), ('oblicej', 'Starý rybář sedí na molu a dívá se na moře.', {}), ('dve-sceny', 'Horkovzdušný balón stoupá nad loukou.\n\nBalón letí nad řekou a mostem.', {})]

@@ -2,7 +2,7 @@
 # Photos: Open Images (1.7 million with marked things; photos listed as CC BY 2.0, marks CC BY 4.0, Google). One package of about 1600 photos is downloaded, used and deleted, then the next one. Exam: photos it never learns from + COCO.
 #   python kontrola.py [--fotek 100000] [--test]        --test = only the exam. Can be stopped at any time (Ctrl+C), next time it continues.
 import os, sys, io, json, time, random, argparse, threading, queue
-HERE = os.path.dirname(os.path.abspath(__file__)); ENG = os.path.join(os.path.dirname(HERE), 'engine'); os.environ.setdefault('HF_HOME', os.path.join(ENG, 'modely')); sys.path.insert(0, ENG)
+HERE = os.path.dirname(os.path.abspath(__file__)); ENG = os.path.join(os.path.dirname(os.path.dirname(HERE)), 'engine'); os.environ.setdefault('HF_HOME', os.path.join(ENG, 'modely')); sys.path.insert(0, ENG)
 import numpy as np
 OI, CO = 'vikhyatk/openimages-bbox', 'detection-datasets/coco'; SHARDS = 1103; TMP = os.path.join(HERE, 'data_kontrola'); BEST = os.path.join(ENG, 'kontrola_uceni.safetensors'); STATE = os.path.join(TMP, 'stav.pt')
 COCO = 'person,bicycle,car,motorcycle,airplane,bus,train,truck,boat,traffic light,fire hydrant,stop sign,parking meter,bench,bird,cat,dog,horse,sheep,cow,elephant,bear,zebra,giraffe,backpack,umbrella,handbag,tie,suitcase,frisbee,skis,snowboard,sports ball,kite,baseball bat,baseball glove,skateboard,surfboard,tennis racket,bottle,wine glass,cup,fork,knife,spoon,bowl,banana,apple,sandwich,orange,broccoli,carrot,hot dog,pizza,donut,cake,chair,couch,potted plant,bed,dining table,toilet,tv,laptop,mouse,remote,keyboard,cell phone,microwave,oven,toaster,sink,refrigerator,book,clock,vase,scissors,teddy bear,hair drier,toothbrush'.split(',')

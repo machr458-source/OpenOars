@@ -1,9 +1,9 @@
 # For the author of OpenOars: copies the models from this computer to our own place on Hugging Face, in case an original disappears.
-#   engine\env\Scripts\python.exe nastroje\zaloha_modelu.py UCET/openoars-modely
+#   engine\env\Scripts\python.exe vyvoj\nastroje\zaloha_modelu.py UCET/openoars-modely
 # You need your own (free) account and a token with the right to write; the program asks for it in a window and does not save it anywhere.
 # Only models whose licence allows passing them on; MMAudio (non-commercial) is left out. After a break just start it again, finished models are skipped.
 import os, sys
-HERE = os.path.dirname(os.path.abspath(__file__)); E = os.path.join(os.path.dirname(HERE), 'engine'); os.environ.setdefault('HF_HOME', os.path.join(E, 'modely')); sys.path.insert(0, E)
+HERE = os.path.dirname(os.path.abspath(__file__)); E = os.path.join(os.path.dirname(os.path.dirname(HERE)), 'engine'); os.environ.setdefault('HF_HOME', os.path.join(E, 'modely')); sys.path.insert(0, E)
 from zvuk.verze import at
 LTX = 'LTX-Video Open Weights License 0.X'
 OK = {'Lightricks/LTX-Video': LTX, 'Lightricks/ltxv-spatial-upscaler-0.9.7': LTX, 'Lightricks/LTX-Video-0.9.8-13B-distilled': LTX, 'QuantStack/LTXV-13B-0.9.8-distilled-GGUF': LTX,

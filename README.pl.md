@@ -37,7 +37,6 @@ Okno jest po polsku. Pełna instrukcja jest po [angielsku](README.md).
 | **Wybrać miejsce ręcznie 🧪** | **Edycja wideo** → **Mowa, muzyka, dźwięki, naprawa miejsca** → **Napraw miejsce** |
 | **Porównać film z opisem 🧪** | działa samo; wyłączenie: **Szczegółowo** → **Pilnuj opisu** |
 | **Ostrzejszy i spokojniejszy obraz** | **Szczegółowo** → **Płynność** → **24 klatki na sekundę** |
-| **Nauczyć go twoich rzeczy** | **Ustawienia** → **Słownik wyglądu** |
 | **Użyć dodatku (LoRA)** | **Ustawienia** → **Dodatki (LoRA)** → **Dodaj dodatek** |
 | **Duży model z 8–10 GB 🧪** | **Ustawienia** → **Używaj dużego modelu** (16 GB RAM) |
 | **Nauka w nocy 🧪** | **Ustawienia** → **Nauka nocna** |

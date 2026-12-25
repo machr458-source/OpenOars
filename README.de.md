@@ -37,7 +37,6 @@ Das Fenster gibt es auf Deutsch. Die ausführliche Anleitung ist auf [Englisch](
 | **Die Stelle selbst wählen 🧪** | **Video bearbeiten** → **Sprache, Musik, Geräusche, Stelle reparieren** → **Stelle reparieren** |
 | **Video mit dem Text abgleichen 🧪** | läuft von selbst; abschalten: **Ausführlich** → **Beschreibung prüfen** |
 | **Schärferes, ruhigeres Bild** | **Ausführlich** → **Bildrate** → **24 Bilder pro Sekunde** |
-| **Eigene Dinge beibringen** | **Einstellungen** → **Wörterbuch des Aussehens** |
 | **Erweiterung (LoRA) nutzen** | **Einstellungen** → **Erweiterungen (LoRA)** → **Erweiterung hinzufügen** |
 | **Großes Modell mit 8–10 GB 🧪** | **Einstellungen** → **Großes Modell verwenden** (16 GB RAM) |
 | **Über Nacht lernen lassen 🧪** | **Einstellungen** → **Nachtlernen** |

@@ -1,6 +1,6 @@
 # Step 1 of teaching: videos from the folder "videa" are checked, cut into short clips and listed in popisy.csv, where you correct the descriptions.
 import os, sys, csv, json, subprocess
-HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, os.path.join(os.path.dirname(HERE), 'engine')); import vlastni as v
+HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(HERE)), 'engine')); import vlastni as v
 IN, OUT, LIST = os.path.join(HERE, 'videa'), os.path.join(HERE, 'klipy'), os.path.join(HERE, 'popisy.csv'); FPS, N = 15, 73; SEC = N / FPS   # 73 frames = 4.9 s, the speed the program makes videos in
 def main():
     import imageio_ffmpeg; from PIL import Image; from zvuk import kontrola; FF = imageio_ffmpeg.get_ffmpeg_exe(); os.makedirs(IN, exist_ok=True); os.makedirs(OUT, exist_ok=True)

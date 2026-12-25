@@ -4,7 +4,7 @@
 
 The authors of OpenOars receive nothing from you: no account, no statistics, no pictures, texts, voices or videos. Nothing you make is used for training, unless you decide to send something yourself (see below).
 
-**What stays on your computer**, in the folder of the program: finished videos (`hotovo`), their separate speech, music and sounds (`engine/zdroje`), jobs waiting to be made (`ulohy`), settings, what the program learnt from your edits, your own words of the dictionary and your choices between attempts (`engine/poznatky.db`), your add-ons (`doplnky`), the confirmation of the rules (version of the rules and of the program, date and time), and logs. Deleting the folder deletes everything.
+**What stays on your computer**, in the folder of the program: finished videos (`hotovo`), their separate speech, music and sounds (`engine/zdroje`), jobs waiting to be made (`ulohy`), settings, what the program learnt from your edits, your choices between attempts (`engine/poznatky.db`), your add-ons (`doplnky`), the confirmation of the rules (version of the rules and of the program, date and time), and logs. Deleting the folder deletes everything.
 
 **When the program goes online**
 
@@ -18,7 +18,7 @@ These services see your IP address, as with any download, and have their own pri
 
 **Reports.** The text of a report is shown to you first. It is sent only when you send it yourself on GitHub, and there it is public.
 
-**Helping with development** (Settings, switched off at the start). When you switch it on, the program remembers which of two attempts you liked better, as a number of the setting and a direction. The button “Send what I found out” shows the exact text first: your words of the dictionary with their descriptions, and those numbers. No descriptions of videos, pictures or videos are in it. You send it yourself on GitHub, where it is public under your account; you can edit or delete it there. The common setting of the model is computed from these choices.
+**Helping with development** (Settings, switched off at the start). When you switch it on, the program remembers which of two attempts you liked better, as a number of the setting and a direction. The button “Send what I found out” shows the exact text first: only those numbers. No descriptions of videos, pictures or videos are in it. You send it yourself on GitHub, where it is public under your account; you can edit or delete it there. The common setting of the model is computed from these choices.
 
 **Teaching add-ons** (`uceni`) runs only on your computer, your videos stay there. **Night learning** and the **check of the picture** also run only here; teaching the check downloads photos of Open Images from Hugging Face and deletes them after use.
 

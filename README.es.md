@@ -37,7 +37,6 @@ La ventana está en español. La guía completa está en [inglés](README.md).
 | **Elegir el lugar a mano 🧪** | **Editar vídeo** → **Voz, música, sonidos, reparar una zona** → **Reparar una zona** |
 | **Comparar el vídeo con el texto 🧪** | funciona solo; para desactivarlo: **Detallado** → **Vigilar la descripción** |
 | **Imagen más nítida y tranquila** | **Detallado** → **Fluidez** → **24 fotogramas por segundo** |
-| **Enseñarle tus cosas** | **Ajustes** → **Diccionario de aspectos** |
 | **Usar un complemento (LoRA)** | **Ajustes** → **Complementos (LoRA)** → **Añadir complemento** |
 | **Modelo grande con 8–10 GB 🧪** | **Ajustes** → **Usar el modelo grande** (16 GB de RAM) |
 | **Que aprenda por la noche 🧪** | **Ajustes** → **Aprendizaje nocturno** |

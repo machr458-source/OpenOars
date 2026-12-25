@@ -4,7 +4,7 @@
 
 Autoři OpenOars od tebe nedostávají nic: žádný účet, statistiky, obrázky, texty, hlasy ani videa. Nic z toho, co vytvoříš, se nepoužívá k trénování, pokud se sám nerozhodneš něco poslat (viz níže).
 
-**Co zůstává v tvém počítači**, ve složce programu: hotová videa (`hotovo`), jejich oddělená řeč, hudba a zvuky (`engine/zdroje`), čekající úlohy (`ulohy`), nastavení, co se program naučil z tvých úprav, tvoje slova ve slovníku a volby mezi pokusy (`engine/poznatky.db`), tvoje doplňky (`doplnky`), potvrzení pravidel (verze pravidel a programu, datum a čas) a záznamy o běhu. Smazáním složky smažeš všechno.
+**Co zůstává v tvém počítači**, ve složce programu: hotová videa (`hotovo`), jejich oddělená řeč, hudba a zvuky (`engine/zdroje`), čekající úlohy (`ulohy`), nastavení, co se program naučil z tvých úprav, tvoje volby mezi pokusy (`engine/poznatky.db`), tvoje doplňky (`doplnky`), potvrzení pravidel (verze pravidel a programu, datum a čas) a záznamy o běhu. Smazáním složky smažeš všechno.
 
 **Kdy se program připojí k internetu**
 
@@ -18,7 +18,7 @@ Tyhle služby vidí tvoji IP adresu jako u každého stahování a mají vlastn�
 
 **Hlášení.** Text hlášení nejdřív uvidíš. Odešle se, jen když ho na GitHubu odešleš sám, a je tam veřejné.
 
-**Pomoc s vývojem** (Nastavení, na začátku vypnutá). Když ji zapneš, program si pamatuje, který ze dvou pokusů se ti líbil víc, jako číslo nastavení a směr. Tlačítko „Poslat, co jsem zjistil“ nejdřív ukáže přesný text: tvoje slova ze slovníku s popisem a tahle čísla. Popisy videí, obrázky ani videa v něm nejsou. Na GitHubu ho odesíláš sám a je tam veřejný pod tvým účtem, můžeš ho tam upravit nebo smazat. Z těchhle voleb se počítá společné nastavení modelu.
+**Pomoc s vývojem** (Nastavení, na začátku vypnutá). Když ji zapneš, program si pamatuje, který ze dvou pokusů se ti líbil víc, jako číslo nastavení a směr. Tlačítko „Poslat, co jsem zjistil“ nejdřív ukáže přesný text: jen tahle čísla. Popisy videí, obrázky ani videa v něm nejsou. Na GitHubu ho odesíláš sám a je tam veřejný pod tvým účtem, můžeš ho tam upravit nebo smazat. Z těchhle voleb se počítá společné nastavení modelu.
 
 **Učení doplňků** (`uceni`) běží jen v tvém počítači, tvoje videa v něm zůstávají. **Noční učení** a **kontrola obrazu** běží taky jen tady; učení kontroly si stahuje fotky Open Images z Hugging Face a po použití je maže.
 

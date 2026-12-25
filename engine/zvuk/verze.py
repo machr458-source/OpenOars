@@ -24,7 +24,7 @@ PIN = {
     'CIDAS/clipseg-rd64-refined': '999e0328d9e10b484360c477313983f9afdd7050',
     'opencv/face_detection_yunet': '3cc26e7f1014a5ee5d74a42acee58bafc9d0a310',
 }
-MIRROR = ''                                                                        # our own copy on Hugging Face ("name/repository", made by nastroje/zaloha_modelu.py); used only when the original is gone
+MIRROR = 'Machr458/openoars-modely'                                                # our own copy on Hugging Face ("name/repository", made by vyvoj/nastroje/zaloha_modelu.py); used only when the original is gone
 def at(repo, ref='main'):                                                          # -> {'revision': ...} for every loading; what is already on the disk stays, even if it is another version
     f = os.path.join(os.environ.get('HF_HOME', ''), 'hub', 'models--' + repo.replace('/', '--'), 'refs', *ref.split('/'))
     try: s = open(f).read().strip()

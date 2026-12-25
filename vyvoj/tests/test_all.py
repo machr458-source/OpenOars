@@ -1,6 +1,6 @@
-# Quick tests without the big models: python tests/test_all.py   (Linux needs a display, e.g. xvfb-run). Works on a copy, never on your videos.
+# Quick tests without the big models: python vyvoj/tests/test_all.py   (Linux needs a display, e.g. xvfb-run). Works on a copy, never on your videos.
 import gc, os, re, sys, json, time, shutil, tempfile, threading, traceback, subprocess, wave, zipfile, io, hashlib, http.server
-SRC = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); T = tempfile.mkdtemp(prefix='oo_test_'); D = os.path.join(T, 'Open Oars žluťoučký')
+SRC = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))); T = tempfile.mkdtemp(prefix='oo_test_'); D = os.path.join(T, 'Open Oars žluťoučký')
 shutil.copytree(SRC, D, ignore=shutil.ignore_patterns('.git', 'env', 'python', 'cache', 'modely', 'ulohy', 'hotovo', 'zdroje', 'nahledy', '__pycache__', '*.json.x', 'nastaveni.json', 'pouceni.json', 'nazvy.json', 'postup.json')); os.environ['OO_MODELS'] = os.path.join(T, 'hf'); os.environ['VR_TEST'] = '1'
 sys.path.insert(0, os.path.join(D, 'engine')); import vlastni as v
 import imageio_ffmpeg; from PIL import Image; import numpy as np
@@ -81,7 +81,7 @@ def verze():
     def gone():
         try: v.whereabouts(Api(), r, 'c' * 40); return False
         except RepositoryNotFoundError: return True
-    a = gone(); V.MIRROR = 'my/zaloha'; w, F = v.whereabouts(Api(), r, 'c' * 40); V.MIRROR = ''; ok('kdyz original zmizi, vezme se nase kopie', a and w == ('my/zaloha', 'main') and [n for _, n in F] == ['tokenizer/a.json'], (a, w))
+    m_ = V.MIRROR; V.MIRROR = ''; a = gone(); V.MIRROR = 'my/zaloha'; w, F = v.whereabouts(Api(), r, 'c' * 40); r2, r = r, 'x/neni'; a = a and gone(); r = r2; V.MIRROR = m_; ok('kdyz original zmizi, vezme se nase kopie', a and w == ('my/zaloha', 'main') and [n for _, n in F] == ['tokenizer/a.json'], (a, w))
 def aktualizace():
     b = io.BytesIO(); top = 'openoars-main/'
     with zipfile.ZipFile(b, 'w') as Z:
@@ -143,8 +143,8 @@ def doplnky():
     ok('cizi, rozbity a nebezpecny doplnek odmitne', no('cizi.safetensors') and no('zly.safetensors') and no('zly.pt')); s1, s2 = D.shift(77, 1), D.shift(77, -1); ok('tahla: dvojice je zrcadlova a opakovatelna', s1 == [-y for y in s2] and s1 == D.shift(77, 1) and s1 != D.shift(78, 1) and len(s1) == 18)
     D.tune(T_, '2b'); ok('tahla: bez hlasu se nic nemeni', torch.equal(a, run())); D.tune(T_, '2b', (77, 1)); ok('tahla: pokus obraz zmeni', not torch.equal(a, run())); D.off(T_)
     v.setting(doplnky=None); f = v.add_addon(p); L_ = v.addons(('RTX', 7.9)); ok('doplnek je v programu', len(L_) == 1 and L_[0]['zap'] and L_[0]['sedi'] and len(v.addons(('RTX', 7.9), True)) == 1 and v.addons(('RTX', 11.9), True) == [], L_); x2 = os.path.join(T, 'nude_style.safetensors'); shutil.copy(p, x2); ok('doplnek na nahotu odmitne', refused(lambda: v.add_addon(x2))); D.DIMS.clear(); D.DIMS.update(keep); v.setting(doplnky=None)
-    K.FILE = os.path.join(T, 'p.db'); K.add('screenová roleta', 'rovná látka bez záhybů', 'screen blind', 'The screen blind: flat fabric without folds.'); ok('vlastni slovo se najde i sklonovane', K.used('Dům se screenovou roletou.', '') and K.used('', 'A screen blind goes down.') and not K.used('Obrazovka svítí.', 'The screen shines.'))
-    K.vote('13b', 77, 1); K.vote('13b', 77, -1); g = K.parcel(); ok('odejde jen slovo a cislo', len(g.split('\n')) == 2 and json.loads(g.split('\n')[1]) == {'volba': ['13b', 77, -1]} and K.voted('13b', 77) == -1, g); K.sent(); ok('nic se neposle dvakrat', K.parcel() == '' and K.count() == [1, 0, 1, 0]); K.drop('screenová roleta'); ok('slovo jde smazat', K.words() == [])
+    K.FILE = os.path.join(T, 'p.db')
+    K.vote('13b', 77, 1); K.vote('13b', 77, -1); g = K.parcel(); ok('odejde jen cislo a volba', json.loads(g) == {'volba': ['13b', 77, -1]} and K.voted('13b', 77) == -1, g); K.sent(); ok('nic se neposle dvakrat', K.parcel() == '' and K.count() == [1, 0])
 def pamet():                                                                       # the big model piece by piece: same picture, less memory
     import torch; from zvuk import pamet as P, doplnky as D; T_ = tiny(6); x = dict(hidden_states=torch.randn(1, 24, 8), encoder_hidden_states=torch.randn(1, 5, 16), timestep=torch.full((1, 24), 500.), encoder_attention_mask=torch.ones(1, 5), num_frames=2, height=3, width=4, return_dict=False); now = [0, 0, 0]
     def run():
@@ -177,7 +177,7 @@ def dohled():                                                                   
     for i in range(200): noc.turn('13b', lambda Z, I, salt=0: [f(z) + R.gauss(0, .01) for z in Z], lambda *a: None)
     ok('nocni uceni najde lepsi nastaveni', f(noc.used('13b')) > f([0.] * 18) + .05 and not any(noc.used('2b')), (f([0.] * 18), f(noc.used('13b')))); open(noc.FILE, 'w').write('{"13b": {"best": [9], "zisk": 1}}'); ok('nocni uceni: rozbite nastaveni nevadi', noc.used('13b') == [0.] * 18); os.remove(noc.FILE); I = noc.ideas(); ok('nocni uceni ma stejne ulohy', I == noc.ideas() and len(I) == 48 and len({x for x, _ in I}) == 48)
 def doucovani():
-    import torch, random; sys.path.insert(0, os.path.join(D, 'uceni')); import uc, secti; from zvuk import doplnky as A; T_ = tiny(2); T_.requires_grad_(False); T_.enable_gradient_checkpointing(); T_.train(); P = uc.grow(T_, 4, 'cpu'); W = [x for y in P.values() for x in y]; O = torch.optim.AdamW(W, lr=2e-2); x = torch.randn(1, 8, 3, 4, 4); e, m = torch.randn(1, 5, 16), torch.ones(1, 5)
+    import torch, random; sys.path.insert(0, os.path.join(D, 'vyvoj', 'uceni')); import uc, secti; from zvuk import doplnky as A; T_ = tiny(2); T_.requires_grad_(False); T_.enable_gradient_checkpointing(); T_.train(); P = uc.grow(T_, 4, 'cpu'); W = [x for y in P.values() for x in y]; O = torch.optim.AdamW(W, lr=2e-2); x = torch.randn(1, 8, 3, 4, 4); e, m = torch.randn(1, 5, 16), torch.ones(1, 5)
     f = lambda: sum(float(uc.loss_of(T_, x, e, m, 15, k % 2 == 0, torch.Generator().manual_seed(k))) for k in range(12)) / 12
     with torch.no_grad(): a = f()
     for k in range(150): uc.loss_of(T_, x, e, m, 15, k % 3 == 0, torch.Generator().manual_seed(100 + k)).backward(); O.step(); O.zero_grad()
