@@ -903,7 +903,7 @@ def gui():                                                                      
             f = tk.Frame(m, bg=BG); f.pack(fill='x', pady=(10, 0)); text(f, t_('Pokusy:'), fg=SOFT).pack(side='left', padx=(0, 8)); [button(f, str(k + 1), lambda x=x: page('done', os.path.join(OUT, x + '.mp4')), bg=SEA if x == n else BTN, pady=4).pack(side='left', padx=(0, 6)) for k, x in enumerate(L_)]
             choice(m, L_, n)
         ch = (source(n) or {}).get('chybi') or []
-        if ch: wrap(text(m, t_('Kontrola: v obraze jsem nenašel %s') % '; '.join('%s (%s)' % (', '.join(w), t_('od %.0f s') % s) for s, w in ch[:4]) + '. ' + t_('Zkus to popsat jinak, nebo to doplň přes Úpravy videa.'), 11, fg=SOFT)).pack(fill='x', pady=(10, 0))
+        if ch: wrap(text(m, t_('Kontrola: v obraze jsem nenašel %s') % '; '.join('%s (%s)' % (', '.join(re.sub('^movement: ', t_('pohyb:') + ' ', x) for x in w), t_('od %.0f s') % s) for s, w in ch[:4]) + '. ' + t_('Zkus to popsat jinak, nebo to doplň přes Úpravy videa.'), 11, fg=SOFT)).pack(fill='x', pady=(10, 0))
         f = tk.Frame(m, bg=BG); f.pack(fill='x', pady=(14, 0))
         def again():
             if busy(): page('work')

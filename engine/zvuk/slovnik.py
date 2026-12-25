@@ -51,7 +51,7 @@ def things(en, most=4):                                                         
             w.append(x)
         w = w[-3:]; i = m.start(2) + m[2].find(' '.join(w)); j = i + len(' '.join(w))
         if w and w[-1] not in VAGUE and len(w[-1]) > 2 and not any(i < b and a < j for a, b, _ in o): o.append((i, j, ' '.join(w)))
-    return [x for _, _, x in sorted(o)][:most]
+    o = [x for _, _, x in sorted(o)]; b = blind(en); return [b[0]] if b[1] and b[0] in o and story(en) else o[:most]   # a moving blind fills the picture, the house around need not be seen
 GOES = r'\b(?:driv|rid|walk|sail|crawl|march|travel|float|jump|speed|climb|gallop|roll|glid|slid|cross|chas|rac|mov|ris|com|ru(?=n)|swi(?=m)|pass|go|run|swim|fly|fl)(?:e|es|s|ing|ning|ming|nning|mming|ies|n|m)?\b'
 BLIND = r'\b((?:roller |window |fabric |cloth |canvas |lacquer |venetian |rolling )*(?:blinds?|shutters?|awnings?))\b'
 DOWN, UP_ = r'\b(?:down\w*|clos\w*|lower\w*|cover\w*|shut|shuts|shutting|extend\w*|unroll\w*|unfold\w*|falls?|falling|descend\w*)\b', r'\b(?:up|upwards|open\w*|rais\w*|lift\w*|retract\w*|uncover\w*|rises?|rising)\b'
