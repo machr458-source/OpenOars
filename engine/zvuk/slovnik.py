@@ -21,6 +21,7 @@ def load():
     return _m['d']
 def enrich(en, photo=False, most=3):                                               # photo: the scene starts from a picture, which already shows how things look
     if len(en.split()) > 60: return en                                             # long enough already
+    if not photo and story(en): return story(en)
     text = en.lower(); taken = []; used = set(); T, A, P = [], [], []
     for form, name, part, look in load():
         m = re.search(r'(?:\b(%s)\s+(?:and\s+(?:%s)\s+)?)?\b(%s)(e?s)?\b' % (COL, COL, re.escape(form)), text)
@@ -53,9 +54,23 @@ def things(en, most=4):                                                         
     return [x for _, _, x in sorted(o)][:most]
 GOES = r'\b(?:driv|rid|walk|sail|crawl|march|travel|float|jump|speed|climb|gallop|roll|glid|slid|cross|chas|rac|mov|ris|com|ru(?=n)|swi(?=m)|pass|go|run|swim|fly|fl)(?:e|es|s|ing|ning|ming|nning|mming|ies|n|m)?\b'
 BLIND = r'\b((?:roller |window |fabric |cloth |canvas |lacquer |venetian |rolling )*(?:blinds?|shutters?|awnings?))\b'
-def mover(en):                                                                     # the thing that should change its place: "a red tractor drives across a field" -> "red tractor"
+DOWN, UP_ = r'\b(?:down\w*|clos\w*|lower\w*|cover\w*|shut|shuts|shutting|extend\w*|unroll\w*|unfold\w*|falls?|falling|descend\w*)\b', r'\b(?:up|upwards|open\w*|rais\w*|lift\w*|retract\w*|uncover\w*|rises?|rising)\b'
+def blind(en):                                                                     # -> (name for the check, 'down' or 'up' or '') of a blind, shutter or awning in the text
     b = re.search(BLIND, en, re.I)
-    if b and re.search(r'\b(?:down|up|open\w*|clos\w*|lower\w*|rais\w*|roll\w* (?:down|up))\b', en, re.I): return 'roller shutter' if 'shutter' in b[1].lower() else 'awning' if 'awning' in b[1].lower() else 'window blind'
+    if not b: return '', ''
+    n = b[1].lower(); d, u = re.search(DOWN, en, re.I), re.search(UP_, en, re.I)
+    return 'roller shutter' if 'shutter' in n or 'outdoor roller' in en.lower() else 'awning' if 'awning' in n else 'window blind', 'up' if u and not d else 'down' if d else ''
+def story(en):                                                                     # a moving blind told as a change from ... to ...; "slowly coming down" alone gives a blind that is already down and stands
+    n, way = blind(en); part = next((x for x in re.split(r'(?<=[.!?])\s+|,\s*|\s+(?:and|while|where|with|on which)\s+(?=[^,.]*(?:%s))' % BLIND[2:-2].replace('(', '(?:', 1).replace('(?:(?:', '(?:(?:'), en) if re.search(BLIND, x, re.I)), '') if way else ''
+    if not way or n == 'awning': return ''
+    c = re.search(r'\b(%s|dark|light)\b' % COL, part, re.I); c = c[1].lower() if c else 'dark grey'
+    w = 'flat %s fabric screen' % c if n == 'window blind' and re.search(r'cloth|fabric|canvas|lacquer|screen', part, re.I) else ('grey' if c == 'dark grey' else c) + (' roller shutter made of narrow straight horizontal slats' if n == 'roller shutter' else ' blind made of narrow straight horizontal slats' if re.search(r'venetian|slat|blinds', part, re.I) else ' roller blind made of one flat piece of fabric')
+    rest = en.replace(part, '').strip(' ,.'); rest = re.sub(r'\s*(?:,|\band|\bwith|\bwhile)\s*$', '', re.sub(r'\s+,', ',', rest)); at = re.search(r'\b(?:on|of|at|over) (?:an?|the) ((?:[\w-]+ )*(?:house|building|cottage|shop|villa|cabin|school|hotel|garage|flat|office|terrace)\w*)', part, re.I); rest = ('A %s. ' % at[1] if at else '') + (rest[:1].upper() + rest[1:] + '. ' if len(rest) > 8 else '' if at else 'A modern house. '); s = w.split()[-1] if n == 'window blind' and 'screen' in w else 'shutter' if n == 'roller shutter' else 'blind'
+    return rest + ('At first the large window is completely uncovered and the glass reflects the garden. Then a %s slides down from the box above the window between two slim side rails, always flat and close to the glass, its straight lower edge moves steadily from the top to the bottom, until the whole window is covered.' % w if way == 'down' else
+                   'At first the large window is completely covered by a %s. Then the %s slides up into the box above the window between two slim side rails, always flat and close to the glass, its straight lower edge moves steadily from the bottom to the top, until the whole window is uncovered and the glass reflects the garden.' % (w, s)) + ' The camera stays still.'
+def mover(en):                                                                     # the thing that should change its place: "a red tractor drives across a field" -> "red tractor"
+    n, way = blind(en)
+    if way: return n + '|' + way
     m = re.search(GOES, en, re.I); L = things(en[:m.start()]) if m else []
     return next((x for x in L if x.split()[-1] not in ('camera', 'house', 'field', 'forest', 'sea')), '')
 STOPS = set('a an the two three four some his her its that which who and or with without on in at of to from by over under near behind before after above below into onto across along through around between is are was were be has have had as while when where then slowly quickly gently very down up out off away fly run go'.split())

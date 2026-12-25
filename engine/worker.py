@@ -99,9 +99,9 @@ def empty(p, q): import gc; on(all_=(p.transformer, p.vae, q.latent_upsampler));
 def watch(fr, words):                                                              # are the things from the description in the picture? -> (mark 0..1, missing things); without the small model nothing is checked
     go = [w[1:] for w in words if w[0] == '>']; words = [w for w in words if w[0] != '>']   # ">tractor" = the tractor should also get somewhere
     try:
-        from zvuk import misto; H = misto.look(fr, words + go); c = [max(float(y[i].max()) for y in H) for i in range(len(words))]
+        from zvuk import misto; H = misto.look(fr, words + [w.split('|')[0] for w in go] + ['window']); c = [max(float(y[i].max()) for y in H) for i in range(len(words))]
         for i, w in enumerate(go, len(words)):
-            s = misto.travel(H[0][i], H[-1][i], fr[0], fr[-1]); say('  pohyb:', w, round(100 * s), '%')
+            w, _, way = w.partition('|'); s = misto.slid([np.maximum(y[i], y[-1]) for y in H], fr, way) / 5 if way and w != 'awning' else misto.travel(H[0][i], H[-1][i], fr[0], fr[-1]); say('  pohyb:', w, round(100 * s), '%')
             if s < misto.STILL: return sum(min(x / misto.SURE, 1) for x in c) / max(1, len(c)) * (.6 + 6 * s), [w for w, x in zip(words, c) if x < misto.SEEN] + ['movement: ' + w]
         return sum(min(x / misto.SURE, 1) for x in c) / len(c), [w for w, x in zip(words, c) if x < misto.SEEN]
     except Exception as ex: say('  kontrola nejde', repr(ex)[:150]); return 1., []

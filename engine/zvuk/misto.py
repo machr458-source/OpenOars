@@ -23,7 +23,20 @@ def look(ims, words):                                                           
             o.append(M.decoder([h[i + 1].expand(n, -1, -1) for i in M.extract_layers], torch.cat([W[w] for w in words])).logits.sigmoid().float().numpy().reshape(n, 352, 352))
     return o
 def maps(ims, word): return [x[0] for x in look(ims, [word])]
+def slid(H, ims, way):                                                              # did a blind go down (up)? H = its maps in three pictures; the glass and the blind light up alike, so the change of the picture inside is measured -> 0..1
+    import cv2; m = np.maximum(H[0], H[-1]) > .4
+    if not m.any(): return 0.
+    g = [cv2.GaussianBlur(cv2.resize(x, m.shape[::-1]), (0, 0), 2).astype(int) for x in ims]; d = lambda a, b: np.abs(g[a] - g[b]).max(-1) > 30; y = np.arange(m.shape[0])[:, None]; top = m & (y < np.median(np.nonzero(m)[0])); low = m & ~top
+    turn = d(0, 1)[top].mean() - d(0, 1)[low].mean(); return 0. if turn * (1 if way == 'down' else -1) < -.6 else float(d(0, 2)[m].mean())   # going down covers the upper half first
 STILL = .06                                                                        # a thing that got less far (part of the width of the picture) did not really go anywhere
+def ground(a, b, f, g):                                                            # when the camera goes with a car, the car stays in the picture but the road under it runs: likeness of the fine detail just below and beside the thing, 1 = it stands
+    import cv2; k = cv2.dilate(((a > .4) | (b > .4)).astype(np.uint8), np.ones((9, 9), np.uint8)); r = (cv2.dilate(k, np.ones((61, 61), np.uint8)) > 0) & (k == 0)
+    if not k.any(): return 1.
+    r &= np.arange(k.shape[0])[:, None] > np.median(np.nonzero(k)[0])
+    if r.sum() < 300: return 1.
+    z = [cv2.cvtColor(cv2.resize(x, k.shape[::-1], interpolation=cv2.INTER_AREA), cv2.COLOR_RGB2GRAY).astype(np.float32) for x in (f, g)]; z = [cv2.GaussianBlur(x, (0, 0), 1) - cv2.GaussianBlur(x, (0, 0), 6) for x in z]
+    if min(x[r].std() for x in z) < .5: return 1.                                  # smooth ground says nothing
+    return float(np.corrcoef(z[0][r], z[1][r])[0, 1])
 def travel(a, b, f, g):                                                            # how far a thing got between two pictures; when the camera follows it, the surroundings move instead
     import cv2; P = []
     for m in (a, b):
@@ -31,7 +44,7 @@ def travel(a, b, f, g):                                                         
         if not k.any(): return 1.                                                  # it came or left
         y, x = np.nonzero(k); P.append((x.mean() / 352, y.mean() / 352, (k.mean()) ** .5))
     own = max(((P[0][0] - P[1][0]) ** 2 + (P[0][1] - P[1][1]) ** 2) ** .5, abs(P[0][2] - P[1][2])); s = [cv2.resize(cv2.cvtColor(np.ascontiguousarray(z), cv2.COLOR_RGB2GRAY), (160, 160)).astype(np.float32) for z in (f, g)]
-    away = cv2.resize(((a <= .3) & (b <= .3)).astype(np.float32), (160, 160)); win = cv2.createHanningWindow((160, 160), cv2.CV_32F); mid = [z - (z * away).sum() / max(1., away.sum()) for z in s]; (dx, dy), sure = cv2.phaseCorrelate(mid[0] * away * win, mid[1] * away * win); return max(own * min(2., max(1., .3 / P[0][2])), (dx * dx + dy * dy) ** .5 / 160 if sure > .15 else 0.)   # a small thing far away is judged by its own size
+    away = cv2.resize(((a <= .3) & (b <= .3)).astype(np.float32), (160, 160)); win = cv2.createHanningWindow((160, 160), cv2.CV_32F); mid = [z - (z * away).sum() / max(1., away.sum()) for z in s]; (dx, dy), sure = cv2.phaseCorrelate(mid[0] * away * win, mid[1] * away * win); return max(own * min(2., max(1., .3 / P[0][2])), (dx * dx + dy * dy) ** .5 / 160 if sure > .15 else 0., STILL + .04 if ground(a, b, f, g) < .8 else 0.)   # a small thing far away is judged by its own size
 def found(im, word): h = maps([im], word)[0]; return float(h.max()), float((h > .4).mean())   # -> certainty, share of the picture
 TREE = r'trees?|spruces?|pines?|firs?|oaks?|birch(?:es)?|palms?|conifers?|willows?|maples?|cypress(?:es)?|bush(?:es)?|forest'; HOME = r'house|cabin|castle|cottage|tower|building|hut|barn'
 TALL = r'trees?|spruces?|pines?|firs?|oaks?|birch(?:es)?|palms?|conifers?|house|cabin|tower|castle|lamps?|windmill|statue|fountain|flagpole'
