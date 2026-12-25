@@ -115,11 +115,14 @@ def on(*mods, all_=(), tokens=0):                                               
         else: m.to(DEV)
 def empty(p, q): import gc; on(all_=(p.transformer, p.vae, q.latent_upsampler)); gc.collect(); torch.cuda.empty_cache()   # after a lack of memory
 def watch(fr, words):                                                              # are the things from the description in the picture? -> (mark 0..1, missing things); without the small model nothing is checked
-    go = [w[1:] for w in words if w[0] == '>']; words = [w for w in words if w[0] != '>']   # ">tractor" = the tractor should also get somewhere
+    go = [w[1:] for w in words if w[0] == '>']; hue = {w.split('|')[0]: w.split('|')[1].split('/') for w in words if w[0] != '>' and '|' in w}; words = [w.split('|')[0] for w in words if w[0] != '>']   # ">tractor" = the tractor should also get somewhere
     try:
-        from zvuk import misto; H = misto.look(fr, words + [w.split('|')[0] for w in go] + ['window']); c = [max(float(y[i].max()) for y in H) for i in range(len(words))]
+        from zvuk import misto, slovnik; n = len(words) + len(go); noun = {w: re.sub(r'^(?:%s)\s+' % slovnik.COL, '', w) for w in hue}; H = misto.look(fr, words + [w.split('|')[0] for w in go] + ['window'] + [y for w in hue for y in [noun[w]] + [x + ' ' + noun[w] for x in misto.COLOURS]]); c = [max(float(y[i].max()) for y in H) for i in range(len(words))]
+        for k, w in enumerate(hue):                                                # a blue tractor is not the red one that was asked for
+            q = n + 1 + k * (1 + len(misto.COLOURS)); j = max(range(len(H)), key=lambda j: float(H[j][q].max())); i = words.index(w)
+            if c[i] >= misto.SEEN and not misto.coloured(fr[j], H[j][q], [float(x.max()) for x in H[j][q + 1:q + 1 + len(misto.COLOURS)]], hue[w]): c[i] = misto.SEEN * .9; say('  jina barva:', w)
         for i, w in enumerate(go, len(words)):
-            w, _, way = w.partition('|'); s = misto.slid([np.maximum(y[i], y[-1]) for y in H], fr, way) / 5 if way and w != 'awning' else misto.travel(H[0][i], H[-1][i], fr[0], fr[-1]); say('  pohyb:', w, round(100 * s), '%')
+            w, _, way = w.partition('|'); s = misto.slid([np.maximum(y[i], y[n]) for y in H], fr, way) / 5 if way and w != 'awning' else misto.travel(H[0][i], H[-1][i], fr[0], fr[-1]); say('  pohyb:', w, round(100 * s), '%')
             if s < misto.STILL: return sum(min(x / misto.SURE, 1) for x in c) / max(1, len(c)) * (.6 + 6 * s), [w for w, x in zip(words, c) if x < misto.SEEN] + ['movement: ' + w]
         return sum(min(x / misto.SURE, 1) for x in c) / len(c), [w for w, x in zip(words, c) if x < misto.SEEN]
     except Exception as ex: say('  kontrola nejde', repr(ex)[:150]); return 1., []

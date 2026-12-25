@@ -152,7 +152,12 @@ def nacrt():                                                                    
         N['volby'] = dict(den='Noc'); X3, e3 = job(); N['volby'] = {}; ok('vyber z menu jde k modelu presne a nema denni svetlo', 'soft moonlight' in X3[0] and 'moonlight' in X3[1] and 'daylight' not in X3[0], X3)
         Y.hard = lambda **k: [('milling machine', 3, 2, 0)]; X2, e2 = job(); ok('co dvakrat chybelo, dostane popis hned', 'machine tool' in X2[0] and 'e2' not in e2, X2)
     finally: v.encode, v.english, Y.hard = keep
-    src = open(os.path.join(v.HERE, 'worker.py'), encoding='utf-8').read(); src = src[src.index('def render('):src.index('def refine(')]
+    src = open(os.path.join(v.HERE, 'worker.py'), encoding='utf-8').read(); from zvuk import misto as M; ok('barvy, ktere vec ma mit', [L.colours(*x) for x in (('red tractor',), ('polar bear',), ('polar bear', 'at night'), ('cat',), ('car',), ('golden retriever',))] == [['red'], ['white'], [], [], [], ['yellow']])
+    im = np.zeros((384, 672, 3), np.uint8) + 90; im[100:300, 200:500] = (30, 60, 200); a_ = np.zeros((352, 352), np.float32); a_[95:270, 108:258] = .9; lk = M.look; M.look = lambda F_, W: [np.stack([a_ if 'tractor' in w and 'red' not in w else a_ * .98 if 'red' in w else a_ * 0 for w in W]) for _ in F_]; g = dict(np=np, re=re, say=lambda *a: None)
+    exec(src[src.index('def watch('):src.index('def render(')], g)
+    try: r = [g['watch']([im, im], w) for w in (['red tractor|red'], ['blue tractor|blue'], ['tractor'], ['red tractor|red', '>tractor'], ['house|white'])]; ok('modry traktor neni cerveny', [x[1][:1] for x in r] == [['red tractor'], [], [], ['red tractor'], ['house']] and r[1][0] == 1, r)
+    finally: M.look = lk
+    src = src[src.index('def render('):src.index('def refine(')]
     for marks, want in (((.2, 1.), [0, 1, 1]), ((.6, .2), [0, 1, 0]), ((1.,), [0, 0])):                 # (marks of the sketches, which text each computing got); the last one is the big picture
         used = []; m = iter(marks); mod = types.SimpleNamespace(config=types.SimpleNamespace(scaling_factor=1), latents_mean=0, latents_std=1)
         def p(**k): used.append(int(k['prompt_embeds'][0, 0, 0])); return types.SimpleNamespace(frames=torch.zeros(1)) if 'denoise_strength' not in k else 1 / 0

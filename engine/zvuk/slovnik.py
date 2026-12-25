@@ -59,6 +59,13 @@ def remind(en, only=None, most=2):                                              
         if n and n not in mine and (only is None or t in only) and B[n][4]: o.append(B[n][4]); continue      # how it looks is better than what it is
         if n and n not in mine and (only is None or t in only): d = re.split(r'[;(:]', re.sub(r'^\([^)]*\)\s*', '', B[n][2]))[0].strip().rstrip('.'); d = re.sub(r'^(?:an?|the) %s (?:is|was) ' % re.escape(n), '', d, flags=re.I); o.append('The %s is %s%s.' % (t, '' if re.match(r'(?:an?|the|any|one) ', d, re.I) else 'an ' if d[:1].lower() in 'aeiou' else 'a ', d[:1].lower() + d[1:160]))
     return ' '.join(o[:most])
+NAMED = dict(golden='yellow', gold='yellow', ginger='orange', cream='white', beige='brown', gray='grey', silver='grey', dark='black', reddish='red', brownish='brown', yellowish='yellow', whitish='white', blackish='black'); ANY = r'\b(cats?|kittens?|dogs?|pupp(?:y|ies)|horses?|cows?|rabbits?|bunn(?:y|ies)|chickens?|hens?|goats?|pigs?|ducks?|parrots?|birds?|fish|butterfl(?:y|ies)|mouse|mice|hamsters?|teddy bears?|toys?)$'   # these come in every colour
+def colours(t, en=''):                                                             # colours the thing should have: what was asked for, else its own fur or feathers -> []: any, or it cannot be told
+    from zvuk.misto import COLOURS; pure = lambda x: list(dict.fromkeys(NAMED.get(w, w) for w in re.findall(r'[a-z]+', x.lower()) if NAMED.get(w, w) in COLOURS))
+    if re.search(r'\b(night|moon\w*|dark\w*|sunset|dusk|neon|fog|black and white|sepia|silhouette)\b', en, re.I): return []
+    if re.match(r'(?:%s)\s' % COL, t): return pure(t.split()[0])
+    if re.search(ANY, t): return []
+    e = enrich('The ' + t + ' stands.'); m = re.search(r'has ([^.]*)\.', e) if 'The %s has' % t in e else None; return next((pure(x) for x in (re.split(r',| and ', m[1]) if m else re.split(r'[.,]| and ', remind('The ' + t))) if re.search(r'\b(fur|feathers|plumage|wool|coat)\b', x) and pure(x)), [])
 GOES = r'\b(?:driv|rid|walk|sail|crawl|march|travel|float|jump|speed|climb|gallop|roll|glid|slid|cross|chas|rac|mov|ris|com|ru(?=n)|swi(?=m)|pass|go|run|swim|fly|fl)(?:e|es|s|ing|ning|ming|nning|mming|ies|n|m)?\b'
 BLIND = r'\b((?:roller |window |fabric |cloth |canvas |lacquer |venetian |rolling )*(?:blinds?|shutters?|awnings?))\b'
 DOWN, UP_ = r'\b(?:down\w*|clos\w*|lower\w*|cover\w*|shut|shuts|shutting|extend\w*|unroll\w*|unfold\w*|falls?|falling|descend\w*)\b', r'\b(?:up|upwards|open\w*|rais\w*|lift\w*|retract\w*|uncover\w*|rises?|rising)\b'

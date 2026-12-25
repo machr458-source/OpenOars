@@ -3,6 +3,13 @@
 import os, re
 import numpy as np
 REPO = 'CIDAS/clipseg-rd64-refined'; FILES_ = ['config.json', 'preprocessor_config.json', 'tokenizer_config.json', 'special_tokens_map.json', 'vocab.json', 'merges.txt', 'model.safetensors']; _m = {}
+COLOURS = ('red', 'orange', 'yellow', 'green', 'blue', 'brown', 'white', 'grey', 'black')
+def shares(im, m):                                                                 # how much of a thing has which colour; m = its place, 352 x 352
+    import cv2; H, S, V = [x[m].astype(int) for x in cv2.split(cv2.cvtColor(cv2.resize(np.asarray(im), (352, 352)), cv2.COLOR_RGB2HSV))]; g = S < 60; c = ~g & (V > 40)
+    return [float(x.mean()) if len(H) else 0. for x in (c & (V > 70) & ((H < 7) | (H > 170)), c & (V >= 150) & (H >= 6) & (H < 22), c & (V > 120) & (H >= 20) & (H < 36), c & (H >= 36) & (H < 88), c & (V > 50) & (H >= 88) & (H < 135), c & (V < 175) & (H >= 4) & (H < 24), g & (V > 170), g & (V > 70) & (V <= 190), V <= 70)]
+def coloured(im, a, said, right):                                                  # a = map of the thing, said = answers for "red thing", "orange thing"..., right = colours it may have. By words alone a wrong colour got through in 74 of 144 cases, together with the points in 5
+    if a.max() < SEEN: return True                                                 # the thing is not there, that is said elsewhere
+    p = shares(im, a > max(.35, .6 * float(a.max()))); return any(p[i] >= max(p) or said[i] >= max(said) - .02 and p[i] >= .15 for i in (COLOURS.index(x) for x in right))
 SEEN, SURE = .4, .7                                                                # under SEEN the thing is not in the picture, over SURE it certainly is
 def look(ims, words):                                                              # pictures (arrays or PIL) -> [picture][word] = map 352 x 352, 0..1; a picture is seen only once, more words cost almost nothing
     import torch; from PIL import Image
