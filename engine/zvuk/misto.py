@@ -43,7 +43,7 @@ def spot(im, what, avoid):                                                      
         if len(R) < 4: continue
         b = float(np.percentile(R, 60)) / S; y = max(0., b - h); q = G[int((b - .06) * S):int((b + .03) * S) + 1, c].mean() - 1.5 * A[int(y * S):int(b * S), c].mean()
         if best is None or q > best[0]: best = (q, (float(x), y, w, min(1 - y, b + .04 - y)))
-    return best and best[1]
+    return best[1] if best and best[0] > .6 else None                              # better to ask than to draw over a wall
 UP = r'clouds?|sun|moon|stars?|rainbows?|birds?|planes?|airplanes?|balloons?|lightning|fireworks|aurora|kites?|snowflakes?'
 BY = r'in front of|behind|next to|near|beside|between|around|under|above'; ON = BY + r'|to|onto|on|into|inside|in|over|at|across|along'   # BY: next to a thing, not in it, so the place has to be marked by hand
 def wish(en):                                                                      # -> what should be there, where to look for the place, the whole new sentence; None = not understood; where '' = the place is missing

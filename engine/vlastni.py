@@ -1184,7 +1184,7 @@ def gui():                                                                      
                     w['big'].config(image=w['p'][w['k'] % len(w['p'])], text=''); w['k'] += loop
             if mi and not P_ and not set(mi) & set(I_):                            # the video asked for has ended
                 bad = [x for x in mi if os.path.exists(os.path.join(OUT, x + '.mp4.chyba'))]; ok = [x for x in mi if x not in bad and os.path.exists(os.path.join(OUT, x + '.mp4'))]; _m['mine'] = []; _m['last'] = ok; R.bell()
-                if cur['page'] in ('work', 'new') or not ok: page('done', os.path.join(OUT, ok[0] + '.mp4')) if ok else page('fail', (open(os.path.join(OUT, bad[0] + '.mp4.chyba'), encoding='utf-8', errors='replace').read().strip().split('\n')[-1][:300].split('Nudity: ')[-1] if bad else t_('Video se nevytvořilo.')))
+                if cur['page'] in ('work', 'new') or not ok: page('done', os.path.join(OUT, ok[0] + '.mp4')) if ok else page('fail', (t_(re.split(r'\b(?:Nudity|Nejde): ', open(os.path.join(OUT, bad[0] + '.mp4.chyba'), encoding='utf-8', errors='replace').read().strip().split('\n')[-1][:300])[-1]) if bad else t_('Video se nevytvořilo.')))
                 else: strip('done', t_('Video je hotové.'), (t_('Ukázat'), lambda: page('done', os.path.join(OUT, ok[0] + '.mp4'))))
             elif mi and not P_ and not on_ and not starting() and not alive():     # the background process ended without a result
                 _m['mine'] = []; why = ''

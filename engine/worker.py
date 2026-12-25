@@ -37,6 +37,7 @@ class Pipe(LTXConditionPipeline):                                               
         r_ = super().prepare_latents(*a, **k); on(self.transformer, all_=(self.transformer, self.vae), tokens=r_[0].shape[1]); return r_
 class Reload(Exception): pass
 class Nudity(Exception): pass
+class Nejde(Exception): pass                                                       # an ordinary refusal; the window shows its text translated
 def clean(f):                                                                      # the finished picture is looked at before it is saved
     if kontrola.bad_video(f): raise Nudity('Ve videu vyšla nahota, proto se neuložilo. Zkus prosím jiný popis.')
 PG = {}; W_ = dict(a=(0, .30), b=(.36, .50), c=(.88, .12))                        # share of the time: rough picture, details, final decoding
@@ -261,7 +262,7 @@ def change(p, q, job, src, dst):                                                
     prog('a', 0, text='Hledám místo v obraze', kus=1, kusu=1); old = list(read(src, (w, h), ['-ss', '%.3f' % (A / F), '-t', '%.3f' % ((B - A) / F)], ['-vf', 'scale=%d:%d:flags=lanczos,fps=15' % (w, h)])); R = len(old); N = max(25, -(-(R - 1) // 8) * 8 + 1); old += [old[-1]] * (N - R)
     if e['slovo']:
         L = np.stack(misto.maps(old[::8], e['slovo'])); top = float(L.max())
-        if top < misto.SEEN: raise RuntimeError('V obraze není: ' + e['slovo'])
+        if top < misto.SEEN: raise Nejde('Tohle místo jsem v obraze nenašel.')
         L = L / top; Q = np.pad(L, ((1, 1), (0, 0), (0, 0)), 'edge'); L = (Q[:-2] + 2 * Q[1:-1] + Q[2:]) / 4
     else: x, y, a, b = e['box']; one = np.zeros((352, 352), np.float32); one[int(y * 352):int((y + b) * 352) + 1, int(x * 352):int((x + a) * 352) + 1] = 1; L = np.stack([one] * len(old[::8]))
     grow = np.ones((25, 25) if e['pryc'] else (11, 11), np.uint8); L = np.stack([cv2.dilate((y > .4).astype(np.float32), grow) for y in L]); D = np.stack([L[max(0, i - 1):i + 1].max(0) for i in range(len(L))])   # a piece of time covers 8 pictures
@@ -286,6 +287,7 @@ def change(p, q, job, src, dst):                                                
         if not (e['co'] or e['slovo']): best = (1., new); break
         z = grade(new); say('  kontrola zmeny:', e['co'] or 'bez: ' + e['slovo'], round(100 * z), '%'); best = (z, new) if best is None or z > best[0] else best
         if z >= .3: break
+    if best[0] < 0: raise Nejde('Změna se nepovedla ani na třetí pokus, video zůstalo beze změny. Zkus ji napsat jinak nebo označ jiné místo.')   # a spoiled picture helps nobody
     new = np.stack(best[1][:R]); clean(new); show(new); on(all_=(p.transformer, p.vae, q.latent_upsampler)); m = HERE + '/vyrez.mp4'; prog(text='Skládám obraz'); write(new, 15, True, m)
     it = read(m, (W, H), [], ['-vf', 'scale=%d:%d:flags=lanczos,fps=%d' % (W, H, F)]); o = imageio_ffmpeg.write_frames(dst, (W, H), fps=F, codec='libx264', macro_block_size=1, output_params=['-crf', '14']); o.send(None); last = None
     for i, f in enumerate(read(src, (W, H), [], ['-vf', 'fps=%d' % F])):

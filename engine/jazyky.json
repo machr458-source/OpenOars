@@ -371,7 +371,9 @@
   "Noční učení: načítám model": "Night learning: loading the model",
   "Úsporná (640 × 384)": "Saving (640 × 384)",
   "Grafickou kartu jsem nenašel. Video spočítá procesor: jde to, ale pomalu. Program proto volí úspornou kvalitu a vynechá náročné kroky.": "I found no graphics card. The processor makes the video: it works, but slowly. So the program picks the saving quality and leaves out demanding steps.",
-  "Karta %s má jen %d GB paměti. Program proto volí úspornou kvalitu a vynechá náročné kroky.": "The card %s has only %d GB of memory. So the program picks the saving quality and leaves out demanding steps."
+  "Karta %s má jen %d GB paměti. Program proto volí úspornou kvalitu a vynechá náročné kroky.": "The card %s has only %d GB of memory. So the program picks the saving quality and leaves out demanding steps.",
+  "Změna se nepovedla ani na třetí pokus, video zůstalo beze změny. Zkus ji napsat jinak nebo označ jiné místo.": "The change did not work even on the third try, the video stayed as it was. Try to write it differently or mark another place.",
+  "Tohle místo jsem v obraze nenašel.": "I did not find this place in the picture."
  },
  "de": {
   "Popis scény": "Beschreibung der Szene",
@@ -745,7 +747,9 @@
   "Noční učení: načítám model": "Nachtlernen: Modell wird geladen",
   "Úsporná (640 × 384)": "Sparsam (640 × 384)",
   "Grafickou kartu jsem nenašel. Video spočítá procesor: jde to, ale pomalu. Program proto volí úspornou kvalitu a vynechá náročné kroky.": "Ich habe keine Grafikkarte gefunden. Der Prozessor berechnet das Video: das geht, aber langsam. Deshalb wählt das Programm die sparsame Qualität und lässt aufwendige Schritte weg.",
-  "Karta %s má jen %d GB paměti. Program proto volí úspornou kvalitu a vynechá náročné kroky.": "Die Karte %s hat nur %d GB Speicher. Deshalb wählt das Programm die sparsame Qualität und lässt aufwendige Schritte weg."
+  "Karta %s má jen %d GB paměti. Program proto volí úspornou kvalitu a vynechá náročné kroky.": "Die Karte %s hat nur %d GB Speicher. Deshalb wählt das Programm die sparsame Qualität und lässt aufwendige Schritte weg.",
+  "Změna se nepovedla ani na třetí pokus, video zůstalo beze změny. Zkus ji napsat jinak nebo označ jiné místo.": "Die Änderung hat auch beim dritten Versuch nicht geklappt, das Video blieb unverändert. Formuliere sie anders oder markiere eine andere Stelle.",
+  "Tohle místo jsem v obraze nenašel.": "Diese Stelle habe ich im Bild nicht gefunden."
  },
  "es": {
   "Popis scény": "Descripción de la escena",
@@ -1119,7 +1123,9 @@
   "Noční učení: načítám model": "Aprendizaje nocturno: cargo el modelo",
   "Úsporná (640 × 384)": "Ahorro (640 × 384)",
   "Grafickou kartu jsem nenašel. Video spočítá procesor: jde to, ale pomalu. Program proto volí úspornou kvalitu a vynechá náročné kroky.": "No he encontrado tarjeta gráfica. El vídeo lo calcula el procesador: funciona, pero despacio. Por eso el programa elige la calidad de ahorro y omite los pasos exigentes.",
-  "Karta %s má jen %d GB paměti. Program proto volí úspornou kvalitu a vynechá náročné kroky.": "La tarjeta %s tiene solo %d GB de memoria. Por eso el programa elige la calidad de ahorro y omite los pasos exigentes."
+  "Karta %s má jen %d GB paměti. Program proto volí úspornou kvalitu a vynechá náročné kroky.": "La tarjeta %s tiene solo %d GB de memoria. Por eso el programa elige la calidad de ahorro y omite los pasos exigentes.",
+  "Změna se nepovedla ani na třetí pokus, video zůstalo beze změny. Zkus ji napsat jinak nebo označ jiné místo.": "El cambio no salió bien ni al tercer intento, el vídeo quedó como estaba. Escríbelo de otra forma o marca otro lugar.",
+  "Tohle místo jsem v obraze nenašel.": "No he encontrado este lugar en la imagen."
  },
  "fr": {
   "Popis scény": "Description de la scène",
@@ -1493,7 +1499,9 @@
   "Noční učení: načítám model": "Apprentissage de nuit : chargement du modèle",
   "Úsporná (640 × 384)": "Économe (640 × 384)",
   "Grafickou kartu jsem nenašel. Video spočítá procesor: jde to, ale pomalu. Program proto volí úspornou kvalitu a vynechá náročné kroky.": "Je n'ai pas trouvé de carte graphique. Le processeur calcule la vidéo : ça marche, mais lentement. Le programme choisit donc la qualité économe et saute les étapes exigeantes.",
-  "Karta %s má jen %d GB paměti. Program proto volí úspornou kvalitu a vynechá náročné kroky.": "La carte %s n'a que %d Go de mémoire. Le programme choisit donc la qualité économe et saute les étapes exigeantes."
+  "Karta %s má jen %d GB paměti. Program proto volí úspornou kvalitu a vynechá náročné kroky.": "La carte %s n'a que %d Go de mémoire. Le programme choisit donc la qualité économe et saute les étapes exigeantes.",
+  "Změna se nepovedla ani na třetí pokus, video zůstalo beze změny. Zkus ji napsat jinak nebo označ jiné místo.": "La modification n'a pas réussi, même au troisième essai ; la vidéo est restée inchangée. Formule-la autrement ou marque un autre endroit.",
+  "Tohle místo jsem v obraze nenašel.": "Je n'ai pas trouvé cet endroit dans l'image."
  },
  "pl": {
   "Popis scény": "Opis sceny",
@@ -1867,6 +1875,8 @@
   "Noční učení: načítám model": "Nauka nocna: wczytuję model",
   "Úsporná (640 × 384)": "Oszczędna (640 × 384)",
   "Grafickou kartu jsem nenašel. Video spočítá procesor: jde to, ale pomalu. Program proto volí úspornou kvalitu a vynechá náročné kroky.": "Nie znalazłem karty graficznej. Wideo obliczy procesor: działa, ale powoli. Program wybiera więc oszczędną jakość i pomija wymagające kroki.",
-  "Karta %s má jen %d GB paměti. Program proto volí úspornou kvalitu a vynechá náročné kroky.": "Karta %s ma tylko %d GB pamięci. Program wybiera więc oszczędną jakość i pomija wymagające kroki."
+  "Karta %s má jen %d GB paměti. Program proto volí úspornou kvalitu a vynechá náročné kroky.": "Karta %s ma tylko %d GB pamięci. Program wybiera więc oszczędną jakość i pomija wymagające kroki.",
+  "Změna se nepovedla ani na třetí pokus, video zůstalo beze změny. Zkus ji napsat jinak nebo označ jiné místo.": "Zmiana nie udała się nawet za trzecim razem, wideo pozostało bez zmian. Napisz ją inaczej albo zaznacz inne miejsce.",
+  "Tohle místo jsem v obraze nenašel.": "Nie znalazłem tego miejsca w obrazie."
  }
 }
