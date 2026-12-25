@@ -20,7 +20,12 @@ Hotový doplněk můžeš zveřejnit, platí pro něj licence LTX-Video (LICENCE
 ### Učení kontroly obrazu
 `3_KONTROLA.bat` změří, jak často se kontrola plete, doučí ji na 100 000 fotkách Open Images a změří ji znovu. Fotky se po použití hned mažou, stačí 8 GB místa. Nová kontrola se použije, jen když projde zkouškou líp. `--test` jen měří, `--fotek 1000000` učí na milionu. Zastavit jde kdykoli, příště to naváže.
 
+### Učení podle kontroly (pokusné)
+`4_PODLE_KONTROLY.bat` nechá model nakreslit 240 zadání, každé 4×. Kontrola vybere obrázky, kde nic nechybí, a z nich se naučí doplněk. Na konci je zkouška na věcech, které nikdy neviděl, i s kontrolou, že model jen nešidí (věci moc velké, jiný obraz, méně pohybu). Doplněk se do složky `doplnky` uloží, jen když projde, a zapneš ho sám. Obrázky k porovnání: `data_rozhodci_13b/porovnani_1.jpg`. Učí to držet se zadání, ne nové věci. OpenOars musí být zavřený, zastavit jde kdykoli.
+
 ## English
+`4_PODLE_KONTROLY.bat` (experimental): the model draws 240 ideas four times each, the check picks pictures where nothing is missing and an add-on learns from them. It is kept only when it passes an exam on things it never saw.
+
 `3_KONTROLA.bat` measures the check of the picture, teaches it on 100,000 photos of Open Images and measures it again (`--test` = only measures). The new one is used only when it passes the exam better.
 
 An add-on teaches the model one thing or style it does not know. Nothing leaves your computer.
