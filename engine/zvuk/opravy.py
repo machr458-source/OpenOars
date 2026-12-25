@@ -49,3 +49,14 @@ def fix(text, l):
             if c: n = min(c, key=R.get)
         return w if n == s else n[:1].upper() + n[1:] if w[0].isupper() else n
     return re.sub(r"[^\W\d_]+", one, text)
+@functools.lru_cache(1)
+def library():                                                                     # things that can be seen, from WordNet and Wikipedia: {name: [name, kind, what it is, parts, look and place]}
+    with gzip.open(os.path.join(os.path.dirname(HERE), 'knihovna.gz'), 'rt', encoding='utf-8') as f: return {l.split('\t')[0]: l.rstrip('\n').split('\t') for l in f}
+def slip(text, before, times=3):                                                   # the same scene as in the last videos, only one word is new -> (new word, the usual one), else None. "liska v lese" three times, now "lodka v lese"
+    words_ = lambda t: list(dict.fromkeys(w for w in re.findall(r'[^\W\d_]+', t.lower()) if len(w) > 2)); same = lambda a, b: plain(a)[:max(3, min(len(a), len(b)) - 2)] == plain(b)[:max(3, min(len(a), len(b)) - 2)]
+    W = words_(text); C = {}
+    for t in before[:10]:
+        V = words_(t); new, old = [w for w in W if not any(same(w, v) for v in V)], [v for v in V if not any(same(w, v) for w in W)]
+        if len(W) > 1 and len(new) == len(old) == 1: C.setdefault((new[0], plain(old[0])[:4]), []).append(old[0])
+    best = max(C.items(), key=lambda x: len(x[1]), default=None)
+    return (best[0][0], best[1][0]) if best and len(best[1]) >= times and not any(same(best[0][0], v) for t in before[:10] for v in words_(t)) else None

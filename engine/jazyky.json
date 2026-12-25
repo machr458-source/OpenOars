@@ -373,7 +373,8 @@
   "Výsledky společného testu posílat samy (jen čísla, žádné osobní údaje)": "Send results of the common test automatically (numbers only, no personal data)",
   "Rychlý a divoký pohyb se rozmaže. Piš raději pomalu a klidně.": "Fast and wild movement gets blurred. Better write slowly and calmly.",
   "Víc dějů po sobě model vynechává. Dej každý do vlastní scény.": "The model leaves out several actions in a row. Give each one its own scene.",
-  "Popiš všechny lidi v označeném místě, popis platí pro každého z nich. U skupiny lidí zvol Zostřit, vymyšlení znovu je deformuje.": "Describe everybody in the marked place, the description applies to each of them. For a group of people choose Sharpen, inventing again deforms them."
+  "Popiš všechny lidi v označeném místě, popis platí pro každého z nich. U skupiny lidí zvol Zostřit, vymyšlení znovu je deformuje.": "Describe everybody in the marked place, the description applies to each of them. For a group of people choose Sharpen, inventing again deforms them.",
+  "V posledních videích bylo „%s“. Nemyslel jsi ho i teď, místo „%s“?": "The last videos had “%s”. Did you mean it now too, instead of “%s”?"
  },
  "de": {
   "Popis scény": "Beschreibung der Szene",
@@ -749,7 +750,8 @@
   "Výsledky společného testu posílat samy (jen čísla, žádné osobní údaje)": "Ergebnisse des gemeinsamen Tests automatisch senden (nur Zahlen, keine persönlichen Daten)",
   "Rychlý a divoký pohyb se rozmaže. Piš raději pomalu a klidně.": "Schnelle, wilde Bewegung verwischt. Schreib lieber langsam und ruhig.",
   "Víc dějů po sobě model vynechává. Dej každý do vlastní scény.": "Mehrere Handlungen nacheinander lässt das Modell aus. Gib jeder eine eigene Szene.",
-  "Popiš všechny lidi v označeném místě, popis platí pro každého z nich. U skupiny lidí zvol Zostřit, vymyšlení znovu je deformuje.": "Beschreibe alle Menschen an der markierten Stelle, die Beschreibung gilt für jeden. Bei einer Gruppe wähle Schärfen, neu erfinden verformt sie."
+  "Popiš všechny lidi v označeném místě, popis platí pro každého z nich. U skupiny lidí zvol Zostřit, vymyšlení znovu je deformuje.": "Beschreibe alle Menschen an der markierten Stelle, die Beschreibung gilt für jeden. Bei einer Gruppe wähle Schärfen, neu erfinden verformt sie.",
+  "V posledních videích bylo „%s“. Nemyslel jsi ho i teď, místo „%s“?": "In den letzten Videos war „%s“. Meintest du das auch jetzt, statt „%s“?"
  },
  "es": {
   "Popis scény": "Descripción de la escena",
@@ -1125,7 +1127,8 @@
   "Výsledky společného testu posílat samy (jen čísla, žádné osobní údaje)": "Enviar automáticamente los resultados de la prueba común (números, sin datos personales)",
   "Rychlý a divoký pohyb se rozmaže. Piš raději pomalu a klidně.": "El movimiento rápido y salvaje sale borroso. Mejor escribe despacio y con calma.",
   "Víc dějů po sobě model vynechává. Dej každý do vlastní scény.": "El modelo omite varias acciones seguidas. Pon cada una en su propia escena.",
-  "Popiš všechny lidi v označeném místě, popis platí pro každého z nich. U skupiny lidí zvol Zostřit, vymyšlení znovu je deformuje.": "Describe a todas las personas del lugar marcado, la descripción vale para cada una. Para un grupo elige Mejorar, inventar de nuevo las deforma."
+  "Popiš všechny lidi v označeném místě, popis platí pro každého z nich. U skupiny lidí zvol Zostřit, vymyšlení znovu je deformuje.": "Describe a todas las personas del lugar marcado, la descripción vale para cada una. Para un grupo elige Mejorar, inventar de nuevo las deforma.",
+  "V posledních videích bylo „%s“. Nemyslel jsi ho i teď, místo „%s“?": "En los últimos vídeos salía «%s». ¿Querías decir lo mismo ahora, en lugar de «%s»?"
  },
  "fr": {
   "Popis scény": "Description de la scène",
@@ -1501,7 +1504,8 @@
   "Výsledky společného testu posílat samy (jen čísla, žádné osobní údaje)": "Envoyer automatiquement les résultats du test commun (des chiffres, aucune donnée personnelle)",
   "Rychlý a divoký pohyb se rozmaže. Piš raději pomalu a klidně.": "Un mouvement rapide et violent devient flou. Écris plutôt lentement et calmement.",
   "Víc dějů po sobě model vynechává. Dej každý do vlastní scény.": "Le modèle oublie les actions qui se suivent. Donne à chacune sa propre scène.",
-  "Popiš všechny lidi v označeném místě, popis platí pro každého z nich. U skupiny lidí zvol Zostřit, vymyšlení znovu je deformuje.": "Décris toutes les personnes de la zone marquée, la description vaut pour chacune. Pour un groupe, choisis Affiner : réinventer les déforme."
+  "Popiš všechny lidi v označeném místě, popis platí pro každého z nich. U skupiny lidí zvol Zostřit, vymyšlení znovu je deformuje.": "Décris toutes les personnes de la zone marquée, la description vaut pour chacune. Pour un groupe, choisis Affiner : réinventer les déforme.",
+  "V posledních videích bylo „%s“. Nemyslel jsi ho i teď, místo „%s“?": "Les dernières vidéos montraient « %s ». Voulais-tu dire la même chose, au lieu de « %s » ?"
  },
  "pl": {
   "Popis scény": "Opis sceny",
@@ -1877,6 +1881,7 @@
   "Výsledky společného testu posílat samy (jen čísla, žádné osobní údaje)": "Wysyłać wyniki wspólnego testu automatycznie (same liczby, żadnych danych osobowych)",
   "Rychlý a divoký pohyb se rozmaže. Piš raději pomalu a klidně.": "Szybki i gwałtowny ruch się rozmywa. Lepiej napisz powoli i spokojnie.",
   "Víc dějů po sobě model vynechává. Dej každý do vlastní scény.": "Model pomija kilka działań po kolei. Daj każdemu osobną scenę.",
-  "Popiš všechny lidi v označeném místě, popis platí pro každého z nich. U skupiny lidí zvol Zostřit, vymyšlení znovu je deformuje.": "Opisz wszystkich ludzi w zaznaczonym miejscu, opis dotyczy każdego. Dla grupy wybierz wyostrzenie, wymyślanie od nowa ją zniekształca."
+  "Popiš všechny lidi v označeném místě, popis platí pro každého z nich. U skupiny lidí zvol Zostřit, vymyšlení znovu je deformuje.": "Opisz wszystkich ludzi w zaznaczonym miejscu, opis dotyczy każdego. Dla grupy wybierz wyostrzenie, wymyślanie od nowa ją zniekształca.",
+  "V posledních videích bylo „%s“. Nemyslel jsi ho i teď, místo „%s“?": "W ostatnich filmach było „%s”. Czy teraz też o to chodziło, zamiast „%s”?"
  }
 }

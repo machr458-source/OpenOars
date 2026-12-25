@@ -54,10 +54,6 @@ TREE = r'trees?|spruces?|pines?|firs?|oaks?|birch(?:es)?|palms?|conifers?|willow
 TALL = r'trees?|spruces?|pines?|firs?|oaks?|birch(?:es)?|palms?|conifers?|house|cabin|tower|castle|lamps?|windmill|statue|fountain|flagpole'
 GROUND = ('grass', 'lawn', 'ground', 'field', 'pavement', 'snow', 'sand')
 def spot(im, what, avoid, on=GROUND):                                                         # a free place on the ground for a thing nobody said where to put -> box (x, y, width, height) 0..1, None = no ground in the picture
-    if on == ('head',):                                                            # something to wear: the upper half of the biggest head and as much above it
-        import cv2; h = np.maximum(*look([im], ['head', 'hair'])[0]); n, _, q, _ = cv2.connectedComponentsWithStats((h > max(.35, .6 * h.max())).astype(np.uint8)); S = h.shape[0]
-        if n < 2: return None
-        x, y, w, t = [float(v) / S for v in max(q[1:], key=lambda v: v[4])[:4]]; x0, y0 = max(0., x - .3 * w), max(0., y - .6 * t); return x0, y0, min(1., x + 1.3 * w) - x0, y + .5 * t - y0
     avoid = [x for x in avoid if x not in on and x.split()[-1] not in GROUND + ('meadow', 'beach', 'road', 'garden', 'lake', 'sea', 'river', 'forest')]; n = len(on); H = look([im], list(on) + avoid)[0]; G = H[:n].max(0) > .4; A = H[n:].max(0) > .4 if len(H) > n else np.zeros_like(G)
     w, h = (.26, .5) if re.search(r'\b(?:%s)$' % TALL, what, re.I) else (.24, .28); S = G.shape[0]; best = None
     for x in np.arange(.01, 1 - w, .04):
@@ -66,7 +62,6 @@ def spot(im, what, avoid, on=GROUND):                                           
         b = float(np.percentile(R, 60)) / S; y = max(0., b - h); q = G[int((b - .06) * S):int((b + .03) * S) + 1, c].mean() - 1.5 * A[int(y * S):int(b * S), c].mean()
         if best is None or q > best[0]: best = (q, (float(x), y, w, min(1 - y, b + .04 - y)))
     return best[1] if best and best[0] > .6 else None                              # better to ask than to draw over a wall
-WEAR = r'hats?|caps?|helmets?|crowns?|beanies?|hoods?'                              # worn on the head, wherever the text puts it
 UP = r'clouds?|sun|moon|stars?|rainbows?|birds?|planes?|airplanes?|balloons?|lightning|fireworks|aurora|kites?|snowflakes?'
 BY = r'in front of|behind|next to|near|beside|between|around|under|above'; ON = BY + r'|to|onto|on|into|inside|in|over|at|across|along'   # BY: next to a thing, not in it, so the place has to be marked by hand
 def wish(en):                                                                      # -> what should be there, where to look for the place, the whole new sentence; None = not understood; where '' = the place is missing
@@ -78,7 +73,6 @@ def wish(en):                                                                   
     m = re.match(r'(?:please )?(?:add|put|place|insert|fill|give|draw|complete|bring) (?:in )?(.+?) instead of (.+)$', s, re.I)
     if m: return dict(co=m[1], kde=a(m[2]), veta=m[1][:1].upper() + m[1][1:] + '.')
     m = re.match(r'(?:please )?(?:add|put|place|insert|fill|give|draw|complete|bring|let there be) (?:in )?(.+?)(?: (%s) (.+))?$' % ON, s, re.I)
-    if m and re.search(r'\b(?:%s)$' % WEAR, m[1], re.I) and (not m[3] or re.search(r'\b(?:head|hair|man|men|woman|person|boy|girl|him|her|hero|sailor|fisherman|snowman|viking)s?$', m[3], re.I)): return dict(co=m[1], kde='head', veta='%s on the head.' % (m[1][:1].upper() + m[1][1:]), navic=True)
     if m:
         k = (a(m[3]) if m[3] and not re.fullmatch(BY, m[2], re.I) else 'sky' if not m[3] and re.search(r'\b(?:%s)$' % UP, m[1], re.I) else ''); r = (m[2] or 'in').lower(); r = 'in' if r == 'to' and k == 'sky' else 'on' if r == 'to' else r; q = m[3] or (k and 'the sky')
         return dict(co=m[1], kde=k, veta=m[1][:1].upper() + m[1][1:] + (' %s %s.' % (r, q) if q else '.'), **(dict(navic=True) if k and k != 'sky' and r in ('on', 'in', 'onto', 'at', 'over', 'into') else {}))

@@ -8,7 +8,7 @@ os.environ.setdefault('HF_HUB_DISABLE_SYMLINKS_WARNING', '1'); os.environ.setdef
 IN, OUT = [os.path.join(ROOT, x) for x in ('ulohy', 'hotovo')]
 for d in (IN, OUT): os.makedirs(d, exist_ok=True)
 PORT = 47831; PY = os.path.join(os.path.dirname(sys.executable), 'python.exe') if os.name == 'nt' else sys.executable   # with a console the output can be read
-VERSION = '0.4.9'; TERMS = 1; REPO = 'machr458-source/openoars'                                 # where the update button looks for a new version
+VERSION = '0.4.10'; TERMS = 1; REPO = 'machr458-source/openoars'                                 # where the update button looks for a new version
 SET = os.path.join(HERE, 'nastaveni.json')
 _lock = threading.RLock()
 def write(p, d):                                                                   # whole file at once: a crash or two writers can never leave a half of it
@@ -266,6 +266,9 @@ def source(name, **k):                                                          
     if k: os.makedirs(d, exist_ok=True); write(f, k); return k
     try: return json.load(open(f, encoding='utf-8'))
     except Exception: return None
+def asked():                                                                       # texts of the last videos made here, the newest first; changes of finished videos do not count
+    L = [(os.path.getmtime(os.path.join(SRC, n, 'info.json')), n) for n in (os.listdir(SRC) if os.path.isdir(SRC) else ()) if n.startswith('vlastni_') and n.endswith('_1') and os.path.exists(os.path.join(SRC, n, 'info.json'))]
+    return [i['popis'] for _, n in sorted(L, reverse=True)[:20] for i in [source(n)] if i and i.get('popis') and i.get('koren') == n][:10]
 ADD = os.path.join(ROOT, 'doplnky')
 def size_of(c): from zvuk import pamet; return '13b' if c and pamet.large(c[1] * 1.0737) else '2b'   # which of the two models this card gets, the same rule as in the worker
 def addons(c=None, only=False):                                                    # add-ons in the folder; only = just those switched on that fit the model of this card
@@ -867,6 +870,12 @@ def gui():                                                                      
     def go():
         store(); Z, common, tries, q, kind_, style, voice = job(); Z = [dict(x) for x in Z]
         if any(len(x['text']) < 8 for x in Z): n = next(k for k, x in enumerate(Z) if len(x['text']) < 8); S['podrobne'] and (cur.update(tab='sceny', at=n), page('new')); messagebox.showinfo(APP, t_('Napiš prosím aspoň jednu větu, co se má stát.')); return
+        from zvuk import opravy
+        for x in Z:                                                                # ten times a fox in the forest and now a boat in the forest: asks once, the answer is remembered
+            l = lang(x['text']); t = opravy.fix(x['text'], l); s = opravy.slip(t, [opravy.fix(y, lang(y)) for y in asked()]); keep_ = setting().get('nechat') or []
+            if not s or s[0] in keep_ or re.sub(r'^(?:the|an?) ', '', english(s[1], l).lower().strip(' .')) not in opravy.library(): continue   # a thing was changed, not "runs" for "jumps"
+            if messagebox.askyesno(APP, t_('V posledních videích bylo „%s“. Nemyslel jsi ho i teď, místo „%s“?') % (s[1], s[0])): x['text'] = re.sub(r'(?i)\b%s\b' % re.escape(s[0]), s[1], t)
+            else: setting(nechat=(keep_ + [s[0]])[-50:])
         k = dict(speech=S['rec_text'] if S['rec'] else '', voice=voice, sounds=kind_ if S['zvuky'] else '', tune=S['hudba'], style=style if S['hudba'] else '', quality=q, faces=S['obliceje'] and (S['podrobne'] or not weak(C)), sketches=1 if weak(C) else 2, fluent=S['plynule'] and S['podrobne'], detail=S['vzhled'] or not S['podrobne'], watch=S['hlidat'] or not S['podrobne'], lora=addons(C, True), pairs=bool(setting().get('pomoc'))); mu_ = S['hudba'] or MUS.search(' '.join(x['text'] for x in Z)); title = Z[0]['text'].split('\n')[0].strip(); T_ = dict(text='', od=time.time(), stop=False, celkem=minutes()[0]); _m['prep'] = T_; _m['odhad'] = T_['celkem']; page('work')
         def tell(x):                                                               # every message is also the place where a cancelled job ends
             if T_['stop']: raise Cancel()
