@@ -16,13 +16,31 @@ def read(issues):                                                               
                 if m in ('13b', '2b') and isinstance(n, int) and 0 <= n < 100000 and w in (1, -1) and ((u, m, n) in V or per[u] < MOST): per[u] += (u, m, n) not in V; V[u, m, n] = w
             if isinstance(x, dict) and isinstance(x.get('slovo'), list) and len(x['slovo']) == 4 and all(isinstance(y, str) and len(y) < 520 for y in x['slovo']): who[tuple(x['slovo'])].add(u)
     return V, [(len(u), w) for w, u in sorted(who.items(), key=lambda q: -len(q[1]))]
+def more(issues):                                                                  # -> {model: (people, common setting from their nights, weighted by the gain)}, [(thing, people, wanted, missing at first, missing at the end)]
+    N, H = {}, {}
+    for i in sorted(issues, key=lambda x: x.get('created_at', '')):
+        if 'pull_request' in i or not str(i.get('title', '')).startswith('[poznatky]'): continue
+        u = (i.get('user') or {}).get('login', '?')
+        for l in (i.get('body') or '')[:60000].split('\n'):
+            try: x = json.loads(l); a = x.get('noc'); b = x.get('chybi')
+            except (ValueError, AttributeError): continue
+            num = lambda y: type(y) in (int, float)
+            if isinstance(a, list) and len(a) == 3 and a[0] in ('13b', '2b') and num(a[1]) and 0 < a[1] < 1 and isinstance(a[2], list) and len(a[2]) == 18 and all(num(y) and abs(y) <= .12 for y in a[2]): N[u, a[0]] = a[1:]   # the last night of a person counts
+            for y in b[:10] if isinstance(b, list) else ():
+                if isinstance(y, list) and len(y) == 4 and isinstance(y[0], str) and len(y[0]) < 60 and all(type(z) is int and 0 <= z < 1000 for z in y[1:]): h = H.setdefault(y[0], [set(), 0, 0, 0]); h[0].add(u); h[1:] = [p + q for p, q in zip(h[1:], y[1:])]
+    G = {}
+    for m in ('13b', '2b'):
+        L = [v for (_, k), v in N.items() if k == m]; w = sum(g for g, _ in L)
+        if L: G[m] = len(L), [round(sum(g * z[k] for g, z in L) / w, 4) for k in range(18)]
+    return G, sorted(((w, len(h[0]), *h[1:]) for w, h in H.items()), key=lambda x: (-x[1], -x[4]))
 def step(model, V):                                                                # -> new setting, number of votes, how much the votes agree (0 = chance)
     L = [(n, w) for (u, m, n), w in V.items() if m == model]; z = D.common(model); N = len(L)
     if N < LEAST: return None, N, 0.
     g = [sum(w * s for (n, w), s in ((x, D.shift(x[0], 1)[k] / D.STEP) for x in L)) / N for k in range(len(z))]; sure = [x if abs(x) * N ** .5 > 2 else 0. for x in g]   # only what is clearly more than chance
     return [round(max(-.25, min(.25, a + PACE * D.STEP * b / max(.2, max(map(abs, sure)) or 1))), 4) for a, b in zip(z, sure)], N, max(map(abs, g))
 def main():
-    V, W = read(json.load(open(sys.argv[1], encoding='utf-8'))); o = json.load(open(D.SET, encoding='utf-8'))
+    I = json.load(open(sys.argv[1], encoding='utf-8')); V, W = read(I); G, H = more(I); [print('%s: noci od %d lidi, spolecne nastaveni (jen k vyzkouseni):' % (m, n), z) for m, (n, z) in G.items()]; [print('  chybi: %-24s lidi %d, chteno %d, napoprve %d, i nakonec %d' % x) for x in H[:30]]
+    o = json.load(open(D.SET, encoding='utf-8'))
     for m in ('13b', '2b'):
         z, n, a = step(m, V); print('%s: %d hlasu%s' % (m, n, '' if z else ', na zmenu je potreba aspon %d' % LEAST))
         if z and any(z): o[m] = z; print('  nove nastaveni:', z)

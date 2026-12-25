@@ -18,7 +18,7 @@ Tyhle služby vidí tvoji IP adresu jako u každého stahování a mají vlastn�
 
 **Hlášení.** Text hlášení nejdřív uvidíš. Odešle se, jen když ho na GitHubu odešleš sám, a je tam veřejné.
 
-**Pomoc s vývojem** (Nastavení, na začátku vypnutá). Když ji zapneš, program si pamatuje, který ze dvou pokusů se ti líbil víc, jako číslo nastavení a směr. Tlačítko „Poslat, co jsem zjistil“ nejdřív ukáže přesný text: jen tahle čísla. Popisy videí, obrázky ani videa v něm nejsou. Na GitHubu ho odesíláš sám a je tam veřejný pod tvým účtem, můžeš ho tam upravit nebo smazat. Z těchhle voleb se počítá společné nastavení modelu.
+**Pomoc s vývojem** (Nastavení, na začátku vypnutá). Když ji zapneš, program si pamatuje, který ze dvou pokusů se ti líbil víc, jako číslo nastavení a směr. Tlačítko „Poslat, co jsem zjistil“ nejdřív ukáže přesný text: tahle čísla, nastavení nalezené nočním učením a jména běžných věcí z našeho slovníku, které v hotových videích chyběly (třeba „red tractor“), s počtem. Popisy videí, obrázky ani videa v něm nejsou. Na GitHubu ho odesíláš sám a je tam veřejný pod tvým účtem, můžeš ho tam upravit nebo smazat. Z těchhle voleb se počítá společné nastavení modelu.
 
 **Učení doplňků** (`uceni`) běží jen v tvém počítači, tvoje videa v něm zůstávají. **Noční učení** a **kontrola obrazu** běží taky jen tady; učení kontroly si stahuje fotky Open Images z Hugging Face a po použití je maže.
 

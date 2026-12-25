@@ -369,7 +369,7 @@
   "Zkouším změnu v malém": "Trying the change in small",
   "Zpřesňuji změnu": "Refining the change",
   "Volby: %d, nových: %d": "Choices: %d, new: %d",
-  "Zatím není co poslat. Porovnej dva pokusy.": "There is nothing to send yet. Compare two attempts."
+  "Zatím není co poslat. Porovnej dva pokusy nebo zapni noční učení.": "There is nothing to send yet. Compare two attempts or switch on night learning."
  },
  "de": {
   "Popis scény": "Beschreibung der Szene",
@@ -741,7 +741,7 @@
   "Zkouším změnu v malém": "Änderung wird klein ausprobiert",
   "Zpřesňuji změnu": "Änderung wird verfeinert",
   "Volby: %d, nových: %d": "Wahlen: %d, neu: %d",
-  "Zatím není co poslat. Porovnej dva pokusy.": "Es gibt noch nichts zu senden. Vergleiche zwei Versuche."
+  "Zatím není co poslat. Porovnej dva pokusy nebo zapni noční učení.": "Es gibt noch nichts zu senden. Vergleiche zwei Versuche oder schalte das nächtliche Lernen ein."
  },
  "es": {
   "Popis scény": "Descripción de la escena",
@@ -1113,7 +1113,7 @@
   "Zkouším změnu v malém": "Probando el cambio en pequeño",
   "Zpřesňuji změnu": "Afinando el cambio",
   "Volby: %d, nových: %d": "Elecciones: %d, nuevas: %d",
-  "Zatím není co poslat. Porovnej dva pokusy.": "Todavía no hay nada que enviar. Compara dos intentos."
+  "Zatím není co poslat. Porovnej dva pokusy nebo zapni noční učení.": "Todavía no hay nada que enviar. Compara dos intentos o activa el aprendizaje nocturno."
  },
  "fr": {
   "Popis scény": "Description de la scène",
@@ -1485,7 +1485,7 @@
   "Zkouším změnu v malém": "Essai de la modification en petit",
   "Zpřesňuji změnu": "Affinage de la modification",
   "Volby: %d, nových: %d": "Choix : %d, nouveaux : %d",
-  "Zatím není co poslat. Porovnej dva pokusy.": "Il n’y a encore rien à envoyer. Compare deux essais."
+  "Zatím není co poslat. Porovnej dva pokusy nebo zapni noční učení.": "Il n’y a encore rien à envoyer. Compare deux essais ou active l’apprentissage nocturne."
  },
  "pl": {
   "Popis scény": "Opis sceny",
@@ -1857,6 +1857,6 @@
   "Zkouším změnu v malém": "Próbuję zmianę w małym rozmiarze",
   "Zpřesňuji změnu": "Dopracowuję zmianę",
   "Volby: %d, nových: %d": "Wybory: %d, nowych: %d",
-  "Zatím není co poslat. Porovnej dva pokusy.": "Nie ma jeszcze czego wysłać. Porównaj dwie próby."
+  "Zatím není co poslat. Porovnej dva pokusy nebo zapni noční učení.": "Nie ma jeszcze czego wysłać. Porównaj dwie próby albo włącz nocną naukę."
  }
 }

@@ -18,7 +18,7 @@ These services see your IP address, as with any download, and have their own pri
 
 **Reports.** The text of a report is shown to you first. It is sent only when you send it yourself on GitHub, and there it is public.
 
-**Helping with development** (Settings, switched off at the start). When you switch it on, the program remembers which of two attempts you liked better, as a number of the setting and a direction. The button “Send what I found out” shows the exact text first: only those numbers. No descriptions of videos, pictures or videos are in it. You send it yourself on GitHub, where it is public under your account; you can edit or delete it there. The common setting of the model is computed from these choices.
+**Helping with development** (Settings, switched off at the start). When you switch it on, the program remembers which of two attempts you liked better, as a number of the setting and a direction. The button “Send what I found out” shows the exact text first: those numbers, the setting found by night learning, and names of common things from our dictionary that were missing in finished videos (for example “red tractor”) with how many times. No descriptions of videos, pictures or videos are in it. You send it yourself on GitHub, where it is public under your account; you can edit or delete it there. The common setting of the model is computed from these choices.
 
 **Teaching add-ons** (`uceni`) runs only on your computer, your videos stay there. **Night learning** and the **check of the picture** also run only here; teaching the check downloads photos of Open Images from Hugging Face and deletes them after use.
 
