@@ -32,18 +32,25 @@ def sound_file(p):                                                              
     with wave.open(p, 'wb') as w: w.setnchannels(c); w.setsampwidth(2); w.setframerate(r); w.writeframes((x.clip(-.99, .99) * 32767).astype('<i2').tobytes())
 def _exe(): import imageio_ffmpeg; return imageio_ffmpeg.get_ffmpeg_exe()
 def _run(*a): return subprocess.run([_exe(), *a], capture_output=True, stdin=subprocess.DEVNULL, creationflags=0x08000000 if os.name == 'nt' else 0)
-def seen(p, most=48):                                                              # -> how clearly the mark is in the picture (about 1-5 without it, more than 8 = found)
+def _grey(p, most=48):                                                             # -> small grey pictures of a video, None = no video
     x = _run('-hide_banner', '-i', p).stderr.decode('utf-8', 'replace'); m = re.search(r'Video:.*?(\d{2,5})x(\d{2,5})', x); d = re.search(r'Duration: (\d+):(\d+):([\d.]+)', x)
-    if not m: return 0.
+    if not m: return None
     W, H = int(m[1]), int(m[2]); s = HP / min(W, H); w, h = round(W * s), round(H * s); sec = int(d[1]) * 3600 + int(d[2]) * 60 + float(d[3]) if d else 5; r = _run('-v', 'error', '-i', p, '-vf', 'fps=%.4f,scale=%d:%d:flags=area,format=gray' % (min(8, most / max(sec, .5)), w, h), '-f', 'rawvideo', '-pix_fmt', 'gray', '-').stdout
     n = len(r) // (w * h)
-    if not n: return 0.
-    A = np.zeros((HP, WP), np.float64)
-    for f in np.frombuffer(r[:n * w * h], np.uint8).reshape(n, h, w).astype(np.float32):
-        e = f - cv2.GaussianBlur(f, (0, 0), 2.2); e = e / (cv2.GaussianBlur(np.abs(e), (0, 0), 6) + 1.5); e = e.clip(-3, 3)
+    return np.frombuffer(r[:n * w * h], np.uint8).reshape(n, h, w).astype(np.float32) if n else None
+def _score(G, part=None):                                                          # part = (y0, y1, x0, x1) as shares of the picture: only that piece is looked at
+    h, w = G.shape[1:]; A = np.zeros((HP, WP), np.float64); a, b, c, d = [round(u * v) for u, v in zip(part or (0, 1, 0, 1), (h, h, w, w))]; M = np.zeros((h, w), np.float32); M[a:b, c:d] = 1
+    for f in G:
+        e = f - cv2.GaussianBlur(f, (0, 0), 2.2); e = e / (cv2.GaussianBlur(np.abs(e), (0, 0), 6) + 1.5); e = e.clip(-3, 3) * M
         for y in range(0, h, HP):
             for z in range(0, w, WP): c = e[y:y + HP, z:z + WP]; A[:c.shape[0], :c.shape[1]] += c
     P = _tile(); P = P - cv2.GaussianBlur(P, (0, 0), 2.2); F, Q = np.fft.rfft2(A), np.fft.rfft2(P); c = np.fft.irfft2(F / (np.abs(F) + 1e-6 + .3 * np.abs(F).mean()) * np.conj(Q), (HP, WP)); return float(c.max() / c.std())
+def seen(p): G = _grey(p); return 0. if G is None else _score(G)                   # -> how clearly the mark is in the picture (about 1-5 without it, more than 8 = found)
+SURE = 6.5                                                                         # the weakest piece of our videos has 8 to 33, foreign or mixed ones at most 4.4
+def drawn(p):                                                                      # -> was the whole video drawn by OpenOars? The mark has to be everywhere: in the beginning, middle and end, left and right, up and down
+    G = _grey(p, 72)
+    if G is None or len(G) < 6: return 0.
+    return min(_score(g, q) for g in np.array_split(G, 3) for q in ((0, 1, 0, .5), (0, 1, .5, 1), (0, .5, 0, 1), (.5, 1, 0, 1)))
 def heard(p):                                                                      # the same for the sound
     r = _run('-v', 'error', '-i', p, '-vn', '-ac', '1', '-ar', str(SR), '-f', 'f32le', '-').stdout; x = np.frombuffer(r, np.float32)[:SR * 180]
     if len(x) < SR * 2 or np.abs(x).max() < 1e-3: return 0.

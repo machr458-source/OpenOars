@@ -326,7 +326,10 @@ def opened(p):                                                                  
     sec, snd, name = probe(p); i = source(name) if name else None; tr = {}
     if i: d = os.path.join(SRC, name); tr = {k: os.path.join(d, k + '.flac') for k in KINDS + ('puvodni',) if os.path.exists(os.path.join(d, k + '.flac'))}
     ours_ = bool(i and (tr or not snd)); i = i if ours_ else {}
-    if not ours_ and snd: tr = {'puvodni': p}
+    if not ours_ or i.get('cizi'):                                                 # no notes about it here (another computer, moved files): the invisible mark tells it as well
+        from zvuk import znacka
+        if znacka.drawn(p) > znacka.SURE: name = name or re.sub(r'[^A-Za-z0-9_-]', '_', os.path.splitext(os.path.basename(p))[0])[:40] or 'video'; i = {**i, 'cizi': False, 'koren': i.get('koren') or name}; ours_ = True
+    if not tr and snd: tr = {'puvodni': p}
     return dict(path=p, sec=sec, ours=ours_, name=name if ours_ else None, tr=tr, info={**dict(koren='', popis='', rec='', hlasy={}, hudba='', zvuky='', druh='', uvest=[], cizi=False, vol={}), **i})
 def change_video(O, od, do, speech, voices, style, sounds, vol, again, say):       # -> name of the new video, questions about what to remember; the original file is never touched
     from random import randrange
@@ -1054,9 +1057,11 @@ def gui():                                                                      
         if p: setting(videa=os.path.dirname(p)); editor(p)
     def editor(p):
         if busy(): messagebox.showinfo(APP, t_('Počkej prosím, až se dodělá video, které se právě tvoří.')); return
+        R.config(cursor='watch'); R.update_idletasks()                             # a video without notes is searched for the mark, a few seconds
         try: O = opened(p); im = frame(p, O['sec'] / 2, (230, 150))
         except No as x: messagebox.showinfo(APP, str(x)); return
         except Exception as x: messagebox.showinfo(APP, t_('Tohle video neumím otevřít.')); print(repr(x)); return
+        finally: R.config(cursor='')
         i, tr = O['info'], O['tr']; E = tk.Toplevel(R, bg=BG); E.title(t_('Upravit video')); E.transient(R); E.geometry('760x%d' % min(740, R.winfo_screenheight() - 90)); E.minsize(620, 420)
         foot = tk.Frame(E, bg=BG, padx=20, pady=12); foot.pack(side='bottom', fill='x'); c = tk.Canvas(E, bg=BG, highlightthickness=0, bd=0); s_ = ttk.Scrollbar(E, command=c.yview); c.config(yscrollcommand=s_.set, yscrollincrement=30); s_.pack(side='right', fill='y'); c.pack(fill='both', expand=True)
         M = tk.Frame(c, bg=BG, padx=20, pady=16); mw = c.create_window(0, 0, window=M, anchor='nw'); c.bind('<Configure>', lambda e: c.itemconfig(mw, width=e.width)); M.bind('<Configure>', lambda e: c.config(scrollregion=(0, 0, 1, M.winfo_reqheight())))
