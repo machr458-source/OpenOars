@@ -6,6 +6,9 @@
 
 [English](README.md) | [Čeština](README.cs.md) | **Deutsch** | [Español](README.es.md) | [Français](README.fr.md) | [Polski](README.pl.md)
 
+## [⬇️ OpenOars herunterladen](https://github.com/machr458-source/OpenOars/archive/refs/heads/stable.zip)
+Immer die neueste getestete Version, ZIP mit 6 MB für Windows und Linux. Entpacken und `START.bat` oder `start.sh` öffnen.
+
 Das Fenster gibt es auf Deutsch. Die ausführliche Anleitung ist auf [Englisch](README.md).
 
 > **Alpha-Version.** Manches kann noch nicht funktionieren.
@@ -22,7 +25,7 @@ Das Fenster gibt es auf Deutsch. Die ausführliche Anleitung ist auf [Englisch](
 
 ## Start
 
-1. ZIP herunterladen (**Code** → **Download ZIP** oder unter **Releases**) und entpacken.
+1. [ZIP herunterladen](https://github.com/machr458-source/OpenOars/archive/refs/heads/stable.zip) und entpacken.
 2. Windows: `START.bat` starten. Linux: `bash start.sh`. Beim ersten Start werden etwa 5 GB geladen, die Modelle folgen mit dem ersten Video.
 3. Schreibe, was passieren soll, und klicke auf **Video erstellen**.
 

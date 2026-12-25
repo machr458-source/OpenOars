@@ -7,6 +7,9 @@ Everything is computed **on your own computer**. No account, no fees, nothing is
 
 **English** | [Čeština](README.cs.md) | [Deutsch](README.de.md) | [Español](README.es.md) | [Français](README.fr.md) | [Polski](README.pl.md)
 
+## [⬇️ Download OpenOars](https://github.com/machr458-source/OpenOars/archive/refs/heads/stable.zip)
+Always the latest tested version, 6 MB ZIP for Windows and Linux. Unpack it and open `START.bat` or `start.sh`.
+
 | Simple | Detailed |
 |---|---|
 | ![Simple](docs/en/simple.png) | ![Detailed](docs/en/detailed.png) |
@@ -63,7 +66,7 @@ On an RTX 3060 12 GB, five seconds in the best quality take about 2.5 to 4 minut
 
 ## Start
 
-1. Download the ZIP (green **Code** button → **Download ZIP**) and unpack it.
+1. [Download the ZIP](https://github.com/machr458-source/OpenOars/archive/refs/heads/stable.zip) and unpack it.
 2. Windows: run `START.bat`. Linux: double-click `start.sh` and choose **Execute**, or run `bash start.sh` in a terminal (SteamOS: desktop mode only); later just click `OpenOars.desktop`. The first start downloads about 5 GB of programs, the models follow with the first video.
 3. Write what should happen and press **Create video**.
 
