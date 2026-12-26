@@ -29,6 +29,7 @@ def enrich(en, photo=False, most=3):                                            
         taken.append((m.start(2), m.end(2))); used.add((name, part))
         if part == 'wiki': m[1] or T.append((m.start(2), look)); continue            # a colour from the idea decides
         if part == 'places' and name in ('sea', 'lake', 'river', 'beach') and re.search(r'\b(storm\w*|rough|wild|frozen|high waves|big waves|huge waves)\b', text): continue   # the usual calm water would fight with the idea
+        if part == 'places' and not re.fullmatch(r'\s*(?:(?:an?|the)\s+)?(?:(?!(?:in|on|by|at|under|near|over|through|with|and|of|behind|across|into|from)\b)\w+\s+){0,2}', text[:m.start(2)]): continue   # a place is described only when the idea is about it: beside a thing its description won and the thing was not drawn (408 ideas: seen in 51 %, with nothing added in 66 %)
         if look[0] == '*': (A if part == 'always' else P).append((m.start(2), look[1:])); continue
         w = m[2] + (m[3] or ''); many = bool(m[3]) or form != name and re.search(r'(ves|ies|mice|men|geese|es)$', form)
         look = re.sub(r'\{(.*?)\}', lambda q: re.split(r'\s+(?=%s)' % re.escape(form), m[0])[0].strip() if m[1] else q[1], look); T.append((m.start(2), ('Each of the %s has ' if many else 'The %s has ') % w + look + '.'))
