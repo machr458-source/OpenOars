@@ -11,6 +11,10 @@ def coloured(im, a, said, right):                                               
     if a.max() < SEEN: return True                                                 # the thing is not there, that is said elsewhere
     p = shares(im, a > max(.35, .6 * float(a.max()))); return any(p[i] >= max(p) or said[i] >= max(said) - .02 and p[i] >= .15 for i in (COLOURS.index(x) for x in right))
 SEEN, SURE = .4, .7                                                                # under SEEN the thing is not in the picture, over SURE it certainly is
+EYES = 7, 8, 9                                                                     # the blocks of CLIP between the second and the third layer the check reads; the last two blocks are not read at all, so teaching those would change nothing
+def through(blocks, x):
+    for b in blocks: x = b(x, attention_mask=None); x = x[0] if isinstance(x, tuple) else x
+    return x
 def look(ims, words):                                                              # pictures (arrays or PIL) -> [picture][word] = map 352 x 352, 0..1; a picture is seen only once, more words cost almost nothing
     import torch; from PIL import Image
     if not _m:
@@ -21,7 +25,8 @@ def look(ims, words):                                                           
         if os.path.exists(f):
             from safetensors.torch import load_file
             try:                                                                   # half of what it learnt and half of what it knew: fewer invented things, and what was not in the photos is not forgotten; blinds are asked of the untaught one only
-                import copy; D = _m['m'].decoder; old = copy.deepcopy(D); a = D.state_dict(); D.load_state_dict({k: (v.float() + a[k]) / 2 for k, v in load_file(f).items()}); _m['old'] = old
+                import copy; T = load_file(f); D = _m['m'].decoder; old = copy.deepcopy(D); a = D.state_dict(); D.load_state_dict({k: (v.float() + a[k]) / 2 for k, v in T.items() if k[:4] != 'oci.'}); _m['old'] = old
+                if any(k[:4] == 'oci.' for k in T): V = copy.deepcopy(torch.nn.ModuleList(_m['m'].clip.vision_model.encoder.layers[i] for i in EYES)); a = V.state_dict(); V.load_state_dict({k: (T['oci.' + k].float() + v) / 2 for k, v in a.items()}); _m['eyes'] = V
             except Exception as x: print('kontrola_uceni', repr(x)[:150])
     M, P, W = _m['m'], _m['p'], _m['w']; o = []
     with torch.no_grad():
@@ -29,7 +34,7 @@ def look(ims, words):                                                           
             if w not in W: W[w] = M.get_conditional_embeddings(batch_size=1, **{k: v for k, v in P.tokenizer([w], return_tensors='pt', truncation=True).items() if k in ('input_ids', 'attention_mask')})
         for x in ims:
             x = x if isinstance(x, Image.Image) else Image.fromarray(np.ascontiguousarray(x)); h = M.clip.vision_model(P.image_processor(images=x, return_tensors='pt')['pixel_values'], output_hidden_states=True, interpolate_pos_encoding=True).hidden_states; n = len(words)
-            e = torch.cat([W[w] for w in words]); L = [h[i + 1].expand(n, -1, -1) for i in M.extract_layers]; r = M.decoder(L, e).logits.reshape(n, 352, 352); u = [i for i, w in enumerate(words) if 'old' in _m and re.search(r'blind|shutter|awning|screen', w)]
+            e = torch.cat([W[w] for w in words]); L = [h[i + 1].expand(n, -1, -1) for i in M.extract_layers]; r = M.decoder(L if 'eyes' not in _m else L[:2] + [through(_m['eyes'], h[EYES[0]]).expand(n, -1, -1)], e).logits.reshape(n, 352, 352); u = [i for i, w in enumerate(words) if 'old' in _m and re.search(r'blind|shutter|awning|screen', w)]
             if u: r[u] = _m['old']([x[u] for x in L], e[u]).logits.reshape(len(u), 352, 352)
             o.append(r.sigmoid().float().numpy())
     return o
