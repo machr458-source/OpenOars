@@ -208,7 +208,8 @@ def make(p, q, job, img, embs, dst):                                            
         clean(g); show(g)
         if W_: miss = watch([g[0], g[len(g) // 2], g[-1]], W_)[1]; t0_ = sec + (len(f) if f is not None else 0) / fps; miss and NOTE.append([round(t0_, 1), miss]); say('  kontrola kusu:', 'chybi ' + ', '.join(miss) if miss else 'v poradku')
         if job.get('obl'): g = faces(p, q, job, g)
-        if f is None: f = g
+        if job.get('foto'): f = np.repeat(g[:1], int(fps), 0)                      # one picture: a second of still video for the list in the window, the picture itself is saved next to it
+        elif f is None: f = g
         else:
             g = matched(g, f); t = np.linspace(0, 1, KEEP + 2)[1:-1, None, None, None]; f = np.concatenate([f[:-KEEP], (f[-KEEP:] * (1 - t) + g[:KEEP] * t).astype(np.uint8), g[KEEP:]])
     flush(); on(all_=(p.transformer, p.vae, q.latent_upsampler)); import imageio_ffmpeg
@@ -218,7 +219,9 @@ def make(p, q, job, img, embs, dst):                                            
         subprocess.run([imageio_ffmpeg.get_ffmpeg_exe(), '-v', 'error', '-y', '-f', 'concat', '-safe', '0', '-i', lst, '-c', 'copy', dst + '.part.mp4'], check=True); [os.remove(x) for x in files]
     tr = invent(job, sec, dst + '.part.mp4'); noted(job['id'], NOTE)
     if job.get('wav'): a = os.path.join(HERE, 'hlas.wav'); open(a, 'wb').write(job['wav']); tr['hlas'] = a   # speech prepared by "vlastni"
-    mix(dst + '.part.mp4', dst + '.zvuk.mp4', tr, sec, job.get('vol') or {}, job['id']); keep(job['id'], tr); os.replace(dst + '.zvuk.mp4', dst); os.remove(dst + '.part.mp4')
+    mix(dst + '.part.mp4', dst + '.zvuk.mp4', tr, sec, job.get('vol') or {}, job['id']); job.get('foto') and photo(dst + '.zvuk.mp4', dst[:-4] + '.png'); keep(job['id'], tr); os.replace(dst + '.zvuk.mp4', dst); os.remove(dst + '.part.mp4')
+def photo(v, to):                                                                  # the picture out of its short video, so it has the filter, the enlarging and the invisible mark; the note "made by AI" is written into it too
+    from PIL.PngImagePlugin import PngInfo; ff('-i', v, '-frames:v', '1', to + '.x.png'); i = PngInfo(); i.add_itxt('XML:com.adobe.xmp', xmp()); Image.open(to + '.x.png').convert('RGB').save(to + '.y.png', pnginfo=i); os.remove(to + '.x.png'); os.replace(to + '.y.png', to)
 def ff(*a):
     import subprocess, imageio_ffmpeg; subprocess.run([imageio_ffmpeg.get_ffmpeg_exe(), '-v', 'error', '-y', *a], check=True)
 def invent(job, sec, vid, strict=False):                                           # sounds and music, each in its own process: if one fails, a new video still gets finished; an edit (strict) fails as a whole
@@ -236,8 +239,10 @@ def invent(job, sec, vid, strict=False):                                        
             if strict: raise
             say('  hudba se nepovedla, video bude bez ni', repr(ex)[:150])
     return tr
-def mark(p, kind='trainedAlgorithmicMedia'):                                       # standard machine-readable note "made by AI" (XMP + IPTC digital source type), asked for by the EU AI Act, Article 50(2)
-    x = ('<?xpacket begin="\ufeff" id="W5M0MpCehiHzreSzNTczkc9d"?><x:xmpmeta xmlns:x="adobe:ns:meta/"><rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#"><rdf:Description rdf:about="" xmlns:Iptc4xmpExt="http://iptc.org/std/Iptc4xmpExt/2008-02-29/" xmlns:xmp="http://ns.adobe.com/xap/1.0/" xmp:CreatorTool="OpenOars" Iptc4xmpExt:DigitalSourceType="http://cv.iptc.org/newscodes/digitalsourcetype/' + kind + '"/></rdf:RDF></x:xmpmeta><?xpacket end="r"?>').encode()
+def xmp(kind='trainedAlgorithmicMedia'):                                           # standard machine-readable note "made by AI" (XMP + IPTC digital source type), asked for by the EU AI Act, Article 50(2)
+    return ('<?xpacket begin="\ufeff" id="W5M0MpCehiHzreSzNTczkc9d"?><x:xmpmeta xmlns:x="adobe:ns:meta/"><rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#"><rdf:Description rdf:about="" xmlns:Iptc4xmpExt="http://iptc.org/std/Iptc4xmpExt/2008-02-29/" xmlns:xmp="http://ns.adobe.com/xap/1.0/" xmp:CreatorTool="OpenOars" Iptc4xmpExt:DigitalSourceType="http://cv.iptc.org/newscodes/digitalsourcetype/' + kind + '"/></rdf:RDF></x:xmpmeta><?xpacket end="r"?>')
+def mark(p, kind='trainedAlgorithmicMedia'):
+    x = xmp(kind).encode()
     with open(p, 'ab') as f: f.write((len(x) + 24).to_bytes(4, 'big') + b'uuid' + bytes.fromhex('BE7ACFCB97A942E89C71999491E3AFAC') + x)
 def mix(src, dst, tr, sec, vol, name, kind='trainedAlgorithmicMedia'):             # the picture is only copied; the comment tells the window later that the video is ours
     t = 'hlas' in tr and vol.get('hlas', 100) > 0; F = dict(hlas='1', puvodni='1', ruchy='0.45,loudnorm=I=-26:TP=-6,aresample=44100' if t else '1,loudnorm=I=-18:TP=-2,aresample=44100', hudba='1,loudnorm=I=%d:TP=-3,aresample=44100' % (-27 if t else -20))
@@ -425,7 +430,7 @@ def night(p, q):                                                                
         if p is not None: doplnky.off(p.transformer); on(all_=(p.transformer, p.vae, q.latent_upsampler))
     return True
 def measure(j, t, w, h, W0, H0):                                                   # minutes for one part of the best size: the window uses it for its estimate
-    if j['id'].startswith('vlastni') and not j.get('edit') and not j.get('sfx') and not j.get('music') and w == W0:
+    if j['id'].startswith('vlastni') and not j.get('edit') and not j.get('sfx') and not j.get('music') and not j.get('foto') and w == W0:
         f = os.path.join(HERE, 'rychlost.json'); m = (time.time() - t) / 60 / max(len(j.get('parts') or [1]), 1) / {320: .2, 448: .45, 544: .7}.get(max(w, h), 1.)
         try: m = .5 * m + .5 * json.load(open(f))['min']
         except Exception: pass

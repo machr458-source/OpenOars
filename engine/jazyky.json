@@ -390,7 +390,16 @@
   "Studený": "Cold",
   "Filmový": "Cinematic",
   "Snový": "Dreamy",
-  "Když nic netvoříš, program kreslí malé fotky náhodných věcí, sám kontroluje, jestli sedí s popisem, a podle toho ladí model. Nech okno otevřené, nejlíp přes noc. Změna se použije, jen když projde zkouškou na 96 obrázcích a nezhorší ostrost.": "When you are not making anything, the program draws small photos of random things, checks by itself whether they match the description, and tunes the model accordingly. Leave the window open, best overnight. The change is used only when it passes an exam on 96 pictures and does not make them less sharp."
+  "Když nic netvoříš, program kreslí malé fotky náhodných věcí, sám kontroluje, jestli sedí s popisem, a podle toho ladí model. Nech okno otevřené, nejlíp přes noc. Změna se použije, jen když projde zkouškou na 96 obrázcích a nezhorší ostrost.": "When you are not making anything, the program draws small photos of random things, checks by itself whether they match the description, and tunes the model accordingly. Leave the window open, best overnight. The change is used only when it passes an exam on 96 pictures and does not make them less sharp.",
+  "Co má být na obrázku?": "What should be in the picture?",
+  "Jen obrázek": "Just a picture",
+  "Vytvořit obrázek": "Create picture",
+  "Co má vzniknout": "What to make",
+  "z první scény, bez zvuku": "from the first scene, without sound",
+  "Smazat tenhle obrázek z počítače?": "Delete this picture from the computer?",
+  "Rozhýbat": "Animate",
+  "Otevřít": "Open",
+  "Obrázek je hotový.": "The picture is ready."
  },
  "de": {
   "Popis scény": "Beschreibung der Szene",
@@ -783,7 +792,16 @@
   "Studený": "Kalt",
   "Filmový": "Filmisch",
   "Snový": "Traumhaft",
-  "Když nic netvoříš, program kreslí malé fotky náhodných věcí, sám kontroluje, jestli sedí s popisem, a podle toho ladí model. Nech okno otevřené, nejlíp přes noc. Změna se použije, jen když projde zkouškou na 96 obrázcích a nezhorší ostrost.": "Wenn du nichts erstellst, zeichnet das Programm kleine Fotos zufälliger Dinge, prüft selbst, ob sie zur Beschreibung passen, und stimmt das Modell danach ab. Lass das Fenster offen, am besten über Nacht. Die Änderung wird nur benutzt, wenn sie eine Prüfung mit 96 Bildern besteht und die Schärfe nicht verschlechtert."
+  "Když nic netvoříš, program kreslí malé fotky náhodných věcí, sám kontroluje, jestli sedí s popisem, a podle toho ladí model. Nech okno otevřené, nejlíp přes noc. Změna se použije, jen když projde zkouškou na 96 obrázcích a nezhorší ostrost.": "Wenn du nichts erstellst, zeichnet das Programm kleine Fotos zufälliger Dinge, prüft selbst, ob sie zur Beschreibung passen, und stimmt das Modell danach ab. Lass das Fenster offen, am besten über Nacht. Die Änderung wird nur benutzt, wenn sie eine Prüfung mit 96 Bildern besteht und die Schärfe nicht verschlechtert.",
+  "Co má být na obrázku?": "Was soll auf dem Bild sein?",
+  "Jen obrázek": "Nur ein Bild",
+  "Vytvořit obrázek": "Bild erstellen",
+  "Co má vzniknout": "Was entstehen soll",
+  "z první scény, bez zvuku": "aus der ersten Szene, ohne Ton",
+  "Smazat tenhle obrázek z počítače?": "Dieses Bild vom Computer löschen?",
+  "Rozhýbat": "Bewegen",
+  "Otevřít": "Öffnen",
+  "Obrázek je hotový.": "Das Bild ist fertig."
  },
  "es": {
   "Popis scény": "Descripción de la escena",
@@ -1176,7 +1194,16 @@
   "Studený": "Frío",
   "Filmový": "Cinematográfico",
   "Snový": "De ensueño",
-  "Když nic netvoříš, program kreslí malé fotky náhodných věcí, sám kontroluje, jestli sedí s popisem, a podle toho ladí model. Nech okno otevřené, nejlíp přes noc. Změna se použije, jen když projde zkouškou na 96 obrázcích a nezhorší ostrost.": "Cuando no creas nada, el programa dibuja fotos pequeñas de cosas al azar, comprueba solo si coinciden con la descripción y ajusta el modelo. Deja la ventana abierta, mejor por la noche. El cambio solo se usa si supera un examen con 96 imágenes y no empeora la nitidez."
+  "Když nic netvoříš, program kreslí malé fotky náhodných věcí, sám kontroluje, jestli sedí s popisem, a podle toho ladí model. Nech okno otevřené, nejlíp přes noc. Změna se použije, jen když projde zkouškou na 96 obrázcích a nezhorší ostrost.": "Cuando no creas nada, el programa dibuja fotos pequeñas de cosas al azar, comprueba solo si coinciden con la descripción y ajusta el modelo. Deja la ventana abierta, mejor por la noche. El cambio solo se usa si supera un examen con 96 imágenes y no empeora la nitidez.",
+  "Co má být na obrázku?": "¿Qué debe haber en la imagen?",
+  "Jen obrázek": "Solo una imagen",
+  "Vytvořit obrázek": "Crear imagen",
+  "Co má vzniknout": "Qué crear",
+  "z první scény, bez zvuku": "de la primera escena, sin sonido",
+  "Smazat tenhle obrázek z počítače?": "¿Borrar esta imagen del ordenador?",
+  "Rozhýbat": "Animar",
+  "Otevřít": "Abrir",
+  "Obrázek je hotový.": "La imagen está lista."
  },
  "fr": {
   "Popis scény": "Description de la scène",
@@ -1569,7 +1596,16 @@
   "Studený": "Froid",
   "Filmový": "Cinéma",
   "Snový": "Onirique",
-  "Když nic netvoříš, program kreslí malé fotky náhodných věcí, sám kontroluje, jestli sedí s popisem, a podle toho ladí model. Nech okno otevřené, nejlíp přes noc. Změna se použije, jen když projde zkouškou na 96 obrázcích a nezhorší ostrost.": "Quand tu ne crées rien, le programme dessine de petites photos de choses au hasard, vérifie seul si elles correspondent à la description et règle le modèle en conséquence. Laisse la fenêtre ouverte, de préférence la nuit. Le changement n’est utilisé que s’il réussit un examen sur 96 images sans perte de netteté."
+  "Když nic netvoříš, program kreslí malé fotky náhodných věcí, sám kontroluje, jestli sedí s popisem, a podle toho ladí model. Nech okno otevřené, nejlíp přes noc. Změna se použije, jen když projde zkouškou na 96 obrázcích a nezhorší ostrost.": "Quand tu ne crées rien, le programme dessine de petites photos de choses au hasard, vérifie seul si elles correspondent à la description et règle le modèle en conséquence. Laisse la fenêtre ouverte, de préférence la nuit. Le changement n’est utilisé que s’il réussit un examen sur 96 images sans perte de netteté.",
+  "Co má být na obrázku?": "Que doit-il y avoir sur l’image ?",
+  "Jen obrázek": "Juste une image",
+  "Vytvořit obrázek": "Créer l’image",
+  "Co má vzniknout": "Que créer",
+  "z první scény, bez zvuku": "de la première scène, sans son",
+  "Smazat tenhle obrázek z počítače?": "Supprimer cette image de l’ordinateur ?",
+  "Rozhýbat": "Animer",
+  "Otevřít": "Ouvrir",
+  "Obrázek je hotový.": "L’image est prête."
  },
  "pl": {
   "Popis scény": "Opis sceny",
@@ -1962,6 +1998,15 @@
   "Studený": "Zimny",
   "Filmový": "Filmowy",
   "Snový": "Senny",
-  "Když nic netvoříš, program kreslí malé fotky náhodných věcí, sám kontroluje, jestli sedí s popisem, a podle toho ladí model. Nech okno otevřené, nejlíp přes noc. Změna se použije, jen když projde zkouškou na 96 obrázcích a nezhorší ostrost.": "Gdy niczego nie tworzysz, program rysuje małe zdjęcia losowych rzeczy, sam sprawdza, czy pasują do opisu, i według tego dostraja model. Zostaw okno otwarte, najlepiej na noc. Zmiana jest używana tylko wtedy, gdy zda egzamin na 96 obrazach i nie pogorszy ostrości."
+  "Když nic netvoříš, program kreslí malé fotky náhodných věcí, sám kontroluje, jestli sedí s popisem, a podle toho ladí model. Nech okno otevřené, nejlíp přes noc. Změna se použije, jen když projde zkouškou na 96 obrázcích a nezhorší ostrost.": "Gdy niczego nie tworzysz, program rysuje małe zdjęcia losowych rzeczy, sam sprawdza, czy pasują do opisu, i według tego dostraja model. Zostaw okno otwarte, najlepiej na noc. Zmiana jest używana tylko wtedy, gdy zda egzamin na 96 obrazach i nie pogorszy ostrości.",
+  "Co má být na obrázku?": "Co ma być na obrazku?",
+  "Jen obrázek": "Tylko obrazek",
+  "Vytvořit obrázek": "Utwórz obrazek",
+  "Co má vzniknout": "Co ma powstać",
+  "z první scény, bez zvuku": "z pierwszej sceny, bez dźwięku",
+  "Smazat tenhle obrázek z počítače?": "Usunąć ten obrazek z komputera?",
+  "Rozhýbat": "Ożyw",
+  "Otevřít": "Otwórz",
+  "Obrázek je hotový.": "Obrazek jest gotowy."
  }
 }
