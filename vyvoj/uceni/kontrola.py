@@ -1,10 +1,10 @@
 # Teaches and examines the check of the picture (engine/zvuk/misto.py, CLIPSeg). Its small last part (about 1 million numbers) learns; with --oci also three blocks of its eyes (CLIP), a hundred times slower.
 # Photos: Open Images (1.7 million with marked things; photos listed as CC BY 2.0, marks CC BY 4.0, Google). One package of about 1600 photos is downloaded, used and deleted, then the next one. Exam: photos it never learns from + COCO.
-#   python kontrola.py [--fotek 100000] [--test]        --test = only the exam. Can be stopped at any time (Ctrl+C), next time it continues.
+#   python kontrola.py [--fotek 100000] [--test] [--oci] [--ucitel folder_with_Qwen3.5]        --test = only the exam. Can be stopped at any time (Ctrl+C), next time it continues.
 import os, sys, io, json, time, random, argparse, threading, queue
 HERE = os.path.dirname(os.path.abspath(__file__)); ENG = os.path.join(os.path.dirname(os.path.dirname(HERE)), 'engine'); os.environ.setdefault('HF_HOME', os.path.join(ENG, 'modely')); sys.path.insert(0, ENG)
 import numpy as np
-OI, CO = 'vikhyatk/openimages-bbox', 'detection-datasets/coco'; SHARDS = 1103; TMP = os.path.join(HERE, 'data_kontrola'); BEST = os.path.join(ENG, 'kontrola_uceni.safetensors'); STATE = os.path.join(TMP, 'stav_oci.pt' if '--oci' in sys.argv else 'stav2.pt')
+OI, CO = 'vikhyatk/openimages-bbox', 'detection-datasets/coco'; SHARDS = 1103; TMP = os.path.join(HERE, 'data_kontrola'); BEST = os.path.join(ENG, 'kontrola_uceni.safetensors'); STATE = os.path.join(TMP, 'stav_ucitel.pt' if '--ucitel' in sys.argv else 'stav_oci.pt' if '--oci' in sys.argv else 'stav2.pt')
 COCO = 'person,bicycle,car,motorcycle,airplane,bus,train,truck,boat,traffic light,fire hydrant,stop sign,parking meter,bench,bird,cat,dog,horse,sheep,cow,elephant,bear,zebra,giraffe,backpack,umbrella,handbag,tie,suitcase,frisbee,skis,snowboard,sports ball,kite,baseball bat,baseball glove,skateboard,surfboard,tennis racket,bottle,wine glass,cup,fork,knife,spoon,bowl,banana,apple,sandwich,orange,broccoli,carrot,hot dog,pizza,donut,cake,chair,couch,potted plant,bed,dining table,toilet,tv,laptop,mouse,remote,keyboard,cell phone,microwave,oven,toaster,sink,refrigerator,book,clock,vase,scissors,teddy bear,hair drier,toothbrush'.split(',')
 COMMON = set('person man woman boy girl human face clothing footwear tree plant building house window furniture mammal animal vehicle wheel tire toy food flower houseplant land vehicle human body fashion accessory'.split())   # often in a photo without being marked, so never asked as "not there"
 LIST = 'https://storage.googleapis.com/openimages/'; _no = {}
@@ -66,20 +66,22 @@ STRICT = [0., .25, .5, .75, 1., 1.25, 1.5]
 def best(E): return max(((sum(mark(rate(e, s)) for e in E), s) for s in STRICT), key=lambda x: x[0])   # teaching makes the check bolder; it is given back its caution -> (mark, strictness)
 def tell(t, e): print(' %-22s hlavni vec %.1f %%   nahodna %.1f %%   vymysli si %.1f %%   na chytacich %.1f %%   ze dvou obrazku %.1f %%   spravne misto %.1f %%   (%d fotek)' % (t, e['hlavni'], e['nahodna'], e['vymysli'], e['chytaky'], e['dvojice'], e['misto'], e['fotek']), flush=True)
 def mark(e): return (e['hlavni'] + e['nahodna']) / 2 - (e['vymysli'] + e['chytaky']) / 2 + e['misto'] / 2   # one number for "better"
-def learn(J, D, old, O, R, names, extra, r, B=16, V=None):                                 # one package: marked things must light up inside their boxes and nowhere else, things that are not there not at all; the rest stays as before
+def learn(J, D, old, O, R, names, extra, r, B=16, V=None, say=None):                                 # one package: marked things must light up inside their boxes and nowhere else, things that are not there not at all; the rest stays as before
     t = J.t; F = t.nn.functional; r.shuffle(R); S = 0.; k = 0; g = (t.arange(352, device=J.dev) + .5) / 352
     for a in range(0, len(R) - B + 1, B):
         G = R[a:a + B]; h = J.see([x[0] for x in G]); at, W, box = [], [], []
         for i, (_, o, no) in enumerate(G):
             for w in r.sample(list(o), min(3, len(o))): at.append(i); W.append(w); box.append(o[w])
-            no = r.sample(no, min(3, len(no)))
-            for w in no + r.sample([x for x in names if x not in o and x not in COMMON], 4 - len(no)): at.append(i); W.append(w); box.append([])
+            no = r.sample(no, min(3, len(no))); T = (say or {}).get(id(G[i][0]), {})
+            for w in (y for y in T if T[y]): at.append(i); W.append(w); box.append('there')   # the teacher says yes, nobody marked where
+            for w in no + ([y for y in T if not T[y]] if say is not None else r.sample([x for x in names if x not in o and x not in COMMON], 4 - len(no))): at.append(i); W.append(w); box.append([])
             at.append(i); W.append(r.choice(extra)); box.append(None)               # a word nobody marked: the answer must not change
         y = J.ask2(h, at, W, D, V)
         with t.no_grad(): z = J.ask2(h, at, W, old, J.eyes).sigmoid()
         L = []
         for q, b, u in zip(y, box, z):
             if b is None: L.append(4 * F.mse_loss(q.sigmoid(), u)); continue
+            if b == 'there': v = q.flatten()[u.flatten().topk(300).indices]; L.append(F.binary_cross_entropy_with_logits(v, t.ones_like(v))); continue      # it should light up where it was the most sure before
             if not b: L.append(F.binary_cross_entropy_with_logits(q.flatten().topk(3000).values, t.zeros(3000, device=J.dev))); continue
             m = t.zeros(352, 352, dtype=t.bool, device=J.dev)
             for x0, y0, x1, y1 in b: m |= ((g >= y0) & (g <= y1))[:, None] & ((g >= x0) & (g <= x1))[None]
@@ -91,7 +93,7 @@ def learn(J, D, old, O, R, names, extra, r, B=16, V=None):                      
         l = t.stack(L).mean(); O.zero_grad(set_to_none=True); l.backward(); t.nn.utils.clip_grad_norm_([p for g in O.param_groups for p in g['params']], 1.); O.step(); S += float(l); k += 1
     return S / max(1, k)
 def main():
-    a = argparse.ArgumentParser(); a.add_argument('--fotek', type=int, default=100000); a.add_argument('--test', action='store_true'); a.add_argument('--oci', action='store_true'); a = a.parse_args(); import torch, copy; from safetensors.torch import save_file; from zvuk import slovnik, misto
+    a = argparse.ArgumentParser(); a.add_argument('--fotek', type=int, default=100000); a.add_argument('--test', action='store_true'); a.add_argument('--oci', action='store_true'); a.add_argument('--ucitel'); a = a.parse_args(); import torch, copy; from safetensors.torch import save_file; from zvuk import slovnik, misto
     import shutil; os.makedirs(TMP, exist_ok=True); fr = shutil.disk_usage(TMP).free / 1e9; print(' Volne misto na disku: %.0f GB (potreba je asi 8 GB, fotky se po pouziti hned mazou).' % fr)
     if fr < 8: print(' To je malo, uvolni prosim misto a spust to znovu.'); return
     print(' Nacitam kontrolu a zkousku (poprve se stahne asi 1.8 GB)…', flush=True); J = Judge(); print(' Pocita:', J.dev); E = os.path.join(TMP, 'zkouska2.npz')
@@ -106,7 +108,11 @@ def main():
     O = torch.optim.AdamW([dict(params=D.parameters(), lr=1e-4)] + ([dict(params=V.parameters(), lr=1e-6)] if V else []), weight_decay=.01); r = random.Random(); n0 = seen = 0; top = sum(map(mark, base)); first = top; extra = [x[0] for x in slovnik.load() if x[2] == 'things']
     if os.path.exists(STATE): S = torch.load(STATE, map_location=J.dev, weights_only=True); D.load_state_dict(S['D']); V and V.load_state_dict(S['V']); O.load_state_dict(S['O']); old.load_state_dict(S['old']); n0, seen, top, first = S['n'], S['seen'], S['top'], S['first']; print(' Navazuji, videla uz', seen, 'fotek')
     def used(): M = copy.deepcopy(D).eval(); M.load_state_dict({k: (v + un[k]) / 2 for k, v in D.state_dict().items()}); N = copy.deepcopy(V); V and N.load_state_dict({k: (v + raw[k]) / 2 for k, v in V.state_dict().items()}); return M, N   # what the program really asks: half of what it learnt, half of the untaught one (engine/zvuk/misto.py)
-    Q = queue.Queue(1); order = list(range(SHARDS)); random.Random(5).shuffle(order); end = threading.Event()
+    if a.ucitel:
+        from ucitel import Teacher; T_ = Teacher(a.ucitel, J.dev); T_.here(True)
+        for t, Y in zip(T, X): print(' Ucitel, %-14s co je na fotce, pozna %.1f %%   na chytacich odpovi spravne %.1f %%   jisty si je v %.0f %%' % (t, *T_.exam(Y[:300], random.Random(2))), flush=True)
+        T_.here(False); things = sorted((set(COCO) | set(names[0]) | set(extra)) - COMMON); many = COCO * 4 + names[0] + things
+    Q = queue.Queue(1); order = list(range(SHARDS)); random.Random(6 if a.ucitel else 5).shuffle(order); end = threading.Event()
     def fetch():
         for n in order[n0:]:
             for k in range(5):
@@ -124,8 +130,8 @@ def main():
             if R is None: break
             n0 += 1
             if not R: continue
-            names[0] = sorted(set(names[0]) | {k for _, o, _ in R for k in o}); l = learn(J, D, old, O, R, names[0], extra, r, V=V or J.eyes); seen += len(R); v = (seen - s0) / (time.time() - t0); print('\r %d z %d fotek   chyba %.4f   %.0f fotek/s   zbyva %.1f h   ' % (seen, a.fotek, l, v, (a.fotek - seen) / v / 3600), end='', flush=True)
-            if n0 % 10 == 0 or seen >= a.fotek:
+            names[0] = sorted(set(names[0]) | {k for _, o, _ in R for k in o}); t1 = time.time(); say = T_.lesson(J, R, D.eval(), V or J.eyes, many, r) if a.ucitel else None; a.ucitel and print('\n Ucitel odpovedel: je tam %d, neni %d   (%.0f s)' % (sum(v for x in say.values() for v in x.values()), sum(not v for x in say.values() for v in x.values()), time.time() - t1), flush=True); D.train(); l = learn(J, D, old, O, R, names[0], extra, r, V=V or J.eyes, say=say); seen += len(R); v = (seen - s0) / (time.time() - t0); print('\r %d z %d fotek   chyba %.4f   %.0f fotek/s   zbyva %.1f h   ' % (seen, a.fotek, l, v, (a.fotek - seen) / v / 3600), end='', flush=True)
+            if n0 % (5 if a.ucitel else 10) == 0 or seen >= a.fotek:
                 U, N = used(); E_ = [exam(J, Y, n, U, V=N or J.eyes) for Y, n in zip(X, names)]; m, c = best(E_); print('\n Zkouska (opatrnost %.2f):' % c); [tell(t, rate(x, c)) for t, x in zip(T, E_)]
                 if m > top:
                     top = m; W = {k: x.detach().cpu().clone().contiguous() for k, x in D.state_dict().items()}; W['transposed_convolution.4.bias'] -= 2 * c; W.update({'oci.' + k: x.detach().cpu().half().contiguous() for k, x in V.state_dict().items()} if V else {}); save_file(W, BEST + '.x'); os.replace(BEST + '.x', BEST); print(' Lepsi nez dosud, ulozeno.')
