@@ -399,7 +399,15 @@
   "Smazat tenhle obrázek z počítače?": "Delete this picture from the computer?",
   "Rozhýbat": "Animate",
   "Otevřít": "Open",
-  "Obrázek je hotový.": "The picture is ready."
+  "Obrázek je hotový.": "The picture is ready.",
+  "Malá AI píše scénu…": "The small AI is writing the scene…",
+  "malá AI": "small AI",
+  "Scénu dopsala malá AI (anglicky). Můžeš ji změnit nebo smazat.": "The small AI added this scene. You can change or erase it.",
+  "Napsat znovu": "Write again",
+  "Dopíše malá AI": "The small AI adds it",
+  "místo, světlo a pohyb; poprvé stáhne 4,5 GB": "place, light and movement; downloads 4.5 GB the first time",
+  "Nechat na mně": "Leave it to me",
+  "nic se nevymýšlí": "nothing is made up"
  },
  "de": {
   "Popis scény": "Beschreibung der Szene",
@@ -801,7 +809,15 @@
   "Smazat tenhle obrázek z počítače?": "Dieses Bild vom Computer löschen?",
   "Rozhýbat": "Bewegen",
   "Otevřít": "Öffnen",
-  "Obrázek je hotový.": "Das Bild ist fertig."
+  "Obrázek je hotový.": "Das Bild ist fertig.",
+  "Malá AI píše scénu…": "Die kleine KI schreibt die Szene…",
+  "malá AI": "kleine KI",
+  "Scénu dopsala malá AI (anglicky). Můžeš ji změnit nebo smazat.": "Diese Szene hat die kleine KI ergänzt (Englisch). Du kannst sie ändern oder löschen.",
+  "Napsat znovu": "Neu schreiben",
+  "Dopíše malá AI": "Die kleine KI ergänzt sie",
+  "místo, světlo a pohyb; poprvé stáhne 4,5 GB": "Ort, Licht und Bewegung; lädt beim ersten Mal 4,5 GB",
+  "Nechat na mně": "Mir überlassen",
+  "nic se nevymýšlí": "nichts wird erfunden"
  },
  "es": {
   "Popis scény": "Descripción de la escena",
@@ -1203,7 +1219,15 @@
   "Smazat tenhle obrázek z počítače?": "¿Borrar esta imagen del ordenador?",
   "Rozhýbat": "Animar",
   "Otevřít": "Abrir",
-  "Obrázek je hotový.": "La imagen está lista."
+  "Obrázek je hotový.": "La imagen está lista.",
+  "Malá AI píše scénu…": "La IA pequeña escribe la escena…",
+  "malá AI": "IA pequeña",
+  "Scénu dopsala malá AI (anglicky). Můžeš ji změnit nebo smazat.": "La IA pequeña añadió esta escena (en inglés). Puedes cambiarla o borrarla.",
+  "Napsat znovu": "Escribir de nuevo",
+  "Dopíše malá AI": "La añade la IA pequeña",
+  "místo, světlo a pohyb; poprvé stáhne 4,5 GB": "lugar, luz y movimiento; la primera vez descarga 4,5 GB",
+  "Nechat na mně": "Dejármelo a mí",
+  "nic se nevymýšlí": "no se inventa nada"
  },
  "fr": {
   "Popis scény": "Description de la scène",
@@ -1605,7 +1629,15 @@
   "Smazat tenhle obrázek z počítače?": "Supprimer cette image de l’ordinateur ?",
   "Rozhýbat": "Animer",
   "Otevřít": "Ouvrir",
-  "Obrázek je hotový.": "L’image est prête."
+  "Obrázek je hotový.": "L’image est prête.",
+  "Malá AI píše scénu…": "La petite IA écrit la scène…",
+  "malá AI": "petite IA",
+  "Scénu dopsala malá AI (anglicky). Můžeš ji změnit nebo smazat.": "La petite IA a ajouté cette scène (en anglais). Tu peux la modifier ou l’effacer.",
+  "Napsat znovu": "Réécrire",
+  "Dopíše malá AI": "La petite IA l’ajoute",
+  "místo, světlo a pohyb; poprvé stáhne 4,5 GB": "lieu, lumière et mouvement ; télécharge 4,5 Go la première fois",
+  "Nechat na mně": "Me laisser faire",
+  "nic se nevymýšlí": "rien n’est inventé"
  },
  "pl": {
   "Popis scény": "Opis sceny",
@@ -2007,6 +2039,14 @@
   "Smazat tenhle obrázek z počítače?": "Usunąć ten obrazek z komputera?",
   "Rozhýbat": "Ożyw",
   "Otevřít": "Otwórz",
-  "Obrázek je hotový.": "Obrazek jest gotowy."
+  "Obrázek je hotový.": "Obrazek jest gotowy.",
+  "Malá AI píše scénu…": "Mała AI pisze scenę…",
+  "malá AI": "mała AI",
+  "Scénu dopsala malá AI (anglicky). Můžeš ji změnit nebo smazat.": "Tę scenę dopisała mała AI (po angielsku). Możesz ją zmienić lub usunąć.",
+  "Napsat znovu": "Napisz ponownie",
+  "Dopíše malá AI": "Dopisze mała AI",
+  "místo, světlo a pohyb; poprvé stáhne 4,5 GB": "miejsce, światło i ruch; za pierwszym razem pobiera 4,5 GB",
+  "Nechat na mně": "Zostaw to mnie",
+  "nic se nevymýšlí": "nic nie jest wymyślane"
  }
 }

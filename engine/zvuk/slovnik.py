@@ -52,7 +52,7 @@ def things(en, most=4):                                                         
             w.append(x)
         w = w[-3:]; i = m.start(2) + m[2].find(' '.join(w)); j = i + len(' '.join(w))
         if w and w[-1] not in VAGUE and len(w[-1]) > 2 and not any(i < b and a < j for a, b, _ in o): o.append((i, j, ' '.join(w)))
-    o = [x for _, _, x in sorted(o)]; b = blind(en); return [b[0]] if b[1] and b[0] in o and story(en) else o[:most]   # a moving blind fills the picture, the house around need not be seen
+    o = list(dict.fromkeys(x for _, _, x in sorted(o))); b = blind(en); return [b[0]] if b[1] and b[0] in o and story(en) else o[:most]   # a moving blind fills the picture, the house around need not be seen
 def remind(en, only=None, most=2):                                                 # what things of the text are, from the library, for those this dictionary does not describe: used when the model did not draw them by itself. only = names to describe
     from zvuk.opravy import library; B = library(); mine = {f for f, *_ in load()}; o = []
     for t in things(en):
@@ -60,6 +60,14 @@ def remind(en, only=None, most=2):                                              
         if n and n not in mine and (only is None or t in only) and B[n][4]: o.append(B[n][4]); continue      # how it looks is better than what it is
         if n and n not in mine and (only is None or t in only): d = re.split(r'[;(:]', re.sub(r'^\([^)]*\)\s*', '', B[n][2]))[0].strip().rstrip('.'); d = re.sub(r'^(?:an?|the) %s (?:is|was) ' % re.escape(n), '', d, flags=re.I); o.append('The %s is %s%s.' % (t, '' if re.match(r'(?:an?|the|any|one) ', d, re.I) else 'an ' if d[:1].lower() in 'aeiou' else 'a ', d[:1].lower() + d[1:160]))
     return ' '.join(o[:most])
+def look(en):                                                                       # one sentence about how the main thing looks: from this dictionary, else from the library
+    m = [s for s in re.split(r'(?<=\.)\s+', enrich(en))[1:] if re.match(r'(?:The|Each of the) .*\b(?:has|have)\b', s)][:1]; return m[0] if m else remind(en, most=1)[:260]
+def facts(en):                                                                     # what the library knows about the things of the text: where they are found and what they are; for the small AI that writes the scene
+    from zvuk.opravy import library; B = library(); o = []
+    for t in things(en, 2):
+        w = re.sub(r'^(?:%s)\s+' % COL, '', t).split(); n = next((x for k in range(len(w)) for x in (' '.join(w[k:]), re.sub(r's$', '', ' '.join(w[k:]))) if x in B), None); b = B.get(n)
+        if b: o += [y for y in (b[5], re.split(r'[;(:]', re.sub(r'^\([^)]*\)\s*', '', b[2]))[0].strip()) if y]
+    return ' '.join(o)[:400]
 NAMED = dict(golden='yellow', gold='yellow', ginger='orange', cream='white', beige='brown', gray='grey', silver='grey', dark='black', reddish='red', brownish='brown', yellowish='yellow', whitish='white', blackish='black'); ANY = r'\b(cats?|kittens?|dogs?|pupp(?:y|ies)|horses?|cows?|rabbits?|bunn(?:y|ies)|chickens?|hens?|goats?|pigs?|ducks?|parrots?|birds?|fish|butterfl(?:y|ies)|mouse|mice|hamsters?|teddy bears?|toys?)$'   # these come in every colour
 def colours(t, en=''):                                                             # colours the thing should have: what was asked for, else its own fur or feathers -> []: any, or it cannot be told
     from zvuk.misto import COLOURS; pure = lambda x: list(dict.fromkeys(NAMED.get(w, w) for w in re.findall(r'[a-z]+', x.lower()) if NAMED.get(w, w) in COLOURS))
@@ -93,6 +101,6 @@ def mover(en):                                                                  
     m = re.search(GOES, en, re.I); L = things(en[:m.start()]) if m else []
     return next((x for x in L if x.split()[-1] not in ('camera', 'house', 'field', 'forest', 'sea')), '')
 STOPS = set('a an the two three four some his her its that which who and or with without on in at of to from by over under near behind before after above below into onto across along through around between is are was were be has have had as while when where then slowly quickly gently very down up out off away fly run go'.split())
-VAGUE = set('day night morning evening camera wind background foreground way end side middle distance air scene picture video shot front back top bottom left right centre center light time moment weather'.split())
+VAGUE = set('day night morning evening camera wind background foreground way end side middle distance air scene picture video shot front back top bottom left right centre center light time moment weather view piece part thing axis photo video place'.split())
 if __name__ == '__main__':
     import sys; print(enrich(' '.join(sys.argv[1:])))

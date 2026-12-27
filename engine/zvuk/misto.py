@@ -15,18 +15,20 @@ EYES = 7, 8, 9                                                                  
 def through(blocks, x):
     for b in blocks: x = b(x, attention_mask=None); x = x[0] if isinstance(x, tuple) else x
     return x
+def pack(d): import torch; s = d.abs().amax(-1, keepdim=True).clamp(min=1e-12) / 7; q = ((d / s).round() + 8).to(torch.uint8).flatten(); return q[::2] * 16 + q[1::2], s   # the taught change of the eyes in 4 bits: 10 MB instead of 43, the answers stay the same
+def unpack(q, s, v): import torch; return (torch.stack([q >> 4, q & 15], 1).float() - 8).reshape(v.shape) * s.float()
 def look(ims, words):                                                              # pictures (arrays or PIL) -> [picture][word] = map 352 x 352, 0..1; a picture is seen only once, more words cost almost nothing
     import torch; from PIL import Image
     if not _m:
         from transformers import CLIPSegProcessor, CLIPSegForImageSegmentation; from zvuk.verze import at
         _m.update(p=CLIPSegProcessor.from_pretrained(REPO, **at(REPO)), m=CLIPSegForImageSegmentation.from_pretrained(REPO, use_safetensors=True, **at(REPO)).eval(), w={})
         f = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'kontrola_uceni.safetensors')   # taught by vyvoj/uceni/kontrola.py, exists only when it passed its exam
-        if not os.path.exists(f): f = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'kontrola.safetensors')   # what comes with the program, taught on 100 000 photos of Open Images
+        if not os.path.exists(f): f = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'kontrola.safetensors')   # what comes with the program, taught on more than half a million photos of Open Images and by the answers of a small free AI (Qwen3.5 2B); measured by POPE 84.2 %
         if os.path.exists(f):
             from safetensors.torch import load_file
             try:                                                                   # half of what it learnt and half of what it knew: fewer invented things, and what was not in the photos is not forgotten; blinds are asked of the untaught one only
-                import copy; T = load_file(f); D = _m['m'].decoder; old = copy.deepcopy(D); a = D.state_dict(); D.load_state_dict({k: (v.float() + a[k]) / 2 for k, v in T.items() if k[:4] != 'oci.'}); _m['old'] = old
-                if any(k[:4] == 'oci.' for k in T): V = copy.deepcopy(torch.nn.ModuleList(_m['m'].clip.vision_model.encoder.layers[i] for i in EYES)); a = V.state_dict(); V.load_state_dict({k: (T['oci.' + k].float() + v) / 2 for k, v in a.items()}); _m['eyes'] = V
+                import copy; T = load_file(f); D = _m['m'].decoder; old = copy.deepcopy(D); a = D.state_dict(); D.load_state_dict({k: (v.float() + a[k]) / 2 for k, v in T.items() if k[:3] != 'oci'}); _m['old'] = old
+                if any(k[:3] == 'oci' for k in T): V = copy.deepcopy(torch.nn.ModuleList(_m['m'].clip.vision_model.encoder.layers[i] for i in EYES)); a = V.state_dict(); V.load_state_dict({k: (T['oci.' + k].float() + v) / 2 if 'oci.' + k in T else v + unpack(T['oci4.' + k], T['ocis.' + k], v) / 2 for k, v in a.items()}); _m['eyes'] = V
             except Exception as x: print('kontrola_uceni', repr(x)[:150])
     M, P, W = _m['m'], _m['p'], _m['w']; o = []
     with torch.no_grad():

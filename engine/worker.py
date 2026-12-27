@@ -114,10 +114,16 @@ def on(*mods, all_=(), tokens=0):                                               
             if n: say('  velky model po castech:', len(m.transformer_blocks) - n, 'bloku na karte,', n, 'v pameti pocitace')
         else: m.to(DEV)
 def empty(p, q): import gc; on(all_=(p.transformer, p.vae, q.latent_upsampler)); gc.collect(); torch.cuda.empty_cache()   # after a lack of memory
-def watch(fr, words):                                                              # are the things from the description in the picture? -> (mark 0..1, missing things); without the small model nothing is checked
+def watch(fr, words, ask=False):                                                              # are the things from the description in the picture? -> (mark 0..1, missing things); without the small model nothing is checked
     go = [w[1:] for w in words if w[0] == '>']; hue = {w.split('|')[0]: w.split('|')[1].split('/') for w in words if w[0] != '>' and '|' in w}; words = [w.split('|')[0] for w in words if w[0] != '>']   # ">tractor" = the tractor should also get somewhere
     try:
         from zvuk import misto, slovnik; n = len(words) + len(go); noun = {w: re.sub(r'^(?:%s)\s+' % slovnik.COL, '', w) for w in hue}; H = misto.look(fr, words + [w.split('|')[0] for w in go] + ['window'] + [y for w in hue for y in [noun[w]] + [x + ' ' + noun[w] for x in misto.COLOURS]]); c = [max(float(y[i].max()) for y in H) for i in range(len(words))]
+        from zvuk import mala; Q = [i for i, w in enumerate(words) if mala.LOW < c[i] < mala.HIGH and not re.search(slovnik.BLIND, w)] if ask and VR >= 7.5 and mala.able(('', VR)) else []   # the check hesitates: the small AI looks too
+        if Q:
+            try:
+                P_ = [(fr[max(range(len(H)), key=lambda j: float(H[j][i].max()))], words[i]) for i in Q]; A_ = mala.see(P_)
+                for i, a in zip(Q, A_): say('  mala AI:', words[i], '%.2f' % c[i], '->', 'je tam' if a else 'neni tam'); c[i] = max(c[i], misto.SURE) if a else min(c[i], misto.SEEN / 2)
+            except Exception as ex: say('  mala AI nejde', repr(ex)[:150])
         for k, w in enumerate(hue):                                                # a blue tractor is not the red one that was asked for
             q = n + 1 + k * (1 + len(misto.COLOURS)); j = max(range(len(H)), key=lambda j: float(H[j][q].max())); i = words.index(w)
             if c[i] >= misto.SEEN and not misto.coloured(fr[j], H[j][q], [float(x.max()) for x in H[j][q + 1:q + 1 + len(misto.COLOURS)]], hue[w]): c[i] = misto.SEEN * .9; say('  jina barva:', w)
@@ -134,17 +140,18 @@ def render(p, q, job, img, emb, words=()):
     kw = dict(prompt_embeds=E, prompt_attention_mask=M, num_frames=n, frame_rate=fps, guidance_scale=1.0, image_cond_noise_scale=0.0, callback_on_step_end=step)
     souhra.on(T, n, job.get('souhra', 0.))
     with torch.no_grad():
-        best = None; was = None; T_ = []; t0 = time.time()
+        best = None; was = None; T_ = []; t0 = time.time(); way = list(job.get('cesta') or ['']); at = 0; ways = []
         for r in range(1 + (job.get('hlidat', 2) if words else 0)):
-            if r and 'e2' in emb: kw.update(prompt_embeds=emb['e2'].to(DEV, DT), prompt_attention_mask=emb['m2'].to(DEV)); r == 1 and say('  pridavam popis z knihovny')   # the model does not know the thing by its name
+            k_ = str(r + 1)
+            if r and 'e' + k_ in emb: kw.update(prompt_embeds=emb['e' + k_].to(DEV, DT), prompt_attention_mask=emb['m' + k_].to(DEV)); at = r; say('  zkousim jiny popis:', (way + [k_] * 9)[r])   # the model did not draw the thing from the description before
             # the rough picture is checked against the description at once; when something is missing, another one is tried and the best goes on
             prog('a', 0, faze='a', text='Hrubý obraz' if not r else 'Něco chybí, zkouším jiný náčrt'); _s[0] = time.time(); on(V, all_=A); lat = p(conditions=cond(w, h), width=w, height=h, timesteps=[1000, 993, 987, 981, 975, 909, 725], generator=torch.Generator('cpu').manual_seed(seed + 1000 * r), output_type='latent', **kw).frames
             on(V, all_=A); see = rough(V, p._denormalize_latents(lat, V.latents_mean, V.latents_std, V.config.scaling_factor) if lat.ndim == 5 else lat)
             if not words or not see: best = (1., lat, kw); break
-            z, miss = watch(see, words); T_.append((100 * z, [x.replace('movement: ', '>') for x in miss])); say('  kontrola nacrtu:', round(100 * z), '%', 'chybi: ' + ', '.join(miss) if miss else 'v poradku'); best = (z, lat, dict(kw)) if best is None or z > best[0] else best
-            if not miss or miss == was: break                                      # twice the same missing: the model does not know it, more tries would not help
+            z, miss = watch(see, words, True); ways.append((way + [''] * 9)[at]); T_.append((100 * z, [x.replace('movement: ', '>') for x in miss])); say('  kontrola nacrtu:', round(100 * z), '%', 'chybi: ' + ', '.join(miss) if miss else 'v poradku'); best = (z, lat, dict(kw)) if best is None or z > best[0] else best
+            if not miss or miss == was and 'e%d' % (r + 2) not in emb: break                                      # twice the same missing: the model does not know it, more tries would not help
             was = miss
-        if T_: denik.add('video', [w.split('|')[0] for w in words], T_, time.time() - t0)
+        if T_: denik.add('video', [w.split('|')[0] for w in words], T_, time.time() - t0, ways if any(ways) else ())
         if souhra.now['seen']: say('  souhra: nejvic', round(max(souhra.now['seen']), 3), 'prumer', round(sum(souhra.now['seen']) / len(souhra.now['seen']), 3))
         lat, kw = best[1:]; say('  zvetsuji'); on(U, V, all_=A); prog('b', 0, faze='b', text='Detaily'); up = q(latents=lat, output_type='latent', adain_factor=1.0, tone_map_compression_ratio=0.6).frames   # as the authors recommend for 0.9.8: colours of the rough picture, more detail
         _s[0] = time.time(); on(V, all_=A); lat = p(conditions=cond(2 * w, 2 * h), width=2 * w, height=2 * h, denoise_strength=0.999, timesteps=[1000, 909, 725, 421], latents=up, generator=gen(), output_type='latent', **kw).frames
@@ -204,7 +211,7 @@ def make(p, q, job, img, embs, dst):                                            
         if len(parts) > 1: say('  kus', i + 1, 'z', len(parts))
         if i in cuts: flush()
         first = img.get(i) if f is None else [([Image.fromarray(x) for x in f[-KEEP:]], 0, 1.0)]; last = (job.get('last') or {}).get(i)   # a scene can also be told how it ends
-        g = render(p, q, dict(job, frames=n, seed=job.get('seed', 1) + i), (first or []) + ([(last, n - 1, 1.0)] if last else []), e, W_)
+        g = render(p, q, dict(job, frames=n, cesta=((job.get('cesty') or []) + [None] * len(parts))[i], seed=job.get('seed', 1) + i), (first or []) + ([(last, n - 1, 1.0)] if last else []), e, W_)
         clean(g); show(g)
         if W_: miss = watch([g[0], g[len(g) // 2], g[-1]], W_)[1]; t0_ = sec + (len(f) if f is not None else 0) / fps; miss and NOTE.append([round(t0_, 1), miss]); say('  kontrola kusu:', 'chybi ' + ', '.join(miss) if miss else 'v poradku')
         if job.get('obl'): g = faces(p, q, job, g)

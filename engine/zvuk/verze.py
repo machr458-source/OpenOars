@@ -21,6 +21,7 @@ PIN = {
     'Helsinki-NLP/opus-mt-es-en': 'd7a4e7e03d08f8aa6ed2948f8f52d0285bed7cce',
     'Helsinki-NLP/opus-mt-fr-en': 'c4aed37b318c763fd177aa449b44e3b783cc6c02',
     'Helsinki-NLP/opus-mt-sk-en': '2a2c855e3df8443d863f046ab41b16d7221b918e',
+    'Qwen/Qwen3.5-2B': '15852e8c16360a2fea060d615a32b45270f8a8fc',
     'CIDAS/clipseg-rd64-refined': '999e0328d9e10b484360c477313983f9afdd7050',
     'opencv/face_detection_yunet': '3cc26e7f1014a5ee5d74a42acee58bafc9d0a310',
 }

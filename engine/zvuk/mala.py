@@ -1,0 +1,38 @@
+# The small AI (Qwen3.5 2B, Apache-2.0): writes only the scene (place, light, one movement) and looks at the sketch when the check hesitates. How things look comes from the dictionary and the library, not from it.
+#   python mala.py in.json out.json        in = [[wish, facts, 'scena' or 'zblizka']]; a process of its own, so the memory is free again afterwards
+import os, sys, json
+REPO = 'Qwen/Qwen3.5-2B'; FILES = ['*.json', '*.jinja', '*.txt', '*.safetensors']; LOW, HIGH = .1, .9   # between these answers of the check the small AI is asked (POPE: 83.1 % alone, 86.7 % together)
+RULES = '''You get a short wish for one shot of a realistic video and facts about the main thing. How the thing looks is already written elsewhere, so do not describe its colour, shape or material.
+Write only the scene, two or three short sentences in plain English, present tense, at most 45 words: where it is and what is in the background, the light, and ONE slow simple movement that fits it.
+Everything the wish says must stay as it is, even when it is strange. If the wish names no place, choose one where the thing is normally found, use the facts. No people, no other animals, no text, no music, no camera movement.'''
+AGAIN = '''\nThe first picture was wrong: the main thing could not be seen. Write a simpler scene: the main thing is large in the front, in the middle, nothing covers it, and the background is plain and far away.'''
+SHOW = [('Wish: A hare.\nFacts: Hares live in open fields and meadows.', 'It sits in dewy grass at the edge of a meadow, with a blurred forest behind it. Low morning sun shines from the side. It slowly turns its head.', 'It sits large in the front, in the middle of the picture. Behind it is only a blurred green meadow in soft morning light. It slowly turns its head.'),
+        ('Wish: A lathe in a forest.\nFacts: machine tool for shaping metal or wood', 'It stands on mossy ground between tall trees. Soft daylight falls through the leaves. Its spindle slowly turns.', 'It fills most of the picture and stands on mossy ground. The trees are far behind it and blurred. Its spindle slowly turns.')]
+def able(c):                                                                       # c = the card (name, GB); without a card the processor writes the scene, if the computer has enough memory
+    if c and c[1] >= 7.5: return True
+    try: import psutil; return psutil.virtual_memory().total > 14e9
+    except Exception: return False
+def load(looks=False):
+    import torch; from transformers import AutoTokenizer, AutoModelForImageTextToText, AutoImageProcessor; from zvuk.verze import at; dev = 'cuda' if torch.cuda.is_available() else 'cpu'; t = AutoTokenizer.from_pretrained(REPO, **at(REPO)); t.padding_side = 'left'
+    return t, AutoModelForImageTextToText.from_pretrained(REPO, dtype=torch.bfloat16 if dev == 'cuda' else torch.float32, device_map={'': dev}, **at(REPO)).eval(), dev, AutoImageProcessor.from_pretrained(REPO, backend='pil', **at(REPO)) if looks else None
+def write(J, seen=lambda n: None):                                                 # -> one scene for every [wish, facts, way]
+    import torch; t, m, dev, _ = load(); o = []
+    for i, (wish, facts, way) in enumerate(J):
+        n = 2 if way == 'zblizka' else 1; ask = lambda w, f: 'Wish: %s\nFacts: %s' % (w, f or 'none')
+        M = [dict(role='system', content=RULES + (AGAIN if n == 2 else ''))] + [dict(role=r, content=c) for x in SHOW for r, c in (('user', x[0]), ('assistant', x[n]))] + [dict(role='user', content=ask(wish, facts))]
+        x = t.apply_chat_template(M, add_generation_prompt=True, enable_thinking=False, return_tensors='pt', return_dict=True).to(dev)
+        with torch.no_grad(): y = m.generate(**x, max_new_tokens=80, do_sample=False)
+        y = t.decode(y[0][x['input_ids'].shape[1]:], skip_special_tokens=True).strip().replace('\n', ' '); o.append(y[:y.rfind('.') + 1] or y); seen(i + 1)
+    return o
+def see(Q):                                                                        # [(picture, thing)] -> is it there? only for a moment on the card, then the video model gets it back
+    import torch; from PIL import Image; t, m, dev, P = load(True); o = []; yes, no = [sorted({t.encode(x, add_special_tokens=False)[0] for x in X}) for X in (('Yes', 'yes'), ('No', 'no'))]; pad = t.convert_tokens_to_ids('<|image_pad|>')
+    try:
+        for im, w in Q:
+            i = Image.fromarray(im); i.thumbnail((448, 448)); x = P(images=[i], return_tensors='pt'); n = int(x['image_grid_thw'][0].prod()) // P.merge_size ** 2
+            z = t(t.apply_chat_template([dict(role='user', content=[dict(type='image'), dict(type='text', text='Is there a %s in the image? Answer only Yes or No.' % w)])], add_generation_prompt=True, enable_thinking=False, tokenize=False).replace('<|image_pad|>', '<|image_pad|>' * n), return_tensors='pt'); z['mm_token_type_ids'] = (z['input_ids'] == pad).long(); z.update(pixel_values=x['pixel_values'], image_grid_thw=x['image_grid_thw'])
+            with torch.no_grad(): y = m(**{k: v.to(dev) for k, v in z.items()}, logits_to_keep=1).logits[0, -1].float()
+            o.append(bool(y[yes].logsumexp(0) > y[no].logsumexp(0)))
+    finally: del m; import gc; gc.collect(); dev == 'cuda' and torch.cuda.empty_cache()
+    return o
+if __name__ == '__main__':
+    sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__)))); J = json.load(open(sys.argv[1], encoding='utf-8')); json.dump(write(J, lambda n: print('KROK', round(100 * n / len(J)), flush=True)), open(sys.argv[2], 'w', encoding='utf-8'), ensure_ascii=False)
