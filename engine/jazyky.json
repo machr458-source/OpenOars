@@ -407,7 +407,12 @@
   "Dopíše malá AI": "The small AI adds it",
   "místo, světlo a pohyb; poprvé stáhne 4,5 GB": "place, light and movement; downloads 4.5 GB the first time",
   "Nechat na mně": "Leave it to me",
-  "nic se nevymýšlí": "nothing is made up"
+  "nic se nevymýšlí": "nothing is made up",
+  "Hlasy mluví: věta %d z %d": "The voices are speaking: sentence %d of %d",
+  "Hlasy se připravují, chvíli to trvá…": "Preparing the voices, this takes a while…",
+  "Přirozené hlasy potřebují jednou stáhnout asi 13,6 GB. Stáhnou se při prvním použití. Zapnout?": "Natural voices need a one-time download of about 13.6 GB. It starts when they are first used. Turn them on?",
+  "Přirozené hlasy (připravují se déle)": "Natural voices (take longer to prepare)",
+  "Karta počítá jiné video, hlasy na ni počkají…": "The card is working on another video, the voices will wait for it…"
  },
  "de": {
   "Popis scény": "Beschreibung der Szene",
@@ -817,7 +822,12 @@
   "Dopíše malá AI": "Die kleine KI ergänzt sie",
   "místo, světlo a pohyb; poprvé stáhne 4,5 GB": "Ort, Licht und Bewegung; lädt beim ersten Mal 4,5 GB",
   "Nechat na mně": "Mir überlassen",
-  "nic se nevymýšlí": "nichts wird erfunden"
+  "nic se nevymýšlí": "nichts wird erfunden",
+  "Hlasy mluví: věta %d z %d": "Die Stimmen sprechen: Satz %d von %d",
+  "Hlasy se připravují, chvíli to trvá…": "Die Stimmen werden vorbereitet, das dauert etwas…",
+  "Přirozené hlasy potřebují jednou stáhnout asi 13,6 GB. Stáhnou se při prvním použití. Zapnout?": "Natürliche Stimmen müssen einmal etwa 13,6 GB herunterladen. Das geschieht bei der ersten Verwendung. Einschalten?",
+  "Přirozené hlasy (připravují se déle)": "Natürliche Stimmen (Vorbereitung dauert länger)",
+  "Karta počítá jiné video, hlasy na ni počkají…": "Die Karte berechnet ein anderes Video, die Stimmen warten darauf…"
  },
  "es": {
   "Popis scény": "Descripción de la escena",
@@ -1227,7 +1237,12 @@
   "Dopíše malá AI": "La añade la IA pequeña",
   "místo, světlo a pohyb; poprvé stáhne 4,5 GB": "lugar, luz y movimiento; la primera vez descarga 4,5 GB",
   "Nechat na mně": "Dejármelo a mí",
-  "nic se nevymýšlí": "no se inventa nada"
+  "nic se nevymýšlí": "no se inventa nada",
+  "Hlasy mluví: věta %d z %d": "Las voces hablan: frase %d de %d",
+  "Hlasy se připravují, chvíli to trvá…": "Preparando las voces, tarda un poco…",
+  "Přirozené hlasy potřebují jednou stáhnout asi 13,6 GB. Stáhnou se při prvním použití. Zapnout?": "Las voces naturales necesitan descargar una vez unos 13,6 GB. Se descargan al usarlas por primera vez. ¿Activarlas?",
+  "Přirozené hlasy (připravují se déle)": "Voces naturales (tardan más en prepararse)",
+  "Karta počítá jiné video, hlasy na ni počkají…": "La tarjeta está calculando otro vídeo, las voces esperarán…"
  },
  "fr": {
   "Popis scény": "Description de la scène",
@@ -1637,7 +1652,12 @@
   "Dopíše malá AI": "La petite IA l’ajoute",
   "místo, světlo a pohyb; poprvé stáhne 4,5 GB": "lieu, lumière et mouvement ; télécharge 4,5 Go la première fois",
   "Nechat na mně": "Me laisser faire",
-  "nic se nevymýšlí": "rien n’est inventé"
+  "nic se nevymýšlí": "rien n’est inventé",
+  "Hlasy mluví: věta %d z %d": "Les voix parlent : phrase %d sur %d",
+  "Hlasy se připravují, chvíli to trvá…": "Préparation des voix, cela prend un moment…",
+  "Přirozené hlasy potřebují jednou stáhnout asi 13,6 GB. Stáhnou se při prvním použití. Zapnout?": "Les voix naturelles nécessitent un téléchargement unique d’environ 13,6 Go. Il se fait à la première utilisation. Les activer ?",
+  "Přirozené hlasy (připravují se déle)": "Voix naturelles (préparation plus longue)",
+  "Karta počítá jiné video, hlasy na ni počkají…": "La carte calcule une autre vidéo, les voix attendent…"
  },
  "pl": {
   "Popis scény": "Opis sceny",
@@ -2047,6 +2067,11 @@
   "Dopíše malá AI": "Dopisze mała AI",
   "místo, světlo a pohyb; poprvé stáhne 4,5 GB": "miejsce, światło i ruch; za pierwszym razem pobiera 4,5 GB",
   "Nechat na mně": "Zostaw to mnie",
-  "nic se nevymýšlí": "nic nie jest wymyślane"
+  "nic se nevymýšlí": "nic nie jest wymyślane",
+  "Hlasy mluví: věta %d z %d": "Głosy mówią: zdanie %d z %d",
+  "Hlasy se připravují, chvíli to trvá…": "Głosy się przygotowują, to chwilę potrwa…",
+  "Přirozené hlasy potřebují jednou stáhnout asi 13,6 GB. Stáhnou se při prvním použití. Zapnout?": "Naturalne głosy wymagają jednorazowego pobrania około 13,6 GB. Pobiorą się przy pierwszym użyciu. Włączyć?",
+  "Přirozené hlasy (připravují se déle)": "Naturalne głosy (przygotowują się dłużej)",
+  "Karta počítá jiné video, hlasy na ni počkají…": "Karta oblicza inny film, głosy na nią poczekają…"
  }
 }

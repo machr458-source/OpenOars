@@ -49,7 +49,7 @@ def english(text, l=None):                                                      
     from transformers import MarianMTModel, MarianTokenizer
     rev = {'cs': 'refs/pr/1', 'de': 'refs/pr/6', 'pl': 'refs/pr/1', 'es': 'refs/pr/2', 'fr': 'main', 'sk': 'refs/pr/1'}[l]
     if 'mt' + l not in _m: n = f'Helsinki-NLP/opus-mt-{l}-en'; from zvuk.verze import at; k = at(n, rev); _m['mt' + l] = (MarianTokenizer.from_pretrained(n, **k), MarianMTModel.from_pretrained(n, use_safetensors=True, **k))
-    t, m = _m['mt' + l]; s = [x.strip() for x in re.split(r'(?<=[.!?])\s+|\n+', text) if x.strip()]
+    t, m = _m['mt' + l]; m.generation_config.max_length = None; s = [x.strip() for x in re.split(r'(?<=[.!?])\s+|\n+', text) if x.strip()]
     o = ' '.join(t.batch_decode(m.generate(**t(s, return_tensors='pt', padding=True), max_new_tokens=200, num_beams=4), skip_special_tokens=True)); o = re.sub(r'\b(?:[Tt]he )?White House\b', 'A white house', o); o = re.sub(r'\bbuilding (?=excavator)', '', o); o = re.sub(r'^excavator', 'An excavator', re.sub(r'\bBuilding (?=excavator)', '', o)); o = next((re.sub(r'\b(?:%s)\b' % w, r, o, flags=re.I) for c, w, r in WRONG if re.search(c, text, re.I) and not re.search(r'\b%s\b' % r, o, re.I)), o); return plain(re.sub(r'\b(r)ol(?:let|ler)s?\b(?! blind| shutter)', r'\1oller blinds', o, flags=re.I) if re.search(r'\brolet', text, re.I) else o)
 def st_map(p):
     import torch
@@ -174,20 +174,48 @@ def cast(text, scene, voice, mine={}, seen=None):                               
         else: v = known[n]
         out.append((t, fit(v, t))); note(n, v)
     return out
+WHO = {'Jirka': 'A man around forty with a clear, friendly voice.', 'Kasandra': 'A woman around thirty with a clear, pleasant voice.', 'Vypravěč': 'A calm male storyteller with a low, warm voice, speaks slowly.', 'Mladík': 'A young man around twenty with a light, lively voice.', 'Strýc': 'An old man with a deep, friendly, slightly hoarse voice.', 'Teta': 'An elderly woman with a warm, kind voice.', 'Holka': 'A teenage girl with a bright, cheerful voice.',
+       'Náčelník (hluboký)': 'A big strong man with a very deep, commanding voice.', 'Obr (hodně hluboký)': 'A giant with an extremely deep, slow, rumbling voice.', 'Skřítek': 'A small goblin with a high, quick, funny voice.', 'Racek (pisklavý)': 'A funny cartoon bird with a very high, squeaky voice.'}
+SAID = dict(cs=('Czech', 'Dobrý den, dneska je venku opravdu krásně. Pojďte se projít k řece a potom si dáme něco dobrého.'), en=('English', 'Good morning, it is a really beautiful day outside. Let us walk to the river and then have something good to eat.'), de=('German', 'Guten Tag, heute ist es draußen wirklich schön. Gehen wir zum Fluss und essen danach etwas Gutes.'), pl=('Polish', 'Dzień dobry, dzisiaj na dworze jest naprawdę pięknie. Chodźmy nad rzekę, a potem zjemy coś dobrego.'), es=('Spanish', 'Buenos días, hoy hace un tiempo realmente precioso. Vamos a pasear hasta el río y luego comemos algo rico.'), fr=('French', 'Bonjour, il fait vraiment beau dehors aujourd’hui. Allons jusqu’à la rivière, puis nous mangerons quelque chose de bon.'))
+def rich():                                                                        # natural voices (engine/zvuk/hlas.py): switched on by the user and the card is big enough
+    c = card(); return bool(setting().get('prirozene')) and bool(c) and c[1] >= 10
+def told_by(C, d, say):                                                            # the natural voices say the sentences [(text, voice)] -> [wav or None]; a voice is invented once and kept in engine/hlasy, so everybody sounds the same every time
+    import subprocess, zlib; from zvuk import verze; O = [None] * len(C)
+    if not rich() or missing(verze.REC): return O
+    H = os.path.join(HERE, 'hlasy'); os.makedirs(H, exist_ok=True); J, new = [], set()
+    for i, (t, v) in enumerate(C):
+        n = v.split('@')[0]; l = lang(t); l = l if l in SAID else None
+        if n not in WHO or not l: continue                                         # Slovak and the English characters stay with the small voices
+        f = os.path.join(H, re.sub(r'\W+', '_', n.split(' (')[0].lower()) + '_' + l + '.npy')
+        if not os.path.exists(f) and f not in new: new.add(f); J.append(dict(text=SAID[l][1], jazyk=SAID[l][0], pokyn=WHO[n], seed=zlib.crc32(n.encode()) % 9973, kody=f, out=os.path.join(d, 'novy.wav')))
+        O[i] = os.path.join(d, 'r%d.wav' % i); J.append(dict(text=t, jazyk=SAID[l][0], hlas=f, seed=7, out=O[i]))
+    if not J: return O
+    while up() and pending(): say(t_('Karta počítá jiné video, hlasy na ni počkají…')); time.sleep(3)
+    halt_all(); say(t_('Hlasy se připravují, chvíli to trvá…')); f = os.path.join(d, 'rec.json'); json.dump(J, open(f, 'w', encoding='utf-8')); last = []
+    k = subprocess.Popen([PY, os.path.join(HERE, 'zvuk', 'hlas.py'), f], stdin=subprocess.DEVNULL, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, env=dict(os.environ, PYTHONUTF8='1'), creationflags=0x08000000 if os.name == 'nt' else 0)
+    try:
+        for x in k.stdout: x = x.decode('utf-8', 'replace').strip(); last = (last + [x])[-12:]; m = re.search(r'rec: veta (\d+) z (\d+)', x); say(t_('Hlasy mluví: věta %d z %d') % (int(m[1]), int(m[2])) if m else t_('Hlasy se připravují, chvíli to trvá…'))
+        k.wait()
+    finally: k.poll() is None and k.kill()
+    if k.returncode: print('hlasy:', ' | '.join(last)[-600:]); open(os.path.join(HERE, 'hlasy.txt'), 'w', encoding='utf-8').write('\n'.join(last))
+    return [o if o and os.path.exists(o) and os.path.getsize(o) > 5000 else None for o in O]
 def speak(text, voice, say=lambda s: None, scene='', got=None, mine={}, seen=None):  # Piper: Czech speech, runs on the processor
     import subprocess, tempfile, wave, imageio_ffmpeg
-    try: from piper_tts import PiperVoice, SynthesisConfig
-    except ImportError:
-        if os.name == 'nt' and not _m.get('inst'):
-            _m['inst'] = True; say(t_('Instaluji hlas Piper (jen poprvé)…'))
-            subprocess.run([os.path.join(HERE, 'uv.exe'), 'pip', 'install', '--python', sys.executable, 'piper-tts==1.9.2'], check=True, env=dict(os.environ, UV_CACHE_DIR=os.path.join(HERE, 'cache'), UV_LINK_MODE='copy'), creationflags=0x08000000)
-            import importlib; importlib.invalidate_caches()
-        from piper_tts import PiperVoice, SynthesisConfig
     from huggingface_hub import hf_hub_download
     ff = [imageio_ffmpeg.get_ffmpeg_exe(), '-v', 'error', '-y']; nw = dict(check=True, creationflags=0x08000000 if os.name == 'nt' else 0); d = tempfile.mkdtemp(prefix='openoars_'); P = []; import atexit, shutil; atexit.register(shutil.rmtree, d, True)
-    for i, (t, v) in enumerate(cast(text, scene, voice, mine, seen)):
+    from zvuk import opravy; C = [(opravy.fix(t, lang(t)), v) for t, v in cast(text, scene, voice, mine, seen)]; N_ = told_by(C, d, say)
+    for i, (t, v) in enumerate(C):
         if got is not None: got.append(t_(v.split('@')[0]) + (' ' + v.split('@')[1].upper() if '@' in v else ''))
-        from zvuk import opravy; t = opravy.fix(t, lang(t)); n, speed, pitch = VOICES[v.split('@')[0]]; t = english(t) if n.startswith('en') and CZ.search(t) else t
+        if N_[i]: P.append(os.path.join(d, 'p%d.wav' % i)); subprocess.run(ff + ['-i', N_[i], '-af', 'silenceremove=start_periods=1:start_threshold=-50dB,aresample=44100,adelay=250:all=1', '-ac', '1', P[-1]], **nw); continue
+        if 'PiperVoice' not in locals():
+            try: from piper_tts import PiperVoice, SynthesisConfig
+            except ImportError:
+                if os.name == 'nt' and not _m.get('inst'):
+                    _m['inst'] = True; say(t_('Instaluji hlas Piper (jen poprvé)…'))
+                    subprocess.run([os.path.join(HERE, 'uv.exe'), 'pip', 'install', '--python', sys.executable, 'piper-tts==1.9.2'], check=True, env=dict(os.environ, UV_CACHE_DIR=os.path.join(HERE, 'cache'), UV_LINK_MODE='copy'), creationflags=0x08000000)
+                    import importlib; importlib.invalidate_caches()
+                from piper_tts import PiperVoice, SynthesisConfig
+        n, speed, pitch = VOICES[v.split('@')[0]]; t = english(t) if n.startswith('en') and CZ.search(t) else t
         sp_ = 0
         if '@' in v: f_ = n == 'k'; l = v.split('@')[1]; speed = speed if f_ else speed / .82; sp_ = int(f_ and l == 'es'); n, R_ = l + n, LV[l][f_]
         else: R_ = BASE[n]
@@ -427,6 +455,12 @@ def brain(tell, P_):                                                            
     try: fetch_models([(mala.REPO, mala.FILES)], tell, P_); return True
     except Cancel: raise
     except Exception as x: print('brain', repr(x)); return False
+def voices_ready(tell, P_):                                                         # the model of the natural voices; without it the small voices speak as before
+    from zvuk import verze
+    if not rich(): return False
+    try: fetch_models(verze.REC, tell, P_); return True
+    except Cancel: raise
+    except Exception as x: print('voices', repr(x)); return False
 def night_ready(c, tell, P_):                                                      # everything night learning needs: the models and the texts of its ideas turned into numbers
     from zvuk import noc; fetch_models(needed(c) + EYES, tell, P_)
     if os.path.exists(noc.EMB): return
@@ -913,12 +947,19 @@ def gui():                                                                      
                 store(); hb.config(state='disabled'); hi.pack(fill='x', pady=(6, 0)); say = lambda x: later(hi.config, dict(text=x))
                 def w():
                     try:
-                        if S['rec_text']: g_ = []; o, d = speak(S['rec_text'], S['hlas'], say, '\n'.join(x['text'] for x in S['sceny']), g_, learnt()['hlasy']); say(t_('Řeč trvá %.1f s. Mluví: %s') % (d, ', '.join(dict.fromkeys(g_)))); play(o)
+                        if S['rec_text']: voices_ready(say, {}); g_ = []; o, d = speak(S['rec_text'], S['hlas'], say, '\n'.join(x['text'] for x in S['sceny']), g_, learnt()['hlasy']); say(t_('Řeč trvá %.1f s. Mluví: %s') % (d, ', '.join(dict.fromkeys(g_)))); play(o)
                         else: say(t_('Nejdřív napiš, co má zaznít.'))
                     except Exception as x: say(t_('Chyba hlasu: ') + repr(x)[:250])
                     later(lambda: hb.winfo_exists() and hb.config(state='normal'))
                 threading.Thread(target=w, daemon=True).start()
             hb = button(q, t_('Poslechnout'), hear); hb.pack(side='left')
+            if C and C[1] >= 10:
+                nv = tk.BooleanVar(value=bool(setting().get('prirozene')))
+                def natural():
+                    from zvuk import verze
+                    if nv.get() and missing(verze.REC) and not messagebox.askyesno(APP, t_('Přirozené hlasy potřebují jednou stáhnout asi 13,6 GB. Stáhnou se při prvním použití. Zapnout?')): nv.set(False); return
+                    setting(prirozene=nv.get())
+                tickbox(f, t_('Přirozené hlasy (připravují se déle)'), nv, natural).pack(anchor='w', pady=(10, 0))
         f = block('hudba', t_('Hudba'), t_('Hudba na pozadí.'))
         if S['hudba']: text(f, t_('Jaká má být? Prázdné = podle děje'), 11, fg=SOFT).pack(anchor='w', pady=(10, 4)); entry(f, mu).pack(fill='x', ipady=7)
         f = block('zvuky', t_('Zvuky'), t_('Vlny, kroky, vítr a jiné zvuky děje.')); SN = {t_('Podle popisu'): 'moss', t_('Podle obrazu (jen nekomerčně)'): 'mmaudio'}; sn.set(next(a for a, b in SN.items() if b == S['druh']))
@@ -955,7 +996,7 @@ def gui():                                                                      
             with LOCK:
                 bad = None
                 try:
-                    tell(''); fetch_models(needed(C, mu_, k['sounds'] == 'moss'), tell, T_); k['watch'] = k['watch'] and eyes(tell, T_); k['ai'] = k['ai'] and k['detail'] and brain(tell, T_); en, fs = make(Z, common, tries, S['tall'], tell, **k); names(**{f[:-4]: title + (' (%d)' % (i + 1) if len(fs) > 1 else '') for i, f in enumerate(fs)}); 
+                    tell(''); fetch_models(needed(C, mu_, k['sounds'] == 'moss'), tell, T_); k['speech'] and voices_ready(tell, T_); k['watch'] = k['watch'] and eyes(tell, T_); k['ai'] = k['ai'] and k['detail'] and brain(tell, T_); en, fs = make(Z, common, tries, S['tall'], tell, **k); names(**{f[:-4]: title + (' (%d)' % (i + 1) if len(fs) > 1 else '') for i, f in enumerate(fs)}); 
                     if T_['stop']: cancel([f[:-4] for f in fs]); raise Cancel()
                     _m['mine'] = [f[:-4] for f in fs]; _m['en'] = en; start()
                 except Cancel: pass

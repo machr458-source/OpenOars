@@ -12,6 +12,8 @@ engine/nastaveni.json
 engine/nazvy.json
 engine/casti.txt
 engine/pozadi*.txt
+engine/hlasy.txt
+engine/hlasy/
 engine/mala.txt
 ulohy/
 hotovo/

@@ -30,6 +30,7 @@ PIN = {
     'CIDAS/clipseg-rd64-refined': '999e0328d9e10b484360c477313983f9afdd7050',
     'opencv/face_detection_yunet': '3cc26e7f1014a5ee5d74a42acee58bafc9d0a310',
 }
+REC = [('OpenMOSS-Team/MOSS-TTS-Local-Transformer-v1.5', ['config.json', 'model.safetensors', 'tokenizer.json']), ('OpenMOSS-Team/MOSS-Audio-Tokenizer-v2', ['config.json', 'model-00002-of-00003.safetensors', 'model-00003-of-00003.safetensors'])]   # natural speech (hlas.py): only the files that speak
 MIRROR = 'Machr458/openoars-modely'                                                # our own copy on Hugging Face ("name/repository", made by vyvoj/nastroje/zaloha_modelu.py); used only when the original is gone
 def at(repo, ref='main'):                                                          # -> {'revision': ...} for every loading; what is already on the disk stays, even if it is another version
     f = os.path.join(os.environ.get('HF_HOME', ''), 'hub', 'models--' + repo.replace('/', '--'), 'refs', *ref.split('/'))

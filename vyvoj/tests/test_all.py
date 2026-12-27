@@ -208,6 +208,12 @@ def smycka():                                                                   
                 except RuntimeError as x: res[n_] = str(x)
         finally: v.has_person, v.encode = keep_; N_.bad_picture = bad_
         ok('cloveka jen z vlastniho obrazku', res == dict(cizi='ne', nase='proslo', pul='ne'), res)
+        keep_ = v.rich, v.missing, v.HERE, v.PY; box = os.path.join(T, 'hlasy_test'); os.makedirs(os.path.join(box, 'zvuk'), exist_ok=True); asked_ = []
+        open(os.path.join(box, 'zvuk', 'hlas.py'), 'w', encoding='utf-8').write("import sys, json, wave\nJ = json.load(open(sys.argv[1], encoding='utf-8'))\nfor n, j in enumerate(J):\n    assert not j.get('hlas') or open(j['hlas'], 'rb').read() == b'hlas'\n    j.get('kody') and open(j['kody'], 'wb').write(b'hlas')\n    if 'nejde' in j['text']: sys.exit(1)\n    w = wave.open(j['out'], 'wb'); w.setnchannels(2); w.setsampwidth(2); w.setframerate(48000); w.writeframes(bytes(range(256)) * 1500); w.close(); print('  rec: veta', n + 1, 'z', len(J), 'x', flush=True)\n")
+        try:
+            v.rich = lambda: True; v.missing = lambda L: []; v.HERE = box; v.PY = sys.executable; C_ = [('Pojďte jíst!', 'Teta'), ('Už běžím.', 'Strýc'), ('A umyjte si ruce.', 'Teta'), ('Hello there.', 'John (anglicky)')]; d_ = os.path.join(T, 'hl'); os.makedirs(d_, exist_ok=True); a1 = v.told_by(C_, d_, asked_.append); n1 = sorted(os.listdir(os.path.join(box, 'hlasy'))); d2_ = os.path.join(T, 'hl2'); os.makedirs(d2_, exist_ok=True); a2 = v.told_by([('Tohle nejde.', 'Teta')], d2_, asked_.append); v.rich = lambda: False; a3 = v.told_by(C_, d_, asked_.append)
+        finally: v.rich, v.missing, v.HERE, v.PY = keep_
+        ok('prirozene hlasy: kazdy se vymysli jednou, zbytek mluvi postaru', [bool(x) for x in a1] == [True, True, True, False] and n1 == ['strýc_cs.npy', 'teta_cs.npy'] and a2 == [None] and a3 == [None] * 4 and any('3' in x for x in asked_), (a1, n1, a2, asked_[-2:]))
         ok('zadny cizi kod z internetu', all("os.environ['USE_HUB_KERNELS'] = 'NO'" in open(os.path.join(v.HERE, x), encoding='utf-8').read() for x in ('vlastni.py', 'worker.py', 'zvuk/mala.py')) and 'use_kernels=False' in open(mala.__file__, encoding='utf-8').read())
         ok('mala AI se opravdu spusti (chybi ji jen model)', 'ModuleNotFoundError' not in r and 'cached files' in r, r[-400:])   # the real process, no stand-in
     finally: v.encode, v.english, v.dream, Y.FILE = keep
