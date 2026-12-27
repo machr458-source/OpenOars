@@ -34,5 +34,5 @@ def see(Q):                                                                     
             o.append(bool(y[yes].logsumexp(0) > y[no].logsumexp(0)))
     finally: del m; import gc; gc.collect(); dev == 'cuda' and torch.cuda.empty_cache()
     return o
-if __name__ == '__main__':
-    sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__)))); J = json.load(open(sys.argv[1], encoding='utf-8')); json.dump(write(J, lambda n: print('KROK', round(100 * n / len(J)), flush=True)), open(sys.argv[2], 'w', encoding='utf-8'), ensure_ascii=False)
+if __name__ == '__main__':                                                         # the folder of this file must leave the path: zvuk.py in it would hide the package zvuk
+    sys.path[0] = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); J = json.load(open(sys.argv[1], encoding='utf-8')); json.dump(write(J, lambda n: print('KROK', round(100 * n / len(J)), flush=True)), open(sys.argv[2], 'w', encoding='utf-8'), ensure_ascii=False)
