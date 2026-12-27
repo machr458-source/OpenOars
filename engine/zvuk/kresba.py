@@ -7,7 +7,7 @@ NEED = [(B, ['transformer/config.json', 'vae/config.json', 'vae/diffusion_pytorc
 DEV = 'cuda' if torch.cuda.is_available() else 'cpu'; DT = torch.bfloat16; LAYERS = 27   # only the first 27 layers of the text model are used (their results 9, 18 and 27)
 NAMES = dict(attn_q='self_attn.q_proj', attn_k='self_attn.k_proj', attn_v='self_attn.v_proj', attn_output='self_attn.o_proj', attn_q_norm='self_attn.q_norm', attn_k_norm='self_attn.k_norm', ffn_gate='mlp.gate_proj', ffn_up='mlp.up_proj', ffn_down='mlp.down_proj', attn_norm='input_layernorm', ffn_norm='post_attention_layernorm')
 def own(p):                                                                        # is it a picture this program drew? A photo of a real person must not become a pattern
-    from zvuk import znacka; return 'obraz' in znacka.check(p)
+    from zvuk import znacka as z; from PIL import Image; i = Image.open(p).convert('RGB'); k = z.HP / min(i.size); g = np.asarray(i.resize((round(i.width * k), round(i.height * k)), Image.BOX).convert('L'), np.float32); return z._score(g[None]) > 7.5
 def reader(path, cfg):                                                             # the text model, one tensor at a time from the 8 bit file to its 16 bit place on the card
     from gguf import GGUFReader; from gguf.quants import dequantize; from transformers import Qwen3Config, Qwen3Model
     c = json.load(open(cfg, encoding='utf-8')); c.update(num_hidden_layers=LAYERS, layer_types=c['layer_types'][:LAYERS]); c = Qwen3Config(**c); c._attn_implementation = 'sdpa'; torch.set_default_dtype(DT)
