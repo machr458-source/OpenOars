@@ -46,6 +46,7 @@ When a voice needs credit, OpenOars saves a text file with it next to the video.
 ## Code in this repository from other projects
 
 - `engine/zvuk/mmaudio`: MMAudio, MIT, with parts of BigVGAN, Synchformer and Motionformer (licence files are next to the code)
+- `crisp` in `engine/zvuk/zvetsi.py`: rewritten from RCAS of AMD FidelityFX Super Resolution 1.0, MIT, © 2021 Advanced Micro Devices, Inc.
 - `engine/zvuk/mossfx`: OpenMOSS MOSS-TTS, Apache-2.0, shortened
 - [OpenCV](https://github.com/opencv/opencv-python) is installed with the program (Apache-2.0)
 - `engine/zvuk/einops`: einops, MIT

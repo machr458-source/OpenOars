@@ -21,6 +21,9 @@ def load(folder):                                                               
 def codec(ff):                                                                     # the card saves the file much faster than the processor, when it can
     if 'nv' not in _m: _m['nv'] = subprocess.run([ff, '-v', 'error', '-f', 'lavfi', '-i', 'color=s=640x360:d=0.2', '-c:v', 'h264_nvenc', '-f', 'null', '-'], capture_output=True, stdin=subprocess.DEVNULL, creationflags=0x08000000 if os.name == 'nt' else 0).returncode == 0
     return ['-c:v', 'h264_nvenc', '-preset', 'p6', '-tune', 'hq', '-rc', 'vbr', '-cq', '17', '-b:v', '0', '-spatial-aq', '1'] if _m['nv'] else ['-c:v', 'libx264', '-preset', 'veryfast', '-crf', '16']
+def crisp(x, much=.35):                                                            # sharpening from AMD FidelityFX FSR 1 (RCAS, MIT): never brighter or darker than the neighbours allow, so there are no halos around edges
+    p = F.pad(x, (1, 1, 1, 1), mode='replicate'); a, b, c, d = p[:, :, :-2, 1:-1], p[:, :, 1:-1, :-2], p[:, :, 1:-1, 2:], p[:, :, 2:, 1:-1]; lo, hi = torch.minimum(torch.minimum(a, b), torch.minimum(c, d)), torch.maximum(torch.maximum(a, b), torch.maximum(c, d))
+    w = torch.maximum(-torch.minimum(lo, x) / (4 * hi + 1e-4), (1 - torch.maximum(hi, x)) / (4 * lo - 4 - 1e-4)).amax(1, keepdim=True).clamp(-.1875, 0) * much; return ((a + b + c + d) * w + x) / (4 * w + 1)
 def film(src, dst, size, folder, dev, sign, tell=lambda a: None):                  # src -> dst in the given size; sign = puts the invisible mark into a finished picture
     import imageio_ffmpeg; ff = imageio_ffmpeg.get_ffmpeg_exe(); net = load(folder).to(dev); half = dev == 'cuda'; net = net.half() if half else net.float()
     r = imageio_ffmpeg.read_frames(src); q = next(r); w, h = q['size']; W, H = size; k = max(W / w, H / h); a, b = round(w * k / 2) * 2, round(h * k / 2) * 2; total = max(1, int(q['duration'] * q['fps'])); g = torch.Generator(dev).manual_seed(1); n = 0
@@ -28,8 +31,9 @@ def film(src, dst, size, folder, dev, sign, tell=lambda a: None):               
     try:
         with torch.inference_mode():
             for f in r:
-                x = torch.from_numpy(np.frombuffer(f, np.uint8).reshape(1, h, w, 3).copy()).to(dev).permute(0, 3, 1, 2).float() / 255; s = F.interpolate(x, size=(h // 2, w // 2), mode='area'); y = net(s.half() if half else s).float()
+                x = torch.from_numpy(np.frombuffer(f, np.uint8).reshape(1, h, w, 3).copy()).to(dev).permute(0, 3, 1, 2).float() / 255; same = (b, a) == (h, w); s = x if same else F.interpolate(x, size=(h // 2, w // 2), mode='area'); y = net(s.half() if half else s).float()
                 y = F.interpolate(y, size=(b, a), mode='area' if b <= y.shape[2] else 'bicubic'); y = .7 * y + .3 * F.interpolate(x, size=(b, a), mode='bicubic', align_corners=False)
+                if same: y = crisp(y.clamp(0, 1))                                  # the size stays: four times larger and back again makes the edges smooth
                 y = y + F.interpolate(torch.randn(1, 1, h, w, device=dev, generator=g), size=(b, a), mode='bilinear') * .012   # fine grain, otherwise plain places look like plastic
                 y = y[:, :, (b - H) // 2:(b - H) // 2 + H, (a - W) // 2:(a - W) // 2 + W]; o.stdin.write(sign((y.clamp(0, 1) * 255 + .5).byte()[0].permute(1, 2, 0).cpu().numpy()).tobytes()); n += 1; n % 10 or tell(min(1, n / total))
         o.stdin.close(); e = o.stderr.read()

@@ -66,3 +66,8 @@ def heard(p):                                                                   
 def check(p):                                                                      # -> what was found: 'udaj' (note in the file), 'obraz', 'zvuk'
     with open(p, 'rb') as f: n = f.seek(0, 2); f.seek(0); a = f.read(4 << 20); f.seek(max(0, n - (4 << 20))); a += f.read()
     return [k for k, y in (('udaj', b'digitalsourcetype/' in a and b'OpenOars' in a), ('obraz', seen(p) > 7.5), ('zvuk', heard(p) > 6.2)) if y]
+def xmp(kind='trainedAlgorithmicMedia'):                                           # standard machine-readable note "made by AI" (XMP + IPTC digital source type), asked for by the EU AI Act, Article 50(2)
+    return ('<?xpacket begin="\ufeff" id="W5M0MpCehiHzreSzNTczkc9d"?><x:xmpmeta xmlns:x="adobe:ns:meta/"><rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#"><rdf:Description rdf:about="" xmlns:Iptc4xmpExt="http://iptc.org/std/Iptc4xmpExt/2008-02-29/" xmlns:xmp="http://ns.adobe.com/xap/1.0/" xmp:CreatorTool="OpenOars" Iptc4xmpExt:DigitalSourceType="http://cv.iptc.org/newscodes/digitalsourcetype/' + kind + '"/></rdf:RDF></x:xmpmeta><?xpacket end="r"?>')
+def mark(p, kind='trainedAlgorithmicMedia'):
+    x = xmp(kind).encode()
+    with open(p, 'ab') as f: f.write((len(x) + 24).to_bytes(4, 'big') + b'uuid' + bytes.fromhex('BE7ACFCB97A942E89C71999491E3AFAC') + x)

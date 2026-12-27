@@ -180,19 +180,23 @@ KEEP = 9                                                                        
 def matched(new, old):                                                             # same colours as the end of the previous part, fading back is not needed
     a = new[:KEEP].reshape(-1, 3).astype(np.float32); b = old[-KEEP:].reshape(-1, 3).astype(np.float32); k = np.clip(b.std(0) / (a.std(0) + 1e-3), .85, 1.15); o = b.mean(0) - a.mean(0) * k
     lut = np.clip(np.arange(256)[:, None] * k + o, 0, 255).astype(np.uint8); return np.stack([lut[:, c][new[..., c]] for c in range(3)], -1)
-def write(f, fps, smooth, dst, hd=False, sign=False):                              # hd: True = Full HD, 2160 = 4K; enlarged by a small model, by plain scaling when that is not possible
+def write(f, fps, smooth, dst, hd=False, sign=False, neat=False):                              # hd: True = Full HD, 2160 = 4K; enlarged by a small model, by plain scaling when that is not possible
     import imageio_ffmpeg; short = 2160 if hd == 2160 else 1080; size = (short * 16 // 9, short); size = size[::-1] if f.shape[1] > f.shape[2] else size; mark_ = lambda x: znacka.picture(np.ascontiguousarray(x)) if sign else x
     vf = []; few = smooth and fps <= 15                                            # 15 pictures a second become 30
     def save(to, vf, crf, mk, enc=None):
         w_ = imageio_ffmpeg.write_frames(to, (f.shape[2], f.shape[1]), fps=2 * fps if few else fps, codec=enc[1] if enc else 'libx264', macro_block_size=1, output_params=(['-vf', ','.join(vf)] if vf else []) + (enc[2:] if enc else ['-crf', str(crf)])); w_.send(None)
         for x in pohyb.doubled(f) if few else f: w_.send(np.ascontiguousarray(mk(x)).tobytes())                 # the invisible mark "made by AI"
         w_.close()
-    if not hd: return save(dst, vf, 14, mark_)
+    if not hd and neat and DEV != 'cuda':                                          # no fast card: only the light sharpening, the processor manages it
+        from zvuk import zvetsi; one = lambda x: (zvetsi.crisp(torch.from_numpy(np.ascontiguousarray(x)).permute(2, 0, 1)[None].float() / 255).clamp(0, 1) * 255 + .5).byte()[0].permute(1, 2, 0).numpy(); return save(dst, vf, 14, lambda x: mark_(one(x)))
+    if not hd and not neat: return save(dst, vf, 14, mark_)
+    if not hd: size = (f.shape[2], f.shape[1])                                     # the same size, only smooth edges and a sharper picture
     from zvuk import zvetsi; m = dst + '.maly.mp4'
     try:
         if DEV != 'cuda': raise RuntimeError('bez karty by to trvalo moc dlouho')
-        prog(text='Zostřuji a zvětšuji'); save(m, vf, 8, lambda x: x); DEV == 'cuda' and torch.cuda.empty_cache(); t = time.time(); zvetsi.film(m, dst, size, os.path.join(os.environ['HF_HOME'], 'zvetseni'), DEV, mark_); say('  zvetseno', '%dx%d' % size, round(time.time() - t), 's')
+        prog(text='Zostřuji a zvětšuji' if hd else 'Vyhlazuji hrany'); save(m, vf, 8, lambda x: x); DEV == 'cuda' and torch.cuda.empty_cache(); t = time.time(); zvetsi.film(m, dst, size, os.path.join(os.environ['HF_HOME'], 'zvetseni'), DEV, mark_); say('  zvetseno', '%dx%d' % size, round(time.time() - t), 's')
     except Exception as ex:
+        if not hd: say('  smoothing failed, the picture stays as it was', repr(ex)[:200]); return save(dst, vf, 14, mark_)
         say('  zvetseni modelem se nepovedlo, zvetsuji obycejne', repr(ex)[:200]); z = '%d:%d' % size; save(dst, vf + ['scale=%s:force_original_aspect_ratio=increase:flags=lanczos,crop=%s,unsharp=5:5:0.6' % (z, z)], 14, mark_, zvetsi.codec(imageio_ffmpeg.get_ffmpeg_exe()))
     finally: os.path.exists(m) and os.remove(m)
 def faces(p, q, job, g):                                                          # small faces come out blurred: each group is computed again larger by the same model and put back
@@ -216,7 +220,7 @@ def make(p, q, job, img, embs, dst):                                            
         files.append(part(k)); skip |= set(range(a, b)); sec += (sum(parts[a:b]) - KEEP * (b - a - 1)) / fps
     def flush():
         nonlocal f, sec
-        if f is not None: x = part(len(files)); write(filtr.use(f, job.get('filtr')), fps, job.get('smooth'), x + '.x.mp4', job.get('hd'), True); os.replace(x + '.x.mp4', x); files.append(x); sec += len(f) / fps; f = None
+        if f is not None: x = part(len(files)); write(filtr.use(f, job.get('filtr')), fps, job.get('smooth'), x + '.x.mp4', job.get('hd'), True, job.get('neat')); os.replace(x + '.x.mp4', x); files.append(x); sec += len(f) / fps; f = None
     NOTE = []; CAUSE = {}
     for i, (e, n) in enumerate(zip(embs, parts)):
         if i in skip: continue
@@ -266,11 +270,7 @@ def invent(job, sec, vid, strict=False):                                        
             if strict: raise
             say('  hudba se nepovedla, video bude bez ni:', str(ex)[-400:])
     return tr
-def xmp(kind='trainedAlgorithmicMedia'):                                           # standard machine-readable note "made by AI" (XMP + IPTC digital source type), asked for by the EU AI Act, Article 50(2)
-    return ('<?xpacket begin="\ufeff" id="W5M0MpCehiHzreSzNTczkc9d"?><x:xmpmeta xmlns:x="adobe:ns:meta/"><rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#"><rdf:Description rdf:about="" xmlns:Iptc4xmpExt="http://iptc.org/std/Iptc4xmpExt/2008-02-29/" xmlns:xmp="http://ns.adobe.com/xap/1.0/" xmp:CreatorTool="OpenOars" Iptc4xmpExt:DigitalSourceType="http://cv.iptc.org/newscodes/digitalsourcetype/' + kind + '"/></rdf:RDF></x:xmpmeta><?xpacket end="r"?>')
-def mark(p, kind='trainedAlgorithmicMedia'):
-    x = xmp(kind).encode()
-    with open(p, 'ab') as f: f.write((len(x) + 24).to_bytes(4, 'big') + b'uuid' + bytes.fromhex('BE7ACFCB97A942E89C71999491E3AFAC') + x)
+xmp, mark = znacka.xmp, znacka.mark
 def mix(src, dst, tr, sec, vol, name, kind='trainedAlgorithmicMedia'):             # the picture is only copied; the comment tells the window later that the video is ours
     t = 'hlas' in tr and vol.get('hlas', 100) > 0; F = dict(hlas='1', puvodni='1', ruchy='0.45,loudnorm=I=-26:TP=-6,aresample=44100' if t else '1,loudnorm=I=-18:TP=-2,aresample=44100', hudba='1,loudnorm=I=%d:TP=-3,aresample=44100' % (-27 if t else -20))
     made = any(k != 'puvodni' and vol.get(k, 100) > 0 for k in tr); tr = [(p, F[k], vol.get(k, 100) / 100) for k, p in tr.items() if vol.get(k, 100) > 0]
