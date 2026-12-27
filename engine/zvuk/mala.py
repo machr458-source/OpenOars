@@ -1,6 +1,6 @@
 # The small AI (Qwen3.5 2B, Apache-2.0): writes only the scene (place, light, one movement) and looks at the sketch when the check hesitates. How things look comes from the dictionary and the library, not from it.
 #   python mala.py in.json out.json        in = [[wish, facts, 'scena' or 'zblizka']]; a process of its own, so the memory is free again afterwards
-import os, sys, json
+import os, sys, json; os.environ['USE_HUB_KERNELS'] = 'NO'                         # transformers would download foreign code for speed and run it (it also needs triton, which is not on Windows)
 REPO = 'Qwen/Qwen3.5-2B'; FILES = ['*.json', '*.jinja', '*.txt', '*.safetensors']; LOW, HIGH = .1, .9   # between these answers of the check the small AI is asked (POPE: 83.1 % alone, 86.7 % together)
 RULES = '''You get a short wish for one shot of a realistic video and facts about the main thing. How the thing looks is already written elsewhere, so do not describe its colour, shape or material.
 Write only the scene, two or three short sentences in plain English, present tense, at most 45 words: where it is and what is in the background, the light, and ONE slow simple movement that fits it.
@@ -14,7 +14,7 @@ def able(c):                                                                    
     except Exception: return False
 def load(looks=False):
     import torch; from transformers import AutoTokenizer, AutoModelForImageTextToText, AutoImageProcessor; from zvuk.verze import at; dev = 'cuda' if torch.cuda.is_available() else 'cpu'; t = AutoTokenizer.from_pretrained(REPO, **at(REPO)); t.padding_side = 'left'
-    return t, AutoModelForImageTextToText.from_pretrained(REPO, dtype=torch.bfloat16 if dev == 'cuda' else torch.float32, device_map={'': dev}, **at(REPO)).eval(), dev, AutoImageProcessor.from_pretrained(REPO, backend='pil', **at(REPO)) if looks else None
+    return t, AutoModelForImageTextToText.from_pretrained(REPO, dtype=torch.bfloat16 if dev == 'cuda' else torch.float32, device_map={'': dev}, use_kernels=False, **at(REPO)).eval(), dev, AutoImageProcessor.from_pretrained(REPO, backend='pil', **at(REPO)) if looks else None
 def write(J, seen=lambda n: None):                                                 # -> one scene for every [wish, facts, way]
     import torch; t, m, dev, _ = load(); o = []
     for i, (wish, facts, way) in enumerate(J):
@@ -35,4 +35,7 @@ def see(Q):                                                                     
     finally: del m; import gc; gc.collect(); dev == 'cuda' and torch.cuda.empty_cache()
     return o
 if __name__ == '__main__':                                                         # the folder of this file must leave the path: zvuk.py in it would hide the package zvuk
-    sys.path[0] = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); J = json.load(open(sys.argv[1], encoding='utf-8')); json.dump(write(J, lambda n: print('KROK', round(100 * n / len(J)), flush=True)), open(sys.argv[2], 'w', encoding='utf-8'), ensure_ascii=False)
+    sys.path[0] = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+    try: J = json.load(open(sys.argv[1], encoding='utf-8')); json.dump(write(J, lambda n: print('KROK', round(100 * n / len(J)), flush=True)), open(sys.argv[2], 'w', encoding='utf-8'), ensure_ascii=False)
+    except BaseException:                                                          # why it did not work stays in engine/mala.txt; the video is made without it
+        import traceback; x = traceback.format_exc(); open(os.path.join(sys.path[0], 'mala.txt'), 'w', encoding='utf-8').write(x); print(x, flush=True); raise SystemExit(1)

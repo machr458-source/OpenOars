@@ -12,6 +12,7 @@ engine/nastaveni.json
 engine/nazvy.json
 engine/casti.txt
 engine/pozadi.txt
+engine/mala.txt
 ulohy/
 hotovo/
 __pycache__/

@@ -13,7 +13,7 @@ if '--hlidac' in sys.argv:                                                      
         bad = bad + 1 if k and time.time() - t < 120 else 0; time.sleep(3)
     sys.exit()
 [os.environ.pop(x, None) for x in ('HF_HUB_CACHE', 'HUGGINGFACE_HUB_CACHE', 'TRANSFORMERS_CACHE')]; os.environ['HF_HOME'] = os.environ.get('OO_MODELS') or os.path.join(HERE, 'modely')   # always the folder of the program, whatever other AI programs have set
-os.environ.setdefault('HF_HUB_DISABLE_SYMLINKS_WARNING', '1')
+os.environ['USE_HUB_KERNELS'] = 'NO'; os.environ.setdefault('HF_HUB_DISABLE_SYMLINKS_WARNING', '1')
 os.environ.setdefault('PYTORCH_CUDA_ALLOC_CONF', 'expandable_segments:True')
 import numpy as np, torch
 from PIL import Image; from zvuk import pohyb, znacka, kontrola, doplnky, pamet, souhra, denik, filtr; from zvuk.verze import at
