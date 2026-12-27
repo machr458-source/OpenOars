@@ -50,10 +50,10 @@ def prog(stage=None, done=1., **k):                                             
 def show(fr):                                                                      # three pictures: start, middle, end
     try: im = Image.fromarray(np.concatenate([fr[0], fr[len(fr) // 2], fr[-1]], 0 if fr[0].shape[1] > fr[0].shape[0] else 1)); im.thumbnail((640, 900)); f = os.path.join(HERE, 'nahled'); im.save(f + '.x.jpg', quality=88); os.replace(f + '.x.jpg', f + '.jpg'); PG['nahled'] = time.time()
     except Exception as ex: print('nahled', repr(ex))
-def rough(V, lat):                                                                 # cheap look at the rough version
+def rough(V, lat):                                                                 # cheap look at the rough version; five moments, because a camera goes through a door between the start and the middle
     try:
         o = []; x = lat; T_ = x.shape[2]
-        for i in (0, T_ // 2, T_ - 1): o.append(V.decode(x[:, :, i:i + 1].to(DT), torch.tensor([.05], device=x.device, dtype=DT) if V.config.timestep_conditioning else None, return_dict=False)[0][0, :, 0].float().cpu())
+        for i in sorted({0, T_ // 4, T_ // 2, 3 * T_ // 4, T_ - 1}): o.append(V.decode(x[:, :, i:i + 1].to(DT), torch.tensor([.05], device=x.device, dtype=DT) if V.config.timestep_conditioning else None, return_dict=False)[0][0, :, 0].float().cpu())
         o = [((y.permute(1, 2, 0).numpy() + 1) * 127.5).clip(0, 255).astype(np.uint8) for y in o]; show(o); return o
     except Exception as ex: print('hruby nahled', repr(ex))
 ME = os.path.getmtime(os.path.abspath(__file__))
@@ -125,7 +125,7 @@ def watch(fr, words, ask=False):                                                
     whole = 'whole' in words; words = [w for w in words if w != 'whole']; go = [w[1:] for w in words if w[0] == '>']; hue = {w.split('|')[0]: w.split('|')[1].split('/') for w in words if w[0] != '>' and '|' in w}; words = [w.split('|')[0] for w in words if w[0] != '>']   # ">tractor" = the tractor should also get somewhere
     try:
         from zvuk import misto, slovnik; n = len(words) + len(go); noun = {w: re.sub(r'^(?:%s)\s+' % slovnik.COL, '', w) for w in hue}; H = misto.look(fr, [slovnik.SAME.get(w, w) for w in words] + [w.split('|')[0] for w in go] + ['window'] + [y for w in hue for y in [noun[w]] + [x + ' ' + noun[w] for x in misto.COLOURS]]); c = [max(float(y[i].max()) for y in H) for i in range(len(words))]
-        from zvuk import mala; Q = [i for i, w in enumerate(words) if mala.LOW < c[i] < mala.HIGH and not re.search(slovnik.BLIND, w)] if ask and VR >= 7.5 and mala.able(('', VR)) else []   # the check hesitates: the small AI looks too
+        from zvuk import mala; Q = [i for i, w in enumerate(words) if (0 if ask == 'all' else mala.LOW) <= c[i] < mala.HIGH and not re.search(slovnik.BLIND, w)] if ask and VR >= 7.5 and mala.able(('', VR)) else []   # the check hesitates: the small AI looks too
         if Q:
             try:
                 P_ = [(fr[max(range(len(H)), key=lambda j: float(H[j][i].max()))], words[i]) for i in Q]; A_ = mala.see(P_)
@@ -134,6 +134,7 @@ def watch(fr, words, ask=False):                                                
         for k, w in enumerate(hue):                                                # a blue tractor is not the red one that was asked for
             q = n + 1 + k * (1 + len(misto.COLOURS)); j = max(range(len(H)), key=lambda j: float(H[j][q].max())); i = words.index(w)
             if c[i] >= misto.SEEN and not misto.coloured(fr[j], H[j][q], [float(x.max()) for x in H[j][q + 1:q + 1 + len(misto.COLOURS)]], hue[w]): c[i] = misto.SEEN * .9; say('  jina barva:', w)
+        k3 = [0, len(H) // 2, -1]; H, fr = [H[k] for k in k3], [fr[k] for k in k3]        # movement is measured from start, middle and end
         for i, w in enumerate(go, len(words)):
             w, _, way = w.partition('|'); s = misto.slid([np.maximum(y[i], y[n]) for y in H], fr, way) / 5 if way and w != 'awning' else misto.travel(H[0][i], H[-1][i], fr[0], fr[-1]); say('  pohyb:', w, round(100 * s), '%')
             if s < misto.STILL: return sum(min(x / misto.SURE, 1) for x in c) / max(1, len(c)) * (.6 + 6 * s), [w for w, x in zip(words, c) if x < misto.SEEN] + ['movement: ' + w]
@@ -141,6 +142,7 @@ def watch(fr, words, ask=False):                                                
         if whole and words and words[0] not in m and min(misto.cut(y[0]) for y in H) > 1: say('  uriznute:', words[0]); return s * .8, m + ['whole ' + words[0]]   # a bear without a head got through as a good one
         return s, m
     except Exception as ex: say('  kontrola nejde', repr(ex)[:150]); return 1., []
+WHY = {}                                                                           # {missing thing: where the mistake was} of the last piece
 def render(p, q, job, img, emb, words=()):
     T, V, U = p.transformer, p.vae, q.latent_upsampler; A = (T, V, U)
     w, h = job.get('w', 672), job.get('h', 384); n, fps, seed = job['frames'], job.get('fps', 24), job.get('seed', 1)
@@ -149,20 +151,23 @@ def render(p, q, job, img, emb, words=()):
     kw = dict(prompt_embeds=E, prompt_attention_mask=M, num_frames=n, frame_rate=fps, guidance_scale=1.0, image_cond_noise_scale=0.0, callback_on_step_end=step)
     souhra.on(T, n, job.get('souhra', 0.))
     with torch.no_grad():
-        best = None; was = None; T_ = []; t0 = time.time(); way = list(job.get('cesta') or ['']); at = 0; ways = []
+        best = None; T_ = []; t0 = time.time(); way = list(job.get('cesta') or ['']); at = 0; ways = []; used = {0}; was = []; first = None
         for r in range(1 + (job.get('hlidat', 2) if words else 0)):
-            k_ = str(r + 1)
-            if r and 'e' + k_ in emb: kw.update(prompt_embeds=emb['e' + k_].to(DEV, DT), prompt_attention_mask=emb['m' + k_].to(DEV)); at = r; say('  zkousim jiny popis:', (way + [k_] * 9)[r])   # the model did not draw the thing from the description before
+            if r:                                                                  # the model did not draw the thing from the description before: first the scene which the small AI wrote just for what is missing, else the next one
+                rest = [k for k in range(1, 10) if 'e%d' % (k + 1) in emb and k not in used]; name_ = lambda k: (way + [str(j + 1) for j in range(len(way), 10)])[k]; k = next((k for k in rest if name_(k)[:4] == 'fix:' and name_(k)[4:] in was), next((k for k in rest if name_(k)[:4] != 'fix:'), None))
+                if k is not None: kw.update(prompt_embeds=emb['e%d' % (k + 1)].to(DEV, DT), prompt_attention_mask=emb['m%d' % (k + 1)].to(DEV)); at = k; used.add(k); say('  zkousim jiny popis:', name_(k))
             # the rough picture is checked against the description at once; when something is missing, another one is tried and the best goes on
             prog('a', 0, faze='a', text='Hrubý obraz' if not r else 'Něco chybí, zkouším jiný náčrt'); _s[0] = time.time(); on(V, all_=A); lat = p(conditions=cond(w, h), width=w, height=h, timesteps=[1000, 993, 987, 981, 975, 909, 725], generator=torch.Generator('cpu').manual_seed(seed + 1000 * r), output_type='latent', **kw).frames
             on(V, all_=A); see = rough(V, p._denormalize_latents(lat, V.latents_mean, V.latents_std, V.config.scaling_factor) if lat.ndim == 5 else lat)
-            if not words or not see: best = (1., lat, kw); break
-            z, miss = watch(see, words, True); ways.append((way + [''] * 9)[at]); T_.append((100 * z, [x.replace('movement: ', '>') for x in miss])); say('  kontrola nacrtu:', round(100 * z), '%', 'chybi: ' + ', '.join(miss) if miss else 'v poradku'); best = (z, lat, dict(kw)) if best is None or z > best[0] else best
-            if not miss or miss == was and 'e%d' % (r + 2) not in emb: break                                      # twice the same missing: the model does not know it, more tries would not help
+            if not words or not see: best = (1., lat, kw, see, []); break
+            z, miss = watch(see, words, True); ways.append((way + [''] * 9)[at]); T_.append((100 * z, [x.replace('movement: ', '>') for x in miss])); say('  kontrola nacrtu:', round(100 * z), '%', 'chybi: ' + ', '.join(miss) if miss else 'v poradku'); first = first or (see, miss); best = (z, lat, dict(kw), see, miss) if best is None or z > best[0] else best
+            if not miss or miss == was and not any('e%d' % (k + 1) in emb and k not in used for k in range(1, 10)): break   # twice the same missing and no other description left: more tries would not help
             was = miss
-        if T_: denik.add('video', [w.split('|')[0] for w in words if w != 'whole'], T_, time.time() - t0, ways if any(ways) else ())
+        WHY.clear(); thing = lambda L: [x for x in L if not x.startswith(('movement: ', 'whole ')) and x != 'night' and not any(w[0] == '?' and w[1:].split('|')[0] == x for w in words)]
+        if T_ and thing(best[4]): two = watch(best[3], words, 'all')[1]; WHY.update({x: denik.cause(x, x not in two) for x in thing(best[4])}); say('  why:', ', '.join('%s = %s' % x for x in WHY.items()))   # the video is made even so, but the diary knows where the mistake was
+        if T_: denik.add('video', [w.split('|')[0] for w in words if w != 'whole'], T_, time.time() - t0, ways if any(ways) else (), dict(WHY)); [denik.pair(best[3][len(best[3]) // 2], first[0][len(first[0]) // 2], x) for x in thing(first[1])[:1] if x not in best[4]]
         if souhra.now['seen']: say('  souhra: nejvic', round(max(souhra.now['seen']), 3), 'prumer', round(sum(souhra.now['seen']) / len(souhra.now['seen']), 3))
-        lat, kw = best[1:]; say('  zvetsuji'); on(U, V, all_=A); prog('b', 0, faze='b', text='Detaily'); up = q(latents=lat, output_type='latent', adain_factor=1.0, tone_map_compression_ratio=0.6).frames   # as the authors recommend for 0.9.8: colours of the rough picture, more detail
+        lat, kw = best[1:3]; say('  zvetsuji'); on(U, V, all_=A); prog('b', 0, faze='b', text='Detaily'); up = q(latents=lat, output_type='latent', adain_factor=1.0, tone_map_compression_ratio=0.6).frames   # as the authors recommend for 0.9.8: colours of the rough picture, more detail
         _s[0] = time.time(); on(V, all_=A); lat = p(conditions=cond(2 * w, 2 * h), width=2 * w, height=2 * h, denoise_strength=0.999, timesteps=[1000, 909, 725, 421], latents=up, generator=gen(), output_type='latent', **kw).frames
         souhra.now['weight'] = 0.
         say('  dokresleno, skladam obraz'); prog('c', 0, text='Skládám obraz'); on(V, all_=A); lat = p._denormalize_latents(lat, V.latents_mean, V.latents_std, V.config.scaling_factor).to(DT)
@@ -212,7 +217,7 @@ def make(p, q, job, img, embs, dst):                                            
     def flush():
         nonlocal f, sec
         if f is not None: x = part(len(files)); write(filtr.use(f, job.get('filtr')), fps, job.get('smooth'), x + '.x.mp4', job.get('hd'), True); os.replace(x + '.x.mp4', x); files.append(x); sec += len(f) / fps; f = None
-    NOTE = []
+    NOTE = []; CAUSE = {}
     for i, (e, n) in enumerate(zip(embs, parts)):
         if i in skip: continue
         W_ = (job.get('veci') or [[]] * len(parts))[i]
@@ -222,7 +227,7 @@ def make(p, q, job, img, embs, dst):                                            
         first = img.get(i) if f is None else [([Image.fromarray(x) for x in f[-KEEP:]], 0, 1.0)]; last = (job.get('last') or {}).get(i)   # a scene can also be told how it ends
         g = render(p, q, dict(job, frames=n, cesta=((job.get('cesty') or []) + [None] * len(parts))[i], seed=job.get('seed', 1) + i), (first or []) + ([(last, n - 1, 1.0)] if last else []), e, W_)
         clean(g); show(g)
-        if W_: miss = watch([g[0], g[len(g) // 2], g[-1]], W_)[1]; t0_ = sec + (len(f) if f is not None else 0) / fps; miss and NOTE.append([round(t0_, 1), miss]); say('  kontrola kusu:', 'chybi ' + ', '.join(miss) if miss else 'v poradku')
+        if W_: miss = watch([g[k * (len(g) - 1) // 4] for k in range(5)], W_, 'all')[1]; t0_ = sec + (len(f) if f is not None else 0) / fps; miss and NOTE.append([round(t0_, 1), miss]); CAUSE.update({x: y for x, y in WHY.items() if x in miss}); say('  kontrola kusu:', 'chybi ' + ', '.join(miss) if miss else 'v poradku')
         if job.get('obl'): g = faces(p, q, job, g)
         if job.get('foto'): f = np.repeat(g[:1], int(fps), 0)                      # one picture: a second of still video for the list in the window, the picture itself is saved next to it
         elif f is None: f = g
@@ -233,7 +238,7 @@ def make(p, q, job, img, embs, dst):                                            
     else:
         import subprocess; lst = os.path.join(HERE, 'casti.txt'); open(lst, 'w', encoding='utf-8').write(''.join("file '%s'\n" % x.replace('\\', '/').replace("'", "'\\''") for x in files))
         subprocess.run([imageio_ffmpeg.get_ffmpeg_exe(), '-v', 'error', '-y', '-f', 'concat', '-safe', '0', '-i', lst, '-c', 'copy', dst + '.part.mp4'], check=True); [os.remove(x) for x in files]
-    tr = invent(job, sec, dst + '.part.mp4'); noted(job['id'], NOTE)
+    tr = invent(job, sec, dst + '.part.mp4'); noted(job['id'], NOTE, CAUSE)
     if job.get('wav'): a = os.path.join(HERE, 'hlas.wav'); open(a, 'wb').write(job['wav']); tr['hlas'] = a   # speech prepared by "vlastni"
     mix(dst + '.part.mp4', dst + '.zvuk.mp4', tr, sec, job.get('vol') or {}, job['id']); job.get('foto') and photo(dst + '.zvuk.mp4', dst[:-4] + '.png'); keep(job['id'], tr); os.replace(dst + '.zvuk.mp4', dst); os.remove(dst + '.part.mp4')
 def photo(v, to):                                                                  # the picture out of its short video, so it has the filter, the enlarging and the invisible mark; the note "made by AI" is written into it too
@@ -275,10 +280,10 @@ def mix(src, dst, tr, sec, vol, name, kind='trainedAlgorithmicMedia'):          
     fl = ';'.join('[%d:a]aresample=44100,volume=%s,volume=%.2f,apad[a%d]' % (i + 1, f, v, i) for i, (_, f, v) in enumerate(tr)) + ';' + ''.join('[a%d]' % i for i in range(len(tr))) + 'amix=inputs=%d:normalize=0,alimiter=limit=0.95[o]' % len(tr)
     w = os.path.join(HERE, 'smes.wav'); ff('-i', src, *sum((['-i', p] for p, _, _ in tr), []), '-filter_complex', fl, '-map', '[o]', '-ar', '44100', '-c:a', 'pcm_s16le', '-t', '%.3f' % sec, w); made and znacka.sound_file(w)
     ff('-i', src, '-i', w, '-map', '0:v', '-map', '1:a', '-c:a', 'aac', '-b:a', '160k', *end); os.remove(w); kind and mark(dst, kind)
-def noted(name, L):                                                                # what the check did not find, for the page of the finished video
+def noted(name, L, why=None):                                                                # what the check did not find, for the page of the finished video
     f = os.path.join(HERE, 'zdroje', name, 'info.json')
     try:
-        i = json.load(open(f, encoding='utf-8')); i['chybi'] = L; open(f + '.x', 'w', encoding='utf-8').write(json.dumps(i, ensure_ascii=False)); os.replace(f + '.x', f)
+        i = json.load(open(f, encoding='utf-8')); i['chybi'] = L; i['why'] = why or {}; open(f + '.x', 'w', encoding='utf-8').write(json.dumps(i, ensure_ascii=False)); os.replace(f + '.x', f)
     except Exception as ex: print('noted', repr(ex))
 def keep(name, tr):                                                                # separate speech, music and sounds stay in engine/zdroje, so the sound can be changed later without computing the picture
     try:

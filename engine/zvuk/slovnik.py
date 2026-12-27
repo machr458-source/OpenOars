@@ -37,7 +37,10 @@ def enrich(en, photo=False, most=3):                                            
     if not photo:
         if not re.search(TIME, text): o.append('Natural daylight falls from the side and makes soft shadows.')
         if not re.search(CAMERA, text): o.append('The camera stays still and shows the whole action from a short distance, nothing is cut off.')
-    return ' '.join([en.strip().rstrip('.') + '.'] + o) if o else en
+    o = ' '.join([en.strip().rstrip('.') + '.'] + o) if o else en
+    if winter(en):
+        for a, b in COLD: o = re.sub(a, b, o)
+    return o
 def main(en):                                                                      # the main thing of the text, which should be in the picture whole -> '' = it is a place, or the text says how near the camera is
     if re.search(CAMERA, en.lower()) or blind(en)[1]: return ''
     t = next(iter(things(en, 1)), ''); return '' if not t or re.search(r'\b(smoke|steam|fog|mist|fire|flames?|rain|snow|clouds?|sky|lightning|stars|waves?|water)$', t) or any(re.fullmatch(r'(?:(?:%s)\s+)?%s(?:e?s)?' % (COL, re.escape(form)), t) for form, _, part, _ in load() if part == 'places') else t
@@ -56,6 +59,7 @@ def things(en, most=4):                                                         
         for x in m[2].split():
             if x in STOPS or (w or m[1] == 'and') and (x.endswith(('s', 'ed', 'ing')) and not x.endswith('ss')): break
             w.append(x)
+        while w and w[0] in ('next', 'last', 'other', 'another', 'same', 'first', 'second'): w = w[1:]   # "the next room": only the room can be seen
         w = w[-3:]; i = m.start(2) + m[2].find(' '.join(w)); j = i + len(' '.join(w))
         if w and w[-1] not in VAGUE and len(w[-1]) > 2 and not any(i < b and a < j for a, b, _ in o): o.append((i, j, ' '.join(w)))
     m = re.match(r'((?:[a-z-]+\s){0,2}[a-z-]+)(?=\s*[.,]|\s+(?:in|on|at|by|under|near)\b)', text)   # "Old lamp." or "Lamp on a table.": the thing at the beginning without an article
@@ -70,6 +74,10 @@ def remind(en, only=None, most=2):                                              
     return ' '.join(o[:most])
 def look(en):                                                                       # one sentence about how the main thing looks: from this dictionary, else from the library
     m = [s for s in re.split(r'(?<=\.)\s+', enrich(en))[1:] if re.match(r'(?:The|Each of the) .*\b(?:has|have)\b', s)][:1]; return m[0] if m else remind(en, most=1)[:260]
+def known(t):                                                                      # does the program know how a thing looks? 'look' = yes, 'thing' = it only knows what it is, '' = it does not know the word (or the translation is wrong)
+    from zvuk.opravy import library; B = library(); w = re.sub(r'^(?:%s)\s+' % COL, '', t).split()
+    if any(re.search(r'\b%s(?:e?s)?$' % re.escape(form), ' '.join(w)) for form, *_ in load()): return 'look'
+    n = next((x for k in range(len(w)) for x in (' '.join(w[k:]), re.sub(r's$', '', ' '.join(w[k:]))) if x in B), None); return 'look' if n and B[n][4] else 'thing' if n else ''
 def facts(en):                                                                     # what the library knows about the things of the text: where they are found and what they are; for the small AI that writes the scene
     from zvuk.opravy import library; B = library(); o = []
     for t in things(en, 2):
@@ -105,7 +113,10 @@ def story(en):                                                                  
                    'At first the large window is completely covered by a %s. Then the %s slides up into the box above the window between two slim side rails, always flat and close to the glass, its straight lower edge moves steadily from the bottom to the top, until the whole window is uncovered and the glass reflects the garden.' % (w, s)) + ' The camera stays still.'
 MOOD = ((r'\b(?:night|midnight)\b', 'Night, black sky, deep darkness, moonlight, warm yellow glow.'), (r'\b(?:underwater|under (?:the )?(?:water|sea)|(?:bottom|floor|bed) of the (?:sea|ocean)|(?:sea|ocean) ?(?:floor|bed|bottom))\b', 'Underwater scene, deep blue-green water everywhere, rays of light from above, sand, bubbles.'),
     (r'^(?!.*\b(?:in|on|at|by|near|outside) (?:an? |the )?(?!action|use|work|detail|motion)(?:\w+ )?(?:workshop|factory|hall|garage|field|meadow|forest|woods?|street|yard|garden|beach|snow|desert|museum|moon|mars)\b).*\b(?:milling machine|lathe|drill press|cnc|machine tool)s?\b', 'Indoor metal workshop, concrete floor, other machines in the background.'))   # without a place the model put a milling machine on grass
-def mood(en): return next((x for r, x in MOOD if re.search(r, en, re.I)), '')      # one word "night" is too little, the model paints a day; this stands at the beginning of the description
+def winter(en): return bool(re.search(r'\b(?:winter|snow(?! globe|ball| white)\w*|frost\w*|frozen (?:lake|river|pond|ground))\b', en, re.I)) and not re.search(INSIDE, en, re.I)
+COLD = ((r'wide branches and dense (?:\w+ )*leaves', 'bare branches covered with snow'), (r'green bushes and moss', 'bare bushes and spruces covered with snow'), (r'between green banks', 'between snowy banks'), (r'\*?Tall green grass with small yellow and white flowers moves in a light wind', 'Smooth snow with a few dry stalks of grass covers the meadow'), (r'green reeds grow', 'dry reeds stand'))   # what the dictionary says about summer, in winter
+WALKS = r'\b(?:walks?|goes|going|walking|runs?|running|jumps?|jumping|trots?|comes|coming|wanders?|steps?|stalks?|sneaks?)\b'; RIDES = r'\b(cars?|trucks?|lorry|lorries|tractors?|bus(?:es)?|sled(?:ge)?s?|sleighs?|bikes?|bicycles?|motorcycles?|vans?|jeeps?)$'
+def mood(en): return ' '.join(x for x in (next((x for r, x in MOOD if re.search(r, en, re.I)), ''), ('Winter, %s, cold light.' % ('deep snow on the ground, bare trees and dark spruces with snow on the branches' if re.search(TREES, en, re.I) else 'snow on the ground')) if winter(en) and not re.search(r'\bdeep snow on the ground\b', en, re.I) and not re.search(MOOD[1][0], en, re.I) else '') if x)      # one word "night" is too little, the model paints a day; this stands at the beginning of the description
 DOES = ((r'(?=.*\b(?:excavator|digger)s?\b).*\b(?:dig\w*|excavat(?:es|ing))\b', 'The metal arm bends down, the toothed bucket digs deep into the ground, scoops up a full load and lifts it while clumps fall off.'), (r'(?=.*\bmilling machines?\b).*\b(?:milling a|mills|machin(?:es|ing)|cut\w*)\b', 'The fast spinning steel cutter slowly moves along the clamped metal block and small shiny chips fly off.'),
     (r'(?=.*\b(?:villages?|towns?)\b).*\b(?:above|aerial|drone|bird|over|circl\w*)\b', 'Every house is different: small cottages, long barns and tall houses, roofs of various shapes and colours, crooked lanes, gardens, one church tower.'))
 def does(en): return next((x for r, x in DOES if re.search(r, en, re.I | re.S)), '')   # the work of a machine told as a movement that can be seen; "digs" alone gave a machine that only stands
@@ -114,9 +125,20 @@ OUT = r'\b(?:meadow|field|hill|mountain|castle|village|town|cottage|farm|desert|
 def air(en):                                                                       # in nature clouds, wind and water never stand; the text says it every time, because the sky was a still picture
     has = lambda x: re.search(x, en, re.I)
     if has(INSIDE) or has(MOOD[1][0]) or has(r'\bstorm\w*'): return ''
-    o = ['Clouds drift slowly across the sky.'] * bool(has(OUT) and not has(MOOD[0][0]) and not has(r'\b(?:clear sky|cloudless|clouds?)\b')) + ['A light wind moves the leaves and the grass.'] * bool((has(OUT) or has(TREES)) and not has(r'\bwind\w*')) + ['The water keeps moving in small waves.'] * bool(has(WATER) and not has(r'\b(?:frozen|ice|waves?)\b'))
+    o = ['Clouds drift slowly across the sky.'] * bool(has(OUT) and not has(MOOD[0][0]) and not has(r'\b(?:clear sky|cloudless|clouds?)\b')) + ['A light wind moves the branches and blows a little snow off them.' if winter(en) else 'A light wind moves the leaves and the grass.'] * bool((has(OUT) or has(TREES)) and not has(r'\bwind\w*')) + ['The water keeps moving in small waves.'] * bool(has(WATER) and not has(r'\b(?:frozen|ice|waves?)\b'))
+    t = mover(en) if winter(en) and not has(r'\b(?:tracks?|traces?|footprints?|trail)\b') else ''
+    if t and re.search(RIDES, t): o.append('It leaves two long tracks in the snow behind it.')
+    elif t and has(WALKS) and not re.search(r'\b(boats?|ships?|trains?|locomotives?|planes?|birds?|clouds?|snow|water)$', t): o.append('It leaves a fresh line of footprints in the snow behind it.')
     return ' '.join(o)
-ASKS = ((MOOD[1][0], 'under water', 'Is this whole scene under water, below the surface?'), (DOES[0][0], 'digging', 'Is the bucket of the excavator touching the ground or full of soil?'), (DOES[1][0], 'cutting', 'Is a cutting tool of a machine touching a piece of metal?'), (r'\bsmoke (?:rises|comes|goes|is coming)\b.*\bchimney', 'smoke from the chimney', 'Is smoke coming out of the chimney?'))
+def alive(en):                                                                     # the small AI may add a stream or snow: what it added has to move too -> the text with the missing sentences
+    return ' '.join([en] + [s for s in re.split(r'(?<=\.)\s+', air(en)) if s and s not in en])
+def comes(en, miss):                                                               # a scene from a photo: what the text wants and the photo does not show has to come into the picture, the model alone stays with the photo
+    o = []
+    for t in miss[:2]:
+        if re.search(r'\b(?:door|doorway|gate)s?$', t): o.append('The camera moves steadily forward. A closed %s with a frame comes into view straight ahead, grows until it fills the picture and opens, and the camera passes through the open doorway into the place behind it.' % re.sub(r's$', '', t))
+        else: o.append('Then %s %s slowly comes into view and stays clearly visible.' % ('an' if t[0] in 'aeiou' else 'a', t))
+    return ' '.join(o)
+ASKS = ((MOOD[1][0], 'under water', 'Is this whole scene under water, below the surface?'), (DOES[0][0], 'digging', 'Is the bucket of the excavator touching the ground or full of soil?'), (DOES[1][0], 'cutting', 'Is a cutting tool of a machine touching a piece of metal?'), (r'\bsmoke (?:rises|comes|goes|is coming)\b.*\bchimney', 'smoke from the chimney', 'Is smoke coming out of the chimney?'), (r'\b(?:winter|snowy|in (?:the )?snow)\b', 'snow on the ground', 'Is there snow on the ground?'))
 def asks(en): return ['?%s|%s' % (n, q) for r, n, q in ASKS if re.search(r, en, re.I | re.S)]   # what happens and where: the check knows only things, an excavator standing on the sea had 100 %. The small AI answers
 def dark(en): return bool(re.search(MOOD[0][0], en, re.I))                         # then the check wants a dark picture
 def mover(en):                                                                     # the thing that should change its place: "a red tractor drives across a field" -> "red tractor"
@@ -124,7 +146,7 @@ def mover(en):                                                                  
     if way: return n + '|' + way
     m = re.search(GOES, en, re.I); t = en[:m.start()] if m else ''; own = re.split(r'[,;.]|\b(?:while|and|where)\b', t)[-1]; L = things(own if own.strip() else t)   # "a cottage stands in snow, smoke rises": the smoke, not the cottage
     return next((x for x in L if not re.search(r'\b(camera|house|cottage|cabin|castle|village|building|tower|bridge|chimney|field|meadow|forest|sea|river|smoke|steam|fog)$', x)), '')
-STOPS = set('a an the two three four some his her its that which who and or with without on in at of to from by over under near behind before after above below into onto across along through around between is are was were be has have had as while when where then slowly quickly gently very down up out off away fly run go'.split())
-VAGUE = set('day night morning evening camera wind background foreground way end side middle distance air scene picture video shot front back top bottom left right centre center light time moment weather view piece part thing axis photo video place'.split())
+STOPS = set('you we they he she it i can could will would may see seen this these those there here not no a an the two three four some his her its that which who and or with without on in at of to from by over under near behind before after above below into onto across along through around between is are was were be has have had as while when where then slowly quickly gently very down up out off away fly run go'.split())
+VAGUE = set('last next ending beginning end start transition moment you we they he she it i see seen can could look looks show shows shown same other another one ones result effect style day night morning evening camera wind background foreground way end side middle distance air scene picture video shot front back top bottom left right centre center light time moment weather view piece part thing axis photo video place'.split())
 if __name__ == '__main__':
     import sys; print(enrich(' '.join(sys.argv[1:])))

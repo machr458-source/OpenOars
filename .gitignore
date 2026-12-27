@@ -36,3 +36,4 @@ engine/denik.*
 *.desktop
 engine/start.log
 engine/denik.*
+engine/pairs/

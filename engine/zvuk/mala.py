@@ -1,13 +1,14 @@
 # The small AI (Qwen3.5 2B, Apache-2.0): writes only the scene (place, light, one movement) and looks at the sketch when the check hesitates. How things look comes from the dictionary and the library, not from it.
-#   python mala.py in.json out.json        in = [[wish, facts, 'scena' or 'zblizka']]; a process of its own, so the memory is free again afterwards
+#   python mala.py in.json out.json        in = [[wish, facts, 'scena', 'zblizka' or 'fix:what was missing']]; a process of its own, so the memory is free again afterwards
 import os, sys, json; os.environ['USE_HUB_KERNELS'] = 'NO'                         # transformers would download foreign code for speed and run it (it also needs triton, which is not on Windows)
 REPO = 'Qwen/Qwen3.5-2B'; FILES = ['*.json', '*.jinja', '*.txt', '*.safetensors']; LOW, HIGH = .1, .9   # between these answers of the check the small AI is asked (POPE: 83.1 % alone, 86.7 % together)
 RULES = '''You get a short wish for one shot of a realistic video and facts about the main thing. How the thing looks is already written elsewhere, so do not describe its colour, shape or material.
 Write only the scene, two or three short sentences in plain English, present tense, at most 45 words: where it is and what is in the background, the light, and ONE slow simple movement that fits it.
-Everything the wish says must stay as it is, even when it is strange. If the wish names no place, choose one where the thing is normally found, use the facts. No people, no other animals, no text, no music, no camera movement.'''
+Everything the wish says must stay as it is, even when it is strange. If the wish names no place, choose one where the thing is normally found, use the facts. Everything has to fit together like in nature: in winter there are no green leaves, water always flows or moves, plants move a little. Do not add water, snow or rain unless the wish says so. No people, no other animals, no text, no music, no camera movement.'''
 AGAIN = '''\nThe first picture was wrong: the main thing could not be seen. Write a simpler scene: the whole main thing stands in the middle, nothing covers it and nothing of it is cut off, and the background is plain and far away.'''
 SHOW = [('Wish: A hare.\nFacts: Hares live in open fields and meadows.', 'It sits in dewy grass at the edge of a meadow, with a blurred forest behind it. Low morning sun shines from the side. It slowly turns its head.', 'It sits in the middle of the picture, all of it can be seen. Behind it is only a blurred green meadow in soft morning light. It slowly turns its head.'),
         ('Wish: A lathe in a forest.\nFacts: machine tool for shaping metal or wood', 'It stands on mossy ground between tall trees. Soft daylight falls through the leaves. Its spindle slowly turns.', 'It stands whole in the middle on mossy ground. The trees are far behind it and blurred. Its spindle slowly turns.')]
+FIX = '''\nThe first picture was wrong: "%s" was missing in it. Say in the first sentence where exactly it is in the picture, near and clearly visible, not covered, and how the main thing meets it or passes it.'''
 def able(c):                                                                       # c = the card (name, GB); without a card the processor writes the scene, if the computer has enough memory
     if c and c[1] >= 7.5: return True
     try: import psutil; return psutil.virtual_memory().total > 14e9
@@ -19,7 +20,7 @@ def write(J, seen=lambda n: None):                                              
     import torch; t, m, dev, _ = load(); o = []
     for i, (wish, facts, way) in enumerate(J):
         n = 2 if way == 'zblizka' else 1; ask = lambda w, f: 'Wish: %s\nFacts: %s' % (w, f or 'none')
-        M = [dict(role='system', content=RULES + (AGAIN if n == 2 else ''))] + [dict(role=r, content=c) for x in SHOW for r, c in (('user', x[0]), ('assistant', x[n]))] + [dict(role='user', content=ask(wish, facts))]
+        M = [dict(role='system', content=RULES + (FIX % way[4:] if way.startswith('fix:') else AGAIN if n == 2 else ''))] + [dict(role=r, content=c) for x in SHOW for r, c in (('user', x[0]), ('assistant', x[n]))] + [dict(role='user', content=ask(wish, facts))]
         x = t.apply_chat_template(M, add_generation_prompt=True, enable_thinking=False, return_tensors='pt', return_dict=True).to(dev)
         with torch.no_grad(): y = m.generate(**x, max_new_tokens=80, do_sample=False)
         y = t.decode(y[0][x['input_ids'].shape[1]:], skip_special_tokens=True).strip().replace('\n', ' '); o.append(y[:y.rfind('.') + 1] or y); seen(i + 1)
