@@ -38,6 +38,12 @@ def enrich(en, photo=False, most=3):                                            
         if not re.search(TIME, text): o.append('Natural daylight falls from the side and makes soft shadows.')
         if not re.search(CAMERA, text): o.append('The camera stays still and shows the whole action from a short distance, nothing is cut off.')
     return ' '.join([en.strip().rstrip('.') + '.'] + o) if o else en
+def main(en):                                                                      # the main thing of the text, which should be in the picture whole -> '' = it is a place, or the text says how near the camera is
+    if re.search(CAMERA, en.lower()) or blind(en)[1]: return ''
+    t = next(iter(things(en, 1)), ''); return '' if not t or re.search(r'\b(smoke|steam|fog|mist|fire|flames?|rain|snow|clouds?|sky|lightning|stars|waves?|water)$', t) or any(re.fullmatch(r'(?:(?:%s)\s+)?%s(?:e?s)?' % (COL, re.escape(form)), t) for form, _, part, _ in load() if part == 'places') else t
+def frame(en):                                                                     # the scene of the small AI says nothing about how near the camera is, and a bear without a head was drawn
+    t = main(en); return 'The camera stays still at a distance and the whole %s is in the picture, with free space on all sides, nothing is cut off.' % t if t else ''
+SAME = dict(rooster='chicken')                                                     # names the check does not know -> the near name it knows; then the small AI looks for the right one
 def things(en, most=4):                                                            # the things the picture should show, for the check of the finished picture: "a red tractor on a field" -> ["red tractor", "field"]
     text = en.lower(); o = []
     for form, name, part, look in load():
@@ -103,8 +109,13 @@ def mood(en): return next((x for r, x in MOOD if re.search(r, en, re.I)), '')   
 DOES = ((r'(?=.*\b(?:excavator|digger)s?\b).*\b(?:dig\w*|excavat(?:es|ing))\b', 'The metal arm bends down, the toothed bucket digs deep into the ground, scoops up a full load and lifts it while clumps fall off.'), (r'(?=.*\bmilling machines?\b).*\b(?:milling a|mills|machin(?:es|ing)|cut\w*)\b', 'The fast spinning steel cutter slowly moves along the clamped metal block and small shiny chips fly off.'),
     (r'(?=.*\b(?:villages?|towns?)\b).*\b(?:above|aerial|drone|bird|over|circl\w*)\b', 'Every house is different: small cottages, long barns and tall houses, roofs of various shapes and colours, crooked lanes, gardens, one church tower.'))
 def does(en): return next((x for r, x in DOES if re.search(r, en, re.I | re.S)), '')   # the work of a machine told as a movement that can be seen; "digs" alone gave a machine that only stands
-OUT = r'\b(?:meadow|field|hill|mountain|castle|village|town|cottage|farm|lake|river|sea|ocean|beach|desert|valley|cliff|coast|shore|sky)s?\b'; INSIDE = r'\b(?:inside|indoors?|room|kitchen|workshop|hall|garage|table|night|midnight|storm\w*|clear sky|cloudless|calm|still|space|moon|mars)\b'
-def air(en): return 'Clouds drift slowly across the sky and a light wind moves the plants.' if re.search(OUT, en, re.I) and not re.search(INSIDE, en, re.I) and not mood(en) else ''   # what nobody mentions stands like a photo; the sky was a still picture
+WATER = r'\b(?:lake|river|sea|ocean|pond|stream|beach|coast|shore|harbou?r)s?\b'; TREES = r'\b(?:forest|woods|jungle|garden|park|tree|grass|orchard)s?\b'
+OUT = r'\b(?:meadow|field|hill|mountain|castle|village|town|cottage|farm|desert|valley|cliff|sky|lake|river|sea|ocean|beach|coast|shore)s?\b'; INSIDE = r'\b(?:inside|indoors?|room|kitchen|workshop|hall|garage|table|space|moon|mars)\b'
+def air(en):                                                                       # in nature clouds, wind and water never stand; the text says it every time, because the sky was a still picture
+    has = lambda x: re.search(x, en, re.I)
+    if has(INSIDE) or has(MOOD[1][0]) or has(r'\bstorm\w*'): return ''
+    o = ['Clouds drift slowly across the sky.'] * bool(has(OUT) and not has(MOOD[0][0]) and not has(r'\b(?:clear sky|cloudless|clouds?)\b')) + ['A light wind moves the leaves and the grass.'] * bool((has(OUT) or has(TREES)) and not has(r'\bwind\w*')) + ['The water keeps moving in small waves.'] * bool(has(WATER) and not has(r'\b(?:frozen|ice|waves?)\b'))
+    return ' '.join(o)
 ASKS = ((MOOD[1][0], 'under water', 'Is this whole scene under water, below the surface?'), (DOES[0][0], 'digging', 'Is the bucket of the excavator touching the ground or full of soil?'), (DOES[1][0], 'cutting', 'Is a cutting tool of a machine touching a piece of metal?'), (r'\bsmoke (?:rises|comes|goes|is coming)\b.*\bchimney', 'smoke from the chimney', 'Is smoke coming out of the chimney?'))
 def asks(en): return ['?%s|%s' % (n, q) for r, n, q in ASKS if re.search(r, en, re.I | re.S)]   # what happens and where: the check knows only things, an excavator standing on the sea had 100 %. The small AI answers
 def dark(en): return bool(re.search(MOOD[0][0], en, re.I))                         # then the check wants a dark picture

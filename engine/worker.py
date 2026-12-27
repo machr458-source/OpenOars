@@ -122,9 +122,9 @@ def watch(fr, words, ask=False):                                                
         except Exception as ex: say('  dej nejde zkontrolovat', repr(ex)[:150]); return s, m
     if 'night' in words:                                                           # a village asked for at night was painted in full sun: the brightness tells it best
         rest = [w for w in words if w != 'night']; s, m = watch(fr, rest, ask) if rest else (1., []); b = float(np.mean([f.mean() for f in fr])); say('  jas:', round(b)); return (s, m) if b < 85 else (s * .5, m + ['night'])
-    go = [w[1:] for w in words if w[0] == '>']; hue = {w.split('|')[0]: w.split('|')[1].split('/') for w in words if w[0] != '>' and '|' in w}; words = [w.split('|')[0] for w in words if w[0] != '>']   # ">tractor" = the tractor should also get somewhere
+    whole = 'whole' in words; words = [w for w in words if w != 'whole']; go = [w[1:] for w in words if w[0] == '>']; hue = {w.split('|')[0]: w.split('|')[1].split('/') for w in words if w[0] != '>' and '|' in w}; words = [w.split('|')[0] for w in words if w[0] != '>']   # ">tractor" = the tractor should also get somewhere
     try:
-        from zvuk import misto, slovnik; n = len(words) + len(go); noun = {w: re.sub(r'^(?:%s)\s+' % slovnik.COL, '', w) for w in hue}; H = misto.look(fr, words + [w.split('|')[0] for w in go] + ['window'] + [y for w in hue for y in [noun[w]] + [x + ' ' + noun[w] for x in misto.COLOURS]]); c = [max(float(y[i].max()) for y in H) for i in range(len(words))]
+        from zvuk import misto, slovnik; n = len(words) + len(go); noun = {w: re.sub(r'^(?:%s)\s+' % slovnik.COL, '', w) for w in hue}; H = misto.look(fr, [slovnik.SAME.get(w, w) for w in words] + [w.split('|')[0] for w in go] + ['window'] + [y for w in hue for y in [noun[w]] + [x + ' ' + noun[w] for x in misto.COLOURS]]); c = [max(float(y[i].max()) for y in H) for i in range(len(words))]
         from zvuk import mala; Q = [i for i, w in enumerate(words) if mala.LOW < c[i] < mala.HIGH and not re.search(slovnik.BLIND, w)] if ask and VR >= 7.5 and mala.able(('', VR)) else []   # the check hesitates: the small AI looks too
         if Q:
             try:
@@ -137,7 +137,9 @@ def watch(fr, words, ask=False):                                                
         for i, w in enumerate(go, len(words)):
             w, _, way = w.partition('|'); s = misto.slid([np.maximum(y[i], y[n]) for y in H], fr, way) / 5 if way and w != 'awning' else misto.travel(H[0][i], H[-1][i], fr[0], fr[-1]); say('  pohyb:', w, round(100 * s), '%')
             if s < misto.STILL: return sum(min(x / misto.SURE, 1) for x in c) / max(1, len(c)) * (.6 + 6 * s), [w for w, x in zip(words, c) if x < misto.SEEN] + ['movement: ' + w]
-        return sum(min(x / misto.SURE, 1) for x in c) / len(c), [w for w, x in zip(words, c) if x < misto.SEEN]
+        s, m = sum(min(x / misto.SURE, 1) for x in c) / max(1, len(c)), [w for w, x in zip(words, c) if x < misto.SEEN]
+        if whole and words and words[0] not in m and min(misto.cut(y[0]) for y in H) > 1: say('  uriznute:', words[0]); return s * .8, m + ['whole ' + words[0]]   # a bear without a head got through as a good one
+        return s, m
     except Exception as ex: say('  kontrola nejde', repr(ex)[:150]); return 1., []
 def render(p, q, job, img, emb, words=()):
     T, V, U = p.transformer, p.vae, q.latent_upsampler; A = (T, V, U)
@@ -158,7 +160,7 @@ def render(p, q, job, img, emb, words=()):
             z, miss = watch(see, words, True); ways.append((way + [''] * 9)[at]); T_.append((100 * z, [x.replace('movement: ', '>') for x in miss])); say('  kontrola nacrtu:', round(100 * z), '%', 'chybi: ' + ', '.join(miss) if miss else 'v poradku'); best = (z, lat, dict(kw)) if best is None or z > best[0] else best
             if not miss or miss == was and 'e%d' % (r + 2) not in emb: break                                      # twice the same missing: the model does not know it, more tries would not help
             was = miss
-        if T_: denik.add('video', [w.split('|')[0] for w in words], T_, time.time() - t0, ways if any(ways) else ())
+        if T_: denik.add('video', [w.split('|')[0] for w in words if w != 'whole'], T_, time.time() - t0, ways if any(ways) else ())
         if souhra.now['seen']: say('  souhra: nejvic', round(max(souhra.now['seen']), 3), 'prumer', round(sum(souhra.now['seen']) / len(souhra.now['seen']), 3))
         lat, kw = best[1:]; say('  zvetsuji'); on(U, V, all_=A); prog('b', 0, faze='b', text='Detaily'); up = q(latents=lat, output_type='latent', adain_factor=1.0, tone_map_compression_ratio=0.6).frames   # as the authors recommend for 0.9.8: colours of the rough picture, more detail
         _s[0] = time.time(); on(V, all_=A); lat = p(conditions=cond(2 * w, 2 * h), width=2 * w, height=2 * h, denoise_strength=0.999, timesteps=[1000, 909, 725, 421], latents=up, generator=gen(), output_type='latent', **kw).frames
