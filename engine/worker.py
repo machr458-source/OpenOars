@@ -180,8 +180,8 @@ KEEP = 9                                                                        
 def matched(new, old):                                                             # same colours as the end of the previous part, fading back is not needed
     a = new[:KEEP].reshape(-1, 3).astype(np.float32); b = old[-KEEP:].reshape(-1, 3).astype(np.float32); k = np.clip(b.std(0) / (a.std(0) + 1e-3), .85, 1.15); o = b.mean(0) - a.mean(0) * k
     lut = np.clip(np.arange(256)[:, None] * k + o, 0, 255).astype(np.uint8); return np.stack([lut[:, c][new[..., c]] for c in range(3)], -1)
-def write(f, fps, smooth, dst, hd=False, sign=False, neat=False):                              # hd: True = Full HD, 2160 = 4K; enlarged by a small model, by plain scaling when that is not possible
-    import imageio_ffmpeg; short = 2160 if hd == 2160 else 1080; size = (short * 16 // 9, short); size = size[::-1] if f.shape[1] > f.shape[2] else size; mark_ = lambda x: znacka.picture(np.ascontiguousarray(x)) if sign else x
+def write(f, fps, smooth, dst, hd=False, sign=False, neat=False):                              # hd: True = Full HD, 2160 = 4K, 720 = HD; enlarged by a small model, by plain scaling when that is not possible
+    import imageio_ffmpeg; short = hd if hd in (720, 2160) else 1080; size = (short * 16 // 9, short); size = size[::-1] if f.shape[1] > f.shape[2] else size; mark_ = lambda x: znacka.picture(np.ascontiguousarray(x)) if sign else x
     vf = []; few = smooth and fps <= 15                                            # 15 pictures a second become 30
     def save(to, vf, crf, mk, enc=None):
         w_ = imageio_ffmpeg.write_frames(to, (f.shape[2], f.shape[1]), fps=2 * fps if few else fps, codec=enc[1] if enc else 'libx264', macro_block_size=1, output_params=(['-vf', ','.join(vf)] if vf else []) + (enc[2:] if enc else ['-crf', str(crf)])); w_.send(None)
@@ -194,7 +194,7 @@ def write(f, fps, smooth, dst, hd=False, sign=False, neat=False):               
     from zvuk import zvetsi; m = dst + '.maly.mp4'
     try:
         if DEV != 'cuda': raise RuntimeError('bez karty by to trvalo moc dlouho')
-        prog(text='Zostřuji a zvětšuji' if hd else 'Vyhlazuji hrany'); save(m, vf, 8, lambda x: x); DEV == 'cuda' and torch.cuda.empty_cache(); t = time.time(); zvetsi.film(m, dst, size, os.path.join(os.environ['HF_HOME'], 'zvetseni'), DEV, mark_); say('  zvetseno', '%dx%d' % size, round(time.time() - t), 's')
+        prog(text='Zostřuji a zvětšuji' if hd and hd != 720 else 'Vyhlazuji hrany'); save(m, vf, 8, lambda x: x); DEV == 'cuda' and torch.cuda.empty_cache(); t = time.time(); zvetsi.film(m, dst, size, os.path.join(os.environ['HF_HOME'], 'zvetseni'), DEV, mark_); say('  zvetseno', '%dx%d' % size, round(time.time() - t), 's')
     except Exception as ex:
         if not hd: say('  smoothing failed, the picture stays as it was', repr(ex)[:200]); return save(dst, vf, 14, mark_)
         say('  zvetseni modelem se nepovedlo, zvetsuji obycejne', repr(ex)[:200]); z = '%d:%d' % size; save(dst, vf + ['scale=%s:force_original_aspect_ratio=increase:flags=lanczos,crop=%s,unsharp=5:5:0.6' % (z, z)], 14, mark_, zvetsi.codec(imageio_ffmpeg.get_ffmpeg_exe()))

@@ -29,7 +29,7 @@ def run(Z, **k):                                                                
     t = time.time(); last = ['']; Z = [dict(x, img=x['img'] and (x['img'] if os.path.isabs(x['img']) else F(x['img']))) for x in Z]
     def tell(x):
         if x != last[0] and '%' not in x: last[0] = x; print('   ', x, flush=True)
-    try: _, fs = v.make(Z, '', 1, k.pop('tall', False), tell, watch=True, ai=True, written=k.pop('written', {}), **k)
+    try: _, fs = v.make(Z, '', 1, k.pop('tall', False), tell, watch=True, ai=k.pop('ai', True), written=k.pop('written', {}), **k)
     except v.No as x: return '', 0, 'program odmitl: ' + str(x)
     p = os.path.join(v.OUT, fs[0]); v.start(); quiet = 0
     while not os.path.exists(p) and not os.path.exists(p + '.chyba'):

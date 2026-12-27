@@ -31,7 +31,7 @@ def film(src, dst, size, folder, dev, sign, tell=lambda a: None):               
     try:
         with torch.inference_mode():
             for f in r:
-                x = torch.from_numpy(np.frombuffer(f, np.uint8).reshape(1, h, w, 3).copy()).to(dev).permute(0, 3, 1, 2).float() / 255; same = (b, a) == (h, w); s = x if same else F.interpolate(x, size=(h // 2, w // 2), mode='area'); y = net(s.half() if half else s).float()
+                x = torch.from_numpy(np.frombuffer(f, np.uint8).reshape(1, h, w, 3).copy()).to(dev).permute(0, 3, 1, 2).float() / 255; same = k <= 1.01; s = x if same else F.interpolate(x, size=(h // 2, w // 2), mode='area'); y = net(s.half() if half else s).float()
                 y = F.interpolate(y, size=(b, a), mode='area' if b <= y.shape[2] else 'bicubic'); y = .7 * y + .3 * F.interpolate(x, size=(b, a), mode='bicubic', align_corners=False)
                 if same: y = crisp(y.clamp(0, 1))                                  # the size stays: four times larger and back again makes the edges smooth
                 y = y + F.interpolate(torch.randn(1, 1, h, w, device=dev, generator=g), size=(b, a), mode='bilinear') * .012   # fine grain, otherwise plain places look like plastic

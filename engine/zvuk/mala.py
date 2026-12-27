@@ -15,7 +15,7 @@ def able(c):                                                                    
     except Exception: return False
 def load(looks=False):
     import torch; from transformers import AutoTokenizer, AutoModelForImageTextToText, AutoImageProcessor; from zvuk.verze import at; dev = 'cuda' if torch.cuda.is_available() else 'cpu'; t = AutoTokenizer.from_pretrained(REPO, **at(REPO)); t.padding_side = 'left'
-    return t, AutoModelForImageTextToText.from_pretrained(REPO, dtype=torch.bfloat16 if dev == 'cuda' else torch.float32, device_map={'': dev}, use_kernels=False, **at(REPO)).eval(), dev, AutoImageProcessor.from_pretrained(REPO, backend='pil', **at(REPO)) if looks else None
+    return t, AutoModelForImageTextToText.from_pretrained(REPO, dtype=torch.bfloat16 if dev == 'cuda' or os.environ.get('OO_SMALL') else torch.float32, device_map={'': dev}, use_kernels=False, **at(REPO)).eval(), dev, AutoImageProcessor.from_pretrained(REPO, backend='pil', **at(REPO)) if looks else None
 def write(J, seen=lambda n: None):                                                 # -> one scene for every [wish, facts, way]
     import torch; t, m, dev, _ = load(); o = []
     for i, (wish, facts, way) in enumerate(J):
