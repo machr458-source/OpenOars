@@ -18,7 +18,9 @@ FILMS = [('01_liska', [S_('Udělej video s liškou')], {}),                     
     ('10_z_obrazku', [S_('Modrý traktor stojí na poli.')], dict(photo=True)),
     ('11_vesnice_v_noci_znovu', [S_('udělej noční scénu pohled na vesnici shora kde kamera krouží nad vesnici')], dict(fluent=True)),   # the same words again after the repairs of 27 December: night, sea floor, the small AI
     ('12_bagr_na_dne_znovu', [S_('Bagr jak bagruje na dne more')], {}), ('13_liska_znovu', [S_('Udělej video s liškou')], {}),
-    ('14_chalupa_ruchy_znovu', [S_('Malá dřevěná chalupa stojí na zasněžené louce, z komína stoupá kouř.', sec=8)], dict(speech='Babička: Pojďte jíst!\nDěda: Už běžím, co je dobrého?', sounds='moss', tune=True))]                                 # first a picture, then the button "animate"
+    ('14_chalupa_ruchy_znovu', [S_('Malá dřevěná chalupa stojí na zasněžené louce, z komína stoupá kouř.', sec=8)], dict(speech='Babička: Pojďte jíst!\nDěda: Už běžím, co je dobrého?', sounds='moss', tune=True)),
+    ('15_frezka_znovu', [S_('Udělej video jak frézka obrábí kus železa')], {}), ('16_otaci_se_zblizka', [S_('At se to otáčí', img='stul_blizko.png')], dict(tall=True, fluent=True))]   # the middle of the turning part lost its shape: closer photo, 24 pictures a second
+                                    # first a picture, then the button "animate"
 def say(*x): s = time.strftime('%H:%M:%S ') + ' '.join(map(str, x)); print(s, flush=True); open(F('vysledek.txt'), 'a', encoding='utf-8').write(s + '\n')
 def state(): return json.load(open(F('stav.json'), encoding='utf-8')) if os.path.exists(F('stav.json')) else {}
 def put(k, x): d = state(); d[k] = x; json.dump(d, open(F('stav.json.x'), 'w', encoding='utf-8'), ensure_ascii=False, indent=1); os.replace(F('stav.json.x'), F('stav.json'))
@@ -53,8 +55,17 @@ def films():                                                                    
         o = dict(soubor=os.path.basename(p), minut=round(m, 1), chyba=bad, scena=W, naroky=[dict(veci=r['veci'], cesty=r.get('cesty'), pokusy=r['pokusy']) for r in denik.read()[a:]])
         if not bad: d = os.path.join(v.SRC, os.path.basename(p)[:-4]); o['stopy'] = {f[:-5]: level(os.path.join(d, f)) for f in sorted(os.listdir(d)) if f.endswith('.flac')}; o['delka'] = v.probe(p)[0]; v.names(**{os.path.basename(p)[:-4]: name})
         put(name, o); say('VIDEO', name, '| %.1f min |' % m, o['soubor'], '| zvuk [s, dB]:', o.get('stopy') or 'zadny', '|', ' ; '.join(' -> '.join('%s %s' % (c or 'popis', 'chybi ' + ', '.join(q[1]) if q[1] else 'v poradku') for c, q in zip(r['cesty'] or [''] * 9, r['pokusy'])) for r in o['naroky']), bad[-300:])
+VOICES = [('babicka', 'an elderly woman with a warm kind voice', 'Pojďte jíst, děti! Oběd už je na stole a polévka stydne.'), ('deda', 'an old man with a deep friendly voice', 'Už běžím! A co je dneska dobrého?'),
+    ('vypravec', 'a calm male storyteller with a low voice', 'Za sedmero horami stál starý hrad. A v tom hradu už sto let nikdo nebydlel.'), ('mlada_zena', 'a young woman with a clear lively voice', 'Dobrý den! Dnes vám ukážu, jak se na frézce obrábí kus železa.')]
+def voices():                                                                      # can the music model, which is already here, speak Czech with invented voices? only to listen, hotovo/hlasy
+    import subprocess; d = os.path.join(v.OUT, 'hlasy'); os.makedirs(d, exist_ok=True); v.halt_all()
+    for name, who, text in VOICES:
+        f = os.path.join(d, name + '.wav')
+        if os.path.exists(f): continue
+        r = subprocess.run([sys.executable, os.path.join(ENG, 'zvuk', 'hudba.py'), f, '10', '7', 'spoken word, audiobook recording, ' + who + ' speaks Czech naturally and slowly, dry close microphone, no music, no singing, no instruments', '[Spoken Word]\n' + text], stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
+        say('HLAS', name, 'hotovo' if os.path.exists(f) else 'nejde: ' + r.stdout.decode('utf-8', 'replace')[-300:])
 if __name__ == '__main__':
     if os.name == 'nt': import ctypes; ctypes.windll.kernel32.SetThreadExecutionState(0x80000001)
-    try: films(); '--jen-videa' in sys.argv or loop(); say('HOTOVO')
+    try: voices(); films(); '--jen-videa' in sys.argv or loop(); say('HOTOVO')
     except BaseException as x: import traceback; say('CHYBA', repr(x)[:300], traceback.format_exc()[-700:]); raise
     finally: v.halt_all()

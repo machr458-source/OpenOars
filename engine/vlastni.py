@@ -40,6 +40,7 @@ _m = {}
 def plain(o):                                                                      # "make a video of a fox" -> "A fox": the model draws what it reads, it does not take orders
     for a, b in ((r'^(?:please,? )?(?:make|create|do|shoot|generate) (?:me )?(?:a |the )?(?:short )?(?:video|film|clip|movie) (?:out of|from|of|with) (?:those|these|the|my) (?:photos?|pictures?|images?)\b\.?', 'The camera slowly moves closer.'), (r'^(?:please,? )?(?:make|create|do|shoot|generate) (?:me )?(?:an? |the )?(?:short )?(?:video|film|clip|movie) (?:of|with|about|showing|where|in which|how)\s+', ''), (r'^(?:please,? )?(?:make|create) (?:me )?(?=(?:an?|the) )', ''), (r'^let (?:it|this|that|them) (?:turn|rotate|spin)\w*(?: around)?\b\.?', 'The thing in the middle slowly rotates around its axis. The camera stays still.'), (r'\b(?:construction |belt )?(d)igger(s?)\b', r'excavator\2')): o = re.sub(a, b, o, flags=re.I)
     return re.sub(r'\ba (?=excavator)', 'an ', re.sub(r'\bA (?=excavator)', 'An ', o[:1].upper() + o[1:]))
+WRONG = ((r'\bkosatk', 'orcs?|killer whales?|okat?a', 'orca'), (r'\bfrézk', 'milling cutters?|cutters?|mills?|milling', 'milling machine'), (r'\bsoustruh', 'toasters?|turners?|spinners?', 'lathe'), (r'\bkohout', 'cocks?|taps?|faucets?', 'rooster'))   # what the translation regularly takes for something else: (word of the user, what comes out, what it should be)
 def english(text, l=None):                                                         # l = the language when it is known
     from zvuk import opravy; l = l or lang(text); text = opravy.fix(text, l)       # accents left out and typing errors first: the translator does not understand them
     for a, b in ((r'\bscreen(ov\w*)?\s+(rolet\w*)', r'venkovní látkové \2'), (r'\bscreen(y|ů|ům|ech)\b', 'venkovní látkové rolety'), (r'\bscreen(em|u)?\b(?=.*[ěščřžýáíéůú])', 'venkovní látková roleta'), (r'\bpředokenní\s+(rolet\w*)', r'venkovní rolovací \1'), (r'\bmarkýz(a|y|u|ou|e)\b', r'plátěná stříška'), (r'\bjde(?=\s+(?:po|do|k|ke|na|přes|kolem|lesem|loukou|městem|ulicí|vedle|za|před|mezi|pomalu|rychle|sám|sama)\b)', 'kráčí'), (r'\bjdou(?=\s+(?:po|do|k|ke|na|přes|kolem|lesem|loukou|městem|ulicí|vedle|za|před|mezi|pomalu|rychle|spolu)\b)', 'kráčejí'), (r'\b(rolet[ay])\s+(?:jede|jedou)\b', r'\1 sjíždí'), (r'(?<!stavební )\bbagr(y?)\b', r'stavební bagr\1'), (r'\bna dn[eě] mo[rř]e\b', 'na dně moře'), (r'(?<!ledové )\bkře\b', 'ledové kře'), (r'(\bfrézk\w+\s+)obráb(í|ějí)\b', r'\1frézuje'), (r'(\bsoustruh\w*\s+)obráb(í|ějí)\b', r'\1soustruží'), (r'(\w)\s+jak\s+(?=\w+(?:je|í|á|e)\b)', r'\1, jak ')): text = re.sub(a, b, text, flags=re.I)   # words the translation does not know
@@ -49,7 +50,7 @@ def english(text, l=None):                                                      
     rev = {'cs': 'refs/pr/1', 'de': 'refs/pr/6', 'pl': 'refs/pr/1', 'es': 'refs/pr/2', 'fr': 'main', 'sk': 'refs/pr/1'}[l]
     if 'mt' + l not in _m: n = f'Helsinki-NLP/opus-mt-{l}-en'; from zvuk.verze import at; k = at(n, rev); _m['mt' + l] = (MarianTokenizer.from_pretrained(n, **k), MarianMTModel.from_pretrained(n, use_safetensors=True, **k))
     t, m = _m['mt' + l]; s = [x.strip() for x in re.split(r'(?<=[.!?])\s+|\n+', text) if x.strip()]
-    o = ' '.join(t.batch_decode(m.generate(**t(s, return_tensors='pt', padding=True), max_new_tokens=200, num_beams=4), skip_special_tokens=True)); o = re.sub(r'\b(?:[Tt]he )?White House\b', 'A white house', o); return plain(re.sub(r'\b(r)ol(?:let|ler)s?\b(?! blind| shutter)', r'\1oller blinds', o, flags=re.I) if re.search(r'\brolet', text, re.I) else o)
+    o = ' '.join(t.batch_decode(m.generate(**t(s, return_tensors='pt', padding=True), max_new_tokens=200, num_beams=4), skip_special_tokens=True)); o = re.sub(r'\b(?:[Tt]he )?White House\b', 'A white house', o); o = re.sub(r'\bbuilding (?=excavator)', '', o); o = re.sub(r'^excavator', 'An excavator', re.sub(r'\bBuilding (?=excavator)', '', o)); o = next((re.sub(r'\b(?:%s)\b' % w, r, o, flags=re.I) for c, w, r in WRONG if re.search(c, text, re.I) and not re.search(r'\b%s\b' % r, o, re.I)), o); return plain(re.sub(r'\b(r)ol(?:let|ler)s?\b(?! blind| shutter)', r'\1oller blinds', o, flags=re.I) if re.search(r'\brolet', text, re.I) else o)
 def st_map(p):
     import torch
     T = {'BF16': torch.bfloat16, 'F16': torch.float16, 'F32': torch.float32}; f = open(p, 'rb'); m = mmap.mmap(f.fileno(), 0, access=mmap.ACCESS_READ)
@@ -237,7 +238,7 @@ def make(S, common, tries, tall, say, speech='', voice=AUTO, sounds='', tune=Fal
     if photo: S = [dict(S[0], img=None, end=None, sec=1)]; speech = sounds = style = ''; tune = pairs = fluent = False   # one picture: only the first scene, nothing to hear
     S = scenes_of(S); text = '\n'.join(x['text'] for x in S); common = common.strip() if len(S) > 1 else ''; png = {}
     for n, x in enumerate(S):
-        if len(x['text']) < 8: raise No((t_('Scéna %d') % (n + 1) + ': ' if len(S) > 1 else '') + t_('Napiš prosím aspoň jednu větu, co se má stát.'))
+        if len(x['text']) < 3: raise No((t_('Scéna %d') % (n + 1) + ': ' if len(S) > 1 else '') + t_('Napiš prosím aspoň jednu větu, co se má stát.'))
     if sum(x['sec'] for x in S) > 180.5: raise No(t_('Video může mít nejvýš 3 minuty. Zkrať prosím některé scény.'))
     w, h = QUAL[quality][:2]; w, h = (h, w) if tall else (w, h)
     for n, x, side in ((n, x, side) for n, x in enumerate(S) for side in ('img', 'end') if x[side]):
@@ -259,9 +260,9 @@ def make(S, common, tries, tall, say, speech='', voice=AUTO, sounds='', tune=Fal
     say(t_('Překládám popis…')); lines, parts, which, cuts, shots, ends = plan(S, 24 if fluent else 15); ce = english(common) if common else ''; ens = {x: english(x) for x in dict.fromkeys(lines)}; en = ' '.join(ens.values()) + (' ' + ce if ce else '')
     if STOP.search(text + ' ' + common) or STOP.search(en) or style and (STOP.search(style) or STOP.search(english(style))): raise No(t_('Tohle téma program nedělá, zkus prosím jiný popis.'))
     say_ = {y.strip(): chosen(x) for x in S for y in x['text'].split('\n') if chosen(x)}   # what was chosen in the menus, for every line of its scene
-    from zvuk.slovnik import things, mover, colours, mood, dark; veci = {x: [y + ('|' + '/'.join(c) if (c := colours(y, e + ' ' + say_.get(x, ''))) else '') for y in things(e) if not STOP.search(y)] + ['>' + y for y in [mover(e)] if y and not photo and not STOP.search(y)] + ['night'] * dark(e + ' ' + say_.get(x, '')) for x, e in ens.items()} if watch else {}   # what the worker looks for in the picture
+    from zvuk.slovnik import things, mover, colours, mood, dark, does; veci = {x: [y + ('|' + '/'.join(c) if (c := colours(y, e + ' ' + say_.get(x, ''))) else '') for y in things(e) if not STOP.search(y)] + ['>' + y for y in [mover(e)] if y and not photo and not STOP.search(y)] + ['night'] * dark(e + ' ' + say_.get(x, '')) for x, e in ens.items()} if watch else {}   # what the worker looks for in the picture
     ens = {x: e.rstrip('. ') + '. ' + say_[x] if say_.get(x) else e for x, e in ens.items()}
-    if detail: photo_ = {x['text'].strip() for x in S if x['img']}; ens = {x: (mood(e) + ' ' + e).strip() if x not in photo_ else e for x, e in ens.items()}
+    if detail: photo_ = {x['text'].strip() for x in S if x['img']}; ens = {x: ' '.join(y for y in (mood(e), e.rstrip('. ') + '.' if does(e) else e, does(e)) if y) if x not in photo_ else e for x, e in ens.items()}
     from zvuk import slovnik as D_, denik; written = {} if written is None else written; tell_ = {}      # {text of a scene: [scene by the small AI, simpler scene for the next sketch]}; the window shows it and the user can change it
     if ai and detail:
         L = [y for x in S for y in [x['text'].strip()] if y in ens and not x['img'] and not x['join'] and '\n' not in y and len(ens[y].split()) <= 25]; new = [y for y in dict.fromkeys(L) if y not in written]   # whoever described the scene himself does not need it
@@ -938,7 +939,7 @@ def gui():                                                                      
     # --- 2. making
     def go():
         store(); Z, common, tries, q, kind_, style, voice = job(); Z = [dict(x) for x in Z]
-        if any(len(x['text']) < 8 for x in Z): n = next(k for k, x in enumerate(Z) if len(x['text']) < 8); S['podrobne'] and (cur.update(tab='sceny', at=n), page('new')); messagebox.showinfo(APP, t_('Napiš prosím aspoň jednu větu, co se má stát.')); return
+        if any(len(x['text']) < 3 for x in Z): n = next(k for k, x in enumerate(Z) if len(x['text']) < 3); S['podrobne'] and (cur.update(tab='sceny', at=n), page('new')); messagebox.showinfo(APP, t_('Napiš prosím aspoň jednu větu, co se má stát.')); return
         from zvuk import opravy
         for x in Z:                                                                # ten times a fox in the forest and now a boat in the forest: asks once, the answer is remembered
             l = lang(x['text']); t = opravy.fix(x['text'], l); s = opravy.slip(t, [opravy.fix(y, lang(y)) for y in asked()]); keep_ = setting().get('nechat') or []

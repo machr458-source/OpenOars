@@ -170,10 +170,10 @@ def matched(new, old):                                                          
     lut = np.clip(np.arange(256)[:, None] * k + o, 0, 255).astype(np.uint8); return np.stack([lut[:, c][new[..., c]] for c in range(3)], -1)
 def write(f, fps, smooth, dst, hd=False, sign=False):                              # hd: True = Full HD, 2160 = 4K; enlarged by a small model, by plain scaling when that is not possible
     import imageio_ffmpeg; short = 2160 if hd == 2160 else 1080; size = (short * 16 // 9, short); size = size[::-1] if f.shape[1] > f.shape[2] else size; mark_ = lambda x: znacka.picture(np.ascontiguousarray(x)) if sign else x
-    vf = ['minterpolate=fps=30:mi_mode=mci:mc_mode=aobmc:me_mode=bidir:vsbmc=1'] if smooth else []
+    vf = []; few = smooth and fps <= 15                                            # 15 pictures a second become 30
     def save(to, vf, crf, mk, enc=None):
-        w_ = imageio_ffmpeg.write_frames(to, (f.shape[2], f.shape[1]), fps=fps, codec=enc[1] if enc else 'libx264', macro_block_size=1, output_params=(['-vf', ','.join(vf)] if vf else []) + (enc[2:] if enc else ['-crf', str(crf)])); w_.send(None)
-        for x in f: w_.send(np.ascontiguousarray(mk(x)).tobytes())                 # the invisible mark "made by AI"
+        w_ = imageio_ffmpeg.write_frames(to, (f.shape[2], f.shape[1]), fps=2 * fps if few else fps, codec=enc[1] if enc else 'libx264', macro_block_size=1, output_params=(['-vf', ','.join(vf)] if vf else []) + (enc[2:] if enc else ['-crf', str(crf)])); w_.send(None)
+        for x in pohyb.doubled(f) if few else f: w_.send(np.ascontiguousarray(mk(x)).tobytes())                 # the invisible mark "made by AI"
         w_.close()
     if not hd: return save(dst, vf, 14, mark_)
     from zvuk import zvetsi; m = dst + '.maly.mp4'
