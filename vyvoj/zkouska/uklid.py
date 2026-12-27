@@ -5,7 +5,6 @@ def size(p): return os.path.getsize(p) if os.path.isfile(p) else sum(os.path.get
 qwen = [x for x in glob.glob(os.path.join(H, 'models--Qwen--Qwen3.5-2B', 'snapshots', '*', 'model.safetensors-00001-of-00001.safetensors'))]; dup = P('nocni', 'scenarista', 'model'); mine = os.path.join(dup, 'model.safetensors-00001-of-00001.safetensors')
 same = qwen and os.path.exists(mine) and os.path.getsize(qwen[0]) == os.path.getsize(mine)
 L = [('instalacni soubory knihoven (program uz je ma nainstalovane)', [P('engine', 'cache')]),
-     ('maly model videa 2B (tvoje karta pouziva velky)', glob.glob(os.path.join(H, 'models--Lightricks--LTX-Video', 'snapshots', '*', 'ltxv-2b-0.9.8-distilled.safetensors'))),
      ('druha kopie male AI z nocnich testu', [dup] if same else []),
      ('pripravene texty z velkeho nocniho testu, ten uz skoncil', [P('nocni', 'velky', 'texty')]),
      ('Florence-2 (zkouseli jsme ji, nepouziva se)', [os.path.join(H, 'models--florence-community--Florence-2-base')]),
