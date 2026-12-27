@@ -2,8 +2,8 @@
 # usage: hlas.py in.json       in = [{text, jazyk ("Czech"), hlas (file .npy of a voice, or nothing = a new invented voice), seed, out (.wav), kody (where to keep the voice of this sentence, .npy), pokyn (who speaks and how, English), kolem (sounds around); the last two only a trial}]
 # A voice is a few seconds of codes spoken by the model itself, so everybody has the same grandmother every time. Voices of real people cannot be put in: the part that reads recordings is neither here nor downloaded.
 import os, sys, json, wave, gc, time; H = os.path.dirname(os.path.abspath(__file__)); sys.path[0] = os.path.dirname(H); os.environ['USE_HUB_KERNELS'] = 'NO'
-import numpy as np, torch; from huggingface_hub import hf_hub_download; from safetensors import safe_open; from transformers import AutoTokenizer; from zvuk.verze import at
-R, C = 'OpenMOSS-Team/MOSS-TTS-Local-Transformer-v1.5', 'OpenMOSS-Team/MOSS-Audio-Tokenizer-v2'; NEED = [(R, ['config.json', 'model.safetensors', 'tokenizer.json', 'tokenizer_config.json', 'vocab.json', 'merges.txt', 'special_tokens_map.json', 'added_tokens.json']), (C, ['config.json', 'model-00002-of-00003.safetensors', 'model-00003-of-00003.safetensors'])]
+import numpy as np, torch; from huggingface_hub import hf_hub_download; from safetensors import safe_open; from transformers import PreTrainedTokenizerFast; from zvuk.verze import at; from zvuk import orez
+R, C = 'OpenMOSS-Team/MOSS-TTS-Local-Transformer-v1.5', 'OpenMOSS-Team/MOSS-Audio-Tokenizer-v2'; NEED = [(R, ['config.json', 'model.safetensors', 'tokenizer.json']), (C, ['config.json', 'model-00002-of-00003.safetensors', 'model-00003-of-00003.safetensors'])]
 DEV = 'cuda' if torch.cuda.is_available() else 'cpu'; DT = torch.bfloat16 if DEV == 'cuda' else torch.float32
 def fill(m, files, skip=()):                                                       # one tensor at a time straight to its place, so the memory of the computer is not needed twice
     P = dict(m.named_parameters(remove_duplicate=False)); P.update(m.named_buffers()); have = set()
@@ -23,7 +23,7 @@ def prompt(t, c, text, lang, ref, around=None, how=None):                       
 def main(J):
     from zvuk.mosstts.configuration_moss_tts import MossTTSLocalConfig; from zvuk.mosstts.modeling_moss_tts import MossTTSLocalModel
     from zvuk.mosstts.configuration_moss_audio_tokenizer import MossAudioTokenizerConfig; from zvuk.mosstts.modeling_moss_audio_tokenizer import MossAudioTokenizerModel
-    F = {r: [hf_hub_download(r, f, **at(r)) for f in fs] for r, fs in NEED}; t = AutoTokenizer.from_pretrained(os.path.dirname(F[R][0])); t0 = time.time()
+    F = {r: [hf_hub_download(r, f, **at(r)) for f in fs] for r, fs in NEED}; orez.told(sum(orez.small(f, ['encoder.'], lambda k, z: k.startswith('decoder.') and len(z) > 1) for f in F[C][1:])); t = PreTrainedTokenizerFast(tokenizer_file=F[R][2]); t0 = time.time()
     k = json.load(open(F[R][0], encoding='utf-8')); k['attn_implementation'] = 'sdpa'; c = MossTTSLocalConfig(**k); torch.set_default_dtype(DT)
     try:
         with torch.device(DEV): m = MossTTSLocalModel(c)
