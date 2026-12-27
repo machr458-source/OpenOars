@@ -115,6 +115,8 @@ def on(*mods, all_=(), tokens=0):                                               
         else: m.to(DEV)
 def empty(p, q): import gc; on(all_=(p.transformer, p.vae, q.latent_upsampler)); gc.collect(); torch.cuda.empty_cache()   # after a lack of memory
 def watch(fr, words, ask=False):                                                              # are the things from the description in the picture? -> (mark 0..1, missing things); without the small model nothing is checked
+    if 'night' in words:                                                           # a village asked for at night was painted in full sun: the brightness tells it best
+        rest = [w for w in words if w != 'night']; s, m = watch(fr, rest, ask) if rest else (1., []); b = float(np.mean([f.mean() for f in fr])); say('  jas:', round(b)); return (s, m) if b < 85 else (s * .5, m + ['night'])
     go = [w[1:] for w in words if w[0] == '>']; hue = {w.split('|')[0]: w.split('|')[1].split('/') for w in words if w[0] != '>' and '|' in w}; words = [w.split('|')[0] for w in words if w[0] != '>']   # ">tractor" = the tractor should also get somewhere
     try:
         from zvuk import misto, slovnik; n = len(words) + len(go); noun = {w: re.sub(r'^(?:%s)\s+' % slovnik.COL, '', w) for w in hue}; H = misto.look(fr, words + [w.split('|')[0] for w in go] + ['window'] + [y for w in hue for y in [noun[w]] + [x + ' ' + noun[w] for x in misto.COLOURS]]); c = [max(float(y[i].max()) for y in H) for i in range(len(words))]
