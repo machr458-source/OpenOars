@@ -458,7 +458,7 @@ def alive():
     except OSError: return False
 def start():
     if alive() or _m.get('bg') and _m['bg'].poll() is None: return                 # running, or still loading
-    import subprocess; nt = os.name == 'nt'; py = PY; say = open(os.path.join(HERE, 'pozadi.txt'), 'w')
+    import subprocess; nt = os.name == 'nt'; py = PY; log = os.path.join(HERE, 'pozadi.txt'); os.path.exists(log) and os.replace(log, log[:-4] + '_minule.txt'); say = open(log, 'w')
     _m['bg'] = subprocess.Popen([py, os.path.join(HERE, 'worker.py'), '--hlidac'], cwd=ROOT, **(dict(creationflags=0x08000000 | 0x200) if nt else dict(start_new_session=True)), stdin=subprocess.DEVNULL, stdout=say, stderr=say, env=dict(os.environ, PYTHONUTF8='1'))
 def up(): return bool(_m.get('up'))                                                # last known answer of alive(); asking directly takes up to 0.3 s on Windows, that would make the window stutter
 def starting(): return bool(_m.get('bg')) and _m['bg'].poll() is None              # the background process was started and has not ended

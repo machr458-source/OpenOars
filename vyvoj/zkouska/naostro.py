@@ -17,7 +17,8 @@ FILMS = [('01_liska', [S_('Udělej video s liškou')], {}),                     
     ('09_hrad_vypravec', [S_('Starý hrad stojí na skále nad řekou.', sec=8, volby=dict(den='Ráno', pocasi='Mlha', kamera='Přibližuje se'))], dict(speech='Za sedmero horami stál starý hrad. A v tom hradu nikdo nebydlel.', voice='Vypravěč', tune=True, style='klidná harfa a flétna', look='film')),
     ('10_z_obrazku', [S_('Modrý traktor stojí na poli.')], dict(photo=True)),
     ('11_vesnice_v_noci_znovu', [S_('udělej noční scénu pohled na vesnici shora kde kamera krouží nad vesnici')], dict(fluent=True)),   # the same words again after the repairs of 27 December: night, sea floor, the small AI
-    ('12_bagr_na_dne_znovu', [S_('Bagr jak bagruje na dne more')], {}), ('13_liska_znovu', [S_('Udělej video s liškou')], {})]                                 # first a picture, then the button "animate"
+    ('12_bagr_na_dne_znovu', [S_('Bagr jak bagruje na dne more')], {}), ('13_liska_znovu', [S_('Udělej video s liškou')], {}),
+    ('14_chalupa_ruchy_znovu', [S_('Malá dřevěná chalupa stojí na zasněžené louce, z komína stoupá kouř.', sec=8)], dict(speech='Babička: Pojďte jíst!\nDěda: Už běžím, co je dobrého?', sounds='moss', tune=True))]                                 # first a picture, then the button "animate"
 def say(*x): s = time.strftime('%H:%M:%S ') + ' '.join(map(str, x)); print(s, flush=True); open(F('vysledek.txt'), 'a', encoding='utf-8').write(s + '\n')
 def state(): return json.load(open(F('stav.json'), encoding='utf-8')) if os.path.exists(F('stav.json')) else {}
 def put(k, x): d = state(); d[k] = x; json.dump(d, open(F('stav.json.x'), 'w', encoding='utf-8'), ensure_ascii=False, indent=1); os.replace(F('stav.json.x'), F('stav.json'))

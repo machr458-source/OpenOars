@@ -233,20 +233,26 @@ def photo(v, to):                                                               
     from PIL.PngImagePlugin import PngInfo; ff('-i', v, '-frames:v', '1', to + '.x.png'); i = PngInfo(); i.add_itxt('XML:com.adobe.xmp', xmp()); Image.open(to + '.x.png').convert('RGB').save(to + '.y.png', pnginfo=i); os.remove(to + '.x.png'); os.replace(to + '.y.png', to)
 def ff(*a):
     import subprocess, imageio_ffmpeg; subprocess.run([imageio_ffmpeg.get_ffmpeg_exe(), '-v', 'error', '-y', *a], check=True)
+def child(cmd):                                                                  # a process for sounds or music; when it fails, its last words are a part of the message
+    import subprocess, threading; k = subprocess.Popen(cmd, stdout=subprocess.PIPE, stderr=subprocess.STDOUT); t = threading.Timer(5400, k.kill); t.start(); last = b''
+    try:
+        while x := k.stdout.read1(4096): last = (last + x)[-3000:]; sys.stdout.write(x.decode('utf-8', 'replace')); sys.stdout.flush()
+        if k.wait(): raise RuntimeError(' '.join(last.decode('utf-8', 'replace').split())[-400:])
+    finally: t.cancel(); k.poll() is None and k.kill()
 def invent(job, sec, vid, strict=False):                                           # sounds and music, each in its own process: if one fails, a new video still gets finished; an edit (strict) fails as a whole
-    import subprocess; tr = {}; S = str(job.get('seed', 1))
+    tr = {}; S = str(job.get('seed', 1))
     if job.get('sfx'):
         say('  vymyslim zvuky (poprve se stahuje asi 6 GB)'); prog(text='Vymýšlím zvuky (poprvé se stahuje asi 6 GB)', pct=.97 if not strict else .3); a = os.path.join(HERE, 'ruchy.wav')
-        try: subprocess.run([sys.executable] + ([os.path.join(HERE, 'zvuk', 'moss.py')] if job.get('sfxm') == 'moss' else [os.path.join(HERE, 'zvuk', 'zvuk.py'), vid]) + [a, '%.3f' % sec, S, job['sfx']], check=True, timeout=5400); tr['ruchy'] = a
+        try: child([sys.executable] + ([os.path.join(HERE, 'zvuk', 'moss.py')] if job.get('sfxm') == 'moss' else [os.path.join(HERE, 'zvuk', 'zvuk.py'), vid]) + [a, '%.3f' % sec, S, job['sfx']]); tr['ruchy'] = a
         except Exception as ex:
             if strict: raise
-            say('  zvuky se nepovedly, video bude bez nich', repr(ex)[:150])
+            say('  zvuky se nepovedly, video bude bez nich:', str(ex)[-400:])
     if job.get('music'):
         say('  skladam hudbu (poprve se stahuje asi 11 GB)'); prog(text='Skládám hudbu (poprvé se stahuje asi 11 GB)', pct=.98 if not strict else .6); a = os.path.join(HERE, 'hudba.wav')
-        try: subprocess.run([sys.executable, os.path.join(HERE, 'zvuk', 'hudba.py'), a, '%.3f' % sec, S, job['music']], check=True, timeout=5400); tr['hudba'] = a
+        try: child([sys.executable, os.path.join(HERE, 'zvuk', 'hudba.py'), a, '%.3f' % sec, S, job['music']]); tr['hudba'] = a
         except Exception as ex:
             if strict: raise
-            say('  hudba se nepovedla, video bude bez ni', repr(ex)[:150])
+            say('  hudba se nepovedla, video bude bez ni:', str(ex)[-400:])
     return tr
 def xmp(kind='trainedAlgorithmicMedia'):                                           # standard machine-readable note "made by AI" (XMP + IPTC digital source type), asked for by the EU AI Act, Article 50(2)
     return ('<?xpacket begin="\ufeff" id="W5M0MpCehiHzreSzNTczkc9d"?><x:xmpmeta xmlns:x="adobe:ns:meta/"><rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#"><rdf:Description rdf:about="" xmlns:Iptc4xmpExt="http://iptc.org/std/Iptc4xmpExt/2008-02-29/" xmlns:xmp="http://ns.adobe.com/xap/1.0/" xmp:CreatorTool="OpenOars" Iptc4xmpExt:DigitalSourceType="http://cv.iptc.org/newscodes/digitalsourcetype/' + kind + '"/></rdf:RDF></x:xmpmeta><?xpacket end="r"?>')

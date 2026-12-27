@@ -181,6 +181,10 @@ def smycka():                                                                   
         d_ = os.path.join(T, 'mala_ai'); os.makedirs(d_, exist_ok=True); json.dump([['A fox.', '', 'scena']], open(os.path.join(d_, 'in.json'), 'w')); r = subprocess.run([sys.executable, os.path.join(v.HERE, 'zvuk', 'mala.py'), os.path.join(d_, 'in.json'), os.path.join(d_, 'out.json')], capture_output=True, text=True, encoding='utf-8', errors='replace', env=dict(os.environ, HF_HOME=d_, HF_HUB_OFFLINE='1', PYTHONUTF8='1')).stdout
         ok('noc a dno more na zacatku popisu', L.mood('A village at night.').startswith('Night') and L.mood('An excavator at the bottom of the sea.').startswith('Underwater') and not L.mood('A knight by the sea.') and L.things(L.mood('At night.') + ' A village.') == ['village'] and L.things(L.mood('Underwater.') + ' A fish.') == ['fish'], [L.things(L.mood(x)) for x in ('night', 'underwater')])
         ok('hybat se ma kour, ne chalupa', L.mover('A small wooden cottage stands on a snowy meadow, smoke rises from the chimney.') == '' and L.mover('A red tractor drives across a field.') == 'red tractor' and L.mover('A ship sails at night.') == 'ship', L.mover('A red tractor drives across a field.'))
+        c_ = dict(sys=sys); src_ = open(os.path.join(v.HERE, 'worker.py'), encoding='utf-8').read(); exec(src_[src_.index('def child('):src_.index('def invent(')], c_); why = ''
+        try: c_['child']([sys.executable, '-c', 'print(1)']); c_['child']([sys.executable, '-c', 'raise ValueError("zvuk dosla pamet")'])
+        except RuntimeError as x: why = str(x)
+        ok('zvuky reknou, proc se nepovedly', 'zvuk dosla pamet' in why, why)
         ok('zadny cizi kod z internetu', all("os.environ['USE_HUB_KERNELS'] = 'NO'" in open(os.path.join(v.HERE, x), encoding='utf-8').read() for x in ('vlastni.py', 'worker.py', 'zvuk/mala.py')) and 'use_kernels=False' in open(mala.__file__, encoding='utf-8').read())
         ok('mala AI se opravdu spusti (chybi ji jen model)', 'ModuleNotFoundError' not in r and 'cached files' in r, r[-400:])   # the real process, no stand-in
     finally: v.encode, v.english, v.dream, Y.FILE = keep
