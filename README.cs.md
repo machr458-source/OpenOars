@@ -10,9 +10,9 @@ Všechno počítá **tvůj vlastní počítač**. Bez účtu, bez poplatků, nic
 ## [⬇️ Stáhnout OpenOars](https://github.com/machr458-source/OpenOars/archive/refs/heads/stable.zip)
 Vždy nejnovější otestovaná verze, ZIP 6 MB pro Windows a Linux. Rozbal ho a otevři `START.bat` nebo `start.sh`.
 
-| Jednoduše | Podrobně |
+| Jednoduchý | Profi |
 |---|---|
-| ![Jednoduše](docs/cs/simple.png) | ![Podrobně](docs/cs/detailed.png) |
+| ![Jednoduchý](docs/cs/simple.png) | ![Profi](docs/cs/detailed.png) |
 | **Tvorba** | **Hotovo** |
 | ![Tvorba](docs/cs/making.png) | ![Hotovo](docs/cs/done.png) |
 
@@ -22,7 +22,9 @@ Vždy nejnovější otestovaná verze, ZIP 6 MB pro Windows a Linux. Rozbal ho a
 
 - **Video z textu nebo z obrázku** až 1344 × 768 (nebo Full HD a 4K, doostřené malým AI modelem). Malé obličeje vymyšlených lidí dopočítá znovu a podrobněji. Vestavěný slovník asi 700 věcí řekne modelu, jak opravdu vypadají („liška“ → oranžová srst, černé nohy…). Můžeš načíst doplňky (LoRA) a [naučit vlastní](https://github.com/machr458-source/OpenOars/blob/main/vyvoj/uceni/README.md).
 - **Videa do 3 minut složená ze scén.** Každá scéna (nejvýš 20 vteřin, délku můžeš nechat na programu) má vlastní text a když chceš, i vlastní fotku na začátku a na konci. Scéna bez fotky buď navazuje na předchozí, nebo začne střihem.
-- **Jednoduše a Podrobně**: buď text a jedno tlačítko, nebo scény, zvuk a obraz ve třech přehledných částech. Okno ukazuje vždy jednu věc: zadání, tvorbu, nebo hotové video.
+- **Jednoduchý, Vlastní a Profi**: text a jedno tlačítko; nebo formát, kvalita až 4K, řeč, hudba a vlastní zvuky; nebo všechno ručně.
+- **Klip ze záběrů**: Moje videa → Spojit do klipu spojí záběry s přechody a tvojí písničkou.
+- **Filmový nebo realistický** vzhled, vyhlazené hrany a jemné doostření. Okno ukazuje vždy jednu věc: zadání, tvorbu, nebo hotové video.
 - **Rady při psaní**: co se často nepovede, a tlačítka pro kameru, světlo, počasí a styl.
 - **Nahlášení** problému nebo nápadu přímo z programu; text předem vidíš a na GitHub ho odešleš sám.
 - **Řeč** česky, slovensky, anglicky, německy, polsky, španělsky a francouzsky. Hlas se vybere podle kontextu.
@@ -47,8 +49,8 @@ Novinky ve verzi 0.4.8: pohyblivé rolety a garážová vrata, kontrola naučen�
 | **ukázat roletu nebo garážová vrata v pohybu** | Prostě to napiš: „bílý dům, screenová roleta pomalu sjíždí dolů“, „garážová vrata se otevírají“. Funguje dolů i nahoru. Markýzy a žaluzie se zatím nehýbou spolehlivě. |
 | **přidat, změnit nebo odstranit něco v hotovém videu** 🧪 | **Úpravy videa** → vyber video → napiš „přidej mraky na oblohu“, „změň trávník na sníh“, „odstraň stůl“. Program si místo najde sám a zbytek nechá být. Pro videa z OpenOars do 20 s. |
 | **vybrat místo sám** 🧪 | **Úpravy videa** → **Řeč, hudba, zvuky, oprava místa** → **Opravit místo** → nakresli obdélník → **Přidat nebo změnit, co popíšu** |
-| **hlídat, jestli video sedí se zadáním** 🧪 | Zapnuté samo. Když v hrubém obraze něco chybí, program zkusí jiný a u hotového videa napíše, co ani tak nenašel. Vypnutí: **Podrobně** → **Hlídat zadání** |
-| **ostřejší a klidnější obraz** | **Podrobně** → **Plynulost** → **24 snímků za vteřinu** (trvá déle) |
+| **hlídat, jestli video sedí se zadáním** 🧪 | Zapnuté samo. Když v hrubém obraze něco chybí, program zkusí jiný a u hotového videa napíše, co ani tak nenašel. Vypnutí: **Profi** → **Hlídat zadání** |
+| **ostřejší a klidnější obraz** | **Profi** → **Plynulost** → **24 snímků za vteřinu** (trvá déle) |
 | **použít doplněk (LoRA)** | **Nastavení** → **Doplňky (LoRA)** → **Přidat doplněk**. Jen pro LTX-Video 0.9.x, `.safetensors`. |
 | **naučit vlastní doplněk** 🧪 | vlastní videa bez lidí, viz [vyvoj/uceni/README.md](https://github.com/machr458-source/OpenOars/blob/main/vyvoj/uceni/README.md) |
 | **velký model s 8–10 GB** 🧪 | **Nastavení** → **Používat velký model** (potřebuje 16 GB RAM, je několikrát pomalejší) |

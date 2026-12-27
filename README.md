@@ -10,9 +10,9 @@ Everything is computed **on your own computer**. No account, no fees, nothing is
 ## [⬇️ Download OpenOars](https://github.com/machr458-source/OpenOars/archive/refs/heads/stable.zip)
 Always the latest tested version, 6 MB ZIP for Windows and Linux. Unpack it and open `START.bat` or `start.sh`.
 
-| Simple | Detailed |
+| Simple | Pro |
 |---|---|
-| ![Simple](docs/en/simple.png) | ![Detailed](docs/en/detailed.png) |
+| ![Simple](docs/en/simple.png) | ![Pro](docs/en/detailed.png) |
 | **Making** | **Done** |
 | ![Making](docs/en/making.png) | ![Done](docs/en/done.png) |
 
@@ -22,7 +22,9 @@ Always the latest tested version, 6 MB ZIP for Windows and Linux. Unpack it and 
 
 - **Video from text or from a picture**, up to 1344 × 768 (or Full HD and 4K, sharpened by a small AI model). Small faces of invented people are computed once more in detail. A built-in dictionary of about 700 things tells the model how they really look (“a fox” → orange-red fur, black legs…). You can load add-ons (LoRA) and [teach your own](https://github.com/machr458-source/OpenOars/blob/main/vyvoj/uceni/README.md).
 - **Videos up to 3 minutes made of scenes.** Every scene (up to 20 seconds, the length can be left to the program) has its own text and, if you like, its own photo at the start and at the end. A scene without a photo either continues the previous one or starts with a cut.
-- **Simple and Detailed**: a text and one button, or scenes, sound and picture sorted into three parts. The window always shows one thing: the assignment, the making, the finished video.
+- **Simple, Custom and Pro**: a text and one button; or format, quality up to 4K, speech, music and your own sounds; or everything by hand.
+- **Clip from shots**: My videos → Join into a clip joins your shots with transitions and your own song.
+- **Cinematic or realistic** look, smooth edges and light sharpening. The window always shows one thing: the assignment, the making, the finished video.
 - **Hints while you write**: what tends to go wrong and buttons for camera, light, weather and style.
 - **Report** a problem or an idea from the program; you see the text first and send it yourself on GitHub.
 - **Speech** in English, Czech, Slovak, German, Polish, Spanish and French. The voice is picked from the context: a grandma sounds like a grandma, a giant like a giant.
@@ -40,6 +42,8 @@ Always the latest tested version, 6 MB ZIP for Windows and Linux. Unpack it and 
 
 ## How to use the new features
 
+New in 0.5: three modes, a small local AI that writes the scene and repairs what is missing, clips with transitions and a song, smoother edges. [Testers wanted](https://github.com/machr458-source/OpenOars/issues/2)!
+
 New in 0.4.8: moving blinds, shutters and garage doors, a check taught on 100 000 photos, and a change that fails no longer replaces your video. Items marked 🧪 are experimental, so reports are welcome. Changing the sky or the ground works best; adding a thing often fails and then takes about 10 minutes.
 
 | I want to… | Do this |
@@ -47,8 +51,8 @@ New in 0.4.8: moving blinds, shutters and garage doors, a check taught on 100 00
 | **show a blind, a shutter or a garage door moving** | Just write it: "a white house, the screen blind slowly comes down", "the garage door opens". Works down and up. Awnings and slatted blinds do not move reliably yet. |
 | **add, change or remove something in a finished video** 🧪 | **Edit video** → pick the video → write "add clouds to the sky", "change the lawn to snow", "remove the table". The program finds the place by itself and leaves the rest alone. For videos made in OpenOars, up to 20 s. |
 | **choose the place myself** 🧪 | **Edit video** → **Speech, music, sounds, repair a spot** → **Repair a place** → draw a rectangle → **Add or change what I describe** |
-| **have the video checked against my text** 🧪 | It is on by itself. When something is missing in the rough picture, the program tries another one, and tells you on the finished page what it still did not find. Off: **Detailed** → **Watch the description** |
-| **get a sharper, calmer picture** | **Detailed** → **Frame rate** → **24 frames per second** (takes longer) |
+| **have the video checked against my text** 🧪 | It is on by itself. When something is missing in the rough picture, the program tries another one, and tells you on the finished page what it still did not find. Off: **Pro** → **Watch the description** |
+| **get a sharper, calmer picture** | **Pro** → **Frame rate** → **24 frames per second** (takes longer) |
 | **use an add-on (LoRA)** | **Settings** → **Add-ons (LoRA)** → **Add an add-on**. Only for LTX-Video 0.9.x, `.safetensors`. |
 | **teach my own add-on** 🧪 | your own videos without people, see [vyvoj/uceni/README.md](https://github.com/machr458-source/OpenOars/blob/main/vyvoj/uceni/README.md) |
 | **use the big model with 8–10 GB** 🧪 | **Settings** → **Use the big model** (needs 16 GB of RAM, several times slower) |
