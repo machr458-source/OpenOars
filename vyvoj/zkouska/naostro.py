@@ -19,7 +19,8 @@ FILMS = [('01_liska', [S_('Udělej video s liškou')], {}),                     
     ('11_vesnice_v_noci_znovu', [S_('udělej noční scénu pohled na vesnici shora kde kamera krouží nad vesnici')], dict(fluent=True)),   # the same words again after the repairs of 27 December: night, sea floor, the small AI
     ('12_bagr_na_dne_znovu', [S_('Bagr jak bagruje na dne more')], {}), ('13_liska_znovu', [S_('Udělej video s liškou')], {}),
     ('14_chalupa_ruchy_znovu', [S_('Malá dřevěná chalupa stojí na zasněžené louce, z komína stoupá kouř.', sec=8)], dict(speech='Babička: Pojďte jíst!\nDěda: Už běžím, co je dobrého?', sounds='moss', tune=True)),
-    ('15_frezka_znovu', [S_('Udělej video jak frézka obrábí kus železa')], {}), ('16_otaci_se_zblizka', [S_('At se to otáčí', img='stul_blizko.png')], dict(tall=True, fluent=True))]   # the middle of the turning part lost its shape: closer photo, 24 pictures a second
+    ('15_frezka_znovu', [S_('Udělej video jak frézka obrábí kus železa')], {}), ('16_otaci_se_zblizka', [S_('At se to otáčí', img='stul_blizko.png')], dict(tall=True, fluent=True)),
+    ('17_prechod', [S_('udelat prechod, ze to odejde z toho studia treba do leva dmerma a dostane se to do toho atelieru.', sec=5)], {}), ('18_otaci_se_novy_popis', [S_('At se to otáčí', img='stul.png')], dict(tall=True))]   # 17: the author's words only, without his photos (there are people on them). 16: the middle of the turning part lost its shape: closer photo, 24 pictures a second
                                     # first a picture, then the button "animate"
 def say(*x): s = time.strftime('%H:%M:%S ') + ' '.join(map(str, x)); print(s, flush=True); open(F('vysledek.txt'), 'a', encoding='utf-8').write(s + '\n')
 def state(): return json.load(open(F('stav.json'), encoding='utf-8')) if os.path.exists(F('stav.json')) else {}
