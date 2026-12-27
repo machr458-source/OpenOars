@@ -10,6 +10,8 @@ PIN = {
     'Lightricks/LTX-Video-0.9.8-13B-distilled': '7c64400e1861cc0d7b98d570a1926d5408ec60cd',
     'ACE-Step/acestep-v15-xl-turbo-diffusers': '200ba991ae448051e14b0183157e35c2d27c9fb0',
     'OpenMOSS-Team/MOSS-SoundEffect-v2.0': '517659da401f2702565ddafda9379efc7ccfc6ab',
+    'OpenMOSS-Team/MOSS-TTS-Local-Transformer-v1.5': 'd6c6076c164060c822fbc6ef9fce409cb5f99cc6',
+    'OpenMOSS-Team/MOSS-Audio-Tokenizer-v2': 'f6e20e543b33d2c252a7ef71bdf8aa71e5ff9169',
     'Kijai/MMAudio_safetensors': '5984623e6b436818c6ff287ef6eec93e3e05aa3f',
     'openai/clip-vit-large-patch14': '32bd64288804d66eefd0ccbe215aa642df71cc41',
     'nvidia/bigvgan_v2_44khz_128band_512x': '95a9d1dcb12906c03edd938d77b9333d6ded7dfb',
