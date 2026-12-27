@@ -115,6 +115,11 @@ def on(*mods, all_=(), tokens=0):                                               
         else: m.to(DEV)
 def empty(p, q): import gc; on(all_=(p.transformer, p.vae, q.latent_upsampler)); gc.collect(); torch.cuda.empty_cache()   # after a lack of memory
 def watch(fr, words, ask=False):                                                              # are the things from the description in the picture? -> (mark 0..1, missing things); without the small model nothing is checked
+    if any(w[0] == '?' for w in words):                                            # what happens in the picture: "?digging|Is the bucket ...?"; only the small AI can tell, without it nothing is said about it
+        rest = [w for w in words if w[0] != '?']; Q = [w[1:].split('|', 1) for w in words if w[0] == '?']; s, m = watch(fr, rest, ask) if rest else (1., []); from zvuk import mala
+        if not ask or VR < 7.5 or not mala.able(('', VR)): return s, m
+        try: P_ = [fr[len(fr) // 3], fr[2 * len(fr) // 3]]; A_ = mala.see([(f, q) for _, q in Q for f in P_]); bad = [n for i, (n, _) in enumerate(Q) if not any(A_[2 * i:2 * i + 2])]; say('  dej:', ', '.join('%s %s' % (n, 'ne' if n in bad else 'ano') for n, _ in Q)); return s * (1 - .5 * len(bad) / len(Q)), m + bad
+        except Exception as ex: say('  dej nejde zkontrolovat', repr(ex)[:150]); return s, m
     if 'night' in words:                                                           # a village asked for at night was painted in full sun: the brightness tells it best
         rest = [w for w in words if w != 'night']; s, m = watch(fr, rest, ask) if rest else (1., []); b = float(np.mean([f.mean() for f in fr])); say('  jas:', round(b)); return (s, m) if b < 85 else (s * .5, m + ['night'])
     go = [w[1:] for w in words if w[0] == '>']; hue = {w.split('|')[0]: w.split('|')[1].split('/') for w in words if w[0] != '>' and '|' in w}; words = [w.split('|')[0] for w in words if w[0] != '>']   # ">tractor" = the tractor should also get somewhere

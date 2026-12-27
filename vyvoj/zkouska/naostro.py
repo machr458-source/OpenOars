@@ -67,6 +67,6 @@ def voices():                                                                   
         say('HLAS', name, 'hotovo' if os.path.exists(f) else 'nejde: ' + r.stdout.decode('utf-8', 'replace')[-300:])
 if __name__ == '__main__':
     if os.name == 'nt': import ctypes; ctypes.windll.kernel32.SetThreadExecutionState(0x80000001)
-    try: voices(); films(); '--jen-videa' in sys.argv or loop(); say('HOTOVO')
+    try: os.path.exists(F('vysledek_dej.txt')) or (v.halt_all(), __import__('dej_test').main()); films(); '--jen-videa' in sys.argv or loop(); say('HOTOVO')
     except BaseException as x: import traceback; say('CHYBA', repr(x)[:300], traceback.format_exc()[-700:]); raise
     finally: v.halt_all()

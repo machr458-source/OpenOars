@@ -24,12 +24,12 @@ def write(J, seen=lambda n: None):                                              
         with torch.no_grad(): y = m.generate(**x, max_new_tokens=80, do_sample=False)
         y = t.decode(y[0][x['input_ids'].shape[1]:], skip_special_tokens=True).strip().replace('\n', ' '); o.append(y[:y.rfind('.') + 1] or y); seen(i + 1)
     return o
-def see(Q):                                                                        # [(picture, thing)] -> is it there? only for a moment on the card, then the video model gets it back
+def see(Q):                                                                        # [(picture, thing or a whole question?)] -> is it there? only for a moment on the card, then the video model gets it back
     import torch; from PIL import Image; t, m, dev, P = load(True); o = []; yes, no = [sorted({t.encode(x, add_special_tokens=False)[0] for x in X}) for X in (('Yes', 'yes'), ('No', 'no'))]; pad = t.convert_tokens_to_ids('<|image_pad|>')
     try:
         for im, w in Q:
             i = Image.fromarray(im); i.thumbnail((448, 448)); x = P(images=[i], return_tensors='pt'); n = int(x['image_grid_thw'][0].prod()) // P.merge_size ** 2
-            z = t(t.apply_chat_template([dict(role='user', content=[dict(type='image'), dict(type='text', text='Is there a %s in the image? Answer only Yes or No.' % w)])], add_generation_prompt=True, enable_thinking=False, tokenize=False).replace('<|image_pad|>', '<|image_pad|>' * n), return_tensors='pt'); z['mm_token_type_ids'] = (z['input_ids'] == pad).long(); z.update(pixel_values=x['pixel_values'], image_grid_thw=x['image_grid_thw'])
+            z = t(t.apply_chat_template([dict(role='user', content=[dict(type='image'), dict(type='text', text=(w if w.endswith('?') else 'Is there a %s in the image?' % w) + ' Answer only Yes or No.')])], add_generation_prompt=True, enable_thinking=False, tokenize=False).replace('<|image_pad|>', '<|image_pad|>' * n), return_tensors='pt'); z['mm_token_type_ids'] = (z['input_ids'] == pad).long(); z.update(pixel_values=x['pixel_values'], image_grid_thw=x['image_grid_thw'])
             with torch.no_grad(): y = m(**{k: v.to(dev) for k, v in z.items()}, logits_to_keep=1).logits[0, -1].float()
             o.append(bool(y[yes].logsumexp(0) > y[no].logsumexp(0)))
     finally: del m; import gc; gc.collect(); dev == 'cuda' and torch.cuda.empty_cache()

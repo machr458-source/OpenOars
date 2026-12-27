@@ -105,6 +105,8 @@ DOES = ((r'(?=.*\b(?:excavator|digger)s?\b).*\b(?:dig\w*|excavat(?:es|ing))\b', 
 def does(en): return next((x for r, x in DOES if re.search(r, en, re.I | re.S)), '')   # the work of a machine told as a movement that can be seen; "digs" alone gave a machine that only stands
 OUT = r'\b(?:meadow|field|hill|mountain|castle|village|town|cottage|farm|lake|river|sea|ocean|beach|desert|valley|cliff|coast|shore|sky)s?\b'; INSIDE = r'\b(?:inside|indoors?|room|kitchen|workshop|hall|garage|table|night|midnight|storm\w*|clear sky|cloudless|calm|still|space|moon|mars)\b'
 def air(en): return 'Clouds drift slowly across the sky and a light wind moves the plants.' if re.search(OUT, en, re.I) and not re.search(INSIDE, en, re.I) and not mood(en) else ''   # what nobody mentions stands like a photo; the sky was a still picture
+ASKS = ((MOOD[1][0], 'under water', 'Is this whole scene under water, below the surface?'), (DOES[0][0], 'digging', 'Is the bucket of the excavator touching the ground or full of soil?'), (DOES[1][0], 'cutting', 'Is a cutting tool of a machine touching a piece of metal?'), (r'\bsmoke (?:rises|comes|goes|is coming)\b.*\bchimney', 'smoke from the chimney', 'Is smoke coming out of the chimney?'))
+def asks(en): return ['?%s|%s' % (n, q) for r, n, q in ASKS if re.search(r, en, re.I | re.S)]   # what happens and where: the check knows only things, an excavator standing on the sea had 100 %. The small AI answers
 def dark(en): return bool(re.search(MOOD[0][0], en, re.I))                         # then the check wants a dark picture
 def mover(en):                                                                     # the thing that should change its place: "a red tractor drives across a field" -> "red tractor"
     n, way = blind(en)
