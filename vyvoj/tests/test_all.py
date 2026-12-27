@@ -199,6 +199,15 @@ def smycka():                                                                   
         ok('otazky na dej', [x.split('|')[0] for x in L.asks('An excavator, as he digs at the bottom of the sea')] == ['?under water', '?digging'] and not L.asks('A fox in a forest.') and L.asks('A cottage in snow, smoke rises from the chimney.'), L.asks('An excavator, as he digs at the bottom of the sea'))
         from zvuk import kresba as K_, znacka as Z_; pic = (cv2.GaussianBlur(np.random.default_rng(3).integers(0, 255, (768, 1344, 3), np.uint8), (0, 0), 9).astype(np.float32) * 3 - 255).clip(0, 255).astype(np.uint8); Image.fromarray(pic).save(os.path.join(T, 'cizi.png')); Image.fromarray(Z_.picture(pic.copy())).save(os.path.join(T, 'nase.png'))
         ok('predlohou je jen nas obrazek', K_.own(os.path.join(T, 'nase.png')) and not K_.own(os.path.join(T, 'cizi.png')))
+        half = pic.copy(); half[:, 672:] = Z_.picture(pic.copy())[:, 672:]; keep_ = v.has_person, v.encode; v.has_person = lambda im: True; v.encode = lambda X, say: (_ for _ in ()).throw(RuntimeError('proslo')); res = {}
+        try:
+            for n_, a_ in (('cizi', pic), ('nase', Z_.picture(pic.copy())), ('pul', half)):
+                Image.fromarray(a_).save(os.path.join(T, 'p_%s.png' % n_))
+                try: v.make([dict(text='It stands.', img=os.path.join(T, 'p_%s.png' % n_), end=None, sec=5, join=False)], '', 1, False, say)
+                except v.No: res[n_] = 'ne'
+                except RuntimeError as x: res[n_] = str(x)
+        finally: v.has_person, v.encode = keep_
+        ok('cloveka jen z vlastniho obrazku', res == dict(cizi='ne', nase='proslo', pul='ne'), res)
         ok('zadny cizi kod z internetu', all("os.environ['USE_HUB_KERNELS'] = 'NO'" in open(os.path.join(v.HERE, x), encoding='utf-8').read() for x in ('vlastni.py', 'worker.py', 'zvuk/mala.py')) and 'use_kernels=False' in open(mala.__file__, encoding='utf-8').read())
         ok('mala AI se opravdu spusti (chybi ji jen model)', 'ModuleNotFoundError' not in r and 'cached files' in r, r[-400:])   # the real process, no stand-in
     finally: v.encode, v.english, v.dream, Y.FILE = keep

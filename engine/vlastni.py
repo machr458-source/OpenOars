@@ -243,7 +243,8 @@ def make(S, common, tries, tall, say, speech='', voice=AUTO, sounds='', tune=Fal
     w, h = QUAL[quality][:2]; w, h = (h, w) if tall else (w, h)
     for n, x, side in ((n, x, side) for n, x in enumerate(S) for side in ('img', 'end') if x[side]):
         say(t_('Kontroluji obrázek…')); im = ImageOps.exif_transpose(Image.open(x[side])).convert('RGB')
-        if has_person(im): raise No((t_('Scéna %d') % (n + 1) + ': ' if len(S) > 1 else '') + t_('Na obrázku je člověk. Tenhle program umí rozhýbat jen obrázky bez lidí (krajina, zvíře, auto, věc).'))
+        from zvuk import znacka                                                    # a person invented by this program from a text is nobody real; its own invisible mark tells it, a note in the file could be copied to any photo
+        if has_person(im) and not znacka.drawn_picture(im): raise No((t_('Scéna %d') % (n + 1) + ': ' if len(S) > 1 else '') + t_('Na obrázku je člověk. Tenhle program umí rozhýbat jen obrázky bez lidí (krajina, zvíře, auto, věc).'))
         from zvuk import kontrola
         if kontrola.bad_picture(im): raise No((t_('Scéna %d') % (n + 1) + ': ' if len(S) > 1 else '') + t_('Na obrázku je nahota. Tu program nedělá, vyber prosím jiný.'))
         b = io.BytesIO(); ImageOps.fit(im, (2 * w, 2 * h), Image.LANCZOS).save(b, 'PNG'); png[side + str(n)] = b.getvalue()

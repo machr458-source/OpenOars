@@ -51,6 +51,8 @@ def drawn(p):                                                                   
     G = _grey(p, 72)
     if G is None or len(G) < 6: return 0.
     return min(_score(g, q) for g in np.array_split(G, 3) for q in ((0, 1, 0, .5), (0, 1, .5, 1), (0, .5, 0, 1), (.5, 1, 0, 1)))
+def drawn_picture(p):                                                              # the same for one picture; p = a file or a PIL picture. Foreign ones have at most 5, ours 18 and more
+    from PIL import Image; i = (Image.open(p) if isinstance(p, str) else p).convert('RGB'); k = HP / min(i.size); g = np.asarray(i.resize((round(i.width * k), round(i.height * k)), Image.BOX).convert('L'), np.float32); h, w = g.shape; return _score(g[None]) > 10 and all(_score(g[None], q) > SURE for q in ((0, 1, 0, .5), (0, 1, .5, 1)))   # both halves, so a repaired piece of a foreign picture is not enough
 def heard(p):                                                                      # the same for the sound
     r = _run('-v', 'error', '-i', p, '-vn', '-ac', '1', '-ar', str(SR), '-f', 'f32le', '-').stdout; x = np.frombuffer(r, np.float32)[:SR * 180]
     if len(x) < SR * 2 or np.abs(x).max() < 1e-3: return 0.
