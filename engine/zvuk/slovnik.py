@@ -52,10 +52,11 @@ def frame(en):                                                                  
 SAME = dict(rooster='chicken', **dict.fromkeys('man men woman women people crew viking vikings sailor sailors warrior warriors captain chief boy girl farmer soldier knight king'.split(), 'person'))
 def same(w): return SAME.get(w) or ('person' if SAME.get(w.split()[-1]) == 'person' else w)   # "five men" -> person                                                     # names the check does not know -> the near name it knows; then the small AI looks for the right one
 ENDS = set('stand stands look looks pull pulls hold holds grip grips lie lies sit sits watch watches wait waits gather lean leans turn turns rest rests hang hangs move moves rise rises beside toward towards against together close hard tight worn like just only still'.split())   # a name of a thing ends here
-STUFF = set('vast dawn dusk storm wool leather metal iron steel wood cloth fabric linen fur silk cotton rough jagged early late pale dark cold wet dry edge pair line row group kind sort shoulder shoulders heavy old new small large big long short'.split())   # what a thing is made of or how it is, not a thing
+STUFF = set('whole vast dawn dusk storm wool leather metal iron steel wood cloth fabric linen fur silk cotton rough jagged early late pale dark cold wet dry edge pair line row group kind sort shoulder shoulders heavy old new small large big long short'.split())   # what a thing is made of or how it is, not a thing
 def clean(w):                                                                      # words after an article -> only the name of the thing; [] = nothing that can be looked for ("grey wool stand", "oar handle tightly" cost an hour of useless sketches)
     for i, x in enumerate(w):
         if x in ENDS or x.endswith('ly') and x not in ('fly', 'family', 'lily', 'jelly', 'butterfly', 'dragonfly') or '-to-' in x or x == 'close-up': w = w[:i]; break
+    if w[:1] == ['whole']: w = w[1:]
     return [] if not w or w[-1] in STUFF else w
 def things(en, most=4):                                                            # the things the picture should show, for the check of the finished picture: "a red tractor on a field" -> ["red tractor", "field"]
     text = en.lower(); o = []
