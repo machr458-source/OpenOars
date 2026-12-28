@@ -14,7 +14,7 @@ def main():
     v.fetch_models(v.needed(v.card()) + v.EYES, lambda x: print('   ', x, flush=True), {})
     one('talking bear', [N.S_('A cute cartoon brown bear with a small smiling mouth looks straight into the camera, its whole face from the front, close-up, forest behind it.', sec=7)], speech='Medvěd: Ahoj! Já jsem medvěd Matěj. Dneska vám povím, kde rostou nejlepší maliny.', lips=True)
     a = one('photo kitchen', [N.S_('An empty old kitchen with a wooden table, a window and an open back door.')], photo=True); b = one('photo garden', [N.S_('A garden with an apple tree and a white bench on green grass.')], photo=True)
-    if a and b: one('through the door', [N.S_('Vyjdeme z kuchyně do zahrady.', img=a[:-4] + '.png', end=b[:-4] + '.png')])
+    if a and b: one('through the real door', [N.S_('Vyjdeme z kuchyně do zahrady.', img=a[:-4] + '.png', end=b[:-4] + '.png')])
     one('fish of one size', [N.S_('An orange fish swims slowly from left to right in a clear aquarium, green plants behind it.', sec=5)])
     say('DONE')
 if __name__ == '__main__': main()

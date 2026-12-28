@@ -229,14 +229,17 @@ def make(p, q, job, img, embs, dst):                                            
     NOTE = []; CAUSE = {}
     for i, (e, W_) in (job.get('between') or {}).items():                          # the way from one photo to another: first the picture between them (an open door...), the camera then goes to it and through it
         say('  obraz mezi fotkami'); job['last'] = dict(job.get('last') or {}); job['last'][int(i)] = Image.fromarray(render(p, q, dict(job, frames=1, seed=job.get('seed', 1) + 50), [], e, W_)[0])
+    guide = {}
+    for a_, b_, box in job.get('way') or []:                                       # from one photo through a door or a window into another: points of the way made of the photos themselves
+        from zvuk import passage; W0_, H0_ = 2 * job.get('w', 672), 2 * job.get('h', 384); guide.update({a_ + i: g for i, g in passage.points(img[a_][0][0], job['last'][b_], box, parts[a_:b_ + 1], KEEP, (W0_, H0_)).items()}); say('  cesta otvorem', [round(x, 2) for x in box])
     for i, (e, n) in enumerate(zip(embs, parts)):
         if i in skip: continue
-        W_ = (job.get('veci') or [[]] * len(parts))[i]
+        W_ = [] if i in guide else (job.get('veci') or [[]] * len(parts))[i]
         prog(kus=i + 1, kusu=len(parts))
         if len(parts) > 1: say('  kus', i + 1, 'z', len(parts))
         if i in cuts: flush()
         first = img.get(i) if f is None else [([Image.fromarray(x) for x in f[-KEEP:]], 0, 1.0)]; last = (job.get('last') or {}).get(i)   # a scene can also be told how it ends
-        g = render(p, q, dict(job, frames=n, cesta=((job.get('cesty') or []) + [None] * len(parts))[i], seed=job.get('seed', 1) + i), (first or []) + ([(last, n - 1, 1.0)] if last else []), e, W_)
+        g = render(p, q, dict(job, frames=n, cesta=((job.get('cesty') or []) + [None] * len(parts))[i], seed=job.get('seed', 1) + i), (first or []) + (guide.get(i) or ([(last, n - 1, 1.0)] if last else [])), e, W_)
         clean(g); show(g)
         if W_: miss = watch([g[k * (len(g) - 1) // 4] for k in range(5)], W_, 'all')[1]; t0_ = sec + (len(f) if f is not None else 0) / fps; miss and NOTE.append([round(t0_, 1), miss]); CAUSE.update({x: y for x, y in WHY.items() if x in miss}); say('  kontrola kusu:', 'chybi ' + ', '.join(miss) if miss else 'v poradku')
         if job.get('obl'): g = faces(p, q, job, g)

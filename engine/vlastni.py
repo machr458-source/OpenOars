@@ -267,7 +267,7 @@ def make(S, common, tries, tall, say, speech='', voice=AUTO, sounds='', tune=Fal
     from PIL import Image, ImageOps
     from safetensors.torch import save
     if photo: S = [dict(S[0], img=None, end=None, sec=1)]; speech = sounds = style = ''; tune = pairs = fluent = False   # one picture: only the first scene, nothing to hear
-    S = scenes_of(S); road = set(); mid = {}; text = '\n'.join(x['text'] for x in S); common = common.strip() if len(S) > 1 else ''; png = {}
+    S = scenes_of(S); road = set(); mid = {}; hole = {}; np_ = lambda i: __import__('numpy').asarray(i); text = '\n'.join(x['text'] for x in S); common = common.strip() if len(S) > 1 else ''; png = {}
     for n, x in enumerate(S):
         if len(x['text']) < 3: raise No((t_('Scéna %d') % (n + 1) + ': ' if len(S) > 1 else '') + t_('Napiš prosím aspoň jednu větu, co se má stát.'))
     if sum(x['sec'] for x in S) > 180.5: raise No(t_('Video může mít nejvýš 3 minuty. Zkrať prosím některé scény.'))
@@ -278,7 +278,10 @@ def make(S, common, tries, tall, say, speech='', voice=AUTO, sounds='', tune=Fal
         if has_person(im) and not znacka.drawn_picture(im): raise No((t_('Scéna %d') % (n + 1) + ': ' if len(S) > 1 else '') + t_('Na obrázku je člověk. Tenhle program umí rozhýbat jen obrázky bez lidí (krajina, zvíře, auto, věc).'))
         from zvuk import kontrola
         if kontrola.bad_picture(im): raise No((t_('Scéna %d') % (n + 1) + ': ' if len(S) > 1 else '') + t_('Na obrázku je nahota. Tu program nedělá, vyber prosím jiný.'))
-        b = io.BytesIO(); ImageOps.fit(im, (2 * w, 2 * h), Image.LANCZOS).save(b, 'PNG'); png[side + str(n)] = b.getvalue()
+        b = io.BytesIO(); k_ = 4 if x['img'] and x['end'] and side == 'img' and im.width >= 3 * w else 2; ImageOps.fit(im, (k_ * w, k_ * h), Image.LANCZOS).save(b, 'PNG'); png[side + str(n)] = b.getvalue()
+        if side == 'end' and x['img'] and not photo:                               # two photos: is there a door or a window in the first one the camera can go through?
+            try: from zvuk import passage; a_ = passage.fit(np_(Image.open(io.BytesIO(png['img%d' % n])).convert('RGB')), 1344 if w >= h else 768, 768 if w >= h else 1344); q_ = passage.opening(a_); q_ and hole.update({n: [q_[0] / a_.shape[1], q_[1] / a_.shape[0], q_[2] / a_.shape[1], q_[3] / a_.shape[0]]})
+            except Exception as ex: print('otvor nehledan', repr(ex)[:150])
     if ai and detail and not photo:                                                # two photos: the small AI looks at both and writes how to get from one to the other, in three parts
         for n, x in enumerate(S):
             y = x['text'].strip()
@@ -287,6 +290,7 @@ def make(S, common, tries, tall, say, speech='', voice=AUTO, sounds='', tune=Fal
                 for side in ('img', 'end'): F_.append(os.path.join(d_, side + '.png')); open(F_[-1], 'wb').write(png[side + str(n)])
                 try: z = (dream([[e, F_, 'way']], say) or [''])[0]
                 finally: shutil.rmtree(d_, ignore_errors=True)
+                if z and n in hole: L = z.split('\n'); z = L[0] + '\nThe camera glides forward through the opening and the place behind it comes nearer, sharp and clear. ' + L[2]; x['text'] = z; x['sec'] = max(x['sec'], 9); road |= {q.strip() for q in z.split('\n')}; continue
                 if z: z, mid[n] = z.rsplit('\n', 1); x['text'] = z; x['sec'] = max(x['sec'], 12); road |= {q.strip() for q in z.split('\n')}
     wav = None; seen = {}; L_ = learnt(); vol = {k: L_['hlasitost'].get(k, 100) for k in KINDS}
     if speech.strip():
@@ -342,7 +346,7 @@ def make(S, common, tries, tall, say, speech='', voice=AUTO, sounds='', tune=Fal
         after = {}; [after.setdefault(list(ens).index(x), []).append(enc[len(ens) + n]) for n, (x, _) in enumerate(next_)]; [Z.writestr('a%d.emb' % i, save({'e': e, 'm': m, **{k + str(j): y for j, q in enumerate(after.get(i, []), 2) for k, y in zip('em', q)}})) for i, (e, m) in enumerate(enc)]
         if wav: Z.write(wav, 'a.wav')
         sd = int(time.time()) % 100000; tr = [((sd + i // 2) % 100000, 1 - 2 * (i % 2)) if pairs and (i ^ 1) < tries else None for i in range(tries)]   # a pair differs only in the fine settings, so it can be compared
-        for i in range(tries): J.append(dict(id=f'{tag}_{i + 1}', shots={str(k): 'img%d.png' % n for k, n in shots.items()}, ends={str(k): 'end%d.png' % n for k, n in ends.items()}, **({'between': betw} if betw else {}), emb=['a%d.emb' % i for i in at], frames=parts[0], parts=parts, cuts=cuts, veci=[veci.get(lines[i], []) for i in which], hlidat=sketches, cesty=[ways[lines[i]] for i in which], neat=neat, hd=720 if quality.startswith('HD') else 2160 if quality.startswith('Ultra') else quality.startswith('Full'), fps=fps, seed=sd + (i // 2 if tr[i] else i), w=w, h=h, smooth=not fluent and not photo, vol=vol, **({'foto': True} if photo else {}), **({'obl': 'a%d.emb' % (len(enc) - 1)} if faces else {}), **({'filtr': look} if look else {}), **({'tahla': tr[i]} if tr[i] else {}), **({'lora': [(x['soubor'], x['sila']) for x in lora]} if lora else {}), **({'voice': 'a.wav'} if wav else {}), **({'lips': True} if wav and lips else {}), **({'sfx': english(noise) if noise else en, 'sfxm': sounds} if sounds else {}), **({'music': mu} if mu else {})))
+        for i in range(tries): J.append(dict(id=f'{tag}_{i + 1}', shots={str(k): 'img%d.png' % n for k, n in shots.items()}, ends={str(k): 'end%d.png' % n for k, n in ends.items()}, **({'between': betw} if betw else {}), **({'way': [[next(k for k, m in shots.items() if m == n), next(k for k, m in ends.items() if m == n), q] for n, q in hole.items()]} if hole else {}), emb=['a%d.emb' % i for i in at], frames=parts[0], parts=parts, cuts=cuts, veci=[veci.get(lines[i], []) for i in which], hlidat=sketches, cesty=[ways[lines[i]] for i in which], neat=neat, hd=720 if quality.startswith('HD') else 2160 if quality.startswith('Ultra') else quality.startswith('Full'), fps=fps, seed=sd + (i // 2 if tr[i] else i), w=w, h=h, smooth=not fluent and not photo, vol=vol, **({'foto': True} if photo else {}), **({'obl': 'a%d.emb' % (len(enc) - 1)} if faces else {}), **({'filtr': look} if look else {}), **({'tahla': tr[i]} if tr[i] else {}), **({'lora': [(x['soubor'], x['sila']) for x in lora]} if lora else {}), **({'voice': 'a.wav'} if wav else {}), **({'lips': True} if wav and lips else {}), **({'sfx': english(noise) if noise else en, 'sfxm': sounds} if sounds else {}), **({'music': mu} if mu else {})))
         Z.writestr('ulohy.json', json.dumps(J))
     for j in J: source(j['id'], koren=j['id'], popis=text.strip(), rec=speech.strip(), hlasy=seen, model=' '.join(ens.values()), hudba=style or (mu and next((x.strip() for x in re.split(r'(?<=[.!?])\s+|\n+', text) if MUS.search(x)), '')) or '', zvuky=text.strip() if sounds else '', druh=sounds, uvest=used if wav else [], vol=vol, **({'tahla': j['tahla']} if j.get('tahla') else {}), **({'scena_ai': True} if tell_ else {}))
     credit(tag, used if wav else [], [t_('POZOR: zvuky (MMAudio) jsou jen pro nekomerční použití.')] if sounds == 'mmaudio' else [])
