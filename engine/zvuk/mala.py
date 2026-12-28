@@ -1,6 +1,6 @@
 # The small AI (Qwen3.5 2B, Apache-2.0): writes only the scene (place, light, one movement) and looks at the sketch when the check hesitates. How things look comes from the dictionary and the library, not from it.
 #   python mala.py in.json out.json        in = [[wish, facts, 'scena', 'zblizka' or 'fix:what was missing']]; a process of its own, so the memory is free again afterwards
-import os, sys, json; os.environ['USE_HUB_KERNELS'] = 'NO'                         # transformers would download foreign code for speed and run it (it also needs triton, which is not on Windows)
+import os, sys, json, re; os.environ['USE_HUB_KERNELS'] = 'NO'                         # transformers would download foreign code for speed and run it (it also needs triton, which is not on Windows)
 REPO = 'Qwen/Qwen3.5-2B'; FILES = ['*.json', '*.jinja', '*.txt', '*.safetensors']; LOW, HIGH = .1, .9   # between these answers of the check the small AI is asked (POPE: 83.1 % alone, 86.7 % together)
 RULES = '''You get a short wish for one shot of a realistic video and facts about the main thing. How the thing looks is already written elsewhere, so do not describe its colour, shape or material.
 Write only the scene, two or three short sentences in plain English, present tense, at most 45 words: where it is and what is in the background, the light, and ONE slow simple movement that fits it.
@@ -28,6 +28,28 @@ def write(J, seen=lambda n: None):                                              
         with torch.no_grad(): y = m.generate(**x, max_new_tokens=80, do_sample=False)
         y = t.decode(y[0][x['input_ids'].shape[1]:], skip_special_tokens=True).strip().replace('\n', ' '); o.append(y[:y.rfind('.') + 1] or y); seen(i + 1)
     return o
+WAY = '''You get what the first picture shows, what the last picture shows and a wish. One video shot goes from the first picture to the last one without a cut.
+Write exactly three lines, each one short sentence in plain English, present tense, at most 22 words:
+1. what starts to move in the first picture and where the camera goes,
+2. what is on the way between the two places: a door, a corridor, a path or a landscape that joins them,
+3. how the camera arrives at the last picture.
+Use only things from the pictures and the wish, and what is needed between them. No people, no text, no numbers.'''
+WAYS = ('First: A small kitchen with a wooden table and a window.\nLast: A garden with an apple tree and a white bench.\nWish: we go out to the garden', 'The camera moves slowly past the wooden table towards the back door of the kitchen.\nThe door opens and the camera passes over a stone step into bright daylight.\nThe camera glides over the grass and stops in front of the apple tree and the white bench.')
+def way(J):                                                                        # [[wish, [first picture, last picture], 'way']] -> [three sentences on three lines, '' = it did not work]
+    import torch; from PIL import Image; t, m, dev, P = load(True); pad = t.convert_tokens_to_ids('<|image_pad|>'); o = []
+    def ask(M, im=None, n=90):
+        z = t.apply_chat_template(M, add_generation_prompt=True, enable_thinking=False, tokenize=False); k = {}
+        if im is not None: k = dict(P(images=[im], return_tensors='pt')); z = z.replace('<|image_pad|>', '<|image_pad|>' * (int(k['image_grid_thw'][0].prod()) // P.merge_size ** 2))
+        z = t(z, return_tensors='pt'); k.update(z)
+        if im is not None: k['mm_token_type_ids'] = (z['input_ids'] == pad).long()
+        with torch.no_grad(): y = m.generate(**{a: b.to(dev) for a, b in k.items()}, max_new_tokens=n, do_sample=False)
+        return t.decode(y[0][z['input_ids'].shape[1]:], skip_special_tokens=True).strip()
+    for wish, F, _ in J:
+        D = []
+        for f in F: i = Image.open(f).convert('RGB'); i.thumbnail((448, 448)); D.append(ask([dict(role='user', content=[dict(type='image'), dict(type='text', text='Say in one short sentence what place and what things this picture shows. At most 20 words.')])], i, 50).split('\n')[0])
+        y = ask([dict(role='system', content=WAY), dict(role='user', content=WAYS[0]), dict(role='assistant', content=WAYS[1]), dict(role='user', content='First: %s\nLast: %s\nWish: %s' % (*D, wish or 'none'))], n=130)
+        L = [x for x in (re.sub(r'^\s*\d[.)]\s*', '', x).strip() for x in y.split('\n')) if x]; o.append('\n'.join(L) if len(L) == 3 else ''); print('  way:', D, L, flush=True)
+    return o
 def see(Q):                                                                        # [(picture, thing or a whole question?)] -> is it there? only for a moment on the card, then the video model gets it back
     import torch; from PIL import Image; t, m, dev, P = load(True); o = []; yes, no = [sorted({t.encode(x, add_special_tokens=False)[0] for x in X}) for X in (('Yes', 'yes'), ('No', 'no'))]; pad = t.convert_tokens_to_ids('<|image_pad|>')
     try:
@@ -40,6 +62,6 @@ def see(Q):                                                                     
     return o
 if __name__ == '__main__':                                                         # the folder of this file must leave the path: zvuk.py in it would hide the package zvuk
     sys.path[0] = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-    try: J = json.load(open(sys.argv[1], encoding='utf-8')); json.dump(write(J, lambda n: print('KROK', round(100 * n / len(J)), flush=True)), open(sys.argv[2], 'w', encoding='utf-8'), ensure_ascii=False)
+    try: J = json.load(open(sys.argv[1], encoding='utf-8')); json.dump(way(J) if J[0][2] == 'way' else write(J, lambda n: print('KROK', round(100 * n / len(J)), flush=True)), open(sys.argv[2], 'w', encoding='utf-8'), ensure_ascii=False)
     except BaseException:                                                          # why it did not work stays in engine/mala.txt; the video is made without it
         import traceback; x = traceback.format_exc(); open(os.path.join(sys.path[0], 'mala.txt'), 'w', encoding='utf-8').write(x); print(x, flush=True); raise SystemExit(1)

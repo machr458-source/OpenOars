@@ -122,7 +122,7 @@ def watch(fr, words, ask=False):                                                
         except Exception as ex: say('  dej nejde zkontrolovat', repr(ex)[:150]); return s, m
     if 'night' in words:                                                           # a village asked for at night was painted in full sun: the brightness tells it best
         rest = [w for w in words if w != 'night']; s, m = watch(fr, rest, ask) if rest else (1., []); b = float(np.mean([f.mean() for f in fr])); say('  jas:', round(b)); return (s, m) if b < 85 else (s * .5, m + ['night'])
-    whole = 'whole' in words; words = [w for w in words if w != 'whole']; go = [w[1:] for w in words if w[0] == '>']; hue = {w.split('|')[0]: w.split('|')[1].split('/') for w in words if w[0] != '>' and '|' in w}; words = [w.split('|')[0] for w in words if w[0] != '>']   # ">tractor" = the tractor should also get somewhere
+    whole = 'whole' in words; keep = 'size' in words; words = [w for w in words if w not in ('whole', 'size')]; go = [w[1:] for w in words if w[0] == '>']; hue = {w.split('|')[0]: w.split('|')[1].split('/') for w in words if w[0] != '>' and '|' in w}; words = [w.split('|')[0] for w in words if w[0] != '>']   # ">tractor" = the tractor should also get somewhere
     try:
         from zvuk import misto, slovnik; n = len(words) + len(go); noun = {w: re.sub(r'^(?:%s)\s+' % slovnik.COL, '', w) for w in hue}; H = misto.look(fr, [slovnik.same(w) for w in words] + [w.split('|')[0] for w in go] + ['window'] + [y for w in hue for y in [noun[w]] + [x + ' ' + noun[w] for x in misto.COLOURS]]); c = [max(float(y[i].max()) for y in H) for i in range(len(words))]
         from zvuk import mala; Q = [i for i, w in enumerate(words) if (0 if ask == 'all' else mala.LOW) <= c[i] < mala.HIGH and not re.search(slovnik.BLIND, w)] if ask and VR >= 7.5 and mala.able(('', VR)) else []   # the check hesitates: the small AI looks too
@@ -140,6 +140,7 @@ def watch(fr, words, ask=False):                                                
             if s < misto.STILL: return sum(min(x / misto.SURE, 1) for x in c) / max(1, len(c)) * (.6 + 6 * s), [w for w, x in zip(words, c) if x < misto.SEEN] + ['movement: ' + w]
         s, m = sum(min(x / misto.SURE, 1) for x in c) / max(1, len(c)), [w for w, x in zip(words, c) if x < misto.SEEN]
         if whole and words and words[0] not in m and min(misto.cut(y[0]) for y in H) > 1: say('  uriznute:', words[0]); return s * .8, m + ['whole ' + words[0]]   # a bear without a head got through as a good one
+        if keep and words and words[0] not in m and (g_ := misto.grown(H[0][0], H[-1][0])) > 2.2: say('  meni velikost:', words[0], '%.1fx' % g_); return s * .8, m + ['size ' + words[0]]   # a fish grew to twice its size although nobody came nearer
         return s, m
     except Exception as ex: say('  kontrola nejde', repr(ex)[:150]); return 1., []
 WHY = {}                                                                           # {missing thing: where the mistake was} of the last piece
@@ -163,9 +164,9 @@ def render(p, q, job, img, emb, words=()):
             z, miss = watch(see, words, True); ways.append((way + [''] * 9)[at]); T_.append((100 * z, [x.replace('movement: ', '>') for x in miss])); say('  kontrola nacrtu:', round(100 * z), '%', 'chybi: ' + ', '.join(miss) if miss else 'v poradku'); first = first or (see, miss); best = (z, lat, dict(kw), see, miss) if best is None or z > best[0] else best
             if not miss or miss == was and not any('e%d' % (k + 1) in emb and k not in used for k in range(1, 10)): break   # twice the same missing and no other description left: more tries would not help
             was = miss
-        WHY.clear(); thing = lambda L: [x for x in L if not x.startswith(('movement: ', 'whole ')) and x != 'night' and not any(w[0] == '?' and w[1:].split('|')[0] == x for w in words)]
+        WHY.clear(); thing = lambda L: [x for x in L if not x.startswith(('movement: ', 'whole ', 'size ')) and x != 'night' and not any(w[0] == '?' and w[1:].split('|')[0] == x for w in words)]
         if T_ and thing(best[4]): two = watch(best[3], words, 'all')[1]; WHY.update({x: denik.cause(x, x not in two) for x in thing(best[4])}); say('  why:', ', '.join('%s = %s' % x for x in WHY.items()))   # the video is made even so, but the diary knows where the mistake was
-        if T_: denik.add('video', [w.split('|')[0] for w in words if w != 'whole'], T_, time.time() - t0, ways if any(ways) else (), dict(WHY)); [denik.pair(best[3][len(best[3]) // 2], first[0][len(first[0]) // 2], x) for x in thing(first[1])[:1] if x not in best[4]]
+        if T_: denik.add('video', [w.split('|')[0] for w in words if w not in ('whole', 'size')], T_, time.time() - t0, ways if any(ways) else (), dict(WHY)); [denik.pair(best[3][len(best[3]) // 2], first[0][len(first[0]) // 2], x) for x in thing(first[1])[:1] if x not in best[4]]
         if souhra.now['seen']: say('  souhra: nejvic', round(max(souhra.now['seen']), 3), 'prumer', round(sum(souhra.now['seen']) / len(souhra.now['seen']), 3))
         lat, kw = best[1:3]; say('  zvetsuji'); on(U, V, all_=A); prog('b', 0, faze='b', text='Detaily'); up = q(latents=lat, output_type='latent', adain_factor=1.0, tone_map_compression_ratio=0.6).frames   # as the authors recommend for 0.9.8: colours of the rough picture, more detail
         _s[0] = time.time(); on(V, all_=A); lat = p(conditions=cond(2 * w, 2 * h), width=2 * w, height=2 * h, denoise_strength=0.999, timesteps=[1000, 909, 725, 421], latents=up, generator=gen(), output_type='latent', **kw).frames
@@ -220,6 +221,10 @@ def make(p, q, job, img, embs, dst):                                            
         files.append(part(k)); skip |= set(range(a, b)); sec += (sum(parts[a:b]) - KEEP * (b - a - 1)) / fps
     def flush():
         nonlocal f, sec
+        if f is not None and job.get('lips') and job.get('wav'):                   # the character in the video says the speech
+            try:
+                from zvuk import lips; a = os.path.join(HERE, 'lips.wav'); open(a, 'wb').write(job['wav']); y = lips.speak(np.ascontiguousarray(f), a, fps, os.path.join(os.environ['HF_HOME'], 'oblicej'), start=sec); os.remove(a); say('  usta:', 'mluvi' if y is not None else 'nejsou videt'); f = f if y is None else y
+            except Exception as ex: say('  usta nejdou', repr(ex)[:200])
         if f is not None: x = part(len(files)); write(filtr.use(f, job.get('filtr')), fps, job.get('smooth'), x + '.x.mp4', job.get('hd'), True, job.get('neat')); os.replace(x + '.x.mp4', x); files.append(x); sec += len(f) / fps; f = None
     NOTE = []; CAUSE = {}
     for i, (e, n) in enumerate(zip(embs, parts)):
@@ -421,7 +426,7 @@ def edit(job, dst, p=None, q=None):                                             
     for k, y in e['keep'].items(): o = os.path.join(HERE, k + '.wav'); ff(*cut, '-i', y, '-vn', '-ar', '44100', o); tr[k] = o
     tr.update(invent(job, sec, v, True)); prog(text='Upravuji video', pct=.9)
     if job.get('wav'): o = os.path.join(HERE, 'hlas.wav'); open(o, 'wb').write(job['wav']); tr['hlas'] = o
-    mix(v, dst + '.zvuk.mp4', tr, sec, job.get('vol') or {}, job['id'], '' if e.get('cizi') else 'trainedAlgorithmicMedia'); keep(job['id'], tr); os.replace(dst + '.zvuk.mp4', dst); os.remove(v)
+    mix(v, dst + '.zvuk.mp4', tr, sec, job.get('vol') or {}, job['id'], '' if e.get('cizi') else 'trainedAlgorithmicMedia'); keep(job['id'], tr); os.path.exists(e['src'][:-4] + '.png') and photo(dst + '.zvuk.mp4', dst[:-4] + '.png'); os.replace(dst + '.zvuk.mp4', dst); os.remove(v)   # a picture stays a picture
 def equip(T, j):                                                                   # add-ons and fine settings of this job; the ones of the job before are taken off
     doplnky.off(T); m = doplnky.DIMS.get(T.config.num_attention_heads * T.config.attention_head_dim, ''); home = os.path.join(ROOT, 'doplnky')
     L = [(os.path.join(home, os.path.basename(f)), min(1.5, max(0., float(s)))) for f, s in j.get('lora') or []]; L = [x for x in L if os.path.exists(x[0])]

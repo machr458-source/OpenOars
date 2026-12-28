@@ -2,13 +2,13 @@
 # usage: hlas.py in.json       in = [{text, jazyk ("Czech"), hlas (file .npy of a voice, or nothing = a new invented voice), seed, out (.wav), kody (where to keep the voice of this sentence, .npy), pokyn (who speaks and how, English), kolem (sounds around); the last two only a trial}]
 # A voice is a few seconds of codes spoken by the model itself, so everybody has the same grandmother every time. Voices of real people cannot be put in: the part that reads recordings is neither here nor downloaded.
 import os, sys, json, wave, gc, time; H = os.path.dirname(os.path.abspath(__file__)); sys.path[0] = os.path.dirname(H); os.environ['USE_HUB_KERNELS'] = 'NO'
-import numpy as np, torch; from huggingface_hub import hf_hub_download; from safetensors import safe_open; from transformers import PreTrainedTokenizerFast; from zvuk.verze import at; from zvuk import orez
+import numpy as np, torch; from huggingface_hub import hf_hub_download; from transformers import PreTrainedTokenizerFast; from zvuk.verze import at; from zvuk import orez
 R, C = 'OpenMOSS-Team/MOSS-TTS-Local-Transformer-v1.5', 'OpenMOSS-Team/MOSS-Audio-Tokenizer-v2'; from zvuk.verze import REC as NEED
 DEV = 'cuda' if torch.cuda.is_available() else 'cpu'; DT = torch.bfloat16 if DEV == 'cuda' else torch.float32
 def fill(m, files, skip=()):                                                       # one tensor at a time straight to its place, so the memory of the computer is not needed twice
     P = dict(m.named_parameters(remove_duplicate=False)); P.update(m.named_buffers()); have = set()
     for f in files:
-        with safe_open(f, 'pt') as z:
+        with orez.Open(f) as z:
             for k in z.keys():
                 if k.startswith(skip) if skip else False: continue
                 P[k].data.copy_(z.get_tensor(k)); have.add(P[k].data.data_ptr())

@@ -63,6 +63,8 @@ def travel(a, b, f, g):                                                         
         y, x = np.nonzero(k); P.append((x.mean() / 352, y.mean() / 352, (k.mean()) ** .5))
     own = max(((P[0][0] - P[1][0]) ** 2 + (P[0][1] - P[1][1]) ** 2) ** .5, abs(P[0][2] - P[1][2])); s = [cv2.resize(cv2.cvtColor(np.ascontiguousarray(z), cv2.COLOR_RGB2GRAY), (160, 160)).astype(np.float32) for z in (f, g)]
     away = cv2.resize(((a <= .3) & (b <= .3)).astype(np.float32), (160, 160)); win = cv2.createHanningWindow((160, 160), cv2.CV_32F); mid = [z - (z * away).sum() / max(1., away.sum()) for z in s]; (dx, dy), sure = cv2.phaseCorrelate(mid[0] * away * win, mid[1] * away * win); return max(own * min(2., max(1., .3 / P[0][2])), (dx * dx + dy * dy) ** .5 / 160 if sure > .15 else 0., STILL + .04 if ground(a, b, f, g) < .8 else 0.)   # a small thing far away is judged by its own size
+def grown(a, b):                                                                   # how many times the area of a thing changed between two pictures; 1 = it stays, or it is not seen well enough to say
+    x, y = float((a > .4).mean()), float((b > .4).mean()); return 1. if min(float(a.max()), float(b.max())) < SURE or min(x, y) < .005 else max(x, y) / min(x, y)
 def cut(h, most=.4): m = h > .4; return sum(float(e.mean()) > most for e in (m[:6].any(0), m[-6:].any(0), m[:, :6].any(1), m[:, -6:].any(1)))   # at how many edges of the picture a big part of the thing is cut off
 def found(im, word): h = maps([im], word)[0]; return float(h.max()), float((h > .4).mean())   # -> certainty, share of the picture
 TREE = r'trees?|spruces?|pines?|firs?|oaks?|birch(?:es)?|palms?|conifers?|willows?|maples?|cypress(?:es)?|bush(?:es)?|forest'; HOME = r'house|cabin|castle|cottage|tower|building|hut|barn'

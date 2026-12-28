@@ -1,12 +1,12 @@
 # MOSS-SoundEffect v2.0 (OpenMOSS-Team/MOSS-SoundEffect-v2.0, Apache-2.0, commercial use allowed): sounds from a description.
 # usage: moss.py out.wav seconds seed "english description"
-import os, sys, json, types, wave, gc
+import os, sys, json, types, wave, gc, glob
 H = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, H); os.environ['TORCHDYNAMO_DISABLE'] = '1'
 import numpy as np, torch
 a = types.ModuleType('audiotools'); a.AudioSignal = object; b = types.ModuleType('audiotools.ml'); b.BaseModel = torch.nn.Module; a.ml = b; sys.modules.update({'audiotools': a, 'audiotools.ml': b})
 from huggingface_hub import hf_hub_download, snapshot_download; from verze import at; import orez
 from safetensors.torch import load_file
-from transformers import AutoTokenizer, AutoModel
+from transformers import AutoTokenizer, AutoModel, AutoConfig
 from mossfx.wan_audio_dit import WanAudioModel, sinusoidal_embedding_1d
 from mossfx.dac_vae import DAC
 from mossfx.flow_match import FlowMatchScheduler
@@ -17,14 +17,13 @@ def free(): gc.collect(); DEV == 'cuda' and torch.cuda.empty_cache()
 def main(out, sec, seed, text):
     s = min(sec, FULL); d = snapshot_download(R, allow_patterns=['text_encoder/*', 'tokenizer/*', '*/config.json'], **at(R)); tk = AutoTokenizer.from_pretrained(os.path.join(d, 'tokenizer'))
     t = tk([' '.join(text.split()) + f' duration: {s:.1f}s'], padding='max_length', truncation=True, max_length=512, return_tensors='pt'); n = int(t.attention_mask.sum())
-    m = AutoModel.from_pretrained(os.path.join(d, 'text_encoder'), dtype=DT).eval().to(DEV); c = m(input_ids=t.input_ids.to(DEV), attention_mask=t.attention_mask.to(DEV), use_cache=False).last_hidden_state.clone(); del m; free()
+    e = os.path.join(d, 'text_encoder'); m = (orez.filled(lambda: AutoModel.from_config(AutoConfig.from_pretrained(e)), sorted(glob.glob(os.path.join(e, '*.safetensors'))), DT) if os.environ.get('OO_Q8') else AutoModel.from_pretrained(os.path.join(d, 'text_encoder'), dtype=DT).eval()).to(DEV); c = m(input_ids=t.input_ids.to(DEV), attention_mask=t.attention_mask.to(DEV), use_cache=False).last_hidden_state.clone(); del m; free()
     c[:, n:] = 0; ctx = torch.cat([c, torch.zeros_like(c)]).to(DT); print('  zvuk: popis hotov', flush=True)
     k = json.load(open(os.path.join(d, 'transformer', 'config.json'))); torch.set_default_dtype(DT)
     M = WanAudioModel(**{x: (tuple(k[x]) if x == 'patch_size' else k[x]) for x in ('in_dim', 'out_dim', 'text_dim', 'freq_dim', 'eps', 'patch_size', 'has_image_input', 'dim', 'ffn_dim', 'num_heads', 'num_layers')}, vae_type=k.get('vae_type', 'dac')); torch.set_default_dtype(torch.float32)
-    from safetensors import safe_open
     P_ = dict(M.named_parameters()); P_.update(M.named_buffers()); left = set(M.state_dict())
-    big = hf_hub_download(R, 'transformer/diffusion_pytorch_model.safetensors', **at(R)); orez.told(orez.small(big, half=lambda k, z: True))   # everything is copied into a 16 bit model anyway
-    with safe_open(big, 'pt') as f:   # one tensor at a time, saves memory
+    big = hf_hub_download(R, 'transformer/diffusion_pytorch_model.safetensors', **at(R)); os.environ.get('OO_Q8') or orez.told(orez.small(big, half=lambda k, z: True))   # everything is copied into a 16 bit model anyway
+    with orez.Open(big) as f:   # one tensor at a time, saves memory
         for n_ in f.keys():
             q_ = next(iter(conv({n_: 0}))); P_[q_].data.copy_(f.get_tensor(n_)); left.discard(q_)
     assert not left, left

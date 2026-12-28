@@ -85,6 +85,7 @@ def remind(en, only=None, most=2):                                              
     return ' '.join(o[:most])
 def look(en):                                                                       # one sentence about how the main thing looks: from this dictionary, else from the library
     m = [s for s in re.split(r'(?<=\.)\s+', enrich(en))[1:] if re.match(r'(?:The|Each of the) .*\b(?:has|have)\b', s)][:1]; return m[0] if m else remind(en, most=1)[:260]
+def steady(en): return bool(main(en)) and not re.search(r'\b(approach\w*|closer|nearer|toward\w*|away|zoom\w*|grow\w*|leav\w*|arriv\w*|com(?:es|ing)|into|out of|fl(?:y|ies|ying)|pass(?:es|ing)?|camera (?:moves|follows|glides|flies)|turns?|jump\w*|open\w*)\b', en.lower())   # nothing comes nearer or goes away, so the size of things should stay
 def known(t):                                                                      # does the program know how a thing looks? 'look' = yes, 'thing' = it only knows what it is, '' = it does not know the word (or the translation is wrong)
     from zvuk.opravy import library; B = library(); w = re.sub(r'^(?:%s)\s+' % COL, '', t).split()
     if any(re.search(r'\b%s(?:e?s)?$' % re.escape(form), ' '.join(w)) for form, *_ in load()): return 'look'

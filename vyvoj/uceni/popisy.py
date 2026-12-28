@@ -11,7 +11,7 @@ def things(first, most):                                                        
     for r in denik.read():
         if r.get('pokusy'):
             for w in r['pokusy'][-1][1]:
-                w = slovnik.clean(w.split()) if w[0] not in '>?' and not w.startswith(('movement: ', 'whole ')) else []
+                w = slovnik.clean(w.split()) if w[0] not in '>?' and not w.startswith(('movement: ', 'whole ', 'size ')) else []
                 if w and slovnik.same(' '.join(w)) != 'person' and slovnik.known(' '.join(w)): C[' '.join(w)] += 1
     return list(dict.fromkeys(first + [w for w, _ in C.most_common()]))[:most]
 def wishes(L, say_=lambda s: None):                                                # -> [{name, wish, texts}], two wishes for every thing
