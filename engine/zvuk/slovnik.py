@@ -135,10 +135,12 @@ DOES = ((r'(?=.*\b(?:excavator|digger)s?\b).*\b(?:dig\w*|excavat(?:es|ing))\b', 
 def does(en): return next((x for r, x in DOES if re.search(r, en, re.I | re.S)), '')   # the work of a machine told as a movement that can be seen; "digs" alone gave a machine that only stands
 WATER = r'\b(?:lake|river|sea|ocean|pond|stream|beach|coast|shore|harbou?r)s?\b'; TREES = r'\b(?:forest|woods|jungle|garden|park|tree|grass|orchard)s?\b'
 OUT = r'\b(?:meadow|field|hill|mountain|castle|village|town|cottage|farm|desert|valley|cliff|sky|lake|river|sea|ocean|beach|coast|shore)s?\b'; INSIDE = r'\b(?:inside|indoors?|room|kitchen|workshop|hall|garage|table|space|moon|mars)\b'
+# leaves and grass only where some grow: named at sea they were drawn there, a ship stood in a meadow
+GREEN = r'\b(?:grass\w*|meadows?|gardens?|fields?|parks?|lawns?|farm\w*|villages?|hills?|valleys?|pastures?|orchards?|bush\w*|flowers?|leaves|yards?|countryside|roads?|paths?)\b'
 def air(en):                                                                       # in nature clouds, wind and water never stand; the text says it every time, because the sky was a still picture
     has = lambda x: re.search(x, en, re.I)
     if has(INSIDE) or has(MOOD[1][0]) or has(r'\bstorm\w*'): return ''
-    o = ['Clouds drift slowly across the sky.'] * bool(has(OUT) and not has(MOOD[0][0]) and not has(r'\b(?:clear sky|cloudless|clouds?)\b')) + ['A light wind moves the branches and blows a little snow off them.' if winter(en) else 'A light wind moves the leaves and the grass.'] * bool((has(OUT) or has(TREES)) and not has(r'\bwind\w*')) + ['The water keeps moving in small waves.'] * bool(has(WATER) and not has(r'\b(?:frozen|ice|waves?)\b'))
+    o = ['Clouds drift slowly across the sky.'] * bool(has(OUT) and not has(MOOD[0][0]) and not has(r'\b(?:clear sky|cloudless|clouds?)\b')) + ['A light wind moves the branches and blows a little snow off them.' if winter(en) else 'A light wind moves the leaves and the grass.' if has(TREES) or has(GREEN) and not has(WATER) else 'A light wind blows.'] * bool((has(OUT) or has(TREES)) and not has(r'\bwind\w*')) + ['The water keeps moving in small waves.'] * bool(has(WATER) and not has(r'\b(?:frozen|ice|waves?)\b'))
     t = mover(en) if winter(en) and not has(r'\b(?:tracks?|traces?|footprints?|trail)\b') else ''
     if t and re.search(RIDES, t): o.append('It leaves two long tracks in the snow behind it.')
     elif t and has(WALKS) and not re.search(r'\b(boats?|ships?|trains?|locomotives?|planes?|birds?|clouds?|snow|water)$', t): o.append('It leaves a fresh line of footprints in the snow behind it.')
