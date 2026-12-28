@@ -1,0 +1,45 @@
+{
+ "first": [
+  "A wooden longship at sea, camera on the deck. A big chief with a long red beard and a brown fur cloak stands on the left, a young man with short blond hair and a blue tunic stands on the right. Both face the camera, medium shot from the waist up, large clear faces, soft cloudy daylight on their faces, grey sea behind them.",
+  "A wooden longship at sea, camera on the deck. A big chief with a long red beard and a brown fur cloak stands on the left, a young man with short blond hair and a blue tunic stands on the right. Both look at the camera, waist-up view, their faces fill much of the picture, a striped sail behind them, bright overcast light.",
+  "Two men on the deck of a wooden longship, seen from the waist up and close to the camera. The older one has a long red beard and a brown fur cloak, the younger one has short blond hair and a blue tunic. Calm sea, bright daylight from the front."
+ ],
+ "shots": [
+  {
+   "from": 0,
+   "sec": 5,
+   "text": "The big man with the red beard in the brown fur cloak and the young man in the blue tunic stand on the wooden deck. The wind moves the fur and their hair, waves roll behind them, both turn their heads and look at each other."
+  },
+  {
+   "from": 1,
+   "box": [
+    0.21,
+    0.2,
+    0.42
+   ],
+   "sec": 4,
+   "text": "Close view of the big man with the red beard. He frowns, slowly shakes his head and raises his eyebrows, the wind moves his beard and the fur cloak."
+  },
+  {
+   "from": 1,
+   "box": [
+    0.67,
+    0.2,
+    0.42
+   ],
+   "sec": 4,
+   "text": "Close view of the young man in the blue tunic. He looks to the side, blinks and starts to smile, the wind moves his hair."
+  },
+  {
+   "from": 1,
+   "sec": 5,
+   "text": "A storm comes. Dark clouds move over the sea, heavy rain falls on the two men, a big wave splashes over the wooden deck and they lean against the wind."
+  }
+ ],
+ "film": {
+  "chief": "Close portrait of a big Viking chief with a long red braided beard, an iron helmet and a dark red wool cloak. He looks straight into the camera, his face fills half of the picture, grey sea behind him. Cinematic film still, realistic skin and cloth, soft light on the face, blurred background.",
+  "boy": "Close portrait of a young man with wet brown hair and a dark blue wool shirt, short stubble. He looks straight into the camera, his face fills half of the picture, grey sea behind him. Cinematic film still, realistic skin and cloth, soft light on the face, blurred background.",
+  "both": "A big Viking with a red beard and a dark red cloak and a young man in a dark blue shirt sit side by side in a wooden boat, seen from the chest up, close to the camera, faces lit from the front, grey sea behind them. Cinematic film still, realistic skin and cloth, soft light on the face, blurred background.",
+  "ship": "A wooden Viking longship with a carved dragon head and a red and white striped sail on a grey sea, seen from the side, the whole ship is in the picture."
+ }
+}
