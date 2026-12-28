@@ -62,18 +62,25 @@ def eight(path, out, drop=()):                                                  
 class Open:                                                                        # a safetensors file, packed or not, read by names one after another
     def __init__(s, path, q8=None):
         from safetensors import safe_open; q8 = os.environ.get('OO_Q8') if q8 is None else q8
-        if q8: eight(path, path + '.q8'); path += '.q8'                            # shortcut: a trial next to the original; after the owner says yes the packed file takes its place
+        if q8 and not packed(path): eight(path, path + '.q8'); path += '.q8'                            # shortcut: a trial next to the original; after the owner says yes the packed file takes its place
         s.z = safe_open(path, 'pt'); s.names = set(s.z.keys())
     def __enter__(s): return s
     def __exit__(s, *x): s.z.__exit__(*x)
     def keys(s): return [k for k in s.names if not k.endswith('#s')]
     def get_tensor(s, k): t = s.z.get_tensor(k); return unpack(t, s.z.get_tensor(k + '#s')) if k + '#s' in s.names else t
+def on(path): return bool(os.environ.get('OO_Q8')) or packed(path)
 def packed(path): h = _opened(path)[1].get('__metadata__') or {}; return h.get('openoars') == 'q8'
 def filled(make, files, dtype, q8=None):                                           # make() -> an empty model; its numbers come straight from the files, so the memory is not needed twice
     from accelerate import init_empty_weights; from accelerate.utils import set_module_tensor_to_device as put
-    with init_empty_weights(include_buffers=False): m = make()
+    import torch; was = torch.get_default_dtype(); torch.set_default_dtype(dtype)    # the same as from_pretrained does, so that nothing stays in 32 bits
+    try:
+        with init_empty_weights(include_buffers=False): m = make()
+    finally: torch.set_default_dtype(was)
     names = set(dict(m.named_parameters())) | set(m.state_dict()); left = set(m.state_dict())
     for f in files:
         with Open(f, q8) as z:
-            for k in z.keys(): n = k if k in names else k.split('.', 1)[-1]; assert n in names, k; t = z.get_tensor(k); put(m, n, 'cpu', value=t.to(dtype) if t.is_floating_point() else t); left.discard(n)
+            for k in z.keys():
+                n = k if k in names else k.split('.', 1)[-1]
+                if n not in names and k.startswith('lm_head.'): continue             # the part that writes words is not needed
+                assert n in names, k; t = z.get_tensor(k); put(m, n, 'cpu', value=t, dtype=dtype if t.is_floating_point() else None); left.discard(n)
     getattr(m, 'tie_weights', lambda: None)(); left = [k for k in left if dict(m.named_parameters()).get(k) is None or m.get_parameter(k).is_meta]; assert not left, left[:5]; return m.eval()

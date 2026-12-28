@@ -87,7 +87,8 @@ def encode_here(d):                                                             
     import torch; from transformers import T5Config, T5EncoderModel, T5Tokenizer; from huggingface_hub import hf_hub_download; from safetensors.torch import save_file
     texts = json.load(open(os.path.join(d, 'in.json'), encoding='utf-8')); R = 'city96/t5-v1_1-xxl-encoder-bf16'; from zvuk.verze import at; w = hf_hub_download(R, 'model.safetensors', **at(R)); c = T5Config.from_json_file(hf_hub_download(R, 'config.json', **at(R)))
     with torch.device('meta'): m = T5EncoderModel(c).requires_grad_(False)
-    if os.environ.get('OO_Q8'): from zvuk import orez; orez.eight(w, w + '.q8'); w += '.q8'
+    from zvuk import orez
+    if os.environ.get('OO_Q8') and not orez.packed(w): orez.eight(w, w + '.q8'); w += '.q8'
     sd = st_map(w); Q8 = {sd[k[:-2]].data_ptr(): sd.pop(k) for k in list(sd) if k.endswith('#s')}   # tables in 8 bits become bf16 on the card, a piece at a time
     sd.setdefault('encoder.embed_tokens.weight', sd['shared.weight']); m.load_state_dict(sd, strict=False, assign=True); m.eval().requires_grad_(False)
     tk = T5Tokenizer.from_pretrained('Lightricks/LTX-Video', subfolder='tokenizer', **at('Lightricks/LTX-Video')); t = tk(texts, padding='max_length', max_length=256, truncation=True, return_tensors='pt'); B = m.encoder.block; n_ = -(-len(texts) // 8); done = [0]
@@ -266,7 +267,7 @@ def make(S, common, tries, tall, say, speech='', voice=AUTO, sounds='', tune=Fal
     from PIL import Image, ImageOps
     from safetensors.torch import save
     if photo: S = [dict(S[0], img=None, end=None, sec=1)]; speech = sounds = style = ''; tune = pairs = fluent = False   # one picture: only the first scene, nothing to hear
-    S = scenes_of(S); road = set(); text = '\n'.join(x['text'] for x in S); common = common.strip() if len(S) > 1 else ''; png = {}
+    S = scenes_of(S); road = set(); mid = {}; text = '\n'.join(x['text'] for x in S); common = common.strip() if len(S) > 1 else ''; png = {}
     for n, x in enumerate(S):
         if len(x['text']) < 3: raise No((t_('Scéna %d') % (n + 1) + ': ' if len(S) > 1 else '') + t_('Napiš prosím aspoň jednu větu, co se má stát.'))
     if sum(x['sec'] for x in S) > 180.5: raise No(t_('Video může mít nejvýš 3 minuty. Zkrať prosím některé scény.'))
@@ -286,7 +287,7 @@ def make(S, common, tries, tall, say, speech='', voice=AUTO, sounds='', tune=Fal
                 for side in ('img', 'end'): F_.append(os.path.join(d_, side + '.png')); open(F_[-1], 'wb').write(png[side + str(n)])
                 try: z = (dream([[e, F_, 'way']], say) or [''])[0]
                 finally: shutil.rmtree(d_, ignore_errors=True)
-                if z: x['text'] = z; x['sec'] = max(x['sec'], 12); road |= {q.strip() for q in z.split('\n')}
+                if z: z, mid[n] = z.rsplit('\n', 1); x['text'] = z; x['sec'] = max(x['sec'], 12); road |= {q.strip() for q in z.split('\n')}
     wav = None; seen = {}; L_ = learnt(); vol = {k: L_['hlasitost'].get(k, 100) for k in KINDS}
     if speech.strip():
         if STOP.search(speech) or STOP.search(english(speech)): raise No(t_('Tohle téma program nedělá, zkus prosím jiný text.'))
@@ -328,16 +329,20 @@ def make(S, common, tries, tall, say, speech='', voice=AUTO, sounds='', tune=Fal
         L = [('scena' if x in tell_ else 'slovnik', e)] + ([('knihovna', e.rstrip('. ') + '. ' + know[x])] if x in know else []) + ([('zblizka', tell_[x][1])] if len(tell_.get(x, ())) > 1 and watch else []); X_ = list(zip(fixes(x), tell_[x][2:])) if x in tell_ and watch and sketches else [('fix:' + t, comes(e, [t]) + ' ' + e) for t in ph_.get(x, [])] if sketches else []; o = denik.order([y.split('|')[0] for y in veci.get(x, []) if y[0] != '>'][:1], [k for k, _ in L]); L.sort(key=lambda y: o.index(y[0])); L += X_; ways[x] = [k for k, _ in L]; more_[x] = [z for _, z in L]
     ens = {x: L[0] for x, L in more_.items()}; next_ = [(x, z) for x, L in more_.items() for z in L[1:]]
     if film and not look and not any(x['img'] for x in S): look = 'film'           # warm lights and bluish shadows; the colours of the user's own photo stay
-    mu = '' if photo else music(text, en, tune, style); enc = encode([x.rstrip('. ') + '. ' + calm(x) + (ce.rstrip('. ') + '. ' if ce else '') + (FILM if film else REAL) for x in list(ens.values()) + [z for _, z in next_]] + ([FACE] if faces else []), say); at = [list(ens).index(lines[i]) for i in which]
+    mu = '' if photo else music(text, en, tune, style); enc = encode([x.rstrip('. ') + '. ' + calm(x) + (ce.rstrip('. ') + '. ' if ce else '') + (FILM if film else REAL) for x in list(ens.values()) + [z for _, z in next_]] + ([FACE] if faces else []) + [z.rstrip('. ') + '. ' + (FILM if film else REAL) for z in mid.values()], say); betw = {}; at = [list(ens).index(lines[i]) for i in which]
     if photo: parts, which, cuts, at = [1], which[:1], [0], at[:1]
     fps = 24 if fluent else 15; tag = 'vlastni_' + time.strftime('%m%d_%H%M%S'); J = []
     tmp = os.path.join(IN, tag + '.tmp')
     with zipfile.ZipFile(tmp, 'w') as Z:
         for n, b in png.items(): Z.writestr(n + '.png', b)
+        from zvuk.slovnik import things
+        for k, n in enumerate(mid):                                                # two photos: the picture between them is drawn first; the part in the middle ends with it and the last part goes on from it
+            i = [i for i, y in enumerate(which) if lines[y] == S[n]['text'].split('\n')[1].strip()][-1]; betw[str(i)] = ['b%d.emb' % k, things(mid[n], 2)]; e, m = enc[k - len(mid)]; Z.writestr('b%d.emb' % k, save({'e': e, 'm': m}))
+        if mid: enc = enc[:-len(mid)]
         after = {}; [after.setdefault(list(ens).index(x), []).append(enc[len(ens) + n]) for n, (x, _) in enumerate(next_)]; [Z.writestr('a%d.emb' % i, save({'e': e, 'm': m, **{k + str(j): y for j, q in enumerate(after.get(i, []), 2) for k, y in zip('em', q)}})) for i, (e, m) in enumerate(enc)]
         if wav: Z.write(wav, 'a.wav')
         sd = int(time.time()) % 100000; tr = [((sd + i // 2) % 100000, 1 - 2 * (i % 2)) if pairs and (i ^ 1) < tries else None for i in range(tries)]   # a pair differs only in the fine settings, so it can be compared
-        for i in range(tries): J.append(dict(id=f'{tag}_{i + 1}', shots={str(k): 'img%d.png' % n for k, n in shots.items()}, ends={str(k): 'end%d.png' % n for k, n in ends.items()}, emb=['a%d.emb' % i for i in at], frames=parts[0], parts=parts, cuts=cuts, veci=[veci.get(lines[i], []) for i in which], hlidat=sketches, cesty=[ways[lines[i]] for i in which], neat=neat, hd=720 if quality.startswith('HD') else 2160 if quality.startswith('Ultra') else quality.startswith('Full'), fps=fps, seed=sd + (i // 2 if tr[i] else i), w=w, h=h, smooth=not fluent and not photo, vol=vol, **({'foto': True} if photo else {}), **({'obl': 'a%d.emb' % (len(enc) - 1)} if faces else {}), **({'filtr': look} if look else {}), **({'tahla': tr[i]} if tr[i] else {}), **({'lora': [(x['soubor'], x['sila']) for x in lora]} if lora else {}), **({'voice': 'a.wav'} if wav else {}), **({'lips': True} if wav and lips else {}), **({'sfx': english(noise) if noise else en, 'sfxm': sounds} if sounds else {}), **({'music': mu} if mu else {})))
+        for i in range(tries): J.append(dict(id=f'{tag}_{i + 1}', shots={str(k): 'img%d.png' % n for k, n in shots.items()}, ends={str(k): 'end%d.png' % n for k, n in ends.items()}, **({'between': betw} if betw else {}), emb=['a%d.emb' % i for i in at], frames=parts[0], parts=parts, cuts=cuts, veci=[veci.get(lines[i], []) for i in which], hlidat=sketches, cesty=[ways[lines[i]] for i in which], neat=neat, hd=720 if quality.startswith('HD') else 2160 if quality.startswith('Ultra') else quality.startswith('Full'), fps=fps, seed=sd + (i // 2 if tr[i] else i), w=w, h=h, smooth=not fluent and not photo, vol=vol, **({'foto': True} if photo else {}), **({'obl': 'a%d.emb' % (len(enc) - 1)} if faces else {}), **({'filtr': look} if look else {}), **({'tahla': tr[i]} if tr[i] else {}), **({'lora': [(x['soubor'], x['sila']) for x in lora]} if lora else {}), **({'voice': 'a.wav'} if wav else {}), **({'lips': True} if wav and lips else {}), **({'sfx': english(noise) if noise else en, 'sfxm': sounds} if sounds else {}), **({'music': mu} if mu else {})))
         Z.writestr('ulohy.json', json.dumps(J))
     for j in J: source(j['id'], koren=j['id'], popis=text.strip(), rec=speech.strip(), hlasy=seen, model=' '.join(ens.values()), hudba=style or (mu and next((x.strip() for x in re.split(r'(?<=[.!?])\s+|\n+', text) if MUS.search(x)), '')) or '', zvuky=text.strip() if sounds else '', druh=sounds, uvest=used if wav else [], vol=vol, **({'tahla': j['tahla']} if j.get('tahla') else {}), **({'scena_ai': True} if tell_ else {}))
     credit(tag, used if wav else [], [t_('POZOR: zvuky (MMAudio) jsou jen pro nekomerční použití.')] if sounds == 'mmaudio' else [])

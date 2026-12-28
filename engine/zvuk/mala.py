@@ -29,13 +29,14 @@ def write(J, seen=lambda n: None):                                              
         y = t.decode(y[0][x['input_ids'].shape[1]:], skip_special_tokens=True).strip().replace('\n', ' '); o.append(y[:y.rfind('.') + 1] or y); seen(i + 1)
     return o
 WAY = '''You get what the first picture shows, what the last picture shows and a wish. One video shot goes from the first picture to the last one without a cut.
-Write exactly three lines, each one short sentence in plain English, present tense, at most 22 words:
+Write exactly four lines, each one short sentence in plain English, present tense, at most 22 words:
 1. what starts to move in the first picture and where the camera goes,
 2. what is on the way between the two places: a door, a corridor, a path or a landscape that joins them,
-3. how the camera arrives at the last picture.
+3. how the camera arrives at the last picture,
+4. one still picture from the middle of the way: the door, corridor or path from line 2, seen from the first place, and behind it the last place with its things.
 Use only things from the pictures and the wish, and what is needed between them. No people, no text, no numbers.'''
-WAYS = ('First: A small kitchen with a wooden table and a window.\nLast: A garden with an apple tree and a white bench.\nWish: we go out to the garden', 'The camera moves slowly past the wooden table towards the back door of the kitchen.\nThe door opens and the camera passes over a stone step into bright daylight.\nThe camera glides over the grass and stops in front of the apple tree and the white bench.')
-def way(J):                                                                        # [[wish, [first picture, last picture], 'way']] -> [three sentences on three lines, '' = it did not work]
+WAYS = ('First: A small kitchen with a wooden table and a window.\nLast: A garden with an apple tree and a white bench.\nWish: we go out to the garden', 'The camera moves slowly past the wooden table towards the back door of the kitchen.\nThe door opens and the camera passes over a stone step into bright daylight.\nThe camera glides over the grass and stops in front of the apple tree and the white bench.\nAn open wooden door in the middle of a dark kitchen wall, and behind it a sunny garden with an apple tree and a white bench.')
+def way(J):                                                                        # [[wish, [first picture, last picture], 'way']] -> [three sentences and what the picture in the middle shows, on four lines, '' = it did not work]
     import torch; from PIL import Image; t, m, dev, P = load(True); pad = t.convert_tokens_to_ids('<|image_pad|>'); o = []
     def ask(M, im=None, n=90):
         z = t.apply_chat_template(M, add_generation_prompt=True, enable_thinking=False, tokenize=False); k = {}
@@ -47,8 +48,8 @@ def way(J):                                                                     
     for wish, F, _ in J:
         D = []
         for f in F: i = Image.open(f).convert('RGB'); i.thumbnail((448, 448)); D.append(ask([dict(role='user', content=[dict(type='image'), dict(type='text', text='Say in one short sentence what place and what things this picture shows. At most 20 words.')])], i, 50).split('\n')[0])
-        y = ask([dict(role='system', content=WAY), dict(role='user', content=WAYS[0]), dict(role='assistant', content=WAYS[1]), dict(role='user', content='First: %s\nLast: %s\nWish: %s' % (*D, wish or 'none'))], n=130)
-        L = [x for x in (re.sub(r'^\s*\d[.)]\s*', '', x).strip() for x in y.split('\n')) if x]; o.append('\n'.join(L) if len(L) == 3 else ''); print('  way:', D, L, flush=True)
+        y = ask([dict(role='system', content=WAY), dict(role='user', content=WAYS[0]), dict(role='assistant', content=WAYS[1]), dict(role='user', content='First: %s\nLast: %s\nWish: %s' % (*D, wish or 'none'))], n=170)
+        L = [x for x in (re.sub(r'^\s*\d[.)]\s*', '', x).strip() for x in y.split('\n')) if x]; o.append('\n'.join(L) if len(L) == 4 else ''); print('  way:', D, L, flush=True)
     return o
 def see(Q):                                                                        # [(picture, thing or a whole question?)] -> is it there? only for a moment on the card, then the video model gets it back
     import torch; from PIL import Image; t, m, dev, P = load(True); o = []; yes, no = [sorted({t.encode(x, add_special_tokens=False)[0] for x in X}) for X in (('Yes', 'yes'), ('No', 'no'))]; pad = t.convert_tokens_to_ids('<|image_pad|>')

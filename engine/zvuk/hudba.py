@@ -4,8 +4,9 @@ import os, sys, wave, numpy as np, torch
 from diffusers import AceStepPipeline; from verze import at
 out, sec, seed, text = sys.argv[1], float(sys.argv[2]), int(sys.argv[3]), sys.argv[4]; ly = sys.argv[5] if len(sys.argv) > 5 else '[Instrumental]'
 R = 'ACE-Step/acestep-v15-xl-turbo-diffusers'; K = {}
-if os.environ.get('OO_Q8'):                                                        # the big parts from files in 8 bits
-    import glob, orez, diffusers; from huggingface_hub import snapshot_download; from transformers import AutoConfig, AutoModel; d = snapshot_download(R, **at(R)); F = lambda n: sorted(glob.glob(os.path.join(d, n, '*.safetensors')))
+import glob, orez; from huggingface_hub import snapshot_download; d = snapshot_download(R, **at(R)); F = lambda n: sorted(glob.glob(os.path.join(d, n, '*.safetensors')))
+if orez.on(F('transformer')[0]):                                                   # the big parts from files in 8 bits
+    import diffusers; from transformers import AutoConfig, AutoModel
     K = {n: orez.filled(lambda: C.from_config(C.load_config(os.path.join(d, n))), F(n), torch.bfloat16) for n, C in (('transformer', diffusers.AceStepTransformer1DModel), ('condition_encoder', diffusers.AceStepConditionEncoder))}
     K['text_encoder'] = orez.filled(lambda: AutoModel.from_config(AutoConfig.from_pretrained(os.path.join(d, 'text_encoder'))), F('text_encoder'), torch.bfloat16)
 p = AceStepPipeline.from_pretrained(R, torch_dtype=torch.bfloat16, **K, **at(R))

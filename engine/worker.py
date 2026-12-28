@@ -227,6 +227,8 @@ def make(p, q, job, img, embs, dst):                                            
             except Exception as ex: say('  usta nejdou', repr(ex)[:200])
         if f is not None: x = part(len(files)); write(filtr.use(f, job.get('filtr')), fps, job.get('smooth'), x + '.x.mp4', job.get('hd'), True, job.get('neat')); os.replace(x + '.x.mp4', x); files.append(x); sec += len(f) / fps; f = None
     NOTE = []; CAUSE = {}
+    for i, (e, W_) in (job.get('between') or {}).items():                          # the way from one photo to another: first the picture between them (an open door...), the camera then goes to it and through it
+        say('  obraz mezi fotkami'); job['last'] = dict(job.get('last') or {}); job['last'][int(i)] = Image.fromarray(render(p, q, dict(job, frames=1, seed=job.get('seed', 1) + 50), [], e, W_)[0])
     for i, (e, n) in enumerate(zip(embs, parts)):
         if i in skip: continue
         W_ = (job.get('veci') or [[]] * len(parts))[i]
@@ -518,7 +520,7 @@ def main():
                 with zipfile.ZipFile(os.path.join(IN, z)) as Z: j = dict(j, wav=Z.read(j['voice'])) if j.get('voice') else j; j = dict(j, fix=dict(j['fix'], emb=st(Z.read('a0.emb')))) if j.get('fix') else j
                 p and equip(p.transformer, j); edit(j, d, p, q); say('HOTOVO', name, round(time.time() - t), 's'); prog(pct=1, text='Hotovo'); continue
             with zipfile.ZipFile(os.path.join(IN, z)) as Z:
-                pic = lambda a: Image.open(io.BytesIO(Z.read(a))).convert('RGB'); im = {int(k): [(pic(a), 0, 1.0)] for k, a in j['shots'].items()} if 'shots' in j else dict.fromkeys(set(j.get('cuts') or []) | {0}, [(pic(a), i, s) for a, i, s in j['images']]); j = dict(j, last={int(k): pic(a) for k, a in (j.get('ends') or {}).items()}); e = [st(Z.read(x)) for x in (j['emb'] if isinstance(j['emb'], list) else [j['emb']])]; j = dict(j, wav=Z.read(j['voice'])) if j.get('voice') else j; j = dict(j, obl=st(Z.read(j['obl']))) if j.get('obl') else j
+                pic = lambda a: Image.open(io.BytesIO(Z.read(a))).convert('RGB'); im = {int(k): [(pic(a), 0, 1.0)] for k, a in j['shots'].items()} if 'shots' in j else dict.fromkeys(set(j.get('cuts') or []) | {0}, [(pic(a), i, s) for a, i, s in j['images']]); j = dict(j, last={int(k): pic(a) for k, a in (j.get('ends') or {}).items()}, between={k: (st(Z.read(a)), w) for k, (a, w) in (j.get('between') or {}).items()}); e = [st(Z.read(x)) for x in (j['emb'] if isinstance(j['emb'], list) else [j['emb']])]; j = dict(j, wav=Z.read(j['voice'])) if j.get('voice') else j; j = dict(j, obl=st(Z.read(j['obl']))) if j.get('obl') else j
             pamet.extra[0] = 0.; equip(p.transformer, j); W0, H0 = j.get('w', 672), j.get('h', 384)
             for w_, h_ in [(W0, H0)] + [(b, a) if H0 > W0 else (a, b) for a, b in ((608, 352), (544, 320), (480, 256)) if a < max(W0, H0)]:
                 again = True

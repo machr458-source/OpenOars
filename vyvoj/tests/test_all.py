@@ -283,6 +283,16 @@ def noc_popisy():                                                               
     for i, c in enumerate(((120, 120, 120), (120, 120, 160), (120, 120, 120))):
         f = os.path.join(T, 'tone%d.mp4' % i); o = cv2.VideoWriter(f, cv2.VideoWriter_fourcc(*'mp4v'), 30, (64, 48)); [o.write(np.full((48, 64, 3), c, np.uint8)) for _ in range(30)]; o.release(); P.append(f)
     import imageio_ffmpeg; t = J.tones(imageio_ffmpeg.get_ffmpeg_exe(), P, [1, 1, 1]); ok('barvy zaberu', t[1][0] < .95 and abs(t[0][0] - 1) < .01 and '%.4f' % t[1][0] in J.graph([1, 1, 1], [0] * 3, ['cut'] * 2, 64, 48, '', False, t)[0], t)
+def prechod():                                                                     # two photos: three parts and a picture between them which ends the middle part and starts the last one
+    import torch, types; from zvuk import kontrola as N_, slovnik as L, orez; keep = v.has_person, v.encode, v.english, v.dream, N_.bad_picture; old = set(os.listdir(v.IN)); A, B = (os.path.join(T, x + '.png') for x in 'AB'); Image.new('RGB', (672, 384), '#a33').save(A); Image.new('RGB', (672, 384), '#3a3').save(B)
+    v.has_person = lambda im: False; N_.bad_picture = lambda im: False; v.english = lambda t, l=None: t; v.encode = lambda X, say: [(torch.full((1, 2, 4), float(i)), torch.ones(1, 2)) for i in range(len(X))]; M = 'An open wooden door, and behind it a sunny garden.'
+    v.dream = lambda J, say=None: ['The camera moves to the door.\nThe door opens and the camera passes it.\nThe camera stops in front of the bench.\n' + M] if J[0][2] == 'way' else [''] * len(J)
+    try:
+        v.make([dict(sec=None, join=False, text='We walk into the garden.', img=A, end=B)], '', 1, False, lambda x: None, ai=True, watch=True); z = [x for x in os.listdir(v.IN) if x not in old and x.endswith('.zip')][0]
+        with zipfile.ZipFile(os.path.join(v.IN, z)) as Z: j = json.loads(Z.read('ulohy.json'))[0]; n = Z.namelist()
+        ok('prechod mezi fotkami', len(j['parts']) == 3 and list(j['shots']) == ['0'] and list(j['ends']) == ['2'] and list(j['between']) == ['1'] and j['between']['1'][0] in n and any('door' in x for x in j['between']['1'][1]), [j['parts'], j.get('between'), j['shots'], j['ends']])
+    finally: v.has_person, v.encode, v.english, v.dream, N_.bad_picture = keep; [os.remove(os.path.join(v.IN, x)) for x in set(os.listdir(v.IN)) - old]
+    f = os.path.join(T, 'lm.safetensors'); from safetensors.torch import save_file; from torch import nn; save_file({'model.weight': torch.randn(300, 300), 'lm_head.weight': torch.randn(300, 300)}, f); m = orez.filled(lambda: nn.Linear(300, 300, bias=False), [f], torch.bfloat16, 1); ok('8 bitu bez hlavy na slova a v 16 bitech', m.weight.dtype == torch.bfloat16 and not orez.on(f) and orez.on(f + '.q8'))
 def spojit():                                                                      # shots -> one clip: length, order, transitions, song, mark
     from zvuk import join as J, znacka; import cv2; d = os.path.join(T, 'spojit žluť'); os.makedirs(d, exist_ok=True); P = []
     for n, c, s in (('a', 'red', 0), ('b', 'green', 1), ('c', 'blue', 0)): p = os.path.join(d, n + '.mp4'); subprocess.run([FF, '-v', 'error', '-y', '-f', 'lavfi', '-i', 'color=c=%s:s=%s:r=15:d=3' % (c, '640x384' if n != 'c' else '320x240')] + (['-f', 'lavfi', '-i', 'sine=440:d=3', '-shortest'] if s else []) + [p], check=True); P.append(p)
@@ -485,6 +495,6 @@ def hlaseni():
     v._m['bad'] = 'Error in %s' % os.path.join(os.path.expanduser('~'), 'tajne'); a, b = v.report('chyba', 'Nejde to\nvůbec', True); ok('hlaseni ma verzi', v.VERSION in b and a.startswith('[chyba] Nejde to')); ok('hlaseni neobsahuje domovskou slozku', os.path.expanduser('~') not in b, b[:300]); ok('bez udaju jen text', v.report('napad', 'Text', False)[1].strip() == 'Text')
 if __name__ == '__main__':
     only = sys.argv[1:]
-    for f in (texty, planovani, hlasy, nastaveni, uceni, stahovani, verze, aktualizace, hlaseni, znacky, zvetseni, obliceje, slovnik, nacrt, smycka, obrazek, noc_popisy, spojit, doplnky, pamet, dohled, doucovani, kontrola, upravy, textem, klavesnice, okno):
+    for f in (texty, planovani, hlasy, nastaveni, uceni, stahovani, verze, aktualizace, hlaseni, znacky, zvetseni, obliceje, slovnik, nacrt, smycka, obrazek, noc_popisy, prechod, spojit, doplnky, pamet, dohled, doucovani, kontrola, upravy, textem, klavesnice, okno):
         if not only or f.__name__ in only: group(f)
     print('\nHOTOVO: %d v poradku, %d chyb' % (good, bad)); v.halt_all(); shutil.rmtree(T, ignore_errors=True); os._exit(bool(bad))
