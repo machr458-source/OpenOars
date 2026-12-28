@@ -1,9 +1,10 @@
 # Adds the true look of things to a short idea (slovnik.txt written by hand, slovnik_wiki.txt from Wikipedia with a link to every article). The video model was taught on long concrete descriptions: "a fox" gives a brown shape, "orange-red fur, black legs" gives a fox.
-import os, re
+import os, re, json
 FILE = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'slovnik.txt'); _m = {}
 COL = 'white|black|grey|gray|brown|red|blue|green|yellow|orange|pink|purple|violet|golden|gold|silver|beige|cream|turquoise|ginger|spotted|striped|colou?rful'
 TIME = r'\b(night|evening|morning|noon|dawn|dusk|sunset|sunrise|sunny|sun|sunlight|moon\w*|dark\w*|light\w*|lamps?|cloud\w*|overcast|neon|candle\w*|fire\w*|campfire|storm\w*|space|underwater)\b'
 CAMERA = r'\b(camera|zoom\w*|close-?ups?|aerial|drone|pan(?:s|ning)?|tracking shot|view from)\b'
+LEARNT = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'learnt.json')
 def load():
     if 'd' not in _m:
         d = []; part = ''
@@ -13,7 +14,9 @@ def load():
             if l[0] == '[': part = l[1:-1]; continue
             k, look = l.lstrip('! ').split(' = ', 1); F = k.split('|')
             for n, f in enumerate(F): d.append((f, F[0], part, look))
-        own = {x[0] for x in d}
+        try: L = json.load(open(LEARNT, encoding='utf-8'))                         # what the night learning found better than this dictionary: {name: {text}}, '' = no description helps the most
+        except (OSError, ValueError): L = {}
+        d = [x for x in d if x[0] not in L or x[2] == 'places'] + [(k, k, 'learnt', x['text']) for k, x in L.items()]; own = {x[0] for x in d}
         for l in open(FILE.replace('.txt', '_wiki.txt'), encoding='utf-8'):
             x = l.rstrip('\n').split('\t')
             if len(x) == 3 and x[0] not in own: d.append((x[0], x[0], 'wiki', x[2]))
@@ -27,7 +30,7 @@ def enrich(en, photo=False, most=3):                                            
         m = re.search(r'(?:\b(%s)\s+(?:and\s+(?:%s)\s+)?)?\b(%s)(e?s)?\b' % (COL, COL, re.escape(form)), text)
         if not m or (photo and part != 'always') or (name, part) in used or any(m.start(2) < b and a < m.end(2) for a, b in taken): continue
         taken.append((m.start(2), m.end(2))); used.add((name, part))
-        if part == 'wiki': m[1] or T.append((m.start(2), look)); continue            # a colour from the idea decides
+        if part in ('wiki', 'learnt'): m[1] or look and T.append((m.start(2), look)); continue            # a colour from the idea decides
         if part == 'places' and name in ('sea', 'lake', 'river', 'beach') and re.search(r'\b(storm\w*|rough|wild|frozen|high waves|big waves|huge waves)\b', text): continue   # the usual calm water would fight with the idea
         if part == 'places' and not re.fullmatch(r'\s*(?:(?:an?|the)\s+)?(?:(?!(?:in|on|by|at|under|near|over|through|with|and|of|behind|across|into|from)\b)\w+\s+){0,2}', text[:m.start(2)]): continue   # a place is described only when the idea is about it: beside a thing its description won and the thing was not drawn (408 ideas: seen in 51 %, with nothing added in 66 %)
         if look[0] == '*': (A if part == 'always' else P).append((m.start(2), look[1:])); continue
@@ -46,7 +49,14 @@ def main(en):                                                                   
     t = next(iter(things(en, 1)), ''); return '' if not t or re.search(r'\b(smoke|steam|fog|mist|fire|flames?|rain|snow|clouds?|sky|lightning|stars|waves?|water)$', t) or any(re.fullmatch(r'(?:(?:%s)\s+)?%s(?:e?s)?' % (COL, re.escape(form)), t) for form, _, part, _ in load() if part == 'places') else t
 def frame(en):                                                                     # the scene of the small AI says nothing about how near the camera is, and a bear without a head was drawn
     t = main(en); return 'The camera stays still at a distance and the whole %s is in the picture, with free space on all sides, nothing is cut off.' % t if t else ''
-SAME = dict(rooster='chicken')                                                     # names the check does not know -> the near name it knows; then the small AI looks for the right one
+SAME = dict(rooster='chicken', **dict.fromkeys('man men woman women people crew viking vikings sailor sailors warrior warriors captain chief boy girl farmer soldier knight king'.split(), 'person'))
+def same(w): return SAME.get(w) or ('person' if SAME.get(w.split()[-1]) == 'person' else w)   # "five men" -> person                                                     # names the check does not know -> the near name it knows; then the small AI looks for the right one
+ENDS = set('stand stands look looks pull pulls hold holds grip grips lie lies sit sits watch watches wait waits gather lean leans turn turns rest rests hang hangs move moves rise rises beside toward towards against together close hard tight worn like just only still'.split())   # a name of a thing ends here
+STUFF = set('vast dawn dusk storm wool leather metal iron steel wood cloth fabric linen fur silk cotton rough jagged early late pale dark cold wet dry edge pair line row group kind sort shoulder shoulders heavy old new small large big long short'.split())   # what a thing is made of or how it is, not a thing
+def clean(w):                                                                      # words after an article -> only the name of the thing; [] = nothing that can be looked for ("grey wool stand", "oar handle tightly" cost an hour of useless sketches)
+    for i, x in enumerate(w):
+        if x in ENDS or x.endswith('ly') and x not in ('fly', 'family', 'lily', 'jelly', 'butterfly', 'dragonfly') or '-to-' in x or x == 'close-up': w = w[:i]; break
+    return [] if not w or w[-1] in STUFF else w
 def things(en, most=4):                                                            # the things the picture should show, for the check of the finished picture: "a red tractor on a field" -> ["red tractor", "field"]
     text = en.lower(); o = []
     for form, name, part, look in load():
@@ -60,11 +70,12 @@ def things(en, most=4):                                                         
             if x in STOPS or (w or m[1] == 'and') and (x.endswith(('s', 'ed', 'ing')) and not x.endswith('ss')): break
             w.append(x)
         while w and w[0] in ('next', 'last', 'other', 'another', 'same', 'first', 'second'): w = w[1:]   # "the next room": only the room can be seen
-        w = w[-3:]; i = m.start(2) + m[2].find(' '.join(w)); j = i + len(' '.join(w))
+        w = clean(w)[-3:]; i = m.start(2) + m[2].find(' '.join(w)); j = i + len(' '.join(w))
         if w and w[-1] not in VAGUE and len(w[-1]) > 2 and not any(i < b and a < j for a, b, _ in o): o.append((i, j, ' '.join(w)))
     m = re.match(r'((?:[a-z-]+\s){0,2}[a-z-]+)(?=\s*[.,]|\s+(?:in|on|at|by|under|near)\b)', text)   # "Old lamp." or "Lamp on a table.": the thing at the beginning without an article
-    if m and len(m[1]) > 2 and not (W := set(m[1].split())) & STOPS and m[1].split()[-1] not in VAGUE and not any(m.start() < b and a < m.end() for a, b, _ in o): o.append((0, m.end(), m[1]))
-    o = list(dict.fromkeys(x for _, _, x in sorted(o))); b = blind(en); return [b[0]] if b[1] and b[0] in o and story(en) else o[:most]   # a moving blind fills the picture, the house around need not be seen
+    if m and len(m[1]) > 2 and not (W := set(m[1].split())) & STOPS and m[1].split()[-1] not in VAGUE and clean(m[1].split()) == m[1].split() and not any(m.start() < b and a < m.end() for a, b, _ in o): o.append((0, m.end(), m[1]))
+    o = [x for x in dict.fromkeys(x for _, _, x in sorted(o)) if x.split()[-1] not in STUFF]; o = [x for x in o if not any(y != x and (y.endswith(x) or x == 'ship' and 'ship' in y) for y in o)]; p = [x for x in o if same(x) == 'person']; o = [x for x in o if x not in p[1:]];   # the same thing is looked for only once
+    b = blind(en); return [b[0]] if b[1] and b[0] in o and story(en) else o[:most]   # a moving blind fills the picture, the house around need not be seen
 def remind(en, only=None, most=2):                                                 # what things of the text are, from the library, for those this dictionary does not describe: used when the model did not draw them by itself. only = names to describe
     from zvuk.opravy import library; B = library(); mine = {f for f, *_ in load()}; o = []
     for t in things(en):

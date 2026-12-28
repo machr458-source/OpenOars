@@ -8,6 +8,8 @@ Everything the wish says must stay as it is, even when it is strange. If the wis
 AGAIN = '''\nThe first picture was wrong: the main thing could not be seen. Write a simpler scene: the whole main thing stands in the middle, nothing covers it and nothing of it is cut off, and the background is plain and far away.'''
 SHOW = [('Wish: A hare.\nFacts: Hares live in open fields and meadows.', 'It sits in dewy grass at the edge of a meadow, with a blurred forest behind it. Low morning sun shines from the side. It slowly turns its head.', 'It sits in the middle of the picture, all of it can be seen. Behind it is only a blurred green meadow in soft morning light. It slowly turns its head.'),
         ('Wish: A lathe in a forest.\nFacts: machine tool for shaping metal or wood', 'It stands on mossy ground between tall trees. Soft daylight falls through the leaves. Its spindle slowly turns.', 'It stands whole in the middle on mossy ground. The trees are far behind it and blurred. Its spindle slowly turns.')]
+LOOK = '''You get the name of a thing. Write ONE sentence of at most 25 words in plain English that says how it looks in a photo: its shape, its parts, its usual colour and material. Only what can be seen, nothing about its use or history.'''
+LOOKS = [('hedgehog', 'The hedgehog is a small round animal with short brown spines on its back, a pointed face, a black nose and short legs.'), ('anvil', 'The anvil is a heavy dark iron block with a flat top, a pointed horn on one side and a narrow waist, standing on a tree stump.')]
 FIX = '''\nThe first picture was wrong: "%s" was missing in it. Say in the first sentence where exactly it is in the picture, near and clearly visible, not covered, and how the main thing meets it or passes it.'''
 def able(c):                                                                       # c = the card (name, GB); without a card the processor writes the scene, if the computer has enough memory
     if c and c[1] >= 7.5: return True
@@ -19,8 +21,9 @@ def load(looks=False):
 def write(J, seen=lambda n: None):                                                 # -> one scene for every [wish, facts, way]
     import torch; t, m, dev, _ = load(); o = []
     for i, (wish, facts, way) in enumerate(J):
-        n = 2 if way == 'zblizka' else 1; ask = lambda w, f: 'Wish: %s\nFacts: %s' % (w, f or 'none')
+        n = 2 if way == 'zblizka' else 1; plain = way == 'look'; ask = lambda w, f: 'Wish: %s\nFacts: %s' % (w, f or 'none')
         M = [dict(role='system', content=RULES + (FIX % way[4:] if way.startswith('fix:') else AGAIN if n == 2 else ''))] + [dict(role=r, content=c) for x in SHOW for r, c in (('user', x[0]), ('assistant', x[n]))] + [dict(role='user', content=ask(wish, facts))]
+        if plain: M = [dict(role='system', content=LOOK)] + [dict(role=r, content=c) for x in LOOKS for r, c in zip(('user', 'assistant'), x)] + [dict(role='user', content=wish)]
         x = t.apply_chat_template(M, add_generation_prompt=True, enable_thinking=False, return_tensors='pt', return_dict=True).to(dev)
         with torch.no_grad(): y = m.generate(**x, max_new_tokens=80, do_sample=False)
         y = t.decode(y[0][x['input_ids'].shape[1]:], skip_special_tokens=True).strip().replace('\n', ' '); o.append(y[:y.rfind('.') + 1] or y); seen(i + 1)
