@@ -19,7 +19,11 @@
     {
      "from": "both",
      "sec": 5,
-     "text": "The two men sit in a wooden boat on the sea. The boat rocks on the waves, the wind moves their hair and the red cloak, both look around."
+     "text": "The two men sit in a wooden boat on the sea. The boat rocks on the waves, the wind moves their hair and the red cloak, both look around.",
+     "keep": [
+      "man with a red beard",
+      "young man in a blue shirt"
+     ]
     },
     {
      "from": "both",
@@ -27,7 +31,10 @@
      "w": 0.5,
      "sec": 5,
      "says": "Kdo ztratil mapu? Já ne!",
-     "text": "Close view of the big Viking with the red beard. He looks into the camera and talks, he raises his eyebrows."
+     "text": "Close view of the big Viking with the red beard. He looks into the camera and talks, he raises his eyebrows.",
+     "keep": [
+      "man with a red beard"
+     ]
     },
     {
      "from": "both",
@@ -35,13 +42,20 @@
      "w": 0.5,
      "sec": 5,
      "says": "Racek mi snědl snídani.",
-     "text": "Close view of the young man in the blue shirt. He looks into the camera and talks, then he smiles."
+     "text": "Close view of the young man in the blue shirt. He looks into the camera and talks, then he smiles.",
+     "keep": [
+      "young man in a blue shirt"
+     ]
     },
     {
      "from": "1",
      "sec": 5,
      "free": 1,
-     "text": "A big white gull flies in from the right and lands on the edge of the boat in front of the two men, both turn their heads to it."
+     "text": "A big white gull flies in from the right and lands on the edge of the boat in front of the two men, both turn their heads to it.",
+     "keep": [
+      "man with a red beard",
+      "young man in a blue shirt"
+     ]
     }
    ]
   },
@@ -75,14 +89,20 @@
     {
      "from": "shop",
      "sec": 6,
-     "text": "The old man bends over the bench and carefully turns a small key in the brass bird, the pendulums of the clocks on the wall swing, dust floats in the light."
+     "text": "The old man bends over the bench and carefully turns a small key in the brass bird, the pendulums of the clocks on the wall swing, dust floats in the light.",
+     "keep": [
+      "old man"
+     ]
     },
     {
      "from": "shop",
      "see": "bird",
      "w": 0.4,
      "sec": 5,
-     "text": "Close view of the brass mechanical bird on the workbench. It turns its head, blinks and slowly opens and closes its metal wings, small gears spin in its chest."
+     "text": "Close view of the brass mechanical bird on the workbench. It turns its head, blinks and slowly opens and closes its metal wings, small gears spin in its chest.",
+     "keep": [
+      "bird"
+     ]
     },
     {
      "from": "shop",
@@ -90,12 +110,18 @@
      "w": 0.45,
      "sec": 6,
      "says": "Tak leť, maličká. Celý život jsem na to čekal.",
-     "text": "Close view of the old watchmaker with round glasses. He looks at the bird, talks quietly and smiles."
+     "text": "Close view of the old watchmaker with round glasses. He looks at the bird, talks quietly and smiles.",
+     "keep": [
+      "old man"
+     ]
     },
     {
      "from": "1",
      "sec": 5,
-     "text": "The brass bird flaps its wings, rises from the bench and flies around the old man, he follows it with his eyes, papers fly off the table."
+     "text": "The brass bird flaps its wings, rises from the bench and flies around the old man, he follows it with his eyes, papers fly off the table.",
+     "keep": [
+      "old man"
+     ]
     },
     {
      "from": "shop",
@@ -141,7 +167,10 @@
     {
      "from": "roof",
      "sec": 6,
-     "text": "The robot slowly tilts the watering can, water falls on the red flower, rain runs down the glass walls, neon lights blink in the city behind."
+     "text": "The robot slowly tilts the watering can, water falls on the red flower, rain runs down the glass walls, neon lights blink in the city behind.",
+     "keep": [
+      "robot"
+     ]
     },
     {
      "from": "roof",
@@ -161,7 +190,10 @@
      "see": "robot",
      "w": 0.5,
      "sec": 5,
-     "text": "Close view of the head of the white robot. It tilts its head to the side, its round blue eye blinks and gets brighter, reflections of rain move over its face."
+     "text": "Close view of the head of the white robot. It tilts its head to the side, its round blue eye blinks and gets brighter, reflections of rain move over its face.",
+     "keep": [
+      "robot"
+     ]
     },
     {
      "from": "roof",

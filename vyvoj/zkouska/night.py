@@ -1,7 +1,7 @@
 # One night of tests in a row: scenes of more shots with the same characters, pictures to choose from, speaking people, a way through a landscape and learning of descriptions. What to do is in night.json.
 # Everything finished is skipped next time; when one thing fails, the next one goes on.   python night.py [only=name]     results in hotovo/night, what happened in night.txt
 import os, sys, json, time, shutil, subprocess, traceback
-HERE = os.path.dirname(os.path.abspath(__file__)); A_ = dict(x.split('=', 1) for x in sys.argv[1:]); sys.argv = ['same.py', '']; sys.path.insert(0, HERE); import same as S, naostro as N, vlastni as v, numpy as np, cv2; from PIL import Image; from zvuk import misto
+HERE = os.path.dirname(os.path.abspath(__file__)); A_ = dict(x.split('=', 1) for x in sys.argv[1:]); sys.argv = ['same.py', '']; sys.path.insert(0, HERE); import same as S, naostro as N, vlastni as v, numpy as np, cv2; from PIL import Image; from zvuk import misto, keep
 D = os.path.join(v.OUT, 'night'); os.makedirs(D, exist_ok=True); P = json.load(open(os.path.join(HERE, 'night.json'), encoding='utf-8')); HD = next(q for q in v.QUAL if q.startswith('HD')); rgb = lambda p: Image.open(p).convert('RGB')
 def say(*x): s = time.strftime('%H:%M:%S ') + ' '.join(map(str, x)); print(s, flush=True); open(os.path.join(HERE, 'night.txt'), 'a', encoding='utf-8').write(s + '\n')
 def film(t, o, sec=3, tell='', **k):                                               # a video like from the window -> o
@@ -25,17 +25,24 @@ def tone(im, ref):                                                              
 def where(im, what, w):                                                            # the place of a thing or a person -> box for part(); w = how wide the view should be
     a = np.asarray(misto.look([im], [what])[0][0]); y, x = np.nonzero(a > .5 * a.max())
     if a.max() < .3: say('  not found:', what); return None
-    if any(k in what for k in ('man', 'woman', 'viking', 'boy', 'girl')):         # a person: the face decides, the cloth is often seen better than the head
-        from zvuk.oblicej import finder; f_ = np.asarray(im); H, W = f_.shape[:2]; d = finder(os.path.join(os.environ['HF_HOME'], 'oblicej')); best = None
-        for q in (1280, 640, 320):
-            g = cv2.resize(f_, (q, int(q * H / W))); d.setInputSize((g.shape[1], g.shape[0])); r = d.detect(cv2.cvtColor(g, cv2.COLOR_RGB2BGR))[1]
-            for t in r if r is not None else []:
-                X, Y, w1, h1 = [float(z) / (q if j % 2 == 0 else g.shape[0]) for j, z in enumerate(t[:4])]; c = a[:, int(np.clip((X - .3 * w1) * a.shape[1], 0, a.shape[1] - 1)):int(np.clip((X + 1.3 * w1) * a.shape[1], 1, a.shape[1])) + 1].sum()
-                if best is None or c > best[0] * 1.05: best = (c, X + w1 / 2, Y + h1 * .62, w1)
-        if best: return [best[1], best[2], float(np.clip(3.9 * best[3], .3, w))]
+    if keep.human(what):         # a person: the face decides, the cloth is often seen better than the head
+        f_ = keep.face(np.asarray(im), a)
+        if f_: return [f_[0] + f_[2] / 2, f_[1] + f_[3] * .62, float(np.clip(3.9 * f_[2], .3, w))]
     h_, w_ = a.shape; T, B, L, R = np.percentile(y, 3) / h_, np.percentile(y, 97) / h_, np.percentile(x, 3) / w_, np.percentile(x, 97) / w_; return [(L + R) / 2, min((T + B) / 2, T + .3 * w), max(w, 1.15 * (R - L) if R - L < .6 else w)]
+def stays(o, start, K):                                                            # did the characters stay the same from the start of the shot to its end? -> how many points over the limit the worst one has
+    e = S.last(o, os.path.join(D, 'end.png')); w = 9.
+    for k in K:
+        ok, s, t = keep.same(np.asarray(rgb(start)), np.asarray(e), k); say('  ', k, {True: 'stays the same', False: 'IS ANOTHER ONE', None: 'was not found'}[ok], '%.2f of %.2f' % (s, t)); w = min(w, -.3 if ok is None else s - t)
+    return w
+def tell(n, q, T):                                                                 # the whole story: does each shot fit its sentence, do the pictures repeat -> night_report.json
+    F = []
+    for _, o, _ in T: c = cv2.VideoCapture(o); c.set(1, int(c.get(7) * .7)); F.append(c.read()[1][:, :, ::-1].copy()); c.release()
+    R = keep.repeats(F); v.halt_all(); from zvuk import mala; Y = mala.see([(f, 'Does this picture fit the sentence: "%s"?' % t.replace('"', '')) for f, (_, _, t) in zip(F, T)])
+    for (i, _, t), y in zip(T, Y): y or say(n, 'shot', i, 'DOES NOT FIT:', t[:120])
+    for i, j in R: say(n, 'shot', T[i][0], 'REPEATS shot', T[j][0])
+    say(n, 'fits %d of %d, repeats %d' % (sum(Y), len(Y), len(R))); p = os.path.join(D, 'night_report.json'); A = json.load(open(p, encoding='utf-8')) if os.path.exists(p) else {}; A[n] = dict(fits={i: bool(y) for (i, _, _), y in zip(T, Y)}, repeats=[(T[i][0], T[j][0]) for i, j in R]); json.dump(A, open(p, 'w', encoding='utf-8'), indent=1)
 def story(q):
-    n = q['name']; F = {}; made = []; M = {k: os.path.join(v.OUT, x['have']) if x.get('have') and os.path.exists(os.path.join(v.OUT, x['have'])) else first('%s_%s' % (n, k), x['texts'], x['want']) for k, x in q['pictures'].items()}; say(n, 'chosen', {k: x and os.path.basename(x) for k, x in M.items()}); main = next(iter(M))
+    n = q['name']; F = {}; made = []; told = []; M = {k: os.path.join(v.OUT, x['have']) if x.get('have') and os.path.exists(os.path.join(v.OUT, x['have'])) else first('%s_%s' % (n, k), x['texts'], x['want']) for k, x in q['pictures'].items()}; say(n, 'chosen', {k: x and os.path.basename(x) for k, x in M.items()}); main = next(iter(M))
     if not M[main]: return
     for i, s in enumerate(q['shots'], 1):
         o = os.path.join(D, '%s_shot_%d.mp4' % (n, i)); src, ref = (rgb(M[s['from']]), None) if s['from'] in M else (F.get(int(s['from'])), rgb(M[s.get('like', main)]))
@@ -48,11 +55,16 @@ def story(q):
             a = S.part(src if S.znacka.drawn_picture(src) else rgb(Z), box, os.path.join(D, '%s_start_%d.png' % (n, i))); k = {}
             if s.get('to'): k['end'] = S.part(rgb(M[s['to']]), [.5, .5, 1], os.path.join(D, '%s_end_%d.png' % (n, i)))
             if s.get('says'): k.update(speech=s['says'], lips=True)
-            film(s['text'], o, s.get('sec', 5), '%s shot %d' % (n, i), img=a, ai=bool(s.get('to')), **k)
-        if os.path.exists(o): F[i] = S.last(o, os.path.join(D, '%s_last_%d.png' % (n, i))); made.append(o)
+            shoot = lambda o: film(s['text'], o, s.get('sec', 5), '%s shot %d' % (n, i), img=a, ai=bool(s.get('to')), **k)
+            if shoot(o) and s.get('keep'):
+                w = stays(o, a, s['keep'])
+                if w < 0:                                                          # one more try, then the better one stays
+                    b = o[:-4] + '_b.mp4'
+                    if shoot(b) and stays(b, a, s['keep']) > w: os.replace(o, o[:-4] + '_worse.mp4'); os.replace(b, o); say('   the second try is better')
+        if os.path.exists(o): F[i] = S.last(o, os.path.join(D, '%s_last_%d.png' % (n, i))); made.append(o); told.append((i, o, s['text']))
     if len(made) > 1:
         from zvuk import join; import imageio_ffmpeg; o = os.path.join(D, '%s_together.mp4' % n); C = [cv2.VideoCapture(p) for p in made]; L = [c.get(7) / c.get(5) for c in C]; [c.release() for c in C]
-        snd = [b'Audio:' in subprocess.run([imageio_ffmpeg.get_ffmpeg_exe(), '-i', p], capture_output=True).stderr for p in made]; join.join(imageio_ffmpeg.get_ffmpeg_exe(), made, L, snd, ['cut'] * (len(made) - 1), o, '', True, lambda c: None, 'AI-generated video (OpenOars)', n); S.znacka.mark(o); say(n, 'together', len(made), 'shots, %.0f s' % sum(L))
+        snd = [b'Audio:' in subprocess.run([imageio_ffmpeg.get_ffmpeg_exe(), '-i', p], capture_output=True).stderr for p in made]; join.join(imageio_ffmpeg.get_ffmpeg_exe(), made, L, snd, ['cut'] * (len(made) - 1), o, '', True, lambda c: None, 'AI-generated video (OpenOars)', n); S.znacka.mark(o); say(n, 'together', len(made), 'shots, %.0f s' % sum(L)); tell(n, q, told)
 def main():
     if os.name == 'nt': import ctypes; ctypes.windll.kernel32.SetThreadExecutionState(0x80000001)
     v.halt_all(); say('NIGHT'); v.fetch_models(v.needed(v.card()) + v.EYES, lambda x: print('   ', x, flush=True), {})
