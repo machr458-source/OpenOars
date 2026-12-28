@@ -1,0 +1,287 @@
+{
+ "stories": [
+  {
+   "name": "vikings",
+   "pictures": {
+    "both": {
+     "texts": [
+      "A big Viking with a red beard and a dark red cloak and a young man in a dark blue wool shirt sit side by side in a wooden boat, seen from the chest up, close to the camera, faces lit from the front, open grey sea behind them. Cinematic film still, realistic skin and cloth, soft light on the face, everything in focus.",
+      "A big Viking with a red beard and a dark red cloak and a young man in a dark blue wool shirt sit side by side in a wooden boat, seen from the chest up, close to the camera, faces lit from the front, open grey sea behind them. Both look into the camera. Cinematic film still, realistic skin and cloth, soft light on the face, everything in focus."
+     ],
+     "want": [
+      "man with a red beard",
+      "young man in a blue shirt"
+     ],
+     "have": "same/film_both.png"
+    }
+   },
+   "shots": [
+    {
+     "from": "both",
+     "sec": 5,
+     "text": "The two men sit in a wooden boat on the sea. The boat rocks on the waves, the wind moves their hair and the red cloak, both look around."
+    },
+    {
+     "from": "both",
+     "see": "man with a red beard",
+     "w": 0.5,
+     "sec": 5,
+     "says": "Kdo ztratil mapu? Já ne!",
+     "text": "Close view of the big Viking with the red beard. He looks into the camera and talks, he raises his eyebrows."
+    },
+    {
+     "from": "both",
+     "see": "young man in a blue shirt",
+     "w": 0.5,
+     "sec": 5,
+     "says": "Racek mi snědl snídani.",
+     "text": "Close view of the young man in the blue shirt. He looks into the camera and talks, then he smiles."
+    },
+    {
+     "from": "1",
+     "sec": 5,
+     "free": 1,
+     "text": "A big white gull flies in from the right and lands on the edge of the boat in front of the two men, both turn their heads to it."
+    }
+   ]
+  },
+  {
+   "name": "watchmaker",
+   "pictures": {
+    "shop": {
+     "texts": [
+      "An old watchmaker with a white moustache, round glasses and a brown leather apron sits at a wooden workbench in a small old workshop. On the bench in front of him stands a small mechanical bird made of brass. Many wall clocks hang behind him, a bright window with a view of roofs is on the right side, warm lamp light. Cinematic film still, realistic skin and cloth, soft light on the face, everything in focus.",
+      "An old watchmaker with a white moustache, round glasses and a brown leather apron works at a bench full of tools and small gears, a small brass mechanical bird stands before him, clocks on the wall, a big bright window beside him, evening light. Cinematic film still, realistic skin and cloth, soft light on the face, everything in focus.",
+      "Inside an old clock workshop: old watchmaker with a white moustache, round glasses and a brown leather apron at the table, a shiny brass bird on the table, a large window behind the table, clocks on the walls. Cinematic film still, realistic skin and cloth, soft light on the face, everything in focus."
+     ],
+     "want": [
+      "old man",
+      "bird",
+      "window"
+     ]
+    },
+    "roofs": {
+     "texts": [
+      "Red tiled roofs of an old town at sunset, church towers, smoke from chimneys, golden light, seen from above.",
+      "An old European town seen over the roofs in the evening, a river and a stone bridge below, orange sky."
+     ],
+     "want": [
+      "roof",
+      "sky"
+     ]
+    }
+   },
+   "shots": [
+    {
+     "from": "shop",
+     "sec": 6,
+     "text": "The old man bends over the bench and carefully turns a small key in the brass bird, the pendulums of the clocks on the wall swing, dust floats in the light."
+    },
+    {
+     "from": "shop",
+     "see": "bird",
+     "w": 0.4,
+     "sec": 5,
+     "text": "Close view of the brass mechanical bird on the workbench. It turns its head, blinks and slowly opens and closes its metal wings, small gears spin in its chest."
+    },
+    {
+     "from": "shop",
+     "see": "old man",
+     "w": 0.45,
+     "sec": 6,
+     "says": "Tak leť, maličká. Celý život jsem na to čekal.",
+     "text": "Close view of the old watchmaker with round glasses. He looks at the bird, talks quietly and smiles."
+    },
+    {
+     "from": "1",
+     "sec": 5,
+     "text": "The brass bird flaps its wings, rises from the bench and flies around the old man, he follows it with his eyes, papers fly off the table."
+    },
+    {
+     "from": "shop",
+     "to": "roofs",
+     "sec": 9,
+     "text": "The camera flies out of the workshop through the window over the roofs of the old town."
+    },
+    {
+     "from": "roofs",
+     "sec": 6,
+     "free": 1,
+     "text": "A small shiny brass bird flies over the red roofs of the old town at sunset, smoke rises from the chimneys, clouds move across the orange sky."
+    }
+   ]
+  },
+  {
+   "name": "robot",
+   "pictures": {
+    "roof": {
+     "texts": [
+      "A tall slim white robot with one round blue eye stands in a glass greenhouse on the roof of a skyscraper at night. In its hands it holds a green watering can over a single red flower in a pot. Rain runs down the glass, coloured neon lights of a big city behind it. Cinematic film still, realistic metal, soft light on the face, everything in focus.",
+      "Night, heavy rain, a rooftop greenhouse: a white robot with a round blue eye waters one red flower, a door of glass is open behind it, neon signs of the city shine through the wet glass.",
+      "A white robot with a glowing blue eye and a red flower in a pot inside a greenhouse made of glass, rain and city lights outside, seen from the front."
+     ],
+     "want": [
+      "robot",
+      "red flower",
+      "glass"
+     ]
+    },
+    "meadow": {
+     "texts": [
+      "A wide green meadow full of red flowers at sunrise, morning mist, hills far away, golden light.",
+      "Thousands of red poppies on a green hill in the early morning, sun rises behind them."
+     ],
+     "want": [
+      "red flower",
+      "sky"
+     ]
+    }
+   },
+   "shots": [
+    {
+     "from": "roof",
+     "sec": 6,
+     "text": "The robot slowly tilts the watering can, water falls on the red flower, rain runs down the glass walls, neon lights blink in the city behind."
+    },
+    {
+     "from": "roof",
+     "see": "red flower",
+     "w": 0.4,
+     "sec": 5,
+     "text": "Close view of the red flower in the pot. Drops of water fall on its petals, the flower slowly opens and starts to glow softly."
+    },
+    {
+     "from": "1",
+     "sec": 5,
+     "free": 1,
+     "text": "Lightning flashes, the neon lights of the city go out one after another and it gets dark, only the round blue eye of the robot and the red flower shine."
+    },
+    {
+     "from": "roof",
+     "see": "robot",
+     "w": 0.5,
+     "sec": 5,
+     "text": "Close view of the head of the white robot. It tilts its head to the side, its round blue eye blinks and gets brighter, reflections of rain move over its face."
+    },
+    {
+     "from": "roof",
+     "to": "meadow",
+     "sec": 9,
+     "text": "The camera moves through the glass out of the greenhouse into a meadow full of red flowers."
+    },
+    {
+     "from": "meadow",
+     "sec": 6,
+     "free": 1,
+     "text": "The wind makes waves in the meadow full of red flowers, a tall white robot walks slowly through the flowers away from the camera towards the rising sun."
+    }
+   ]
+  },
+  {
+   "name": "landscape",
+   "pictures": {
+    "wood": {
+     "texts": [
+      "A path leads through a dark pine forest to a bright clearing, sun rays between the trees."
+     ],
+     "want": [
+      "forest",
+      "path"
+     ]
+    },
+    "sea": {
+     "texts": [
+      "A sandy beach and a calm blue sea at sunset, a small wooden boat on the sand."
+     ],
+     "want": [
+      "sea",
+      "boat"
+     ]
+    }
+   },
+   "shots": [
+    {
+     "from": "wood",
+     "to": "sea",
+     "sec": 9,
+     "text": "The camera goes along the path through the forest and comes out at the sea."
+    }
+   ]
+  }
+ ],
+ "choose": {
+  "chief": {
+   "want": [
+    "man with a red beard",
+    "helmet"
+   ],
+   "texts": [
+    "A big Viking chief with a long red braided beard, an iron helmet and a dark red wool cloak stands on a wooden ship, seen from the waist up, looks straight into the camera, sail and grey sea behind him. Cinematic film still, realistic skin and cloth, soft light on the face, everything in focus.",
+    "Portrait of a big Viking chief, red braided beard, iron helmet, dark red cloak, old scar on his cheek, front view, overcast daylight, wooden ship behind him. Cinematic film still, realistic skin and cloth, soft light on the face, everything in focus.",
+    "A strong old Viking with a long red beard and an iron helmet laughs, dark red cloak, front view from the chest up, ropes and a sail behind him. Cinematic film still, realistic skin and cloth, soft light on the face, everything in focus."
+   ]
+  },
+  "boy": {
+   "want": [
+    "young man",
+    "face"
+   ],
+   "texts": [
+    "A young man with wet brown hair, short stubble and a dark blue wool shirt stands on a wooden ship and looks straight into the camera, front view from the waist up, grey sea behind him. Cinematic film still, realistic skin and cloth, soft light on the face, everything in focus.",
+    "Front portrait of a young sailor with brown hair and a dark blue wool shirt, a wooden spoon behind his belt, a little scared, wooden mast behind him. Cinematic film still, realistic skin and cloth, soft light on the face, everything in focus.",
+    "A young man with messy brown hair in a dark blue shirt sits on a wooden bench of a boat and holds a wooden spoon, front view, face lit by daylight. Cinematic film still, realistic skin and cloth, soft light on the face, everything in focus."
+   ]
+  },
+  "ship": {
+   "want": [
+    "ship",
+    "sail",
+    "sea"
+   ],
+   "texts": [
+    "A whole wooden Viking longship with a carved dragon head and a red and white striped sail far away on a grey sea, seen from the side, water all around it.",
+    "Wide view of the open sea with one Viking longship in the middle, dragon head, striped sail, oars in the water, dark clouds.",
+    "A Viking longship sails towards the camera on big waves, the dragon head in front, striped sail above."
+   ]
+  },
+  "fire": {
+   "want": [
+    "fire",
+    "man"
+   ],
+   "texts": [
+    "Two Vikings sit by a campfire on a stone beach at night, the light of the fire on their faces, a wooden ship on the shore behind them. Cinematic film still, realistic skin and cloth, soft light on the face, everything in focus.",
+    "Night on a rocky coast: a big man with a red beard and a young man in a blue shirt share bread by a small fire, seen from the front. Cinematic film still, realistic skin and cloth, soft light on the face, everything in focus."
+   ]
+  }
+ },
+ "learn": {
+  "dir": "data_popisy_2",
+  "things": [
+   "mechanical bird",
+   "watering can",
+   "greenhouse",
+   "pendulum clock",
+   "campfire",
+   "oar",
+   "lantern",
+   "anchor",
+   "wooden spoon",
+   "treasure chest",
+   "steam locomotive",
+   "excavator",
+   "hedgehog",
+   "owl",
+   "octopus",
+   "violin",
+   "accordion",
+   "typewriter",
+   "windmill",
+   "lighthouse",
+   "hot air balloon",
+   "sewing machine",
+   "well",
+   "wheelbarrow"
+  ]
+ }
+}

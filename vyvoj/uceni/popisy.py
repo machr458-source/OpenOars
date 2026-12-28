@@ -1,9 +1,9 @@
 # Night learning of descriptions: for the things the program did not manage to draw (engine/denik.txt) it draws the same wish from the same start with several descriptions and keeps the one that works.
 #   plain = only the wish, dictionary = what the program does now, library = from the library, ai = the look written by the small AI
 # Half of the pictures chooses, the other half is the exam: a description that is not better there too is not used. The result is engine/learnt.json, engine/zvuk/slovnik.py reads it. Can be stopped at any time, next time it continues.
-#   python popisy.py [first=name,name,...] [things=24] [hours=3]
+#   python popisy.py [first=name,name,...] [things=24] [hours=3] [dir=data_popisy, another folder = another round]
 import os, sys, json, time, gc, collections
-HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.dirname(os.path.dirname(HERE)); D = os.path.join(HERE, 'data_popisy'); os.makedirs(D, exist_ok=True); sys.path[:0] = [HERE, os.path.join(HERE, 'velky'), os.path.join(ROOT, 'engine')]
+HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.dirname(os.path.dirname(HERE)); D = os.path.join(HERE, next((x[4:] for x in sys.argv if x.startswith('dir=')), 'data_popisy')); os.makedirs(D, exist_ok=True); sys.path[:0] = [HERE, os.path.join(HERE, 'velky'), os.path.join(ROOT, 'engine')]
 import velky as V, vlastni as v; from zvuk import slovnik, denik; from zvuk.opravy import library
 V.HERE = D; A = dict(x.split('=', 1) for x in sys.argv[1:]); END = time.time() + 3600 * float(A.get('hours', 3)); V.late = lambda: time.time() > END; say, F, put = V.say, V.F, V.put; WAYS = ('plain', 'dictionary', 'library', 'ai'); SEEDS = 4
 def things(first, most):                                                           # the things that were still missing at the end, the most often missing first; people are not learnt
