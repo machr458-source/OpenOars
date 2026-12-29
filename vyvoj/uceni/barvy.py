@@ -2,11 +2,14 @@
 #   1. right thing, wrong colour: a photo with a red car is asked "blue car" and the whole map has to stay dark; the colour is measured in the marked box, so nobody has to write it
 #   2. a false alarm costs twice as much as a thing that was missed
 #   3. the last two blocks of the part that reads words learn too (very slowly), until now only the eyes did
+#   4. a thing nobody marked is not "surely not there": only what a person refused is a wrong answer, of the rest the check just keeps its old opinion
+#   5. misleading background: a piece of the photo beside the thing (sea without the boat), and moved, closer and blurred views, as in a video
+#   6. a try is kept only when mereni.py says it is surely better: photo by photo with its range, on ten halves, and no group (small things, dark photos, one kind of thing...) got surely worse
 # Not used: Dice loss, the photos have boxes, not shapes, and it would teach the check to light up in rectangles.
 #   python barvy.py [hours=3] [photos=150000]      env OO_DATA = folder data_kontrola with the exam. Can be stopped at any time, next time it goes on. The result is engine/kontrola_barvy.safetensors, nothing uses it by itself.
 import os, sys, json, time, random, copy, threading, queue
 A_ = dict(x.split('=', 1) for x in sys.argv[1:] if '=' in x); sys.argv = sys.argv[:1]
-import numpy as np, kontrola as K
+import numpy as np, kontrola as K, mereni
 from zvuk import misto, slovnik
 K.TMP = os.environ.get('OO_DATA') or K.TMP; OUT = os.path.join(K.ENG, 'kontrola_barvy.safetensors'); STATE = os.path.join(K.TMP, 'stav_barvy.pt'); FALSE = 2.; WORDS = 10, 11
 class Judge(K.Judge):
@@ -35,6 +38,22 @@ def colours(J, R, D, V, s=0., B=16):                                            
     with J.t.no_grad():
         for a in range(0, len(Q), B): G = Q[a:a + B]; h = J.see([x[0] for x in G]); v += J.ask2(h, [i for i in range(len(G)) for _ in (0, 1)], [w for x in G for w in x[1:]], D, V).sigmoid().flatten(1).max(1).values.cpu().numpy().reshape(-1, 2).tolist()
     v = np.array(v); h = 1 / (1 + (.6 / .4) * np.exp(-s)); return 100 * float((v[:, 0] >= h).mean()), 100 * float((v[:, 1] >= h).mean()), 100 * float((v[:, 0] > v[:, 1]).mean()), len(v)
+def beside(im, o, r):                                                              # the largest piece of the photo without any of the marked things of one kind; Open Images marks all of a kind it marks at all -> (picture, {}, [thing]) or None
+    W = [w for w in o if w not in K.COMMON and 'human' not in w]
+    if not W: return None
+    w = r.choice(W); x0, y0, x1, y1 = [f(b[i] for b in o[w]) for i, f in enumerate((min, min, max, max))]; P = [(0, 0, x0, 1), (x1, 0, 1, 1), (0, 0, 1, y0), (0, y1, 1, 1)]; p = max(P, key=lambda p: (p[2] - p[0]) * (p[3] - p[1]))
+    if min(p[2] - p[0], p[3] - p[1]) < .4: return None
+    import cv2; a, b, c, d = [int(q * 352) for q in p]; return cv2.resize(im[b:d, a:c], (352, 352), interpolation=cv2.INTER_LINEAR), {}, [w]
+def harder(R, r):                                                                  # some photos as another moment of a video, some pieces of background on top
+    O = []
+    for im, o, no in R:
+        q = r.random()
+        if q < .12 and (b := beside(im, o, r)): O.append(b)
+        if q > .8:
+            how = r.choice(('moved', 'closer', 'blurred')); j, _ = mereni.view(im, [], how); N = {w: [[max(0, b[0]), max(0, b[1]), min(1, b[2]), min(1, b[3])] for b in mereni.view(im, B, how)[1]] for w, B in o.items()} if how != 'blurred' else o; seen = {w: [b for b in B if b[2] - b[0] > .03 and b[3] - b[1] > .03] for w, B in N.items()}; im, o = j, {w: B for w, B in seen.items() if len(B) == len(o[w])}   # a kind that was partly cut off is not asked about
+            if not o and not no: continue
+        O.append((im, o, no))
+    return O
 def learn(J, D, V, T, old, O, R, names, extra, r, B=int(A_.get('batch', 16))):
     t = J.t; F = t.nn.functional; r.shuffle(R); S = 0.; k = n_ = 0; g = (t.arange(352, device=J.dev) + .5) / 352
     for a in range(0, len(R) - B + 1, B):
@@ -42,7 +61,8 @@ def learn(J, D, V, T, old, O, R, names, extra, r, B=int(A_.get('batch', 16))):
         for i, (im, o, no) in enumerate(G):
             for w in r.sample(list(o), min(3, len(o))): at.append(i); W.append(w); box.append(o[w])
             no = r.sample(no, min(3, len(no)))
-            for w in no + r.sample([x for x in names if x not in o and x not in K.COMMON], 3 - len(no)): at.append(i); W.append(w); box.append([])
+            for w in no: at.append(i); W.append(w); box.append([])
+            at.append(i); W.append(r.choice([x for x in names if x not in o and x not in no and x not in K.COMMON])); box.append(None)   # nobody said whether it is there
             c = tints(im, o)
             if c: w, b, y, z = r.choice(c); at += [i, i]; W += ['%s %s' % (y, w), '%s %s' % (r.choice(z), w)]; box += [b, []]; n_ += 1
             at.append(i); W.append(r.choice(extra)); box.append(None)
@@ -72,8 +92,8 @@ def main():
     if os.name == 'nt': import ctypes; ctypes.windll.kernel32.SetThreadExecutionState(0x80000001)
     if shutil.disk_usage(K.TMP).free < 5e9: print(' Malo mista na disku, je potreba asi 5 GB.'); return
     J = Judge(); print(' Pocita:', J.dev, flush=True); z = np.load(os.path.join(K.TMP, 'zkouska2.npz'), allow_pickle=True); X = [[(i, *o) for i, o in zip(z['i%d' % k], json.loads(str(z['o%d' % k])))] for k in (0, 1)]; few = int(A_.get('few', 0)); X = [x[:few] if few else x for x in X]
-    names = [sorted({k for _, o, _ in X[0] for k in o}), K.COCO]; T_ = ('Open Images', 'COCO'); base = [K.rate(K.exam(J, Y, n, V=J.eyes)) for Y, n in zip(X, names)]; c0 = colours(J, X[0] + X[1], None, J.eyes); tone = lambda c: (c[0] - c[1] + c[2]) / 2; say = lambda c: print(' Barvy                  spravnou najde %.1f %%   spatnou pusti %.1f %%   spravna vyhraje nad spatnou %.1f %%   (%d dvojic)' % c, flush=True)
-    print('\n Kontrola ted:'); [K.tell(t, e) for t, e in zip(T_, base)]; say(c0); floor = sum(map(K.mark, base)); first = top = floor + tone(c0)
+    names = [sorted({k for _, o, _ in X[0] for k in o}), K.COCO]; QS, IS = mereni.questions(X, mereni.sketches()); base, pl, _ = mereni.answers(J, QS, IS, V=J.eyes); np.savez(mereni.F('odpovedi_work_now.npz'), P=base); c0 = colours(J, X[0] + X[1], None, J.eyes); tone = lambda c: (c[0] - c[1] + c[2]) / 2; say = lambda c: print(' Barvy                  spravnou najde %.1f %%   spatnou pusti %.1f %%   spravna vyhraje nad spatnou %.1f %%   (%d dvojic)' % c, flush=True)
+    print('\n Kontrola ted: %d otazek o %d obrazcich' % (len(QS), len(IS))); mereni.report(QS, base, pl); say(c0); first = top = tone(c0)
     old = copy.deepcopy(J.M.decoder).eval(); un = {k: v.to(J.dev) for k, v in (misto._m.get('old') or old).state_dict().items()}; raw = J.raw.state_dict(); D = copy.deepcopy(J.M.decoder); D.load_state_dict({k: 2 * v - un[k] for k, v in D.state_dict().items()}); D.train().requires_grad_(True); V = copy.deepcopy(J.raw).train().requires_grad_(True); J.eyes and V.load_state_dict({k: 2 * v - raw[k] for k, v in J.eyes.state_dict().items()})
     T = copy.deepcopy(J.raw_text); L_ = [T.encoder.layers[i].requires_grad_(True) for i in WORDS]; O = torch.optim.AdamW([dict(params=D.parameters(), lr=5e-5), dict(params=V.parameters(), lr=1e-6), dict(params=[p for l in L_ for p in l.parameters()], lr=1e-6)], weight_decay=.01); r = random.Random(); n0 = seen = 0; extra = [x[0] for x in slovnik.load() if x[2] == 'things']
     if os.path.exists(STATE): S = torch.load(STATE, map_location=J.dev, weights_only=True); D.load_state_dict(S['D']); V.load_state_dict(S['V']); T.load_state_dict(S['T']); O.load_state_dict(S['O']); n0, seen, top = S['n'], S['seen'], S['top']; print(' Navazuji, videla uz', seen, 'fotek')
@@ -98,14 +118,16 @@ def main():
             if R is None: break
             n0 += 1; R = R[:few] if few else R
             if not R: continue
-            names[0] = sorted(set(names[0]) | {k for _, o, _ in R for k in o}); D.train(); l, n = learn(J, D, V, T, old, O, R, names[0], extra, r); seen += len(R); last = time.time() - t0 > hours * 3600; print(' %d fotek   chyba %.4f   dvojic s barvou %d   ubehlo %.1f h' % (seen, l, n, (time.time() - t0) / 3600), flush=True)
+            R = harder(R, r); names[0] = sorted(set(names[0]) | {k for _, o, _ in R for k in o}); D.train(); l, n = learn(J, D, V, T, old, O, R, names[0], extra, r); seen += len(R); last = time.time() - t0 > hours * 3600; print(' %d fotek   chyba %.4f   dvojic s barvou %d   ubehlo %.1f h' % (seen, l, n, (time.time() - t0) / 3600), flush=True)
             if n0 % every == 0 or last or seen >= most:
-                M, N, W = used(); J.C = {}; J.T = W; E = [K.exam(J, Y, n, M, V=N) for Y, n in zip(X, names)]; m, c = K.best(E); q = colours(J, X[0] + X[1], M, N, c); J.C = None; print(' Zkouska (opatrnost %.2f):' % c); [K.tell(t, K.rate(x, c)) for t, x in zip(T_, E)]; say(q)
-                if m + tone(q) > top and m > floor - 1:                            # better in colours must not be paid by worse in the rest
+                M, N, W = used(); J.C = {}; J.T = W; P1, pl, _ = mereni.answers(J, QS, IS, M, N); z = mereni.compare(QS, base, P1); m, c = z['diff'], z['strict']; q = colours(J, X[0] + X[1], M, N, c); J.C = None; print(' Zkouska:'); mereni.tell(z); say(q)
+                better = z['better'] or not z['bad'] and z['low'] > -.5 and q[1] < c0[1] - 3 and q[0] > c0[0] - 1   # surely better, or the same with fewer wrong colours let through; no group may be surely worse
+                if better and m + tone(q) > top:
+                    np.savez(mereni.F('odpovedi_work_barvy.npz'), P=P1)
                     top = m + tone(q); G = {k: x.detach().cpu().clone().contiguous() for k, x in D.state_dict().items()}; G['transposed_convolution.4.bias'] -= 2 * c; G.update({'oci.' + k: x.detach().cpu().half().contiguous() for k, x in V.state_dict().items()}); G.update({'slova.%d.%s' % (i, k): x.detach().cpu().half().contiguous() for i in WORDS for k, x in T.encoder.layers[i].state_dict().items()}); save_file(G, OUT + '.x'); os.replace(OUT + '.x', OUT); print(' Lepsi nez dosud, ulozeno.', flush=True)
                 else: print(' Neni lepsi, nechavam predchozi.', flush=True)
             torch.save(dict(D=D.state_dict(), V=V.state_dict(), T=T.state_dict(), O=O.state_dict(), n=n0, seen=seen, top=top), STATE + '.x'); os.replace(STATE + '.x', STATE)
-        print('\n Hotovo. Znamka na zacatku %.1f, nejlepsi %.1f.' % (first, top), flush=True)
+        print('\n Hotovo. Znamka na zacatku %.1f, nejlepsi %.1f. Pred vydanim jeste konecna sada: mereni.py final=1' % (first, top), flush=True)
     except KeyboardInterrupt: print('\n Zastaveno, prubeh je ulozeny.')
     finally: end.set()
 if __name__ == '__main__':

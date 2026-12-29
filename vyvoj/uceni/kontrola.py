@@ -74,7 +74,8 @@ def learn(J, D, old, O, R, names, extra, r, B=16, V=None, say=None):            
             for w in r.sample(list(o), min(3, len(o))): at.append(i); W.append(w); box.append(o[w])
             no = r.sample(no, min(3, len(no))); T = (say or {}).get(id(G[i][0]), {})
             for w in (y for y in T if T[y]): at.append(i); W.append(w); box.append('there')   # the teacher says yes, nobody marked where
-            for w in no + ([y for y in T if not T[y]] if say is not None else r.sample([x for x in names if x not in o and x not in COMMON], 4 - len(no))): at.append(i); W.append(w); box.append([])
+            for w in no + [y for y in T if not T[y]]: at.append(i); W.append(w); box.append([])
+            if say is None: at.append(i); W.append(r.choice([x for x in names if x not in o and x not in no and x not in COMMON])); box.append(None)   # nobody marked it and nobody refused it: we do not know, so the old answer stays
             at.append(i); W.append(r.choice(extra)); box.append(None)               # a word nobody marked: the answer must not change
         y = J.ask2(h, at, W, D, V)
         with t.no_grad(): z = J.ask2(h, at, W, old, J.eyes).sigmoid()
