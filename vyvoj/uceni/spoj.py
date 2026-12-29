@@ -17,7 +17,7 @@ def pack(S, first):                                                             
 def main():
     import torch; J = Y.Judge(); z = np.load(os.path.join(K.TMP, 'zkouska2.npz'), allow_pickle=True); X = [[(i, *o) for i, o in zip(z['i%d' % k], json.loads(str(z['o%d' % k])))] for k in (0, 1)]; few = int(Y.A_.get('few', 0)); X = [x[:few] if few else x for x in X]; R = X[0] + X[1]
     QS, IS = mereni.questions(X, mereni.sketches()); S = torch.load(Y.STATE, map_location=J.dev, weights_only=True); print(' Taught on', S['seen'], 'photos', flush=True)
-    now = J.M.decoder.eval(), copy.deepcopy(J.eyes if J.eyes else J.raw).eval(), copy.deepcopy(J.raw_text).eval(); first = [(misto._m.get('old') or J.M.decoder).state_dict(), J.raw.state_dict(), J.raw_text.state_dict()]
+    now = J.M.decoder.eval(), copy.deepcopy(J.eyes if J.eyes else J.raw).eval(), copy.deepcopy(J.raw_text).eval(); first = [{k: v.to(J.dev) for k, v in m.state_dict().items()} for m in (misto._m.get('old') or J.M.decoder, J.raw, J.raw_text)]   # the oldest one waits in the memory of the computer, not of the card
     def mix(t):                                                                    # 0 = the check in use, 1 = the new one as the program would use it (half of what it learnt, half of what it knew)
         o = []
         for m, f, n in zip(now, first, 'DVT'): q = copy.deepcopy(m); q.load_state_dict({k: v + t * ((S[n][k] + f[k]) / 2 - v) if v.is_floating_point() else v for k, v in m.state_dict().items()}); o.append(q.eval())
@@ -35,4 +35,7 @@ def main():
         else: os.remove(f + '.x'); print(' NOT JOINED: the packed half answers differently', flush=True)
     else: print(' NOT JOINED: its colours are not better', flush=True)
     print('\n Two with divided work: things stay exactly as today, colours: right found %.1f %%, wrong let through %.1f %%, right surer than wrong %.1f %% (%d)' % Y.marks(A[1.][1])); print(' JOINING DONE', flush=True)
-if __name__ == '__main__': sys.stdout = Y.Both(os.path.join(K.HERE, 'spoj.txt')); main()
+if __name__ == '__main__':
+    sys.stdout = Y.Both(os.path.join(K.HERE, 'spoj.txt'))
+    try: main()
+    except Exception: import traceback; print(traceback.format_exc()); sys.exit(1)
