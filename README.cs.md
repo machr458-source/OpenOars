@@ -20,7 +20,7 @@ Vždy nejnovější otestovaná verze, ZIP 20 MB pro Windows a Linux. Rozbal ho 
 
 ## Co umí
 
-- **Video z textu nebo z obrázku** až 1344 × 768 (nebo Full HD a 4K, doostřené malým AI modelem). Malé obličeje vymyšlených lidí dopočítá znovu a podrobněji. Vestavěný slovník asi 700 věcí řekne modelu, jak opravdu vypadají („liška“ → oranžová srst, černé nohy…). Můžeš načíst doplňky (LoRA) a [naučit vlastní](https://github.com/machr458-source/OpenOars/blob/main/vyvoj/uceni/README.md).
+- **Video z textu nebo z obrázku** až 1344 × 768 (nebo Full HD a 4K, doostřené malým AI modelem). Malé obličeje vymyšlených lidí dopočítá znovu a podrobněji. Vestavěný slovník asi 1100 věcí řekne modelu, jak opravdu vypadají („liška“ → oranžová srst, černé nohy…). Můžeš načíst doplňky (LoRA) a [naučit vlastní](https://github.com/machr458-source/OpenOars/blob/main/vyvoj/uceni/README.md).
 - **Videa do 3 minut složená ze scén.** Každá scéna (nejvýš 20 vteřin, délku můžeš nechat na programu) má vlastní text a když chceš, i vlastní fotku na začátku a na konci. Scéna bez fotky buď navazuje na předchozí, nebo začne střihem.
 - **Jednoduchý, Vlastní a Profi**: text a jedno tlačítko; nebo formát, kvalita až 4K, řeč, hudba a vlastní zvuky; nebo všechno ručně.
 - **Klip ze záběrů**: Moje videa → Spojit do klipu spojí záběry s přechody a tvojí písničkou.

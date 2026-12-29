@@ -34,6 +34,7 @@ def wish(text, l=None):                                                         
     def one(m): o = m[3] + (' ' + m[2].strip() if m[2] else ''); return m[1] + o[:1].upper() + o[1:]
     return re.sub(r'(^|[.!?]\s+)(?:%s)\s+((?:se|si|sa|się)\s+)?([^\W\d_]+)' % ('nech' if l == 'sk' else 'ať|niech'), one, text, flags=re.I)
 def fix(text, l):
+    from zvuk import preklad
     try: R, P = words(l)
     except OSError: return text
     bare = l != 'en' and text.isascii(); E = words('en')[0] if l != 'en' else {}
@@ -41,6 +42,7 @@ def fix(text, l):
         w = m[0]; s = w.lower(); p = plain(s); first = not text[:m.start()].strip(' \n"„“”\'(') or text[:m.start()].rstrip(' \n"„“”\'(')[-1:] in '.!?:'
         if len(s) < 2 or w.isupper() and len(w) > 1 or w[0].isupper() and not first: return w   # names and abbreviations stay
         n = s
+        if l == 'cs' and (not bare and preklad.known(s) or p not in P and preklad.known(p, True)): return w
         if bare and s in OWN.get(l, ()): n = OWN[l][s]
         elif bare and p in P and (s not in R or R[P[p]] < .7 * R[s]): n = P[p]       # no accents anywhere: the most used form; about as common as what was typed (konci - končí) = what was typed stays
         elif not s.isascii(): pass                                                 # accents are there: the user knows how it is written
