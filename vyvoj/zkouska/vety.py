@@ -64,7 +64,7 @@ def sentences():                                                                
     f = P('vety.json')
     if not os.path.exists(f):
         M = v.dream([[s, '', k] for s in SHOTS for k in ('pohyb', 'pohyb2')], print); assert len(M) == 2 * len(SHOTS), 'the small AI did not answer'
-        L = [[s] + [mala.calm(s, m) or mala.STILL for m in M[2 * i:2 * i + 2]] for i, s in enumerate(SHOTS)]; [x.__setitem__(2, mala.STILL) for x in L if x[1] == x[2]]; json.dump(L, open(f, 'w', encoding='utf-8'), indent=1)
+        L = [[s] + [mala.moves(s, m) for m in M[2 * i:2 * i + 2]] for i, s in enumerate(SHOTS)]; [x.__setitem__(2, mala.STILL) for x in L if x[1] == x[2]]; json.dump(L, open(f, 'w', encoding='utf-8'), indent=1)
     return json.load(open(f, encoding='utf-8'))
 def won(w):
     L = sentences(); assert len(w) == len(L) and set(w) <= set('012'), 'one digit 0, 1 or 2 for every shot'

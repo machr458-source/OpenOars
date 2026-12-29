@@ -40,6 +40,10 @@ def calm(en, go):                                                               
         c = x.split(', '); n = next((i for i, y in enumerate(c) if made_up(y)), len(c)); n < len(c) and print('  vymysleny pohyb pryc:', ', '.join(c[n:]), flush=True); n and keep.append(', '.join(c[:n]))
     return '. '.join(keep) + '.' * bool(keep)
 STILL = 'The movement is small, slow and calm.'     # when nothing is left; a movement in the shot itself is still said by the shot
+def moves(en, go):                                                                 # the movement for the video; it never forgets who the shot is about: with "The water moves gently behind him." alone the camera slid away from the fisherman
+    g = calm(en, go) or STILL; m = min((m for i in range(5) if (m := re.search(r'\b(?:%s)\b' % KIN[i], en, re.I))), key=lambda m: m.start(), default=None)
+    if not m or re.search(r'\b(?:he|she|they)\b|\b%s' % re.escape(m[0][:4]), g, re.I) or any(re.search(r'\b(?:%s)\b' % KIN[i], g, re.I) for i in range(5) if re.fullmatch(KIN[i], m[0], re.I)): return g
+    w = m[0].lower(); return 'The %s stay%s in the middle of the picture. ' % (w, '' if re.search(r'(?:s|men|children|people)$', w) else 's') + g
 # What is HEARD: the models for music and sounds got the description of the picture ("a fox runs through a forest") and made what they liked of it.
 SOUND = '''You get one shot of a video. Write what can be heard in it, for a model that makes sounds: one line in plain English, at most 22 words. Two or three concrete sounds with their character and what makes them, the main one first. Only sounds, nothing that is just seen, no colours, no music, no speech, no camera.'''
 SOUNDS = [('A white horse pulls a cart full of hay along a field road.', 'Slow heavy hoof steps on a dirt road, wooden cart wheels creaking, light wind in the grass.'), ('A candle burns on a table in a quiet room.', 'Soft quiet flicker of a candle flame, faint room silence, a distant clock ticking.'), ('An excavator digs a hole.', 'Deep diesel engine rumble, metal bucket scraping into gravel, stones falling down.')]
