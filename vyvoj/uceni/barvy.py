@@ -110,4 +110,5 @@ def main():
     finally: end.set()
 if __name__ == '__main__':
     if 'after' in A_: wait(*A_['after'].split('|'))
+    if 'just' in A_: sys.exit()                                                    # something else is started by the launcher now
     sys.stdout = Both(os.path.join(K.HERE, 'barvy.txt')); main()

@@ -285,6 +285,20 @@
     "Two Vikings sit by a campfire on a stone beach at night, the light of the fire on their faces, a wooden ship on the shore behind them. Cinematic film still, realistic skin and cloth, soft light on the face, everything in focus.",
     "Night on a rocky coast: a big man with a red beard and a young man in a blue shirt share bread by a small fire, seen from the front. Cinematic film still, realistic skin and cloth, soft light on the face, everything in focus."
    ]
+  },
+  "longship": {
+   "want": [
+    "ship",
+    "sail",
+    "dragon head",
+    "shield"
+   ],
+   "texts": [
+    "Side view of one big wooden Viking longship that fills the whole picture. A tall curved bow with a carved wooden dragon head with an open mouth on the right. One mast stands in the middle of the ship, on it one whole wide square sail of old cream cloth with dark red squares, it hangs from a long wooden beam on both sides of the mast. Round painted shields in a row on the side of the hull, long oars in the water, white foam at the bow. Dark clouds, golden light behind snowy mountains.",
+    "A realistic Viking longship seen from the side and close, dark oak planks, a high carved dragon neck with scales at the front. A single large square sail is stretched evenly to the left and to the right of the mast, cream and dark red. Red, yellow and white round shields hang along the hull, five oars dip into the grey sea. Stormy sky, warm low sun, mountains with snow far away.",
+    "The front half of a wooden Viking longship from the side, a huge carved dragon head on a curved bow rises over the waves, round shields along the hull, behind it one mast and one whole square cream and red sail full of wind. White foam, dark sea, golden light in the clouds, film look.",
+    "One Viking longship sails to the right on dark blue waves, whole ship in the picture, a carved dragon head at the front, a curled stern at the back, one square cream sail with dark red corners centered on a tall mast in the middle, a row of round shields, oars on the side, snowy mountains and an evening sky."
+   ]
   }
  },
  "learn": {
