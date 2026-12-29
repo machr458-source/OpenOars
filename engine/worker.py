@@ -263,7 +263,7 @@ def child(cmd):                                                                 
     import subprocess, threading; k = subprocess.Popen(cmd, stdout=subprocess.PIPE, stderr=subprocess.STDOUT); t = threading.Timer(5400, k.kill); t.start(); last = b''
     try:
         while x := k.stdout.read1(4096): last = (last + x)[-3000:]; sys.stdout.write(x.decode('utf-8', 'replace')); sys.stdout.flush()
-        if k.wait(): raise RuntimeError(' '.join(last.decode('utf-8', 'replace').split())[-400:])
+        if k.wait(): raise RuntimeError('code %s: ' % k.returncode + ' '.join(last.decode('utf-8', 'replace').split())[-400:])
     finally: t.cancel(); k.poll() is None and k.kill()
 def invent(job, sec, vid, strict=False):                                           # sounds and music, each in its own process: if one fails, a new video still gets finished; an edit (strict) fails as a whole
     tr = {}; S = str(job.get('seed', 1))

@@ -41,6 +41,7 @@ STOP = re.compile(r'\b(nah(?:[áaéeýyíi](?:ho|mu|ch|mi|m)?|ou|ot[ayouěeáé]
     r'|stript[eý]\w*|hentai|nsfw|xxx|orga[sz]m\w*|masturb\w*|penis\w*|vagin\w*|bradavk\w*|(?:bez|w[ií]thout|no|ohne|sin|sans) (?:any |sus |ses |ihre |seine )?(?:oblečení|oblečenia|oblečeni|šatů|clothes|clothing|kleidung|kleider|ropa|vêtements?|vetements?|ubrań|ubrania)'
     r'|nackt\w*|entkleid\w*|entblöß\w*|brüste\w*|busen|desnud\w*|desvest\w*|tetas|senos|nue|nues|nudité\w*|dénud\w*|déshabill\w*|seins|nag(?:a|i|ie|iego|iej|iemu|im|ich|imi|ą|ość|ości|ością)|rozebran\w*|rozbier\w*|bielizn\w*)\b', re.I)   # Czech, Slovak, English, German, Spanish, French, Polish
 class No(Exception): pass
+BORN = os.path.getmtime(__file__)                                                  # the version of the program this window runs
 class Cancel(Exception): pass
 _m = {}
 def plain(o):                                                                      # "make a video of a fox" -> "A fox": the model draws what it reads, it does not take orders
@@ -53,7 +54,7 @@ def sure(text, o):                                                              
     if OUTSIDE.search(text): o = re.sub(r'(?i)\bscroll\w* (?=roll)', '', re.sub(r'(?i)\b(?:(?:scroll|scrolling|roller|rolling|roll-up) )*(?:blind|shade)(s?)\b', r'roller shutter\1', o))   # an outdoor "roleta" is the one of slats, says the man who makes them; a fabric one is called so
     return o
 def english(text, l=None):                                                         # l = the language when it is known
-    from zvuk import opravy; l = l or lang(text); text = opravy.fix(text, l)       # accents left out and typing errors first: the translator does not understand them
+    from zvuk import opravy; l = l or lang(text); text = opravy.fix(text, l); text = text if l == 'en' else opravy.wish(text, l)   # accents left out and typing errors first: the translator does not understand them
     for a, b in ((r'\bscreen(ov\w*)?\s+(rolet\w*)', r'venkovní látkové \2'), (r'\bscreen(y|ů|ům|ech)\b', 'venkovní látkové rolety'), (r'\bscreen(em|u)?\b(?=.*[ěščřžýáíéůú])', 'venkovní látková roleta'), (r'\bpředokenní\s+(rolet\w*)', r'venkovní rolovací \1'), (r'\bmarkýz(a|y|u|ou|e)\b', r'plátěná stříška'), (r'\bjde(?=\s+(?:po|do|k|ke|na|přes|kolem|lesem|loukou|městem|ulicí|vedle|za|před|mezi|pomalu|rychle|sám|sama)\b)', 'kráčí'), (r'\bjdou(?=\s+(?:po|do|k|ke|na|přes|kolem|lesem|loukou|městem|ulicí|vedle|za|před|mezi|pomalu|rychle|spolu)\b)', 'kráčejí'), (r'\b(rolet[ay])\s+(?:jede|jedou)\b', r'\1 sjíždí'), (r'(?<!stavební )\bbagr(y?)\b', r'stavební bagr\1'), (r'\bna dn[eě] mo[rř]e\b', 'na dně moře'), (r'(?<!ledové )\bkře\b', 'ledové kře'), (r'(\bfrézk\w+\s+)obráb(í|ějí)\b', r'\1frézuje'), (r'(\bsoustruh\w*\s+)obráb(í|ějí)\b', r'\1soustruží'), (r'(\w)\s+jak\s+(?=\w+(?:je|í|á|e)\b)', r'\1, jak ')): text = re.sub(a, b, text, flags=re.I)   # words the translation does not know
     l = l or lang(text)
     if l == 'en': return plain(text.strip())
@@ -1490,7 +1491,9 @@ def gui():                                                                      
         return None, None, '', ''
     def tick(loop=True):
         try:
-            if _m.pop('front', None): R.deiconify(); R.lift(); R.focus_force()
+            if _m.pop('front', None):
+                if os.path.getmtime(__file__) != BORN and not busy(): restart(); return   # the files are newer than this window: START.bat would only show the old version
+                R.deiconify(); R.lift(); R.focus_force()
             run = up(); I_ = pending(); P_ = _m.get('prep'); mi = _m.get('mine') or []; f = os.path.join(HERE, 'postup.json'); j = json.load(open(f, encoding='utf-8')) if run and os.path.exists(f) else {}; v = j.get('pct', 0) if j.get('jmeno') in I_ else 0; D = P_ and P_.get('dl'); on_ = bool(P_) or (run or starting()) and bool(I_); tot = _m.get('odhad') or 5
             now = time.time(); k_, left, a, d = progress(P_, D, on_, run, v, j, mi, I_, tot, now); c = 0
             if on_ and k_ is not None:

@@ -30,6 +30,9 @@ OWN = {'cs': dict(byt='byt', bytu='bytu', screenova='screenová', screenove='scr
 def near(w, abc):                                                                  # everything one typing error away
     S = [(w[:i], w[i:]) for i in range(len(w) + 1)]
     return {a + b[1:] for a, b in S if b} | {a + b[1] + b[0] + b[2:] for a, b in S if len(b) > 1} | {a + c + b[1:] for a, b in S if b for c in abc} | {a + c + b for a, b in S for c in abc}
+def wish(text, l=None):                                                                    # "ať plave" (let it swim) is translated as an order to somebody: "Tell him to swim". Without the first word it is a plain sentence. Czech "nech" is a real order (leave the cat alone), only Slovak "nech" is this one
+    def one(m): o = m[3] + (' ' + m[2].strip() if m[2] else ''); return m[1] + o[:1].upper() + o[1:]
+    return re.sub(r'(^|[.!?]\s+)(?:%s)\s+((?:se|si|sa|się)\s+)?([^\W\d_]+)' % ('nech' if l == 'sk' else 'ať|niech'), one, text, flags=re.I)
 def fix(text, l):
     try: R, P = words(l)
     except OSError: return text
@@ -39,7 +42,7 @@ def fix(text, l):
         if len(s) < 2 or w.isupper() and len(w) > 1 or w[0].isupper() and not first: return w   # names and abbreviations stay
         n = s
         if bare and s in OWN.get(l, ()): n = OWN[l][s]
-        elif bare and p in P and (s not in R or R[P[p]] < R[s]): n = P[p]            # no accents anywhere: the most used form
+        elif bare and p in P and (s not in R or R[P[p]] < .7 * R[s]): n = P[p]       # no accents anywhere: the most used form; about as common as what was typed (konci - končí) = what was typed stays
         elif not s.isascii(): pass                                                 # accents are there: the user knows how it is written
         elif l == 'de' and re.search('[aou]e', p) and (u := P.get(re.sub('([aou])e', r'\1', p), '')) and re.search('[äöü]', u) and R[u] < R.get(s, 9e9): n = u   # ue = ü
         elif s in R: pass
