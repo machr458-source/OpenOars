@@ -6,9 +6,10 @@
 #   5. misleading background: a piece of the photo beside the thing (sea without the boat), and moved, closer and blurred views, as in a video
 #   6. a try is kept only when mereni.py says it is surely better: photo by photo with its range, on ten halves, and no group (small things, dark photos, one kind of thing...) got surely worse
 # Not used: Dice loss, the photos have boxes, not shapes, and it would teach the check to light up in rectangles.
-#   python barvy.py [hours=3] [photos=150000]      env OO_DATA = folder data_kontrola with the exam. Can be stopped at any time, next time it goes on. The result is engine/kontrola_barvy.safetensors, nothing uses it by itself.
+#   python barvy.py [hours=3] [photos=150000]      data=folder data_kontrola with the exam (or env OO_DATA). Can be stopped at any time, next time it goes on. The result is engine/kontrola_barvy.safetensors, nothing uses it by itself.
 import os, sys, json, time, random, copy, threading, queue
 A_ = dict(x.split('=', 1) for x in sys.argv[1:] if '=' in x); sys.argv = sys.argv[:1]
+if 'data' in A_: os.environ['OO_DATA'] = A_['data']
 import numpy as np, kontrola as K, mereni
 from zvuk import misto, slovnik
 K.TMP = os.environ.get('OO_DATA') or K.TMP; OUT = os.path.join(K.ENG, 'kontrola_barvy.safetensors'); STATE = os.path.join(K.TMP, 'stav_barvy.pt'); FALSE = 2.; WORDS = 10, 11

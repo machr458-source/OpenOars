@@ -94,6 +94,15 @@ def dream(J, say=lambda s: None):                                               
         if len(o) != len(J): print('mala AI:', ' | '.join(log)[-600:]); return []
         return ['' if STOP.search(x) else x for x in o]
     finally: shutil.rmtree(d, ignore_errors=True)
+def ears(mu, heard, say=lambda s: None):                                           # the words for music (from music()) and for sounds (the English scene), written by the small AI for the ears; what it does not answer stays. The user liked them best by ear in every trial
+    from zvuk import mala; J = []
+    if missing([(mala.REPO, mala.FILES)]): return mu, heard
+    if mu: scene = 'matching the scene: '; J.append(['Shot: ' + mu.split(scene, 1)[1] if scene in mu else 'Wish: ' + mu.split(', instrumental background music')[0], '', 'hudba'])
+    if heard: J.append([heard, '', 'ruchy'])
+    try: o = dream(J, say) if J else []
+    except Exception as x: print('ears', repr(x)); o = []
+    if len(o) != len(J): return mu, heard
+    return mala.tune(o[0]) if mu and o[0] else mu, o[-1] if heard and o[-1] else heard
 def encode_here(d):                                                                # the text model has 9.5 GB: its pieces visit the card one after another; without a free card the processor counts in float32 (bf16 is terribly slow on common processors)
     import torch; from transformers import T5Config, T5EncoderModel, T5Tokenizer; from huggingface_hub import hf_hub_download; from safetensors.torch import save_file
     texts = json.load(open(os.path.join(d, 'in.json'), encoding='utf-8')); R = 'city96/t5-v1_1-xxl-encoder-bf16'; from zvuk.verze import at; w = hf_hub_download(R, 'model.safetensors', **at(R)); c = T5Config.from_json_file(hf_hub_download(R, 'config.json', **at(R)))
@@ -346,7 +355,7 @@ def make(S, common, tries, tall, say, speech='', voice=AUTO, sounds='', tune=Fal
         L = [('scena' if x in tell_ else 'slovnik', e)] + ([('knihovna', e.rstrip('. ') + '. ' + know[x])] if x in know else []) + ([('zblizka', tell_[x][1])] if len(tell_.get(x, ())) > 1 and watch else []); X_ = list(zip(fixes(x), tell_[x][2:])) if x in tell_ and watch and sketches else [('fix:' + t, comes(e, [t]) + ' ' + e) for t in ph_.get(x, [])] if sketches else []; o = denik.order([y.split('|')[0] for y in veci.get(x, []) if y[0] != '>'][:1], [k for k, _ in L]); L.sort(key=lambda y: o.index(y[0])); L += X_; ways[x] = [k for k, _ in L]; more_[x] = [z for _, z in L]
     ens = {x: L[0] for x, L in more_.items()}; next_ = [(x, z) for x, L in more_.items() for z in L[1:]]
     if film and not look and not any(x['img'] for x in S): look = 'film'           # warm lights and bluish shadows; the colours of the user's own photo stay
-    mu = '' if photo else music(text, en, tune, style); enc = encode([x.rstrip('. ') + '. ' + calm(x) + (ce.rstrip('. ') + '. ' if ce else '') + (FILM if film else REAL) for x in list(ens.values()) + [z for _, z in next_]] + ([FACE] if faces else []) + [z.rstrip('. ') + '. ' + (FILM if film else REAL) for z in mid.values()], say); betw = {}; at = [list(ens).index(lines[i]) for i in which]
+    mu = '' if photo else music(text, en, tune, style); heard = (english(noise) if noise else en) if sounds else ''; mu, h_ = ears(mu, '' if noise else heard, say) if ai else (mu, ''); heard = h_ or heard; enc = encode([x.rstrip('. ') + '. ' + calm(x) + (ce.rstrip('. ') + '. ' if ce else '') + (FILM if film else REAL) for x in list(ens.values()) + [z for _, z in next_]] + ([FACE] if faces else []) + [z.rstrip('. ') + '. ' + (FILM if film else REAL) for z in mid.values()], say); betw = {}; at = [list(ens).index(lines[i]) for i in which]
     if photo: parts, which, cuts, at = [1], which[:1], [0], at[:1]
     fps = 24 if fluent else 15; tag = 'vlastni_' + time.strftime('%m%d_%H%M%S'); J = []
     tmp = os.path.join(IN, tag + '.tmp')
@@ -359,7 +368,7 @@ def make(S, common, tries, tall, say, speech='', voice=AUTO, sounds='', tune=Fal
         after = {}; [after.setdefault(list(ens).index(x), []).append(enc[len(ens) + n]) for n, (x, _) in enumerate(next_)]; [Z.writestr('a%d.emb' % i, save({'e': e, 'm': m, **{k + str(j): y for j, q in enumerate(after.get(i, []), 2) for k, y in zip('em', q)}})) for i, (e, m) in enumerate(enc)]
         if wav: Z.write(wav, 'a.wav')
         sd = int(time.time()) % 100000; tr = [((sd + i // 2) % 100000, 1 - 2 * (i % 2)) if pairs and (i ^ 1) < tries else None for i in range(tries)]   # a pair differs only in the fine settings, so it can be compared
-        for i in range(tries): J.append(dict(id=f'{tag}_{i + 1}', shots={str(k): 'img%d.png' % n for k, n in shots.items()}, ends={str(k): 'end%d.png' % n for k, n in ends.items()}, **({'between': betw} if betw else {}), **({'way': [[next(k for k, m in shots.items() if m == n), next(k for k, m in ends.items() if m == n), q] for n, q in hole.items()]} if hole else {}), emb=['a%d.emb' % i for i in at], frames=parts[0], parts=parts, cuts=cuts, veci=[veci.get(lines[i], []) for i in which], hlidat=sketches, cesty=[ways[lines[i]] for i in which], neat=neat, hd=720 if quality.startswith('HD') else 2160 if quality.startswith('Ultra') else quality.startswith('Full'), fps=fps, seed=sd + (i // 2 if tr[i] else i), w=w, h=h, smooth=not fluent and not photo, vol=vol, **({'foto': True} if photo else {}), **({'obl': 'a%d.emb' % (len(enc) - 1)} if faces else {}), **({'filtr': look} if look else {}), **({'tahla': tr[i]} if tr[i] else {}), **({'lora': [(x['soubor'], x['sila']) for x in lora]} if lora else {}), **({'voice': 'a.wav'} if wav else {}), **({'lips': True} if wav and lips else {}), **({'sfx': english(noise) if noise else en, 'sfxm': sounds} if sounds else {}), **({'music': mu} if mu else {})))
+        for i in range(tries): J.append(dict(id=f'{tag}_{i + 1}', shots={str(k): 'img%d.png' % n for k, n in shots.items()}, ends={str(k): 'end%d.png' % n for k, n in ends.items()}, **({'between': betw} if betw else {}), **({'way': [[next(k for k, m in shots.items() if m == n), next(k for k, m in ends.items() if m == n), q] for n, q in hole.items()]} if hole else {}), emb=['a%d.emb' % i for i in at], frames=parts[0], parts=parts, cuts=cuts, veci=[veci.get(lines[i], []) for i in which], hlidat=sketches, cesty=[ways[lines[i]] for i in which], neat=neat, hd=720 if quality.startswith('HD') else 2160 if quality.startswith('Ultra') else quality.startswith('Full'), fps=fps, seed=sd + (i // 2 if tr[i] else i), w=w, h=h, smooth=not fluent and not photo, vol=vol, **({'foto': True} if photo else {}), **({'obl': 'a%d.emb' % (len(enc) - 1)} if faces else {}), **({'filtr': look} if look else {}), **({'tahla': tr[i]} if tr[i] else {}), **({'lora': [(x['soubor'], x['sila']) for x in lora]} if lora else {}), **({'voice': 'a.wav'} if wav else {}), **({'lips': True} if wav and lips else {}), **({'sfx': heard, 'sfxm': sounds} if sounds else {}), **({'music': mu} if mu else {})))
         Z.writestr('ulohy.json', json.dumps(J))
     for j in J: source(j['id'], koren=j['id'], popis=text.strip(), rec=speech.strip(), hlasy=seen, model=' '.join(ens.values()), hudba=style or (mu and next((x.strip() for x in re.split(r'(?<=[.!?])\s+|\n+', text) if MUS.search(x)), '')) or '', zvuky=text.strip() if sounds else '', druh=sounds, uvest=used if wav else [], vol=vol, **({'tahla': j['tahla']} if j.get('tahla') else {}), **({'scena_ai': True} if tell_ else {}))
     credit(tag, used if wav else [], [t_('POZOR: zvuky (MMAudio) jsou jen pro nekomerční použití.')] if sounds == 'mmaudio' else [])
@@ -456,7 +465,7 @@ def change_video(O, od, do, speech, voices, style, sounds, vol, again, say):    
         if d > do - od + .3: raise No(t_('Řeč trvá %.1f s, ale video jen %.1f s. Zkrať ji prosím.') % (d, do - od))
     else: seen = dict(i['hlasy'])
     if not style: tr.pop('hudba', None)
-    elif style != i['hudba'] or not has['hudba'] or again: tr.pop('hudba', None); job['music'] = music('', '', True, style)
+    elif style != i['hudba'] or not has['hudba'] or again: tr.pop('hudba', None); job['music'] = ears(music('', '', True, style), '', say)[0]
     if not sounds: tr.pop('ruchy', None)
     elif sounds != i['zvuky'] or not has['ruchy']: tr.pop('ruchy', None); job.update(sfx=english(sounds), sfxm='moss')
     whole = od < .05 and do > O['sec'] - .05; root = i['koren'] if O['ours'] else 'video'; name = re.sub(r'_[uo]\d+(_\d)?$', '', O['name'] or 'video') + '_u' + time.strftime('%m%d%H%M%S')
