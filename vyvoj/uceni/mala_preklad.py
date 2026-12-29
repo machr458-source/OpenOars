@@ -74,7 +74,10 @@ def main():
         done = max(i / steps, (time.time() - t0) / 60 / MIN)
         if done >= 1: break
         for g in o.param_groups: g['lr'] = 2e-4 * min(1, (i + 1) / 50) * (.5 + .5 * math.cos(math.pi * done))
-        x, y = batch(t, [T[(i * n + j) % len(T)] for j in range(n)]); z = m(**x, use_cache=False).logits; e = torch.nn.functional.cross_entropy(z[:, :-1].float().reshape(-1, z.shape[-1]), y[:, 1:].reshape(-1), ignore_index=-100); o.zero_grad(); e.backward(); torch.nn.utils.clip_grad_norm_(Q, 1.); o.step(); run.append(float(e))
+        o.zero_grad(); e = 0.
+        for b in range(0, n, 2):                                                   # two examples at a time; all eight at once took 17 GB and fell on a card with 12
+            x, y = batch(t, [T[(i * n + b + j) % len(T)] for j in range(2)]); z = m(**x, use_cache=False).logits; q = torch.nn.functional.cross_entropy(z[:, :-1].float().reshape(-1, z.shape[-1]), y[:, 1:].reshape(-1), ignore_index=-100) * 2 / n; q.backward(); e += float(q); del x, y, z, q
+        torch.nn.utils.clip_grad_norm_(Q, 1.); o.step(); run.append(e)
         if not i % 100 or FEW: say('  step', i + 1, 'of', steps, 'error %.3f' % (sum(run[-100:]) / len(run[-100:])), '%.0f min' % ((time.time() - t0) / 60), '%.1f GB' % (torch.cuda.max_memory_allocated() / 1e9) if DEV == 'cuda' else '')
     m.eval(); from safetensors.torch import save_file; save_file({n + '.' + k: getattr(x, k).detach().half().cpu().contiguous() for n, x in L.items() for k in 'AB'}, F('lora.safetensors')); R['doucena'] = answers(t, m, J, False); h1 = answers(t, m, H, False)
     a, b = points(R['priklady']), points(R['doucena']); up, down = sum(y and not x for x, y in zip(a, b)), sum(x and not y for x, y in zip(a, b)); q = [sum(near(x, k[2]) for x, k in zip(h, hold)) / len(hold) for h in (h0, h1)]; ok = up - down >= 3 and up >= 3 * down and sum(b) > sum(points(R['marian'])) and q[1] > q[0] - .01
