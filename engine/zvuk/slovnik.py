@@ -22,6 +22,17 @@ def load():
             if len(x) == 3 and x[0] not in own: d.append((x[0], x[0], 'wiki', x[2]))
         _m['d'] = sorted(d, key=lambda x: -len(x[0]))                              # "teddy bear" is found before "bear"
     return _m['d']
+PARTS = 'head|heads|neck|tail|horns?|teeth|eyes?|wings?|skin|figurehead|prow|statue|figure|figurine|carving|mask|toy|picture|painting|logo|sign|pattern|costume|helmet|shield|hat'
+MADE = r'wood(?:en)?|brass|bronze|copper|gold(?:en)?|silver|iron|steel|metal|mechanical|stone|marble|clay|glass|paper|plastic|plush|toy|carved|painted|origami|robot(?:ic)?'
+WEAR = r'shirts?|t-shirts?|sweater|coat|cloak|cape|jacket|vest|dress|robe|tunic|armou?r|apron|uniform|suit|overalls|trousers|pants|jeans|hood|scarf'
+def part_of(text, a, b):                                                           # "dragon head", "Viking longship": the first word only says which head or ship it is. A living dragon with wings and horns was described to the model, and the ship grew spikes
+    n = re.match(r"(?:'s)?\s+([a-z-]+)(?:\s+([a-z-]+))?", text[b:])
+    if not n: return False
+    if re.fullmatch(PARTS, n[1]): return True
+    if 'nouns' not in _m: _m['nouns'] = {x[0] for x in load() if x[2] in ('things', 'people', 'animals')}
+    return any(w in _m['nouns'] or w.endswith('s') and w[:-1] in _m['nouns'] for w in (n[1], '%s %s' % (n[1], n[2] or ''))) and n[1] not in ENDS
+def fights(text, a, look):                                                         # the usual look against what the text says itself: a wooden spoon was "a shiny steel bowl", a man in a blue shirt got a striped one, too
+    return bool(re.search(r'\b(?:%s)\s+(?:[a-z-]+\s+)?$' % MADE, text[:a]) or re.search(r'\b(?:%s)\b' % WEAR, look) and re.search(r'\b(?:%s)\b' % WEAR, text))
 def enrich(en, photo=False, most=3):                                               # photo: the scene starts from a picture, which already shows how things look
     if len(en.split()) > 60: return en                                             # long enough already
     if not photo and story(en): return story(en)
@@ -30,6 +41,7 @@ def enrich(en, photo=False, most=3):                                            
         m = re.search(r'(?:\b(%s)\s+(?:and\s+(?:%s)\s+)?)?\b(%s)(e?s)?\b' % (COL, COL, re.escape(form)), text)
         if not m or (photo and part != 'always') or (name, part) in used or any(m.start(2) < b and a < m.end(2) for a, b in taken): continue
         taken.append((m.start(2), m.end(2))); used.add((name, part))
+        if part not in ('always', 'places', 'light') and (part_of(text, m.start(2), m.end(2)) or fights(text, m.start(2), look)): continue
         if part in ('wiki', 'learnt'): m[1] or look and T.append((m.start(2), look)); continue            # a colour from the idea decides
         if part == 'places' and name in ('sea', 'lake', 'river', 'beach') and re.search(r'\b(storm\w*|rough|wild|frozen|high waves|big waves|huge waves)\b', text): continue   # the usual calm water would fight with the idea
         if part == 'places' and not re.fullmatch(r'\s*(?:(?:an?|the)\s+)?(?:(?!(?:in|on|by|at|under|near|over|through|with|and|of|behind|across|into|from)\b)\w+\s+){0,2}', text[:m.start(2)]): continue   # a place is described only when the idea is about it: beside a thing its description won and the thing was not drawn (408 ideas: seen in 51 %, with nothing added in 66 %)
@@ -63,6 +75,7 @@ def things(en, most=4):                                                         
     for form, name, part, look in load():
         if part in ('always', 'light') or look[:1] == '*' and part != 'places': continue
         for m in re.finditer(r'(?:\b(%s)\s+)?\b%s(e?s)?\b' % (COL, re.escape(form)), text):
+            if part != 'places' and part_of(text, m.start(), m.end()): continue
             if not any(m.start() < b and a < m.end() for a, b, _ in o): o.append((m.start(), m.end(), re.sub(r'\s+', ' ', m[0])))
     for m in re.finditer(BLIND, text): any(m.start() < b and a < m.end() for a, b, _ in o) or o.append((m.start(), m.end(), 'roller shutter' if 'shutter' in m[0] else 'awning' if 'awning' in m[0] else 'window blind'))   # the check knows these names best
     for m in re.finditer(r"\b(an?|the|two|three|four|some|his|her|its|with|and)\s+(?=((?:[a-z-]+\s?)+))", text):   # and whatever stands after an article

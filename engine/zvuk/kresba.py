@@ -33,6 +33,7 @@ def main(J):
     M = Flux2Transformer2DModel.from_single_file(f[F, NEED[1][1][0]], quantization_config=GGUFQuantizationConfig(compute_dtype=DT), config=d, subfolder='transformer', torch_dtype=DT); V = AutoencoderKLFlux2.from_pretrained(os.path.join(d, 'vae'), torch_dtype=DT)
     p = Flux2KleinPipeline(scheduler=FlowMatchEulerDiscreteScheduler.from_pretrained(os.path.join(d, 'scheduler')), vae=V, text_encoder=None, tokenizer=None, transformer=M, is_distilled=True).to(DEV); p.set_progress_bar_config(disable=True); from zvuk import znacka
     for n, (j, e) in enumerate(zip(J, E)):
+        if n and time.time() - t0 > 60 * float(os.environ.get('OO_MINUTES') or 1e9): print('  kresba: cas vyprsel', flush=True); break
         im = p(image=[Image.open(q).convert('RGB') for q in j['predlohy']] if j.get('predlohy') else None, prompt_embeds=e.to(DEV), width=j.get('w', 1344), height=j.get('h', 768), num_inference_steps=4, guidance_scale=1., generator=torch.Generator('cpu').manual_seed(j.get('seed', 1))).images[0]
         Image.fromarray(znacka.picture(np.ascontiguousarray(np.asarray(im)))).save(j['out']); print('  kresba:', n + 1, 'z', len(J), os.path.basename(j['out']), round(time.time() - t0), 's', flush=True)
 if __name__ == '__main__': main(json.load(open(sys.argv[1], encoding='utf-8')))

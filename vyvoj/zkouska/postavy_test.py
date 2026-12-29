@@ -2,7 +2,7 @@
 import os, sys, json, subprocess, time, shutil
 HERE = os.path.dirname(os.path.abspath(__file__)); ENG = os.path.join(os.path.dirname(os.path.dirname(HERE)), 'engine'); sys.path.insert(0, ENG); import vlastni as v
 D = os.path.join(v.OUT, 'postavy'); os.makedirs(D, exist_ok=True); P = lambda n: os.path.join(D, n + '.png')
-def say(*x): s = time.strftime('%H:%M:%S ') + ' '.join(map(str, x)); print(s, flush=True); open(os.path.join(HERE, 'vysledek_postavy.txt'), 'a', encoding='utf-8').write(s + '\n')
+def say(*x): s = time.strftime('%H:%M:%S ') + ' '.join(map(str, x)); print(s, flush=True); open(os.path.join(HERE, os.environ.get('OO_LOG') or 'vysledek_postavy.txt'), 'a', encoding='utf-8').write(s + '\n')
 def draw(J):
     J = [j for j in J if not os.path.exists(j['out'])]
     if not J: return True
