@@ -510,6 +510,7 @@ def main():
             except Exception: pass                                                 # still being copied
         fresh()
         if not work:
+            if os.path.exists(os.path.join(IN, 'KONEC')): os.remove(os.path.join(IN, 'KONEC')); say('KONEC'); os._exit(7)   # an empty file KONEC in the folder ulohy: no more work, the card is let go
             if not told: say('CEKAM na dalsi ulohy'); told = True; PG.clear(); prog(text='Čekám na práci')
             if TEST: return
             if night(p, q): p, q = _night['p']; continue

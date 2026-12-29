@@ -10,6 +10,9 @@ def busy():                                                                     
     except OSError: pass
     try: return int(subprocess.run(['nvidia-smi', '--query-gpu=memory.used', '--format=csv,noheader,nounits'], capture_output=True, text=True, timeout=15).stdout.split()[0]) > 4000
     except (OSError, ValueError, IndexError, subprocess.TimeoutExpired): return False
+def rest():                                                                        # the job may have left the worker of the program waiting with the card in its hands; before the job the port was free, so it is not the user's
+    try: c = socket.create_connection(('127.0.0.1', 47831), 1); c.sendall(b'STOP'); c.close(); say('the worker was still waiting, stopped')
+    except OSError: pass
 def free(calm=6):                                                                  # waits until the card is free for a minute
     n = 0; busy() and say('THE CARD IS TAKEN, waiting')
     while n < calm: n = 0 if busy() else n + 1; time.sleep(10)
@@ -22,7 +25,7 @@ def once():
         p = script(r[0])
         if not p: say('NOT ALLOWED', r[0]); continue
         free()
-        say('START', *r); k = subprocess.call([sys.executable, p] + [str(a) for a in r[1:]], cwd=HERE); say('END', r[0], 'code', k)
+        say('START', *r); k = subprocess.call([sys.executable, p] + [str(a) for a in r[1:]], cwd=HERE); say('END', r[0], 'code', k); rest()
     say('WAITING'); return True
 if __name__ == '__main__':
     say('READY')
