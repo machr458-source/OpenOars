@@ -7,7 +7,7 @@ HERE = os.path.dirname(os.path.abspath(__file__)); ENG = os.path.join(os.path.di
 def main():
     import pyarrow.parquet as pq; from PIL import Image; from huggingface_hub import hf_hub_download; from zvuk import misto as M; Q, I = [], {}
     for s in ('random', 'popular', 'adversarial'):
-        for b in pq.ParquetFile(hf_hub_download('lmms-lab/POPE', 'Full/%s-00000-of-00001.parquet' % s, repo_type='dataset', local_dir=os.path.join(HERE, 'data_pope'), token=False)).iter_batches(200):
+        for b in pq.ParquetFile(hf_hub_download('lmms-lab/POPE', 'Full/%s-00000-of-00001.parquet' % s, repo_type='dataset', local_dir=os.environ.get('OO_POPE') or os.path.join(HERE, 'data_pope'), token=False)).iter_batches(200):
             for r in b.to_pylist(): k = r['image_source']; Q.append((s, k, re.search(r'Is there an? (.+?) in the im', r['question'])[1], r['answer'].strip().lower() == 'yes')); I.setdefault(k, r['image']['bytes'])
     W = collections.defaultdict(set); [W[k].add(w) for _, k, w, _ in Q]; A = {}
     for n, (k, b) in enumerate(I.items()):

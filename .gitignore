@@ -39,3 +39,6 @@ engine/denik.*
 engine/pairs/
 engine/learnt.json
 vyvoj/uceni/data_popisy*/
+engine/kontrola_barvy.*
+vyvoj/uceni/barvy.txt
+vyvoj/uceni/pope_barvy.txt

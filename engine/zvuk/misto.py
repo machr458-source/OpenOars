@@ -22,13 +22,16 @@ def look(ims, words):                                                           
     if not _m:
         from transformers import CLIPSegProcessor, CLIPSegForImageSegmentation; from zvuk.verze import at
         _m.update(p=CLIPSegProcessor.from_pretrained(REPO, **at(REPO)), m=CLIPSegForImageSegmentation.from_pretrained(REPO, use_safetensors=True, **at(REPO)).eval(), w={})
-        f = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'kontrola_uceni.safetensors')   # taught by vyvoj/uceni/kontrola.py, exists only when it passed its exam
+        f = os.environ.get('OO_CHECK') or os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'kontrola_uceni.safetensors')   # taught by vyvoj/uceni/kontrola.py, exists only when it passed its exam
         if not os.path.exists(f): f = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'kontrola.safetensors')   # what comes with the program, taught on more than half a million photos of Open Images and by the answers of a small free AI (Qwen3.5 2B); measured by POPE 84.2 %
         if os.path.exists(f):
             from safetensors.torch import load_file
             try:                                                                   # half of what it learnt and half of what it knew: fewer invented things, and what was not in the photos is not forgotten; blinds are asked of the untaught one only
-                import copy; T = load_file(f); D = _m['m'].decoder; old = copy.deepcopy(D); a = D.state_dict(); D.load_state_dict({k: (v.float() + a[k]) / 2 for k, v in T.items() if k[:3] != 'oci'}); _m['old'] = old
+                import copy; T = load_file(f); D = _m['m'].decoder; old = copy.deepcopy(D); a = D.state_dict(); D.load_state_dict({k: (v.float() + a[k]) / 2 for k, v in T.items() if k[:3] != 'oci' and k[:5] != 'slova'}); _m['old'] = old
                 if any(k[:3] == 'oci' for k in T): V = copy.deepcopy(torch.nn.ModuleList(_m['m'].clip.vision_model.encoder.layers[i] for i in EYES)); a = V.state_dict(); V.load_state_dict({k: (T['oci.' + k].float() + v) / 2 if 'oci.' + k in T else v + unpack(T['oci4.' + k], T['ocis.' + k], v) / 2 for k, v in a.items()}); _m['eyes'] = V
+                if any(k[:5] == 'slova' for k in T):                               # the last blocks that read words learnt too; blinds are read by the untaught ones
+                    X = _m['m'].clip.text_model; _m['words'] = copy.deepcopy(X)
+                    for i in {k.split('.')[1] for k in T if k[:5] == 'slova'}: q = X.encoder.layers[int(i)]; a = q.state_dict(); q.load_state_dict({k: (T['slova.%s.%s' % (i, k)].float() + v) / 2 for k, v in a.items()})
             except Exception as x: print('kontrola_uceni', repr(x)[:150])
     M, P, W = _m['m'], _m['p'], _m['w']; o = []
     with torch.no_grad():
@@ -37,6 +40,7 @@ def look(ims, words):                                                           
         for x in ims:
             x = x if isinstance(x, Image.Image) else Image.fromarray(np.ascontiguousarray(x)); h = M.clip.vision_model(P.image_processor(images=x, return_tensors='pt')['pixel_values'], output_hidden_states=True, interpolate_pos_encoding=True).hidden_states; n = len(words)
             e = torch.cat([W[w] for w in words]); L = [h[i + 1].expand(n, -1, -1) for i in M.extract_layers]; r = M.decoder(L if 'eyes' not in _m else L[:2] + [through(_m['eyes'], h[EYES[0]]).expand(n, -1, -1)], e).logits.reshape(n, 352, 352); u = [i for i, w in enumerate(words) if 'old' in _m and re.search(r'blind|shutter|awning|screen', w)]
+            if u and 'words' in _m: q = P.tokenizer([words[i] for i in u], return_tensors='pt', truncation=True, padding=True); e[u] = M.clip.text_projection(_m['words'](input_ids=q['input_ids'], attention_mask=q['attention_mask']).pooler_output)
             if u: r[u] = _m['old']([x[u] for x in L], e[u]).logits.reshape(len(u), 352, 352)
             o.append(r.sigmoid().float().numpy())
     return o
