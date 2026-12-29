@@ -841,11 +841,11 @@ def gui():                                                                      
             pics[k] = ImageTk.PhotoImage(i)
         return pics[k]
     # --- the assignment
-    C = card(); ct, best, mins = advice(C); NEW = dict(text='', img=None, end=None, sec=None, join=True, volby={})
-    S = dict(sceny=[dict(NEW)], spolecne='', rec=False, rec_text='', hlas=AUTO, hudba=False, styl='', zvuky=False, druh='moss', kvalita=best, obliceje=True, plynule=False, film=True, neat=True, vzhled=True, hlidat=True, filtr=None, tall=False, pokusu=1, podrobne=False, foto=False, ai=True, dopsano={}, custom=False, zvuk_text='', pusa=False, postavy=[], flux=False)
+    C = card(); strong = bool(C and C[1] >= 9.5); ct, best, mins = advice(C); NEW = dict(text='', img=None, end=None, sec=None, join=True, volby={})
+    S = dict(sceny=[dict(NEW)], spolecne='', rec=False, rec_text='', hlas=AUTO, hudba=False, styl='', zvuky=False, druh='moss', kvalita=best, obliceje=True, plynule=False, film=True, neat=True, vzhled=True, hlidat=True, filtr=None, tall=False, pokusu=2 if strong else 1, podrobne=False, foto=False, ai=True, dopsano={}, custom=False, zvuk_text='', pusa=False, postavy=[], flux=strong)
     if weak(C): S['obliceje'] = False
     from zvuk import mala
-    try: k = setting().get('zadani') or {}; S.update({x: k[x] for x in S if x in k}); S['sceny'] = [{**NEW, **{a: b for a, b in x.items() if a in NEW}} for x in S['sceny']] or [dict(NEW)]; [x.update({a: None for a in ('img', 'end') if x[a] and not os.path.exists(x[a])}) for x in S['sceny']]
+    try: k = dict(setting().get('zadani') or {}); 'flux' in k or k.pop('pokusu', None); S.update({x: k[x] for x in S if x in k}); S['sceny'] = [{**NEW, **{a: b for a, b in x.items() if a in NEW}} for x in S['sceny']] or [dict(NEW)]; [x.update({a: None for a in ('img', 'end') if x[a] and not os.path.exists(x[a])}) for x in S['sceny']]
     except Exception as x: print('zadani', repr(x))
     if S['kvalita'] not in QUAL: S['kvalita'] = best
     cur = dict(page='', tab='sceny', at=0, video=None, keep=None)                  # keep = writes the widgets of the page into S
@@ -858,7 +858,7 @@ def gui():                                                                      
         except Exception: pass
     def job():                                                                     # what is really going to be made
         if S['podrobne']: return S['sceny'], S['spolecne'], S['pokusu'], S['kvalita'], S['druh'], S['styl'], S['hlas']
-        return [dict(S['sceny'][0], end=None, sec=None, volby={})], '', 1, 'HD (1280 × 720)' if best.startswith('Nejlepší') else best, 'moss', '', AUTO
+        return [dict(S['sceny'][0], end=None, sec=None, volby={})], '', 2 if S['flux'] and not S['foto'] else 1, 'HD (1280 × 720)' if best.startswith('Nejlepší') else best, 'moss', '', AUTO
     def minutes():
         q, _, n, k, *_ = job(); q = scenes_of(q[:1] if S['foto'] else q)
         if S['foto']: return n, q
@@ -1092,7 +1092,7 @@ def gui():                                                                      
         opts(t_('Hlídat zadání'), 'hlidat', [(True, t_('Kontrolovat obraz'), t_('když něco z popisu chybí, zkusí jiný náčrt')), (False, t_('Nekontrolovat'), t_('rychlejší'))])
         opts(t_('Popis scény'), 'vzhled', [(True, t_('Doplnit vzhled'), t_('program přidá, jak věci vypadají')), (False, t_('Jen můj text'), t_('přesně jak jsem ho napsal'))])
         mala.able(C) and opts(t_('Scéna'), 'ai', [(True, t_('Dopíše malá AI'), t_('místo, světlo a pohyb; poprvé stáhne 4,5 GB')), (False, t_('Nechat na mně'), t_('nic se nevymýšlí'))])
-        C and C[1] >= 9.5 and opts(t_('První obrázek'), 'flux', [(True, t_('Nakreslí FLUX'), t_('přesnější a hezčí scéna; poprvé stáhne 5 GB')), (False, t_('Rovnou video'), t_('o minutu až dvě rychlejší'))])
+        strong and opts(t_('První obrázek'), 'flux', [(True, t_('Nakreslí FLUX'), t_('přesnější a hezčí scéna; poprvé stáhne 5 GB')), (False, t_('Rovnou video'), t_('o minutu až dvě rychlejší'))])
         opts(t_('Hrany'), 'neat', [(True, t_('Vyhladit a doostřit'), t_('čistší vlasy, lana a okraje, asi o půl minuty déle')), (False, t_('Nechat, jak vyjdou'), t_('rychlejší'))])
         opts(t_('Plynulost'), 'plynule', [(False, t_('Běžná'), t_('rychlejší')), (True, t_('24 snímků za vteřinu'), t_('ostřejší obraz, klidnější pohyb, trvá déle'))])
         opts(t_('Obličeje lidí'), 'obliceje', [(True, t_('Zpřesnit'), t_('malé obličeje se dopočítají, trvá to déle')), (False, t_('Nechat, jak vyjdou'), t_('rychlejší'))])
@@ -1115,12 +1115,12 @@ def gui():                                                                      
         tmp_ = tempfile.mkdtemp()
         def people_in(Z, tell, T_, d):                                             # the scenes with chosen characters get their first picture
             from zvuk import postavy as P, kresba; N_ = [n for n in S['postavy'] if n in P.load()]
-            if not N_ or S['foto'] or not (C and C[1] >= 9.5): return Z
+            if not N_ or S['foto'] or not strong: return Z
             t = ' '.join(x['text'] for x in Z)
             if STOP.search(t) or STOP.search(english(t)): raise No(t_('Tohle téma program nedělá, zkus prosím jiný popis.'))
             fetch_models(kresba.NEED, tell, T_); T_.pop('dl', None); halt_all(); return P.scenes(scenes_of(Z), N_, english, d, S['tall'], lambda a, b: tell(t_('Kreslím postavy: %d z %d') % (a, b)))
         def drawn(Z, tell, T_, d):                                                 # every other scene gets its first picture from FLUX and a sentence that says only what moves
-            if not S['flux'] or S['foto'] or not k['ai'] or not (C and C[1] >= 9.5): return Z
+            if not S['flux'] or S['foto'] or not k['ai'] or not strong: return Z
             from zvuk import postavy as P, kresba; Z = scenes_of(Z); t = ' '.join(x['text'] for x in Z)
             if STOP.search(t) or STOP.search(english(t)): raise No(t_('Tohle téma program nedělá, zkus prosím jiný popis.'))
             fetch_models(kresba.NEED, tell, T_); T_.pop('dl', None); halt_all(); return P.first(Z, __import__('sys').modules[__name__], d, S['tall'], tell, lambda a, b: tell(t_('Kreslím obrázky: %d z %d') % (a, b)))

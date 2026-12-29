@@ -69,7 +69,7 @@ def first(S, v, folder, tall, tell, drawn=lambda a, b: None):                   
     for n, (i, e, m) in enumerate(zip(T, E, M)):
         V = dict(S[i].get('volby') or {}); own = re.search(r'(?i)kamer|camera|cámara|caméra', X[n]); cam = v.chosen(dict(volby=dict(kamera=V.get('kamera')))); V.get('kamera') in ('Z výšky', 'Zblízka') or V.pop('kamera', None); look = v.chosen(dict(volby=V))
         J.append(dict(popis=' '.join(x for x in (e.rstrip('. ') + '.', look, LOOK.strip()) if x), seed=s + 101 * n, w=w, h=h, out=os.path.join(folder, 'prvni_%d.png' % i)))
-        if m: S[i]['raw'] = mala.shot(e, m, human(e), '' if own else 'Static camera, locked shot.' if not cam or 'still' in cam or V.get('kamera') else cam)
+        if m: S[i]['raw'] = mala.shot(e, mala.calm(e, m) or mala.STILL, human(e), '' if own else 'Static camera, locked shot.' if not cam or 'still' in cam or V.get('kamera') else cam)
     draw(J, lambda n: drawn(n, len(J)))
     for i, j in zip(T, J): S[i]['img'] = j['out']
     return S
