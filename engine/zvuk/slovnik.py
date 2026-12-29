@@ -25,29 +25,47 @@ def load():
 PARTS = 'head|heads|neck|tail|horns?|teeth|eyes?|wings?|skin|figurehead|prow|statue|figure|figurine|carving|mask|toy|picture|painting|logo|sign|pattern|costume|helmet|shield|hat'
 MADE = r'wood(?:en)?|brass|bronze|copper|gold(?:en)?|silver|iron|steel|metal|mechanical|stone|marble|clay|glass|paper|plastic|plush|toy|carved|painted|origami|robot(?:ic)?'
 WEAR = r'shirts?|t-shirts?|sweater|coat|cloak|cape|jacket|vest|dress|robe|tunic|armou?r|apron|uniform|suit|overalls|trousers|pants|jeans|hood|scarf'
-def part_of(text, a, b):                                                           # "dragon head", "Viking longship": the first word only says which head or ship it is. A living dragon with wings and horns was described to the model, and the ship grew spikes
-    n = re.match(r"(?:'s)?\s+([a-z-]+)(?:\s+([a-z-]+))?", text[b:])
-    if not n: return False
-    if re.fullmatch(PARTS, n[1]): return True
-    if 'nouns' not in _m: _m['nouns'] = {x[0] for x in load() if x[2] in ('things', 'people', 'animals')}
-    return any(w in _m['nouns'] or w.endswith('s') and w[:-1] in _m['nouns'] for w in (n[1], '%s %s' % (n[1], n[2] or ''))) and n[1] not in ENDS
+VERBS = set('walk run stand sit fly swim jump climb look play eat drink sleep lie rest move turn drive ride race fall rise float sail land roll spin swing slide hang cross pass chase hunt graze bark roar cook burn shine glow wave dance sing cut pull push hold carry open close stop start wait watch hide dig work fight kick catch bite lick sniff leap hop crawl hover circle dive splash row steer drop lift pour pack blow light lead follow travel park wash paint read write talk smile laugh cry shout point nod shake stretch yawn wake peek perch nest feed drift scratch attack guard visit enter leave return bend grow bloom land'.split())   # "the fox walks": the second word is what it does, not a thing
+KIND = set('city farm family baby young little pet street country passenger cargo police school house garden forest mountain sea river desert wild home winter summer night morning evening stone brick wood metal glass steel iron giant king water snow ice'.split())   # words before a thing that do not make another thing of it
+ELSE = dict(camera=r'\b(?:the|static|slow|still)\s+camera\b|\bcamera\s+(?:moves?|pans?|zooms?|follows?|flies|glides?|stays?|stands still|turns?|angle|circles|tilts?|goes|looks)\b|\b(?:into|at|to|towards?)\s+(?:the\s+)?camera\b', chest=r'\b(?:his|her|its|their|my|your|man|woman|bare|hairy|broad)\b[^.,]*\bchest|chest\b[^.,]*\b(?:pain|hair|heart)', palm=r'\b(?:hand|hands|his|her|its|their|my|your|open)\b[^.,]*\bpalm|palm of', saw=r'\b(?:he|she|it|they|we|i|you|who|that|and|never|once)\s+(?:never\s+)?saw\b|\bsaw\s+(?:an?|the|his|her|it|him|them|how|that|something)\b',
+    well=r'(?<!\ba )(?<!\bthe )(?<!\bold )(?<!\bdeep )(?<!stone )(?<!water )(?<!village )\bwell\b', crane=r'\b(?:water|legs|bird|feathers|wings|nest|neck|flies|reeds)\b', bat=r'\b(?:baseball|cricket|player|swings?|hits?|ball)\b', ring=r'\b(?:box(?:ing|ers?)|wrestl\w+|circus|fight\w*|key|smoke|bells?|phone)\b', rock=r'\b(?:music|band|concert|star|song|guitar|roll)\b',
+    letter=r"\bletters?\s+(?:[a-z]\b|')|\b(?:neon|big|huge|metal|golden|painted|glowing)\s+letter", seal=r'\b(?:letter|envelope|wax|official|document|stamp)\b', mouse=r'\b(?:computer|laptop|keyboard|pad|gaming|wireless|click\w*)\b', present=r'\b(?:is|are|was|were|be|at|the)\s+present\s+(?:at|in|day|time|moment|when)|\bpresents?\s+(?:an?|the|his|her)\b|\bpresent day', slide=r'\bslides?\s+(?:down|from|off|over|across|into|along|open|on|to|under)\b',
+    swing=r'\bswings?\s+(?:an?|the|his|her|on|from|in|back|open|over)\b', drill=r'\bdrills?\s+(?:an?|the|into|through)\b', glass=r'\b(?:of|from|made of|through|broken|behind)\s+glass\b', pool=r'\b(?:table|cue|balls?|billiard|snooker)\b', plane=r'\b(?:wood|carpenter|workbench|shavings)\b', kite=r'\b(?:bird|nest|feathers|prey)\b', turkey=r'\b(?:roast\w*|oven|plate|sliced|country|istanbul)\b', chicken=r'\b(?:roast\w*|fried|grilled|plate|curry|soup|oven)\b', fish=r'\b(?:fried|grilled|plate|chips|smoked|pan)\b', lamb=r'\b(?:roast\w*|grilled|plate|chop)\b', duck=r'\b(?:roast\w*|rubber|plastic|bath|plate)\b', pig=r'\b(?:guinea|piggy|bank)\b', sun=r'\b(?:hat|glasses|lounger|cream)\b', light=r'$^', giant=r'\bgiant\s+[a-z]', bow=r'$^', table=r'\btable of\b', cup=r'\bcup (?:final|winner)\b', planet=r'$^', drum=r'\b(?:oil|washing)\b', fork=r'\b(?:road|path|bicycle|bike)\b', pan=r'\bcamera\b', horse=r'\b(?:rocking|toy|wooden|chess)\b', tower=r'\b(?:watch|water|cell|control|eiffel|cooling)\b', knight=r'\bchess\b', queen=r'\b(?:chess|bee|ant)\b', king=r'\b(?:chess|cobra|penguin)\b', watch=r'\b(?:they|we|i|you|people|men|women|children|boys|girls|and|to|who|both|all|crowds?|\w+s)\s+watch\b|\bwatch\s+(?:an?|the|his|her|it|him|them|how|over|from|as)\b', glasses=r'\bglasses of\b|\b(?:wine|beer|champagne|drinking|empty|clink\w*)\s+glasses\b', shower=r'\b(?:rain|meteor|snow)\s+shower|\bshower of\b', jet=r'\bjets? of\b|\bwater jet', coat=r'\bcoats? of\b|\b(?:its|glossy|shaggy|thick|winter) coat\b', pen=r'\b(?:pig|sheep|cattle|goat|chicken|animal)s?\b', key=r'\b(?:piano|keyboard|press\w*)\b|\bkey to\b', mole=r'\b(?:cheek|face|skin|chin)\b', dress=r'\b(?:they|to|and|i|we)\s+dress\b', shield=r'\b(?:heat|wind)\s*shield', mask=r'\b(?:gas|oxygen|diving|surgical|face)\s+mask', flag=r'\bflag down\b', bowl=r'\bto bowl\b', belt=r'\b(?:conveyor|seat|asteroid)\s+belt', honey=r'\bhoney\s+(?:bee|badger)', anchor=r'\bnews\b', globe=r'\b(?:around|across) the globe\b', chocolate=r'\bchocolate\s+[a-z]', pie=r'\bpie chart\b', compass=r'\bcompass rose\b')   # the same word, another thing
+def lib(w):                                                                        # is it a name of a thing? this dictionary, the big library, or who does something (a rider, an opener)
+    from zvuk.opravy import library
+    if 'nouns' not in _m: _m['nouns'] = {x[0] for x in load() if x[2] != 'wiki'} | set('seat seats web garden sergeant burglar chestnut lily pie soup tree officer guard band park yard shop market store factory club show race team fan lover nest trail track print case fight lime hose cover holder stand'.split())
+    return w in _m['nouns'] or w in library() or bool(re.fullmatch(r'[a-z]{3,}(?:er|or|ist|man|men)', w)) and w not in ('over', 'under', 'after', 'never', 'ever', 'near', 'together', 'for', 'nor', 'higher', 'lower', 'faster', 'slower', 'closer', 'later', 'other', 'another', 'whether', 'rather', 'either', 'neither', 'further', 'inner', 'outer', 'forever')
+def part_of(text, a, b):                                                           # does the word only say which kind, or whose part, or is it another meaning of the word? Then its usual look would describe something else. In doubt nothing is described: the model does better with a bare idea than with a wrong look
+    w = re.sub(r'(?<=[a-z]{2})s$', '', text[a:b]); e = ELSE.get(text[a:b]) or ELSE.get(w)
+    if e and re.search(e, text): return True
+    n = re.match(r"(?:'s)?\s+([a-z-]+)", text[b:]); q = n and n[1]
+    if q and q not in ENDS and q not in STOPS and not q.endswith('ing'):           # dragon head, Viking longship, apple pie, bear trap, car seats
+        one = q[:-1] if q.endswith('s') and not q.endswith('ss') else q
+        if q in ('size', 'shape', 'shaped') or re.fullmatch(PARTS, q) or q not in VERBS and one not in VERBS and one not in STUFF and (lib(q) or lib(one)): return True
+    k = re.search(r'([a-z-]+)\s+$', text[:a]); k = k and k[1]
+    return bool(k and k not in KIND and k not in STOPS and k not in STUFF and k not in VERBS and not re.fullmatch(COL, k) and lib('%s %s' % (k, w)) or k in ('doll', 'dog', 'bird', 'gingerbread', 'sand', 'chocolate', 'model', 'toy', 'paper', 'rubber', 'cardboard', 'lego', 'snow', 'ice', 'computer', 'sugar', 'wax', 'ceramic', 'inflatable', 'balloon', 'hot') and not (k in ('snow', 'ice') and w in ('field',)))   # a doll house, a sand castle, a chocolate rabbit
+def thing_of(text, b):                                                             # "a kitchen knife", "a beach ball": the place only says which knife it is; a forest path or a city street is still that place
+    n = re.match(r'\s+([a-z-]+)', text[b:]); q = n and re.sub(r'(?<=[a-z]{2})s$', '', n[1])
+    return bool(q and n[1] not in ENDS and n[1] not in STOPS and n[1] not in VERBS and q not in VERBS and not re.fullmatch('path|road|street|house|church|square|scene|landscape|view|wall|floor|window|table|market|town|village|trail|track|edge|shore|coast|beach|lake|river|valley|hill|meadow|field|clearing|corner|interior|area|bridge|harbour|harbor|port|building|life|lane|alley|yard|cabin|hut|farm|garden|sky|cave|island', q) and lib(q))
 def fights(text, a, look):                                                         # the usual look against what the text says itself: a wooden spoon was "a shiny steel bowl", a man in a blue shirt got a striped one, too
-    return bool(re.search(r'\b(?:%s)\s+(?:[a-z-]+\s+)?$' % MADE, text[:a]) or re.search(r'\b(?:%s)\b' % WEAR, look) and re.search(r'\b(?:%s)\b' % WEAR, text))
+    m = re.search(r'\b(%s)\s+(?:[a-z-]+\s+)?$' % MADE, text[:a]); return bool(m and m[1].removesuffix('en') not in look or re.search(r'\b(?:%s)\b' % WEAR, look) and re.search(r'\b(?:%s)\b' % WEAR, text))
 def enrich(en, photo=False, most=3):                                               # photo: the scene starts from a picture, which already shows how things look
     if len(en.split()) > 60: return en                                             # long enough already
     if not photo and story(en): return story(en)
     text = en.lower(); taken = []; used = set(); T, A, P = [], [], []
     for form, name, part, look in load():
+        if form not in text: continue
         m = re.search(r'(?:\b(%s)\s+(?:and\s+(?:%s)\s+)?)?\b(%s)(e?s)?\b' % (COL, COL, re.escape(form)), text)
         if not m or (photo and part != 'always') or (name, part) in used or any(m.start(2) < b and a < m.end(2) for a, b in taken): continue
         taken.append((m.start(2), m.end(2))); used.add((name, part))
+        if part == 'places' and not photo and thing_of(text, m.end(2)): continue
         if part not in ('always', 'places', 'light') and (part_of(text, m.start(2), m.end(2)) or fights(text, m.start(2), look)): continue
         if part in ('wiki', 'learnt'): m[1] or look and T.append((m.start(2), look)); continue            # a colour from the idea decides
         if part == 'places' and name in ('sea', 'lake', 'river', 'beach') and re.search(r'\b(storm\w*|rough|wild|frozen|high waves|big waves|huge waves)\b', text): continue   # the usual calm water would fight with the idea
         if part == 'places' and not re.fullmatch(r'\s*(?:(?:an?|the)\s+)?(?:(?!(?:in|on|by|at|under|near|over|through|with|and|of|behind|across|into|from)\b)\w+\s+){0,2}', text[:m.start(2)]): continue   # a place is described only when the idea is about it: beside a thing its description won and the thing was not drawn (408 ideas: seen in 51 %, with nothing added in 66 %)
         if look[0] == '*': (A if part == 'always' else P).append((m.start(2), look[1:])); continue
         w = m[2] + (m[3] or ''); many = bool(m[3]) or form != name and re.search(r'(ves|ies|mice|men|geese|es)$', form)
-        look = re.sub(r'\{(.*?)\}', lambda q: re.split(r'\s+(?=%s)' % re.escape(form), m[0])[0].strip() if m[1] else q[1], look); T.append((m.start(2), ('Each of the %s has ' if many else 'The %s has ') % w + look + '.'))
+        look = re.sub(r'\{(.*?)\}', lambda q: re.split(r'\s+(?=%s)' % re.escape(form), m[0])[0].strip() if m[1] else q[1], look); T.append((m.start(2), ('The %s have ' if form in ('glasses', 'eyeglasses', 'sunglasses', 'scissors', 'pliers', 'headphones', 'fries', 'french fries', 'shoes', 'boots', 'gloves', 'skis') else 'Each of the %s has ' if many else 'The %s has ') % w + look + '.'))
     o = [x for _, x in sorted(T)[:most]] + [x for _, x in sorted(A)[:2]] + [x for _, x in sorted(P)[:2]]
     if not photo:
         if not re.search(TIME, text): o.append('Natural daylight falls from the side and makes soft shadows.')
@@ -74,6 +92,7 @@ def things(en, most=4):                                                         
     text = en.lower(); o = []
     for form, name, part, look in load():
         if part in ('always', 'light') or look[:1] == '*' and part != 'places': continue
+        if form not in text: continue
         for m in re.finditer(r'(?:\b(%s)\s+)?\b%s(e?s)?\b' % (COL, re.escape(form)), text):
             if part != 'places' and part_of(text, m.start(), m.end()): continue
             if not any(m.start() < b and a < m.end() for a, b, _ in o): o.append((m.start(), m.end(), re.sub(r'\s+', ' ', m[0])))
@@ -104,11 +123,11 @@ def known(t):                                                                   
     from zvuk.opravy import library; B = library(); w = re.sub(r'^(?:%s)\s+' % COL, '', t).split()
     if any(re.search(r'\b%s(?:e?s)?$' % re.escape(form), ' '.join(w)) for form, *_ in load()): return 'look'
     n = next((x for k in range(len(w)) for x in (' '.join(w[k:]), re.sub(r's$', '', ' '.join(w[k:]))) if x in B), None); return 'look' if n and B[n][4] else 'thing' if n else ''
-def facts(en):                                                                     # what the library knows about the things of the text: where they are found and what they are; for the small AI that writes the scene
+def facts(en):                                                                     # what the library knows about the things of the text: where they are found and what they are; for the small AI that writes the scene. A sentence about one real place is left out: every ship was "being built on Geoje Island, South Korea"
     from zvuk.opravy import library; B = library(); o = []
     for t in things(en, 2):
         w = re.sub(r'^(?:%s)\s+' % COL, '', t).split(); n = next((x for k in range(len(w)) for x in (' '.join(w[k:]), re.sub(r's$', '', ' '.join(w[k:]))) if x in B), None); b = B.get(n)
-        if b: o += [y for y in (b[5], re.split(r'[;(:]', re.sub(r'^\([^)]*\)\s*', '', b[2]))[0].strip()) if y]
+        if b: o += [y for y in ('' if len(b[5].split()) > 16 or re.search(r'\d|(?<=[a-z,] )[A-Z][a-z]|\b(?:can|may|could) be\b', b[5]) else b[5], re.split(r'[;(:]', re.sub(r'^\([^)]*\)\s*', '', b[2]))[0].strip()) if y]
     return ' '.join(o)[:400]
 NAMED = dict(golden='yellow', gold='yellow', ginger='orange', cream='white', beige='brown', gray='grey', silver='grey', dark='black', reddish='red', brownish='brown', yellowish='yellow', whitish='white', blackish='black'); ANY = r'\b(cats?|kittens?|dogs?|pupp(?:y|ies)|horses?|cows?|rabbits?|bunn(?:y|ies)|chickens?|hens?|goats?|pigs?|ducks?|parrots?|birds?|fish|butterfl(?:y|ies)|mouse|mice|hamsters?|teddy bears?|toys?)$'   # these come in every colour
 def colours(t, en=''):                                                             # colours the thing should have: what was asked for, else its own fur or feathers -> []: any, or it cannot be told
