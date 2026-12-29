@@ -78,7 +78,7 @@ def main():
     for i, x in enumerate(L):
         for k in (1, 2):
             o = P('%02d_%d.mp4' % (i, k))
-            if os.path.exists(o): continue
+            if os.path.exists(o) or k == 2 and x[1] == x[2]: continue              # nothing to choose from
             try: p, m, bad = N.run([N.S_(mala.shot(x[0], x[k], postavy.human(x[0])), sec=5, img=P('%02d.png' % i))], quality=G.HD, ai=False, detail=False, faces=True)
             except Exception as e: p, m, bad = '', 0, repr(e)
             if bad: say(i, k, 'FAILED', ' '.join(str(bad).split())[-300:]); continue
