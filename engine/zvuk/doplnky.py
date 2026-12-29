@@ -23,10 +23,12 @@ def off(T):                                                                     
     for h in T.__dict__.pop('_dop', []): h.remove()
     for m in T.modules():
         for k in [k for k in m._buffers if k.startswith('_lo')]: del m._buffers[k]; m._non_persistent_buffers_set.discard(k)
-def add(T, items):                                                                 # items = [(file, strength)]
+def add(T, items):                                                                 # items = [(file, strength)] or (file, strength, from): from .975 = it works only while there is that much noise or more. The first steps decide what is in the picture, the last ones make it sharp
     import torch; from safetensors.torch import load_file; L = dict(T.named_modules()); H = T.__dict__.setdefault('_dop', []); done = 0
-    for n, (path, s) in enumerate(items):
-        W = load_file(path); N = names(W)
+    def clock(m, a, k): t = k.get('timestep', a[2] if len(a) > 2 else None); T.__dict__['_noise'] = 1. if t is None else float(t.max()) / 1000
+    if any(len(x) > 2 and x[2] for x in items): H.append(T.register_forward_pre_hook(clock, with_kwargs=True))
+    for n, (path, s, *lo) in enumerate(items):
+        W = load_file(path); N = names(W); lo = float(lo[0]) if lo and lo[0] else 0.
         for k, x in N.items():
             m = L.get(k)
             if m is None: continue
@@ -34,7 +36,7 @@ def add(T, items):                                                              
             if A.shape[1] != m.in_features or B.shape[0] != m.out_features: raise Bad('Doplněk je pro jinou velikost modelu, než používá tahle karta.')
             q = float(s) * (float(W[x['alpha']]) / A.shape[0] if 'alpha' in x else 1.); d = next(m.parameters()).device
             m.register_buffer('_loa%d' % n, A.to(d, torch.bfloat16), persistent=False); m.register_buffer('_lob%d' % n, B.to(d, torch.bfloat16), persistent=False)
-            H.append(m.register_forward_hook(lambda m, a, o, n=n, q=q: o + torch.nn.functional.linear(torch.nn.functional.linear(a[0], getattr(m, '_loa%d' % n).to(a[0].dtype)), getattr(m, '_lob%d' % n).to(a[0].dtype)).to(o.dtype) * q)); done += 1
+            H.append(m.register_forward_hook(lambda m, a, o, n=n, q=q, lo=lo: o if T.__dict__.get('_noise', 1.) < lo - 1e-3 else o + torch.nn.functional.linear(torch.nn.functional.linear(a[0], getattr(m, '_loa%d' % n).to(a[0].dtype)), getattr(m, '_lob%d' % n).to(a[0].dtype)).to(o.dtype) * q)); done += 1
     if items and not done: raise Bad('Doplněk se s modelem nepotkal.')
     return done
 def common(model): from zvuk import noc; return [a + b for a, b in zip(shared(model), noc.used(model))]   # the setting everybody has + what this computer has learnt at night

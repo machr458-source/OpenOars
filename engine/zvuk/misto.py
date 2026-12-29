@@ -7,9 +7,13 @@ COLOURS = ('red', 'orange', 'yellow', 'green', 'blue', 'brown', 'white', 'grey',
 def shares(im, m):                                                                 # how much of a thing has which colour; m = its place, 352 x 352
     import cv2; H, S, V = [x[m].astype(int) for x in cv2.split(cv2.cvtColor(cv2.resize(np.asarray(im), (352, 352)), cv2.COLOR_RGB2HSV))]; g = S < 60; c = ~g & (V > 40)
     return [float(x.mean()) if len(H) else 0. for x in (c & (V > 70) & ((H < 7) | (H > 170)), c & (V >= 150) & (H >= 6) & (H < 22), c & (V > 120) & (H >= 20) & (H < 36), c & (H >= 36) & (H < 88), c & (V > 50) & (H >= 88) & (H < 135), c & (V < 175) & (H >= 4) & (H < 24), g & (V > 170), g & (V > 70) & (V <= 190), V <= 70)]
+def dark(im, on, most=55):                                                         # is the thing only a silhouette? on = its place in the map
+    from PIL import Image; q = np.asarray(Image.fromarray(np.asarray(im)).resize(on.shape[::-1])).max(-1); return bool(on.any()) and float(np.median(q[on])) < most
 def coloured(im, a, said, right):                                                  # a = map of the thing, said = answers for "red thing", "orange thing"..., right = colours it may have. By words alone a wrong colour got through in 74 of 144 cases, together with the points in 5
     if a.max() < SEEN: return True                                                 # the thing is not there, that is said elsewhere
-    p = shares(im, a > max(.35, .6 * float(a.max()))); return any(p[i] >= max(p) or said[i] >= max(said) - .02 and p[i] >= .15 for i in (COLOURS.index(x) for x in right))
+    on = a > max(.35, .6 * float(a.max()))
+    if dark(im, on): return True                                                   # against the light or at night a brown bear is black: the colour cannot be told, so it is no mistake
+    p = shares(im, on); return any(p[i] >= max(p) or said[i] >= max(said) - .02 and p[i] >= .15 for i in (COLOURS.index(x) for x in right))
 SEEN, SURE = .4, .7                                                                # under SEEN the thing is not in the picture, over SURE it certainly is
 EYES = 7, 8, 9                                                                     # the blocks of CLIP between the second and the third layer the check reads; the last two blocks are not read at all, so teaching those would change nothing
 def through(blocks, x):
