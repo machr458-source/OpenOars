@@ -59,3 +59,17 @@ def scenes(S, names, english, folder, tall, tell=lambda a, b: None):            
     for i, p in best.items():
         S[i].update(img=p); v = dict(S[i].get('volby') or {}); v.get('kamera') or re.search(r'(?i)kamer|camera|kamera|cámara|caméra', S[i]['text']) or v.update(kamera='Stojí'); S[i]['volby'] = v   # a moving camera loses people
     return S
+def first(S, v, folder, tall, tell, drawn=lambda a, b: None):                         # the way of the clip Raise the Oars for every scene without a picture: right words, a sharp first picture by FLUX, then the video model is told only what moves -> new scenes; v = the program itself (engine/vlastni.py)
+    from zvuk import mala; S = [dict(x) for x in S]; T = [i for i, x in enumerate(S) if not (x.get('img') or x.get('end') or x.get('join')) and '\n' not in x['text'].strip()]
+    if not T: return S
+    X = [S[i]['text'].strip() for i in T]; E = [v.english(x) for x in X]; F_ = [n for n, x in enumerate(X) if v.lang(x) != 'en']; A = v.dream([[X[n], E[n], 'oprav'] for n in F_], tell) if F_ else []
+    for n, a in zip(F_, A):
+        if a: E[n] = v.sure(X[n], a)                                               # what the dictionary knows for sure has the last word
+    M = v.dream([[e, '', 'pohyb'] for e in E], tell) or [''] * len(T); w, h = (768, 1344) if tall else (1344, 768); s = int(time.time()) % 100000; J = []
+    for n, (i, e, m) in enumerate(zip(T, E, M)):
+        V = dict(S[i].get('volby') or {}); own = re.search(r'(?i)kamer|camera|cámara|caméra', X[n]); cam = v.chosen(dict(volby=dict(kamera=V.get('kamera')))); V.get('kamera') in ('Z výšky', 'Zblízka') or V.pop('kamera', None); look = v.chosen(dict(volby=V))
+        J.append(dict(popis=' '.join(x for x in (e.rstrip('. ') + '.', look, LOOK.strip()) if x), seed=s + 101 * n, w=w, h=h, out=os.path.join(folder, 'prvni_%d.png' % i)))
+        if m: S[i]['raw'] = mala.shot(e, m, human(e), '' if own else 'Static camera, locked shot.' if not cam or 'still' in cam or V.get('kamera') else cam)
+    draw(J, lambda n: drawn(n, len(J)))
+    for i, j in zip(T, J): S[i]['img'] = j['out']
+    return S

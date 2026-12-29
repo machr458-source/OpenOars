@@ -46,7 +46,8 @@ _m = {}
 def plain(o):                                                                      # "make a video of a fox" -> "A fox": the model draws what it reads, it does not take orders
     for a, b in ((r'^(?:please,? )?(?:make|create|do|shoot|generate) (?:me )?(?:a |the )?(?:short )?(?:video|film|clip|movie) (?:out of|from|of|with) (?:those|these|the|my) (?:photos?|pictures?|images?)\b\.?', 'The camera slowly moves closer.'), (r'^(?:please,? )?(?:make|create|do|shoot|generate) (?:me )?(?:an? |the )?(?:short )?(?:video|film|clip|movie) (?:of|with|about|showing|where|in which|how)\s+', ''), (r'^(?:please,? )?(?:make|create) (?:me )?(?=(?:an?|the) )', ''), (r'^let (?:it|this|that|them) (?:turn|rotate|spin)\w*(?: around)?\b\.?', 'The thing in the middle, the base under it and everything lying on it slowly turn together in one direction like one solid piece. Everything above and around stays exactly in its place. The camera stays still.'), (r'\b(?:construction |belt )?(d)igger(s?)\b', r'excavator\2')): o = re.sub(a, b, o, flags=re.I)
     return re.sub(r'\ba (?=excavator)', 'an ', re.sub(r'\bA (?=excavator)', 'An ', o[:1].upper() + o[1:]))
-WRONG = ((r'\bkosatk', 'orcs?|killer whales?|okat?a', 'orca'), (r'\bfrézk', 'milling cutters?|cutters?|mills?|milling', 'milling machine'), (r'\bsoustruh', 'toasters?|turners?|spinners?|machines?', 'lathe'), (r'\bledn\w+ medvě', 'ice bears?', 'polar bear'), (r'\bkohout', 'cocks?|taps?|faucets?', 'rooster'), (r'\bstop[ya]\b(?=.*\bsně)', 'traces?|tracks?', 'footprints'))   # what the translation regularly takes for something else: (word of the user, what comes out, what it should be)
+WRONG = ((r'\bkosatk', 'orcs?|killer whales?|okat?a', 'orca'), (r'\bfrézk', 'milling cutters?|cutters?|mills?|milling', 'milling machine'), (r'\bsoustruh', 'toasters?|turners?|spinners?|machines?', 'lathe'), (r'\bmark[ýy]z', 'marquees?|canvas roofs?|canopy|tents?', 'awning'), (r'\bledn\w+ medvě', 'ice bears?', 'polar bear'), (r'\bkohout', 'cocks?|taps?|faucets?', 'rooster'), (r'\bstop[ya]\b(?=.*\bsně)', 'traces?|tracks?', 'footprints'))   # what the translation regularly takes for something else: (word of the user, what comes out, what it should be)
+def sure(text, o): return next((re.sub(r'\b(?:%s)\b' % w, r, o, flags=re.I) for c, w, r in WRONG if re.search(c, text, re.I) and not re.search(r'\b%s\b' % r, o, re.I)), o)
 def english(text, l=None):                                                         # l = the language when it is known
     from zvuk import opravy; l = l or lang(text); text = opravy.fix(text, l)       # accents left out and typing errors first: the translator does not understand them
     for a, b in ((r'\bscreen(ov\w*)?\s+(rolet\w*)', r'venkovní látkové \2'), (r'\bscreen(y|ů|ům|ech)\b', 'venkovní látkové rolety'), (r'\bscreen(em|u)?\b(?=.*[ěščřžýáíéůú])', 'venkovní látková roleta'), (r'\bpředokenní\s+(rolet\w*)', r'venkovní rolovací \1'), (r'\bmarkýz(a|y|u|ou|e)\b', r'plátěná stříška'), (r'\bjde(?=\s+(?:po|do|k|ke|na|přes|kolem|lesem|loukou|městem|ulicí|vedle|za|před|mezi|pomalu|rychle|sám|sama)\b)', 'kráčí'), (r'\bjdou(?=\s+(?:po|do|k|ke|na|přes|kolem|lesem|loukou|městem|ulicí|vedle|za|před|mezi|pomalu|rychle|spolu)\b)', 'kráčejí'), (r'\b(rolet[ay])\s+(?:jede|jedou)\b', r'\1 sjíždí'), (r'(?<!stavební )\bbagr(y?)\b', r'stavební bagr\1'), (r'\bna dn[eě] mo[rř]e\b', 'na dně moře'), (r'(?<!ledové )\bkře\b', 'ledové kře'), (r'(\bfrézk\w+\s+)obráb(í|ějí)\b', r'\1frézuje'), (r'(\bsoustruh\w*\s+)obráb(í|ějí)\b', r'\1soustruží'), (r'(\w)\s+jak\s+(?=\w+(?:je|í|á|e)\b)', r'\1, jak ')): text = re.sub(a, b, text, flags=re.I)   # words the translation does not know
@@ -56,7 +57,7 @@ def english(text, l=None):                                                      
     rev = {'cs': 'refs/pr/1', 'de': 'refs/pr/6', 'pl': 'refs/pr/1', 'es': 'refs/pr/2', 'fr': 'main', 'sk': 'refs/pr/1'}[l]
     if 'mt' + l not in _m: n = f'Helsinki-NLP/opus-mt-{l}-en'; from zvuk.verze import at; k = at(n, rev); _m['mt' + l] = (MarianTokenizer.from_pretrained(n, **k), MarianMTModel.from_pretrained(n, use_safetensors=True, **k))
     t, m = _m['mt' + l]; m.generation_config.max_length = None; s = [x.strip() for x in re.split(r'(?<=[.!?])\s+|\n+', text) if x.strip()]
-    o = ' '.join(t.batch_decode(m.generate(**t(s, return_tensors='pt', padding=True), max_new_tokens=200, num_beams=4), skip_special_tokens=True)); o = re.sub(r'\b(?:[Tt]he )?White House\b', 'A white house', o); o = re.sub(r'\bbuilding (?=excavator)', '', o); o = re.sub(r'^excavator', 'An excavator', re.sub(r'\bBuilding (?=excavator)', '', o)); o = next((re.sub(r'\b(?:%s)\b' % w, r, o, flags=re.I) for c, w, r in WRONG if re.search(c, text, re.I) and not re.search(r'\b%s\b' % r, o, re.I)), o); return plain(re.sub(r'\b(r)ol(?:let|ler)s?\b(?! blind| shutter)', r'\1oller blinds', o, flags=re.I) if re.search(r'\brolet', text, re.I) else o)
+    o = ' '.join(t.batch_decode(m.generate(**t(s, return_tensors='pt', padding=True), max_new_tokens=200, num_beams=4), skip_special_tokens=True)); o = re.sub(r'\b(?:[Tt]he )?White House\b', 'A white house', o); o = re.sub(r'\bbuilding (?=excavator)', '', o); o = re.sub(r'^excavator', 'An excavator', re.sub(r'\bBuilding (?=excavator)', '', o)); o = sure(text, o); return plain(re.sub(r'\b(r)ol(?:let|ler)s?\b(?! blind| shutter)', r'\1oller blinds', o, flags=re.I) if re.search(r'\brolet', text, re.I) else o)
 def st_map(p):
     import torch
     T = {'I8': torch.int8, 'BF16': torch.bfloat16, 'F16': torch.float16, 'F32': torch.float32}; f = open(p, 'rb'); m = mmap.mmap(f.fileno(), 0, access=mmap.ACCESS_READ)
@@ -256,7 +257,7 @@ def scenes_of(S):                                                               
     o = []
     for x in S:
         B = [b.strip() for b in re.split(r'\n\s*\n', x['text'].strip()) if b.strip()] or ['']
-        for k, b in enumerate(B): o.append(dict(text=b, volby=x.get('volby'), img=x.get('img') if k == 0 else None, end=x.get('end') if k == len(B) - 1 else None, sec=max(2, x['sec'] / len(B)) if x['sec'] else guess(b), join=bool(x.get('join')) and k == 0 and not x.get('img')))
+        for k, b in enumerate(B): o.append(dict(text=b, volby=x.get('volby'), img=x.get('img') if k == 0 else None, end=x.get('end') if k == len(B) - 1 else None, sec=max(2, x['sec'] / len(B)) if x['sec'] else guess(b), join=bool(x.get('join')) and k == 0 and not x.get('img'), raw=x.get('raw') if len(B) == 1 else None))
     if o: o[0]['join'] = False
     return o
 def plan(S, fps=15):                                                                     # -> lines, frames of every part, which line it uses, parts that start with a cut, {part: scene whose picture starts it}, the same for the end
@@ -334,8 +335,10 @@ def make(S, common, tries, tall, say, speech='', voice=AUTO, sounds='', tune=Fal
     from zvuk.slovnik import remind; from zvuk import denik; weak_ = {w for w, _, a, b in denik.hard(most=200) if a > 1} if detail else (); know = {x: remind(short_[x]) for x in ens} if watch and detail and sketches else {}   # the look from the library waits for the second sketch; things that were missing twice get it at once
     ens = {x: (e.rstrip('. ') + '. ' + remind(e, weak_)).strip() if weak_ and remind(e, weak_) else e for x, e in ens.items()}; know = {x: k for x, k in know.items() if k and k not in ens[x] and not STOP.search(k)}
     if lora: trig = ' '.join(x['spoustec'] for x in lora if x['spoustec']); ens = {x: (trig + '. ' if trig else '') + e for x, e in ens.items()}
+    raw_ = {x['text'].strip(): (trig + '. ' if lora and trig else '') + x['raw'] for x in S if x.get('raw')}; ens.update(raw_)   # a scene with a picture by FLUX: the whole sentence is ready, nothing is added
     ways = {}; more_ = {}                                                          # every text has more descriptions; the check decides after the sketch whether the next one is needed, the diary remembers which one helped
     for x, e in ens.items():
+        if x in raw_: ways[x], more_[x] = ['klip'], [e]; continue
         L = [('scena' if x in tell_ else 'slovnik', e)] + ([('knihovna', e.rstrip('. ') + '. ' + know[x])] if x in know else []) + ([('zblizka', tell_[x][1])] if len(tell_.get(x, ())) > 1 and watch else []); X_ = list(zip(fixes(x), tell_[x][2:])) if x in tell_ and watch and sketches else [('fix:' + t, comes(e, [t]) + ' ' + e) for t in ph_.get(x, [])] if sketches else []; o = denik.order([y.split('|')[0] for y in veci.get(x, []) if y[0] != '>'][:1], [k for k, _ in L]); L.sort(key=lambda y: o.index(y[0])); L += X_; ways[x] = [k for k, _ in L]; more_[x] = [z for _, z in L]
     ens = {x: L[0] for x, L in more_.items()}; next_ = [(x, z) for x, L in more_.items() for z in L[1:]]
     if film and not look and not any(x['img'] for x in S): look = 'film'           # warm lights and bluish shadows; the colours of the user's own photo stay
@@ -835,7 +838,7 @@ def gui():                                                                      
         return pics[k]
     # --- the assignment
     C = card(); ct, best, mins = advice(C); NEW = dict(text='', img=None, end=None, sec=None, join=True, volby={})
-    S = dict(sceny=[dict(NEW)], spolecne='', rec=False, rec_text='', hlas=AUTO, hudba=False, styl='', zvuky=False, druh='moss', kvalita=best, obliceje=True, plynule=False, film=True, neat=True, vzhled=True, hlidat=True, filtr=None, tall=False, pokusu=1, podrobne=False, foto=False, ai=True, dopsano={}, custom=False, zvuk_text='', pusa=False, postavy=[])
+    S = dict(sceny=[dict(NEW)], spolecne='', rec=False, rec_text='', hlas=AUTO, hudba=False, styl='', zvuky=False, druh='moss', kvalita=best, obliceje=True, plynule=False, film=True, neat=True, vzhled=True, hlidat=True, filtr=None, tall=False, pokusu=1, podrobne=False, foto=False, ai=True, dopsano={}, custom=False, zvuk_text='', pusa=False, postavy=[], flux=False)
     if weak(C): S['obliceje'] = False
     from zvuk import mala
     try: k = setting().get('zadani') or {}; S.update({x: k[x] for x in S if x in k}); S['sceny'] = [{**NEW, **{a: b for a, b in x.items() if a in NEW}} for x in S['sceny']] or [dict(NEW)]; [x.update({a: None for a in ('img', 'end') if x[a] and not os.path.exists(x[a])}) for x in S['sceny']]
@@ -855,7 +858,7 @@ def gui():                                                                      
     def minutes():
         q, _, n, k, *_ = job(); q = scenes_of(q[:1] if S['foto'] else q)
         if S['foto']: return n, q
-        return max(1, round((len(plan(q, 24 if S['plynule'] and S['podrobne'] else 15)[1]) * pace(mins) * QUAL[k][2] + (2 if S['zvuky'] else 0) + (1 if S['hudba'] or MUS.search(' '.join(x['text'] for x in q)) else 0)) * n)), q
+        return max(1, round((len(plan(q, 24 if S['plynule'] and S['podrobne'] else 15)[1]) * pace(mins) * QUAL[k][2] + (2 if S['zvuky'] else 0) + (1 if S['hudba'] or MUS.search(' '.join(x['text'] for x in q)) else 0)) * n + (2 if S['flux'] and not S['foto'] else 0))), q
     # --- frame of the window
     H = tk.Frame(R, bg=BG, padx=22, pady=8); H.pack(fill='x')
     try:
@@ -1085,6 +1088,7 @@ def gui():                                                                      
         opts(t_('Hlídat zadání'), 'hlidat', [(True, t_('Kontrolovat obraz'), t_('když něco z popisu chybí, zkusí jiný náčrt')), (False, t_('Nekontrolovat'), t_('rychlejší'))])
         opts(t_('Popis scény'), 'vzhled', [(True, t_('Doplnit vzhled'), t_('program přidá, jak věci vypadají')), (False, t_('Jen můj text'), t_('přesně jak jsem ho napsal'))])
         mala.able(C) and opts(t_('Scéna'), 'ai', [(True, t_('Dopíše malá AI'), t_('místo, světlo a pohyb; poprvé stáhne 4,5 GB')), (False, t_('Nechat na mně'), t_('nic se nevymýšlí'))])
+        C and C[1] >= 9.5 and opts(t_('První obrázek'), 'flux', [(True, t_('Nakreslí FLUX'), t_('přesnější a hezčí scéna; poprvé stáhne 5 GB')), (False, t_('Rovnou video'), t_('o minutu až dvě rychlejší'))])
         opts(t_('Hrany'), 'neat', [(True, t_('Vyhladit a doostřit'), t_('čistší vlasy, lana a okraje, asi o půl minuty déle')), (False, t_('Nechat, jak vyjdou'), t_('rychlejší'))])
         opts(t_('Plynulost'), 'plynule', [(False, t_('Běžná'), t_('rychlejší')), (True, t_('24 snímků za vteřinu'), t_('ostřejší obraz, klidnější pohyb, trvá déle'))])
         opts(t_('Obličeje lidí'), 'obliceje', [(True, t_('Zpřesnit'), t_('malé obličeje se dopočítají, trvá to déle')), (False, t_('Nechat, jak vyjdou'), t_('rychlejší'))])
@@ -1111,11 +1115,16 @@ def gui():                                                                      
             t = ' '.join(x['text'] for x in Z)
             if STOP.search(t) or STOP.search(english(t)): raise No(t_('Tohle téma program nedělá, zkus prosím jiný popis.'))
             fetch_models(kresba.NEED, tell, T_); T_.pop('dl', None); halt_all(); return P.scenes(scenes_of(Z), N_, english, d, S['tall'], lambda a, b: tell(t_('Kreslím postavy: %d z %d') % (a, b)))
+        def drawn(Z, tell, T_, d):                                                 # every other scene gets its first picture from FLUX and a sentence that says only what moves
+            if not S['flux'] or S['foto'] or not k['ai'] or not (C and C[1] >= 9.5): return Z
+            from zvuk import postavy as P, kresba; Z = scenes_of(Z); t = ' '.join(x['text'] for x in Z)
+            if STOP.search(t) or STOP.search(english(t)): raise No(t_('Tohle téma program nedělá, zkus prosím jiný popis.'))
+            fetch_models(kresba.NEED, tell, T_); T_.pop('dl', None); halt_all(); return P.first(Z, __import__('sys').modules[__name__], d, S['tall'], tell, lambda a, b: tell(t_('Kreslím obrázky: %d z %d') % (a, b)))
         def w():
             with LOCK:
                 bad = None
                 try:
-                    tell(''); fetch_models(needed(C, mu_, k['sounds'] == 'moss'), tell, T_); k['speech'] and voices_ready(tell, T_); k['watch'] = k['watch'] and eyes(tell, T_); k['ai'] = k['ai'] and k['detail'] and brain(tell, T_); Z = people_in(Z, tell, T_, tmp_); en, fs = make(Z, common, tries, S['tall'], tell, **k); names(**{f[:-4]: title + (' (%d)' % (i + 1) if len(fs) > 1 else '') for i, f in enumerate(fs)}); 
+                    tell(''); fetch_models(needed(C, mu_, k['sounds'] == 'moss'), tell, T_); k['speech'] and voices_ready(tell, T_); k['watch'] = k['watch'] and eyes(tell, T_); k['ai'] = k['ai'] and k['detail'] and brain(tell, T_); Z = drawn(people_in(Z, tell, T_, tmp_), tell, T_, tmp_); en, fs = make(Z, common, tries, S['tall'], tell, **k); names(**{f[:-4]: title + (' (%d)' % (i + 1) if len(fs) > 1 else '') for i, f in enumerate(fs)}); 
                     if T_['stop']: cancel([f[:-4] for f in fs]); raise Cancel()
                     _m['mine'] = [f[:-4] for f in fs]; _m['en'] = en; start()
                 except Cancel: pass

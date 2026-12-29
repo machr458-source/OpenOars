@@ -473,7 +473,13 @@
   "Kreslení postav potřebuje jednou stáhnout asi 9 GB. Stáhnout?": "Drawing characters needs one download of about 9 GB. Download it?",
   "Připravuji…": "Getting ready…",
   "Kreslím návrhy: %d ze 3": "Drawing sketches: %d of 3",
-  "Kreslím postavy: %d z %d": "Drawing the characters: %d of %d"
+  "Kreslím postavy: %d z %d": "Drawing the characters: %d of %d",
+  "První obrázek": "First picture",
+  "Nakreslí FLUX": "Drawn by FLUX",
+  "přesnější a hezčí scéna; poprvé stáhne 5 GB": "a more accurate and nicer scene; downloads 5 GB the first time",
+  "Rovnou video": "Straight to the video",
+  "o minutu až dvě rychlejší": "one to two minutes faster",
+  "Kreslím obrázky: %d z %d": "Drawing pictures: %d of %d"
  },
  "de": {
   "Popis scény": "Beschreibung der Szene",
@@ -949,7 +955,13 @@
   "Kreslení postav potřebuje jednou stáhnout asi 9 GB. Stáhnout?": "Zum Zeichnen der Figuren müssen einmal etwa 9 GB geladen werden. Laden?",
   "Připravuji…": "Wird vorbereitet…",
   "Kreslím návrhy: %d ze 3": "Zeichne Entwürfe: %d von 3",
-  "Kreslím postavy: %d z %d": "Zeichne die Figuren: %d von %d"
+  "Kreslím postavy: %d z %d": "Zeichne die Figuren: %d von %d",
+  "První obrázek": "Erstes Bild",
+  "Nakreslí FLUX": "FLUX zeichnet es",
+  "přesnější a hezčí scéna; poprvé stáhne 5 GB": "genauere und schönere Szene; lädt beim ersten Mal 5 GB",
+  "Rovnou video": "Direkt das Video",
+  "o minutu až dvě rychlejší": "ein bis zwei Minuten schneller",
+  "Kreslím obrázky: %d z %d": "Zeichne Bilder: %d von %d"
  },
  "es": {
   "Popis scény": "Descripción de la escena",
@@ -1425,7 +1437,13 @@
   "Kreslení postav potřebuje jednou stáhnout asi 9 GB. Stáhnout?": "Para dibujar personajes hay que descargar una vez unos 9 GB. ¿Descargar?",
   "Připravuji…": "Preparando…",
   "Kreslím návrhy: %d ze 3": "Dibujando propuestas: %d de 3",
-  "Kreslím postavy: %d z %d": "Dibujando los personajes: %d de %d"
+  "Kreslím postavy: %d z %d": "Dibujando los personajes: %d de %d",
+  "První obrázek": "Primera imagen",
+  "Nakreslí FLUX": "Lo dibuja FLUX",
+  "přesnější a hezčí scéna; poprvé stáhne 5 GB": "escena más precisa y bonita; la primera vez descarga 5 GB",
+  "Rovnou video": "Directamente el vídeo",
+  "o minutu až dvě rychlejší": "de uno a dos minutos más rápido",
+  "Kreslím obrázky: %d z %d": "Dibujando imágenes: %d de %d"
  },
  "fr": {
   "Popis scény": "Description de la scène",
@@ -1901,7 +1919,13 @@
   "Kreslení postav potřebuje jednou stáhnout asi 9 GB. Stáhnout?": "Pour dessiner les personnages, il faut télécharger une fois environ 9 Go. Télécharger ?",
   "Připravuji…": "Préparation…",
   "Kreslím návrhy: %d ze 3": "Je dessine les propositions : %d sur 3",
-  "Kreslím postavy: %d z %d": "Je dessine les personnages : %d sur %d"
+  "Kreslím postavy: %d z %d": "Je dessine les personnages : %d sur %d",
+  "První obrázek": "Première image",
+  "Nakreslí FLUX": "Dessinée par FLUX",
+  "přesnější a hezčí scéna; poprvé stáhne 5 GB": "scène plus précise et plus belle ; télécharge 5 Go la première fois",
+  "Rovnou video": "Directement la vidéo",
+  "o minutu až dvě rychlejší": "une à deux minutes plus rapide",
+  "Kreslím obrázky: %d z %d": "Je dessine les images : %d sur %d"
  },
  "pl": {
   "Popis scény": "Opis sceny",
@@ -2377,6 +2401,12 @@
   "Kreslení postav potřebuje jednou stáhnout asi 9 GB. Stáhnout?": "Rysowanie postaci wymaga jednorazowego pobrania około 9 GB. Pobrać?",
   "Připravuji…": "Przygotowuję…",
   "Kreslím návrhy: %d ze 3": "Rysuję propozycje: %d z 3",
-  "Kreslím postavy: %d z %d": "Rysuję postacie: %d z %d"
+  "Kreslím postavy: %d z %d": "Rysuję postacie: %d z %d",
+  "První obrázek": "Pierwszy obraz",
+  "Nakreslí FLUX": "Rysuje FLUX",
+  "přesnější a hezčí scéna; poprvé stáhne 5 GB": "dokładniejsza i ładniejsza scena; za pierwszym razem pobiera 5 GB",
+  "Rovnou video": "Od razu wideo",
+  "o minutu až dvě rychlejší": "o minutę lub dwie szybciej",
+  "Kreslím obrázky: %d z %d": "Rysuję obrazy: %d z %d"
  }
 }
