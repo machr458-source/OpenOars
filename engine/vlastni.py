@@ -888,7 +888,7 @@ def gui():                                                                      
     except Exception as x: print('ikona', repr(x))
     text(H, 'Open', 16, padx=0, bd=0).pack(side='left'); text(H, 'Oars', 16, True, GO, padx=0, bd=0).pack(side='left')
     nav = {}
-    for k, n in (('help', t_('Poradna')), ('set', t_('Nastavení')), ('mine', t_('Moje videa')), ('edit', t_('Úpravy videa')), ('new', t_('Nové video'))): nav[k] = button(H, n, lambda k=k: page(k), bg=BTN, highlightbackground=LINE, highlightthickness=2); nav[k].pack(side='right', padx=(6, 0))
+    for k, n in (('help', t_('Poradna')), ('set', t_('Nastavení')), ('mine', t_('Moje videa')), ('edit', t_('Úpravy videa')), ('new', t_('Nové video'))): nav[k] = button(H, n, lambda k=k: page(k), bg=BTN, highlightbackground=LINE, highlightthickness=2, padx=10); nav[k].pack(side='right', padx=(6, 0))
     [nav[k].lift() for k in ('new', 'edit', 'mine', 'set', 'help')]                        # Tab goes from left to right
     BR = tk.Frame(R, bg=BG); BR.pack(fill='x'); B = tk.Frame(R, bg=BG); B.pack(fill='both', expand=True)
     def strip(k, s, *btn):                                                         # quiet question under the header; btn = (text, action)
