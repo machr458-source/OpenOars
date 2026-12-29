@@ -21,7 +21,12 @@ def through(blocks, x):
     return x
 def pack(d): import torch; s = d.abs().amax(-1, keepdim=True).clamp(min=1e-12) / 7; q = ((d / s).round() + 8).to(torch.uint8).flatten(); return q[::2] * 16 + q[1::2], s   # the taught change of the eyes in 4 bits: 10 MB instead of 43, the answers stay the same
 def unpack(q, s, v): import torch; return (torch.stack([q >> 4, q & 15], 1).float() - 8).reshape(v.shape) * s.float()
-def look(ims, words):                                                              # pictures (arrays or PIL) -> [picture][word] = map 352 x 352, 0..1; a picture is seen only once, more words cost almost nothing
+def tint(f):                                                                       # the second half of the check: it learnt colours (vyvoj/uceni/barvy.py, joined by spoj.py) and is asked only for them. In everything it got better at colours and forgot some small things, so the first half still says what is there
+    import copy, torch; from safetensors.torch import load_file; T = load_file(f); M = _m['m']; half = lambda n, k, v: (T[n + '.' + k].float() + v) / 2 if n + '.' + k in T else v + unpack(T[n + '4.' + k], T[n + 's.' + k], v) / 2 if n + '4.' + k in T else v
+    D = copy.deepcopy(_m.get('old') or M.decoder); D.load_state_dict({k: (T[k].float() + v) / 2 for k, v in D.state_dict().items()}); V = copy.deepcopy(torch.nn.ModuleList(M.clip.vision_model.encoder.layers[i] for i in EYES)).float(); V.load_state_dict({k: half('oci', k, v) for k, v in V.state_dict().items()}); X = copy.deepcopy(_m.get('words') or M.clip.text_model)
+    for i in sorted({k.split('.')[1] for k in T if k[:5] == 'slova'}): q = X.encoder.layers[int(i)]; q.load_state_dict({k: half('slova', i + '.' + k, v) for k, v in q.state_dict().items()})
+    return D.eval(), V.eval(), X.eval()
+def look(ims, words, hues=()):                                                     # pictures (arrays or PIL) -> [picture][word] = map 352 x 352, 0..1; a picture is seen only once, more words cost almost nothing; hues = which of the words ask about a colour
     import torch; from PIL import Image
     if not _m:
         from transformers import CLIPSegProcessor, CLIPSegForImageSegmentation; from zvuk.verze import at
@@ -37,6 +42,10 @@ def look(ims, words):                                                           
                     X = _m['m'].clip.text_model; _m['words'] = copy.deepcopy(X)
                     for i in {k.split('.')[1] for k in T if k[:5] == 'slova'}: q = X.encoder.layers[int(i)]; a = q.state_dict(); q.load_state_dict({k: (T['slova.%s.%s' % (i, k)].float() + v) / 2 for k, v in a.items()})
             except Exception as x: print('kontrola_uceni', repr(x)[:150])
+        f = os.environ.get('OO_TINT') or os.path.join(os.path.dirname(os.path.abspath(__file__)), 'barva.safetensors')
+        if os.path.exists(f):
+            try: _m['tint'] = tint(f)
+            except Exception as x: print('barva', repr(x)[:150])
     M, P, W = _m['m'], _m['p'], _m['w']; o = []
     with torch.no_grad():
         for w in words:
@@ -46,6 +55,8 @@ def look(ims, words):                                                           
             e = torch.cat([W[w] for w in words]); L = [h[i + 1].expand(n, -1, -1) for i in M.extract_layers]; r = M.decoder(L if 'eyes' not in _m else L[:2] + [through(_m['eyes'], h[EYES[0]]).expand(n, -1, -1)], e).logits.reshape(n, 352, 352); u = [i for i, w in enumerate(words) if 'old' in _m and re.search(r'blind|shutter|awning|screen', w)]
             if u and 'words' in _m: q = P.tokenizer([words[i] for i in u], return_tensors='pt', truncation=True, padding=True); e[u] = M.clip.text_projection(_m['words'](input_ids=q['input_ids'], attention_mask=q['attention_mask']).pooler_output)
             if u: r[u] = _m['old']([x[u] for x in L], e[u]).logits.reshape(len(u), 352, 352)
+            t = [i for i in hues if i not in u] if 'tint' in _m else []
+            if t: D, V, X = _m['tint']; q = P.tokenizer([words[i] for i in t], return_tensors='pt', truncation=True, padding=True); g = M.clip.text_projection(X(input_ids=q['input_ids'], attention_mask=q['attention_mask']).pooler_output); r[t] = D([h[i + 1].expand(len(t), -1, -1) for i in M.extract_layers[:2]] + [through(V, h[EYES[0]]).expand(len(t), -1, -1)], g).logits.reshape(len(t), 352, 352)
             o.append(r.sigmoid().float().numpy())
     return o
 def maps(ims, word): return [x[0] for x in look(ims, [word])]
