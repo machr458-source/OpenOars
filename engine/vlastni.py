@@ -54,6 +54,7 @@ def sure(text, o):                                                              
     if OUTSIDE.search(text): o = re.sub(r'(?i)\bscroll\w* (?=roll)', '', re.sub(r'(?i)\b(?:(?:scroll|scrolling|roller|rolling|roll-up) )*(?:blind|shade)(s?)\b', r'roller shutter\1', o))   # an outdoor "roleta" is the one of slats, says the man who makes them; a fabric one is called so
     return o
 def english(text, l=None):                                                         # l = the language when it is known
+    if text.strip() in (_m.get('prepis') or {}): return _m['prepis'][text.strip()]     # rewritten after a complaint, the user still sees his own words
     from zvuk import opravy; l = l or lang(text); text = opravy.fix(text, l); text = text if l == 'en' else opravy.wish(text, l)   # accents left out and typing errors first: the translator does not understand them
     for a, b in ((r'\bscreen(ov\w*)?\s+(rolet\w*)', r'venkovní látkové \2'), (r'\bscreen(y|ů|ům|ech)\b', 'venkovní látkové rolety'), (r'\bscreen(em|u)?\b(?=.*[ěščřžýáíéůú])', 'venkovní látková roleta'), (r'\bpředokenní\s+(rolet\w*)', r'venkovní rolovací \1'), (r'\bmarkýz(a|y|u|ou|e)\b', r'plátěná stříška'), (r'\bjde(?=\s+(?:po|do|k|ke|na|přes|kolem|lesem|loukou|městem|ulicí|vedle|za|před|mezi|pomalu|rychle|sám|sama)\b)', 'kráčí'), (r'\bjdou(?=\s+(?:po|do|k|ke|na|přes|kolem|lesem|loukou|městem|ulicí|vedle|za|před|mezi|pomalu|rychle|spolu)\b)', 'kráčejí'), (r'\b(rolet[ay])\s+(?:jede|jedou)\b', r'\1 sjíždí'), (r'(?<!stavební )\bbagr(y?)\b', r'stavební bagr\1'), (r'\bna dn[eě] mo[rř]e\b', 'na dně moře'), (r'(?<!ledové )\bkře\b', 'ledové kře'), (r'(\bfrézk\w+\s+)obráb(í|ějí)\b', r'\1frézuje'), (r'(\bsoustruh\w*\s+)obráb(í|ějí)\b', r'\1soustruží'), (r'(\w)\s+jak\s+(?=\w+(?:je|í|á|e)\b)', r'\1, jak ')): text = re.sub(a, b, text, flags=re.I)   # words the translation does not know
     l = l or lang(text)
@@ -104,6 +105,12 @@ def ears(mu, heard, say=lambda s: None):                                        
     except Exception as x: print('ears', repr(x)); o = []
     if len(o) != len(J): return mu, heard
     return mala.tune(o[0]) if mu and o[0] else mu, o[-1] if heard and o[-1] else heard
+def redo(text, wrong, say=lambda s: None):                                         # the user says in his own words what is wrong with the video, the small AI rewrites the English description for him -> was it changed?
+    e, w = english(text), english(wrong)
+    if any(STOP.search(x) for x in (text, wrong, e, w)): raise No(t_('Tohle téma program nedělá, zkus prosím jiný popis.'))
+    y = (dream([[e, w, 'prepis']], say) or [''])[0].strip(); same_ = lambda x: re.sub(r'\W+', ' ', x.lower()).strip()
+    if not y or len(y) > 400 or same_(y) == same_(e): return False
+    _m.setdefault('prepis', {})[text.strip()] = y; return True
 def encode_here(d):                                                                # the text model has 9.5 GB: its pieces visit the card one after another; without a free card the processor counts in float32 (bf16 is terribly slow on common processors)
     import torch; from transformers import T5Config, T5EncoderModel, T5Tokenizer; from huggingface_hub import hf_hub_download; from safetensors.torch import save_file
     texts = json.load(open(os.path.join(d, 'in.json'), encoding='utf-8')); R = 'city96/t5-v1_1-xxl-encoder-bf16'; from zvuk.verze import at; w = hf_hub_download(R, 'model.safetensors', **at(R)); c = T5Config.from_json_file(hf_hub_download(R, 'config.json', **at(R)))
@@ -881,8 +888,8 @@ def gui():                                                                      
     except Exception as x: print('ikona', repr(x))
     text(H, 'Open', 16, padx=0, bd=0).pack(side='left'); text(H, 'Oars', 16, True, GO, padx=0, bd=0).pack(side='left')
     nav = {}
-    for k, n in (('set', t_('Nastavení')), ('mine', t_('Moje videa')), ('edit', t_('Úpravy videa')), ('new', t_('Nové video'))): nav[k] = button(H, n, lambda k=k: page(k), bg=BTN, highlightbackground=LINE, highlightthickness=2); nav[k].pack(side='right', padx=(6, 0))
-    [nav[k].lift() for k in ('new', 'edit', 'mine', 'set')]                        # Tab goes from left to right
+    for k, n in (('help', t_('Poradna')), ('set', t_('Nastavení')), ('mine', t_('Moje videa')), ('edit', t_('Úpravy videa')), ('new', t_('Nové video'))): nav[k] = button(H, n, lambda k=k: page(k), bg=BTN, highlightbackground=LINE, highlightthickness=2); nav[k].pack(side='right', padx=(6, 0))
+    [nav[k].lift() for k in ('new', 'edit', 'mine', 'set', 'help')]                        # Tab goes from left to right
     BR = tk.Frame(R, bg=BG); BR.pack(fill='x'); B = tk.Frame(R, bg=BG); B.pack(fill='both', expand=True)
     def strip(k, s, *btn):                                                         # quiet question under the header; btn = (text, action)
         unstrip(k); f = tk.Frame(BR, bg=SEA, padx=22, pady=6); f.pack(fill='x'); f._k = k; wrap(text(f, s)).pack(side='left', fill='x', expand=True)
@@ -1138,7 +1145,7 @@ def gui():                                                                      
             with LOCK:
                 bad = None
                 try:
-                    tell(''); fetch_models(needed(C, mu_, k['sounds'] == 'moss'), tell, T_); k['speech'] and voices_ready(tell, T_); k['watch'] = k['watch'] and eyes(tell, T_); k['ai'] = k['ai'] and k['detail'] and brain(tell, T_); Z = drawn(people_in(Z, tell, T_, tmp_), tell, T_, tmp_); en, fs = make(Z, common, tries, S['tall'], tell, **k); names(**{f[:-4]: title + (' (%d)' % (i + 1) if len(fs) > 1 else '') for i, f in enumerate(fs)}); 
+                    tell(''); fetch_models(needed(C, mu_, k['sounds'] == 'moss'), tell, T_); k['speech'] and voices_ready(tell, T_); k['watch'] = k['watch'] and eyes(tell, T_); k['ai'] = k['ai'] and k['detail'] and brain(tell, T_); Y = drawn(people_in(Z, tell, T_, tmp_), tell, T_, tmp_); en, fs = make(Y, common, tries, S['tall'], tell, **k); names(**{f[:-4]: title + (' (%d)' % (i + 1) if len(fs) > 1 else '') for i, f in enumerate(fs)}); 
                     if T_['stop']: cancel([f[:-4] for f in fs]); raise Cancel()
                     _m['mine'] = [f[:-4] for f in fs]; _m['en'] = en; start()
                 except Cancel: pass
@@ -1200,6 +1207,7 @@ def gui():                                                                      
                 page('mine')
         def move(): S.update(foto=False); S['sceny'][0].update(text='', img=ph, end=None); cur.update(keep=None, at=0, tab='sceny'); page('new')   # the picture becomes the beginning of a new video
         B_ = [main_button(f, t_('Otevřít') if ph else t_('Přehrát'), lambda: reveal(p), font=F(13, 'bold'), padx=26, pady=9)] + ([button(f, t_('Zkusit znovu'), again, pady=10)] if n in L_ else []) + [button(f, t_('Upravit obrázek'), lambda: page('edit', v), pady=10)] * bool(ph) + [button(f, t_('Rozhýbat'), move, pady=10) if ph else button(f, t_('Úpravy videa'), lambda: page('edit', p), pady=10), button(f, t_('Ukázat soubor'), lambda: show_file(p), pady=10)]; [x.pack(side='left', padx=(0, 8)) for x in B_]; link(f, t_('Smazat'), remove).pack(side='right'); link(f, t_('Nahlásit'), tell_us).pack(side='right', padx=8)
+        link(m, t_('Něco není, jak jsi chtěl? Zeptej se v poradně'), lambda: page('help', '', 'vse')).pack(anchor='w', pady=(6, 0))
         if n in L_ and _m.get('en'): text(m, t_('Model dostal: ') + _m['en'][:600], 10, fg=SOFT, wraplength=700).pack(anchor='w', pady=(12, 0))
     def choice(m, L_, n):                                                          # which of the pair is better; only when the user helps with tuning
         from zvuk import poznatky as K; I_ = {x: (source(x) or {}).get('tahla') for x in L_}; me = I_.get(n); two = [x for x in L_ if me and I_[x] and I_[x][0] == me[0]]
@@ -1462,6 +1470,53 @@ def gui():                                                                      
             threading.Thread(target=w, daemon=True).start()
         sb3 = button(q, t_('Opravit'), run, font=F(12, 'bold'), fg=DARK, bg=GO, activebackground=GO2, activeforeground=DARK, disabledforeground=SEA, padx=22, pady=8); sb3.pack(side='left'); wrap(tk.Label(q, textvariable=ei, font=F(10), bg=BG, fg=INK, anchor='w', justify='left')).pack(side='left', fill='x', expand=True, padx=12)
         X.bind('<Escape>', lambda e: X.destroy()); X.lift(); X.focus_set(); R._pl = dict(win=X, cv=C_, key=key, S=S_, what=w_, run=run, down=down, move=move, md=md, msg=ei, a=a, b=b_, tn=tn, slide=slide)
+    def p_help(q='', n=None):                                                      # help desk: what is wrong with a video and what to do about it (zvuk/poradna.py)
+        from zvuk import poradna as Q; v = cur.get('video'); v = v if v and os.path.exists(v) else next((x[0] for x in finished(1)), None); m = column(720); text(m, t_('Poradna'), 24, True).pack(anchor='w'); nm = os.path.basename(v)[:-4] if v else ''
+        f = tk.Frame(m, bg=BG); f.pack(fill='x', pady=(6, 12)); wrap(text(f, t_('Mluvíme o videu: %s') % names().get(nm, nm)[:70] if v else t_('Zatím tu není žádné hotové video.'), 12, fg=SOFT)).pack(side='left', fill='x', expand=True); v and button(f, t_('Vybrat jiné video'), lambda: page('mine'), pady=4).pack(side='right')
+        e = tk.StringVar(value=q); text(m, t_('Napiš, co je špatně nebo co má být jinak'), 13).pack(anchor='w', pady=(0, 4)); f = tk.Frame(m, bg=BG); f.pack(fill='x'); w = entry(f, e); w.pack(side='left', fill='x', expand=True, ipady=8, padx=(0, 8)); box = tk.Frame(m, bg=BG)
+        def show_(n, said=''):
+            if not box.winfo_exists(): return
+            [x.destroy() for x in box.winfo_children()]; b = sorted((os.path.join(OUT, x) for x in os.listdir(OUT) if x.endswith('.chyba')), key=os.path.getmtime)[-1:]; bad = t_(re.split(r'\b(?:Nudity|Nejde): ', open(b[0], encoding='utf-8', errors='replace').read().strip().split('\n')[-1][:300])[-1]) if b and (not v or os.path.getmtime(b[0]) > os.path.getmtime(v)) else ''
+            i = source(nm) if nm else None; d = os.path.join(SRC, nm); tr = [k for k in KINDS if nm and os.path.exists(os.path.join(d, k + '.flac'))]; go_ = dict(edit=(t_('Úpravy videa'), lambda: page('edit', v)), new=(t_('Nové video'), lambda: page('new')), mine=(t_('Moje videa'), lambda: page('mine')), report=(t_('Nahlásit problém'), tell_us), file=(t_('Ukázat soubor'), lambda: show_file(v))); used = set()
+            for s_, x, a in Q.answer(n, i, tr, bad, LONG, BECAUSE):
+                x = ', '.join(kind(k) for k in x) if isinstance(x, list) else x; c = tk.Frame(box, bg=WHITE, padx=16, pady=11); c.pack(fill='x', pady=(0, 8)); wrap(text(c, t_(s_) % x if '%s' in s_ else t_(s_), 12)).pack(fill='x')
+                if a in go_ and a not in used and (v or a not in ('edit', 'file')): used.add(a); button(c, *go_[a], pady=4).pack(anchor='w', pady=(8, 0))
+            i = i or {}; t0 = (i.get('popis') or '').strip()
+            if said and v and t0 and '\n' not in t0 and n in ('', 'chybi', 'rozmazane') and not Q.asks(said):   # not a question but a complaint: the description is rewritten for the user, he never has to see it
+                [x.destroy() for x in box.winfo_children()] if not n else None; c = tk.Frame(box, bg=SEA, padx=16, pady=12); c.pack(fill='x', pady=(4, 8)); wrap(text(c, t_('Tohle umím opravit za tebe. Zadání přepíšu tak, aby platilo: „%s“, a udělám video znovu.') % said[:160], 12)).pack(fill='x'); z = text(c, '', 11); bt = main_button(c, t_('Opravit a udělat znovu'), lambda: fix(), font=F(13, 'bold'), padx=22, pady=8); bt.pack(anchor='w', pady=(10, 0)); z.pack(anchor='w', pady=(6, 0))
+                def fix():
+                    if busy(): return z.config(text=t_('Teď se počítá jiné video. Zkus to, až doběhne.'))
+                    bt.config(state='disabled'); z.config(text=t_('Přepisuju zadání…'))
+                    def work():
+                        try: ok_, x = redo(t0, said), ''
+                        except No as ex: ok_, x = False, str(ex)
+                        except Exception as ex: print('prepis', repr(ex)[:200]); ok_, x = False, ''
+                        later(end, ok_, x)
+                    def end(ok_, x):
+                        if x: bt.winfo_exists() and (bt.config(state='normal'), z.config(text=x)); return
+                        S['foto'] = os.path.exists(v[:-4] + '.png')
+                        if S['sceny'][0]['text'].strip() != t0 or len(S['sceny']) > 1: S['sceny'] = [dict(NEW, volby={}, text=t0)]
+                        cur.update(keep=None, at=0); go()                          # not rewritten = another try of the same, that often helps too
+                    threading.Thread(target=work, daemon=True).start()
+                R._hf = fix
+            R._he = box
+        def ask(n=None):
+            s_ = e.get().strip()
+            if n or len(s_) < 3: n and show_(n); return w.focus_set()
+            n = Q.subject(s_)
+            if n: return show_(n, s_)
+            [x.destroy() for x in box.winfo_children()]; text(box, t_('Přemýšlím…'), fg=SOFT).pack(anchor='w')
+            def work():                                                            # other words: the question in English, then the small AI, when the card is free
+                n = ''
+                try:
+                    y = english(s_); n = Q.subject(y)
+                    if not n and not busy() and not missing([(mala_.REPO, mala_.FILES)]): x = re.search(r'\d+', (dream([[y, '', 'pomoc']]) or [''])[0]); n = Q.SUBJECTS[int(x[0]) - 1][0] if x and 0 < int(x[0]) <= len(Q.SUBJECTS) else ''
+                except Exception as x: print('poradna', repr(x)[:200])
+                later(show_, n, s_)
+            from zvuk import mala as mala_; threading.Thread(target=work, daemon=True).start()
+        main_button(f, t_('Zeptat se'), ask, font=F(13, 'bold'), padx=22, pady=8).pack(side='left'); w.bind('<Return>', lambda _: ask()); f = tk.Frame(m, bg=BG); f.pack(fill='x', pady=(10, 14))
+        for k, (n_, s_) in enumerate((('vse', t_('Co je špatně?')), ('zvuk', t_('Proč nemá zvuk?')), ('rozumel', t_('Pochopil jsi zadání?')), ('rozmazane', t_('Proč je rozmazané?')), ('cekani', t_('Proč to trvá dlouho?')), ('nevyslo', t_('Video se nevytvořilo')))): button(f, s_, lambda n_=n_: ask(n_), pady=5).grid(row=k // 3, column=k % 3, sticky='ew', padx=(0, 8), pady=(0, 8)); f.columnconfigure(k % 3, weight=1)
+        box.pack(fill='x'); R._hq = (e, ask); n and show_(n); w.focus_set()
     def tell_us(kind_='chyba'):
         X = tk.Toplevel(R, bg=BG, padx=22, pady=18); X.title(t_('Nahlásit')); X.transient(R); X.geometry('680x600'); kv = tk.StringVar(value=kind_); text(X, t_('Co se děje?'), 20, True).pack(anchor='w', pady=(0, 10)); q = tk.Frame(X, bg=BG); q.pack(anchor='w', pady=(0, 10)); bs = {}
         def pick(k): kv.set(k); [b.config(bg=SEA if n == k else BTN) for n, b in bs.items()]
@@ -1593,7 +1648,7 @@ def gui():                                                                      
                 later(fin, bad)
             threading.Thread(target=work, daemon=True).start()
         w.focus_set(); R._te = dict(w=w, run=run, msg=msg)
-    PAGES = dict(new=p_new, work=p_work, done=p_done, fail=p_fail, mine=p_mine, join=p_join, set=p_set, rules=p_rules, edit=p_edit, who=p_who); R._api = dict(S=S, cur=cur, page=page, go=go, flip=flip, editor=editor, tell_us=tell_us, strip=strip, todo=todo, ask=ask_next, offer=offer, stop_it=stop_it, busy=busy)
+    PAGES = dict(new=p_new, work=p_work, done=p_done, fail=p_fail, mine=p_mine, join=p_join, set=p_set, help=p_help, rules=p_rules, edit=p_edit, who=p_who); R._api = dict(S=S, cur=cur, page=page, go=go, flip=flip, editor=editor, tell_us=tell_us, strip=strip, todo=todo, ask=ask_next, offer=offer, stop_it=stop_it, busy=busy)
     if not _m.get('prep'): [os.remove(os.path.join(IN, x)) for x in os.listdir(IN) if x.endswith('.tmp')]   # left by an interrupted preparation
     done_jobs(); I_ = pending()
     if I_ and not alive() and not starting(): strip('old', t_('Minule se nedodělalo video: %s') % names().get(I_[0], I_[0])[:60], (t_('Pokračovat'), lambda: (_m.update(mine=I_), start(), page('work'))), (t_('Zahodit'), lambda: threading.Thread(target=cancel, args=(I_,), daemon=True).start()))

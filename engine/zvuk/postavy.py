@@ -62,7 +62,7 @@ def scenes(S, names, english, folder, tall, tell=lambda a, b: None):            
 def first(S, v, folder, tall, tell, drawn=lambda a, b: None):                         # the way of the clip Raise the Oars for every scene without a picture: right words, a sharp first picture by FLUX, then the video model is told only what moves -> new scenes; v = the program itself (engine/vlastni.py)
     from zvuk import mala; S = [dict(x) for x in S]; T = [i for i, x in enumerate(S) if not (x.get('img') or x.get('end') or x.get('join')) and '\n' not in x['text'].strip()]
     if not T: return S
-    X = [S[i]['text'].strip() for i in T]; E = [v.english(x) for x in X]; F_ = [n for n, x in enumerate(X) if v.lang(x) != 'en']; A = v.dream([[X[n], E[n], 'oprav'] for n in F_], tell) if F_ else []
+    X = [S[i]['text'].strip() for i in T]; E = [v.english(x) for x in X]; F_ = [n for n, x in enumerate(X) if v.lang(x) != 'en' and x not in (getattr(v, '_m', None) or {}).get('prepis', {})]; A = v.dream([[X[n], E[n], 'oprav'] for n in F_], tell) if F_ else []
     for n, a in zip(F_, A):
         if a: E[n] = v.sure(X[n], a)                                               # what the dictionary knows for sure has the last word
     M = v.dream([[e, '', 'pohyb'] for e in E], tell) or [''] * len(T); w, h = (768, 1344) if tall else (1344, 768); s = int(time.time()) % 100000; J = []
