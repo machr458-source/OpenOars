@@ -2,12 +2,14 @@
 import os, hashlib, urllib.request
 import numpy as np, cv2
 URL = 'https://huggingface.co/opencv/face_detection_yunet/resolve/3cc26e7f1014a5ee5d74a42acee58bafc9d0a310/face_detection_yunet_2023mar.onnx'; SHA = '8f2383e4dd3cfbb4553ea8718107fc0423210dc964f9f4280604804ed2552fa4'; _m = {}
+def fetch(url, sha, p):                                                            # downloads a small model once and checks that it is the right one
+    good = lambda: os.path.exists(p) and hashlib.sha256(open(p, 'rb').read()).hexdigest() == sha
+    if good(): return
+    os.makedirs(os.path.dirname(p), exist_ok=True); d = urllib.request.urlopen(urllib.request.Request(url, headers={'User-Agent': 'openoars'}), timeout=30).read(50 << 20); open(p + '.part', 'wb').write(d); os.replace(p + '.part', p)
+    if not good(): os.remove(p); raise ValueError('damaged download')
 def finder(folder):
     if 'd' in _m: return _m['d']
-    p = os.path.join(folder, 'yunet_2023mar.onnx'); good = lambda: os.path.exists(p) and hashlib.sha256(open(p, 'rb').read()).hexdigest() == SHA
-    if not good():
-        os.makedirs(folder, exist_ok=True); d = urllib.request.urlopen(urllib.request.Request(URL, headers={'User-Agent': 'openoars'}), timeout=30).read(5 << 20); open(p + '.part', 'wb').write(d); os.replace(p + '.part', p)
-        if not good(): os.remove(p); raise ValueError('damaged download')
+    p = os.path.join(folder, 'yunet_2023mar.onnx'); fetch(URL, SHA, p)
     _m['d'] = cv2.FaceDetectorYN.create('onnx', np.fromfile(p, np.uint8), np.empty(0, np.uint8), (320, 320), .7, .3, 200); return _m['d']   # read from memory: OpenCV cannot open a path with accents on Windows
 def tracks(fr, folder, small=16, big=150):                                         # -> faces that stay in the picture: [N x (centre x, centre y, width, height)]; close-ups are left as they are
     d = finder(folder); N, H, W = fr.shape[:3]; d.setInputSize((W, H)); L = []

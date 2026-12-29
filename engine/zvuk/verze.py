@@ -29,6 +29,7 @@ PIN = {
     'Qwen/Qwen3.5-2B': '15852e8c16360a2fea060d615a32b45270f8a8fc',
     'CIDAS/clipseg-rd64-refined': '999e0328d9e10b484360c477313983f9afdd7050',
     'opencv/face_detection_yunet': '3cc26e7f1014a5ee5d74a42acee58bafc9d0a310',
+    'opencv/face_recognition_sface': '3d7082438a6e4551e840c9b2bb60b71e8da4b524',
 }
 REC = [('OpenMOSS-Team/MOSS-TTS-Local-Transformer-v1.5', ['config.json', 'model.safetensors', 'tokenizer.json']), ('OpenMOSS-Team/MOSS-Audio-Tokenizer-v2', ['config.json', 'model-00002-of-00003.safetensors', 'model-00003-of-00003.safetensors'])]   # natural speech (hlas.py): only the files that speak
 MIRROR = 'Machr458/openoars-modely'                                                # our own copy on Hugging Face ("name/repository", made by vyvoj/nastroje/zaloha_modelu.py); used only when the original is gone

@@ -14,6 +14,7 @@ This is an overview, not legal advice. Please read the original terms.
 | [NSFW image detection](https://huggingface.co/Falconsai/nsfw_image_detection) | refusing nudity in pictures and videos | Apache-2.0 | yes |
 | [Real-ESRGAN general x4v3](https://github.com/xinntao/Real-ESRGAN) | sharper Full HD and 4K | BSD-3-Clause, © 2021 Xintao Wang | yes |
 | [YuNet](https://huggingface.co/opencv/face_detection_yunet) | finding small faces to refine | MIT, © 2020 Shiqi Yu | yes |
+| [SFace](https://huggingface.co/opencv/face_recognition_sface) | does an invented person stay the same in the next shot (on trial) | Apache-2.0 | yes |
 | [Piper](https://github.com/OHF-Voice/piper1-gpl) | speech | GPL-3.0-or-later | yes |
 | [ACE-Step 1.5 XL turbo](https://huggingface.co/ACE-Step/acestep-v15-xl-turbo-diffusers) | music | MIT | yes |
 | [MOSS-SoundEffect 2.0](https://huggingface.co/OpenMOSS-Team/MOSS-SoundEffect-v2.0) | sounds from the description | Apache-2.0 | yes |
