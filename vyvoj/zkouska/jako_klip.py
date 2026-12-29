@@ -23,14 +23,24 @@ def own():                                                                      
     if not os.path.exists(f):
         E = [v.english(w) for w in porovnani.WISH]; A = [a or e for a, e in zip(v.dream([[w, e, 'oprav'] for w, e in zip(porovnani.WISH, E)], print), E)]; M = v.dream([[a, '', 'pohyb'] for a in A], print); assert len(M) == len(A) == len(E) and all(M), 'the small AI did not answer'; json.dump([[a, mala.shot(a, m, i in (0, 3))] for i, (a, m) in enumerate(zip(A, M))], open(f, 'w', encoding='utf-8'), indent=1)
     return json.load(open(f, encoding='utf-8'))
+def calmer():                                                                      # row E: the wishes of row D once more, the movements the small AI made up are thrown away (mala.calm) and the dictionary has the last word; the same pictures where the sentence is the same
+    f = P('mala_vety_e.json')
+    if not os.path.exists(f):
+        A = [v.sure(w, a) for w, (a, _) in zip(porovnani.WISH, own())]; M = v.dream([[a, '', 'pohyb'] for a in A], print); assert len(M) == len(A) and all(M), 'the small AI did not answer'; json.dump([[a, mala.shot(a, mala.calm(a, m) or mala.STILL, i in (0, 3)), m] for i, (a, m) in enumerate(zip(A, M))], open(f, 'w', encoding='utf-8'), indent=1)
+    R = [x[:2] for x in json.load(open(f, encoding='utf-8'))]
+    for i, ((a, _), (b, _)) in enumerate(zip(R, own())):
+        if a == b and os.path.exists(P('fluxd_%02d.png' % i)) and not os.path.exists(P('fluxe_%02d.png' % i)): shutil.copy(P('fluxd_%02d.png' % i), P('fluxe_%02d.png' % i))
+    return R
 def main():
     if os.name == 'nt': import ctypes; ctypes.windll.kernel32.SetThreadExecutionState(0x80000001)
     v.halt_all(); say('LIKE THE CLIP'); L = {'C': [[e, ask(i)] for i, (e, _) in enumerate(WISH)]}
     try: L['D'] = own(); [say('  D', i, t) for i, (_, t) in enumerate(L['D'])]
     except Exception as x: say('D cannot be made', repr(x)[:300])
+    try: L['E'] = calmer(); [say('  E', i, t) for i, (_, t) in enumerate(L['E'])]
+    except Exception as x: say('E cannot be made', repr(x)[:300])
     J = [dict(popis=e.rstrip('. ') + '.' + postavy.LOOK, seed=500 + i, w=1344, h=768, out=P('flux%s_%02d.png' % (k.lower(), i))) for k in L for i, (e, _) in enumerate(L[k])]; J = [j for j in J if not os.path.exists(j['out'])]
     if J: t = time.time(); postavy.draw(J); say('FLUX', len(J), 'pictures %.1f min' % ((time.time() - t) / 60))
-    for k, r in (('C', 1), ('D', 1)):                                    # whole rows, so that there is something to compare early
+    for k, r in (('C', 1), ('D', 1), ('E', 1)):                                    # whole rows, so that there is something to compare early
         for i, (_, t) in enumerate(L.get(k, ())):
             o = P('%s_%02d_%d.mp4' % (k, i, r))
             if os.path.exists(o): continue
@@ -40,9 +50,9 @@ def main():
             shutil.copy(p, o); say(k, i, r, 'ready %.1f min' % m); sheet()
     v.halt_all(); say('LIKE THE CLIP DONE')
 def sheet():
-    W, H = 400, 229; f = ImageFont.load_default(20); S = Image.new('RGB', (6 * W, 36 + len(WISH) * (H + 6)), 'white'); d = ImageDraw.Draw(S); [d.text((2 * c * W + 8, 8), t, fill='black', font=f) for c, t in enumerate(('B  FLUX + LTX, dnesni zadani', 'C  jako v klipu, vety ode me', 'D  jako v klipu, vety od male AI'))]
+    W, H = 400, 229; f = ImageFont.load_default(20); S = Image.new('RGB', (8 * W, 36 + len(WISH) * (H + 6)), 'white'); d = ImageDraw.Draw(S); [d.text((2 * c * W + 8, 8), t, fill='black', font=f) for c, t in enumerate(('B  FLUX + LTX, dnesni zadani', 'C  jako v klipu, vety ode me', 'D  jako v klipu, vety od male AI', 'E  mala AI bez vymyslenych pohybu'))]
     for i in range(len(WISH)):
-        for c, n in enumerate(('B_%02d.mp4' % i, 'C_%02d_1.mp4' % i, 'D_%02d_1.mp4' % i)):
+        for c, n in enumerate(('B_%02d.mp4' % i, 'C_%02d_1.mp4' % i, 'D_%02d_1.mp4' % i, 'E_%02d_1.mp4' % i)):
             if os.path.exists(P(n)): [S.paste(at(P(n), k).resize((W, H)), ((2 * c + j) * W, 36 + i * (H + 6))) for j, k in enumerate((.1, .95))]
     S.save(P('jako_klip.jpg'), quality=90)
 if __name__ == '__main__': main()
