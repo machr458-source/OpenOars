@@ -1,8 +1,7 @@
-# The ten wishes of porovnani.py made the way the clip Raise the Oars was made: right English for the picture, FLUX draws a sharp first picture, LTX gets the pattern that worked there: static camera, who and where, one slow action, what moves around, no motion blur. Two tries, faces repaired.
-# The sentences are written by hand: this shows what LTX can do when it is asked well. Row D is the same, but every sentence is written by the program itself from the Czech wish: translator, the small AI corrects it and writes the motion (mala.py, 'oprav' and 'pohyb'). Results in hotovo/porovnani: C_XX_1.mp4, D_XX_1.mp4, C_XX_2.mp4, jako_klip.jpg (B | C | D | C second try, start and end of each), mala_vety.json; log jako_klip.txt. What exists is not made again.
+# The ten wishes of porovnani.py made the way the clip Raise the Oars was made: right English for the picture, FLUX draws a sharp first picture, LTX gets the pattern that worked there: static camera, who and where, one slow action, what moves around, no motion blur. Faces repaired.
+# The sentences are written by hand: this shows what LTX can do when it is asked well. Row D is the same, but every sentence is written by the program itself from the Czech wish: translator, the small AI corrects it and writes the motion (mala.py, 'oprav' and 'pohyb'). Results in hotovo/porovnani: C_XX_1.mp4, D_XX_1.mp4, jako_klip.jpg (B | C | D, start and end of each), mala_vety.json; log jako_klip.txt. What exists is not made again.
 import os, sys, time, shutil, json
-sys.argv = sys.argv[:1]; os.environ.setdefault('OO_FLUX', 'Q8_0')   # the same FLUX as row B, so that only the sentences differ
-import night as G, numpy as np, cv2
+sys.argv = sys.argv[:1]; import night as G, numpy as np, cv2
 from PIL import Image, ImageDraw, ImageFont
 from zvuk import postavy, mala; import porovnani
 v, N = G.v, G.N; HERE = os.path.dirname(os.path.abspath(__file__)); D = os.path.join(v.OUT, 'porovnani'); os.makedirs(D, exist_ok=True); P = lambda n: os.path.join(D, n); END = ' Slow calm natural movement, no motion blur, sharp fine detail.'; FACE = ' Sharp detailed realistic face with clear eyes.'
@@ -31,7 +30,7 @@ def main():
     except Exception as x: say('D cannot be made', repr(x)[:300])
     J = [dict(popis=e.rstrip('. ') + '.' + postavy.LOOK, seed=500 + i, w=1344, h=768, out=P('flux%s_%02d.png' % (k.lower(), i))) for k in L for i, (e, _) in enumerate(L[k])]; J = [j for j in J if not os.path.exists(j['out'])]
     if J: t = time.time(); postavy.draw(J); say('FLUX', len(J), 'pictures %.1f min' % ((time.time() - t) / 60))
-    for k, r in (('C', 1), ('D', 1), ('C', 2)):                                    # whole rows, so that there is something to compare early
+    for k, r in (('C', 1), ('D', 1)):                                    # whole rows, so that there is something to compare early
         for i, (_, t) in enumerate(L.get(k, ())):
             o = P('%s_%02d_%d.mp4' % (k, i, r))
             if os.path.exists(o): continue
@@ -41,9 +40,9 @@ def main():
             shutil.copy(p, o); say(k, i, r, 'ready %.1f min' % m); sheet()
     v.halt_all(); say('LIKE THE CLIP DONE')
 def sheet():
-    W, H = 400, 229; f = ImageFont.load_default(20); S = Image.new('RGB', (8 * W, 36 + len(WISH) * (H + 6)), 'white'); d = ImageDraw.Draw(S); [d.text((2 * c * W + 8, 8), t, fill='black', font=f) for c, t in enumerate(('B  FLUX + LTX, dnesni zadani', 'C  jako v klipu, vety ode me', 'D  jako v klipu, vety od male AI', 'C  druhy pokus'))]
+    W, H = 400, 229; f = ImageFont.load_default(20); S = Image.new('RGB', (6 * W, 36 + len(WISH) * (H + 6)), 'white'); d = ImageDraw.Draw(S); [d.text((2 * c * W + 8, 8), t, fill='black', font=f) for c, t in enumerate(('B  FLUX + LTX, dnesni zadani', 'C  jako v klipu, vety ode me', 'D  jako v klipu, vety od male AI'))]
     for i in range(len(WISH)):
-        for c, n in enumerate(('B_%02d.mp4' % i, 'C_%02d_1.mp4' % i, 'D_%02d_1.mp4' % i, 'C_%02d_2.mp4' % i)):
+        for c, n in enumerate(('B_%02d.mp4' % i, 'C_%02d_1.mp4' % i, 'D_%02d_1.mp4' % i)):
             if os.path.exists(P(n)): [S.paste(at(P(n), k).resize((W, H)), ((2 * c + j) * W, 36 + i * (H + 6))) for j, k in enumerate((.1, .95))]
     S.save(P('jako_klip.jpg'), quality=90)
 if __name__ == '__main__': main()
