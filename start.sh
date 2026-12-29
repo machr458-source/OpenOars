@@ -32,11 +32,11 @@ if [ ! -f "$E/env/hotovo.txt" ]; then
   echo " Models (about 20 GB) are downloaded with the first video, the window shows the progress."
   echo " Everything stays in this folder. Delete the folder to uninstall."; echo
   [ "$(uname -m)" = x86_64 ] || { echo "Only x86-64 computers are supported."; failed; }
-  if command -v nvidia-smi >/dev/null && nvidia-smi --query-gpu=name,memory.total,driver_version --format=csv,noheader; then T=cu126; N="3 GB"
+  if command -v nvidia-smi >/dev/null && nvidia-smi --query-gpu=name,memory.total,driver_version --format=csv,noheader; then T=cu126; N="3 GB"; V===2.14.1
   elif [ "$amd" -ge 5500 ]; then T=rocm6.4; N="5 GB"; echo "AMD graphics card, $amd MB."
   else T=cpu; N="0.2 GB"; echo "No NVIDIA or AMD graphics card with 6 GB or more found. OpenOars will run on the processor, which is very slow."; fi
   if [ ! -x "$E/uv" ]; then
-    U=https://github.com/astral-sh/uv/releases/latest/download/uv-x86_64-unknown-linux-gnu.tar.gz
+    U=https://github.com/astral-sh/uv/releases/download/0.14.0/uv-x86_64-unknown-linux-gnu.tar.gz
     if command -v curl >/dev/null; then curl -L --fail -o "$E/uv.tar.gz" "$U" || failed; else wget -O "$E/uv.tar.gz" "$U" || failed; fi
     tar -xzf "$E/uv.tar.gz" -C "$E" --strip-components=1 || failed
     rm -f "$E/uv.tar.gz"
@@ -44,9 +44,9 @@ if [ ! -f "$E/env/hotovo.txt" ]; then
   echo "[1/3] Python"
   "$E/uv" venv --managed-python --python 3.12 --allow-existing "$E/env" || failed
   echo "[2/3] PyTorch, about $N"
-  "$E/uv" pip install --python "$E/env/bin/python" torch --index-url https://download.pytorch.org/whl/$T || failed
+  "$E/uv" pip install --python "$E/env/bin/python" "torch${V:-}" --index-url https://download.pytorch.org/whl/$T || failed
   echo "[3/3] Other libraries"
-  "$E/uv" pip install --python "$E/env/bin/python" -r "$E/requirements.txt" || failed
+  "$E/uv" pip install --python "$E/env/bin/python" -r "$E/requirements.txt" -c "$E/zvuk/pins.txt" || failed
   echo ok > "$E/env/hotovo.txt"
 fi
 if [ ! -f OpenOars.desktop ]; then                    # an icon for clicking; it can be copied to the desktop

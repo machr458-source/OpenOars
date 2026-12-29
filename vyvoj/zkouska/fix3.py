@@ -1,6 +1,7 @@
 # Mends the bad shots of film3 without touching the good ones. "draw" = three new pictures for every shot in film3_fix.json; "move 7=b 8=a" = the chosen ones are moved, the camera stands and the shot ends where it began.
 # The first version stays as shot_XX_old.mp4, the mended film is film3_2.mp4. The song and the times are the same.
 import os, sys, json, math, shutil
+ARGS = sys.argv[1:]; sys.argv = sys.argv[:1]                                     # night.py reads the arguments too and would not understand ours
 import film3 as M, numpy as np
 from PIL import Image
 from zvuk import keep
@@ -23,4 +24,4 @@ def move(W):
     M.glue('film3_2.mp4'); M.held(); M.say('FIX DONE')
 if __name__ == '__main__':
     if os.name == 'nt': import ctypes; ctypes.windll.kernel32.SetThreadExecutionState(0x80000001)
-    M.G.S.v.halt_all(); draw() if sys.argv[1:2] == ['draw'] else move(sys.argv[2:])
+    M.G.S.v.halt_all(); draw() if ARGS[:1] == ['draw'] else move(ARGS[1:])

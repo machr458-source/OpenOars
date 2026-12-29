@@ -7,7 +7,7 @@
 [English](README.md) | [Čeština](README.cs.md) | [Deutsch](README.de.md) | [Español](README.es.md) | [Français](README.fr.md) | **Polski**
 
 ## [⬇️ Pobierz OpenOars](https://github.com/machr458-source/OpenOars/archive/refs/heads/stable.zip)
-Zawsze najnowsza sprawdzona wersja, ZIP 6 MB dla Windows i Linux. Rozpakuj i otwórz `START.bat` albo `start.sh`.
+Zawsze najnowsza sprawdzona wersja, ZIP 20 MB dla Windows i Linux. Rozpakuj i otwórz `START.bat` albo `start.sh`.
 
 Okno jest po polsku. Pełna instrukcja jest po [angielsku](README.md).
 

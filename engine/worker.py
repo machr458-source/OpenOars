@@ -483,7 +483,7 @@ def main():
     from safetensors.torch import load as st
     import socket; L = socket.socket()                                            # one worker only; also tells "vlastni" that the card is in service
     try: L.bind(('127.0.0.1', 47831)); L.listen(5)
-    except OSError: print('Program uz bezi v jinem okne, tohle muzes zavrit.'); time.sleep(3600)
+    except OSError: print('The port 47831 is taken: OpenOars already runs in another window, or another program uses it.', flush=True); sys.exit(1)   # never go on without the port, the window could not stop the work
     import threading
     def ear():
         while True:

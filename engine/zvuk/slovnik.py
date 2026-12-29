@@ -95,6 +95,7 @@ def things(en, most=4):                                                         
         if form not in text: continue
         for m in re.finditer(r'(?:\b(%s)\s+)?\b%s(e?s)?\b' % (COL, re.escape(form)), text):
             if part != 'places' and part_of(text, m.start(), m.end()): continue
+            if m[2] and form in VERBS and (w := re.search(r'([a-z]+) $', text[:m.start()])) and w[1] not in STOPS and w[1] not in ('two', 'three', 'four', 'many', 'some', 'several'): continue   # "the pendulum swings" is what it does, not swings on a playground
             if not any(m.start() < b and a < m.end() for a, b, _ in o): o.append((m.start(), m.end(), re.sub(r'\s+', ' ', m[0])))
     for m in re.finditer(BLIND, text): any(m.start() < b and a < m.end() for a, b, _ in o) or o.append((m.start(), m.end(), 'roller shutter' if 'shutter' in m[0] else 'awning' if 'awning' in m[0] else 'window blind'))   # the check knows these names best
     for m in re.finditer(r"\b(an?|the|two|three|four|some|his|her|its|with|and)\s+(?=((?:[a-z-]+\s?)+))", text):   # and whatever stands after an article

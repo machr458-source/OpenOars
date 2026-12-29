@@ -3,6 +3,12 @@ import os, sys, json, time, io, re, zipfile, threading, hashlib, socket, mmap, s
 warnings.filterwarnings('ignore')
 if sys.stdout is None: sys.stdout = sys.stderr = open(os.devnull, 'w')              # started without a console
 HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.dirname(HERE)
+HALF = os.path.join(HERE, 'zaloha', 'unfinished.json')                              # is there only while an update swaps the files
+def undo_update():                                                                  # an update was cut in the middle: the old files return from engine/zaloha, so old and new are never mixed
+    for f in json.load(open(HALF, encoding='utf-8')):
+        p, q = [os.path.join(b, *f.split('/')) for b in (ROOT, os.path.join(HERE, 'zaloha'))]; d = open(q, 'rb').read(); open(p + '.new', 'wb').write(d); f.endswith('.sh') and os.chmod(p + '.new', 0o755); os.replace(p + '.new', p)
+    os.remove(HALF)
+if os.path.exists(HALF): undo_update()
 [os.environ.pop(x, None) for x in ('HF_HUB_CACHE', 'HUGGINGFACE_HUB_CACHE', 'TRANSFORMERS_CACHE')]; os.environ['HF_HOME'] = os.environ.get('OO_MODELS') or os.path.join(HERE, 'modely')   # always the folder of the program, whatever other AI programs have set
 os.environ['USE_HUB_KERNELS'] = 'NO'; os.environ.setdefault('HF_HUB_DISABLE_SYMLINKS_WARNING', '1'); os.environ.setdefault('HF_HUB_DISABLE_XET', '1')   # plain downloads: they report every piece and can be cancelled
 IN, OUT = [os.path.join(ROOT, x) for x in ('ulohy', 'hotovo')]
@@ -644,7 +650,7 @@ def fetch(url, limit):
 def newest(): return re.search(rb"^VERSION = '([\d.]+)'", fetch(f'https://raw.githubusercontent.com/{REPO}/stable/engine/vlastni.py', 2 << 20), re.M)[1].decode()
 FILES = ('engine/vlastni.py', 'engine/worker.py', 'engine/jazyky.json', 'engine/requirements.txt', 'START.bat', 'start.sh', 'README.md', 'README.cs.md', 'LICENSE', 'LICENCES.md')   # only these and engine/zvuk/ are ever replaced; settings, models and videos stay
 def install(v):                                                                    # everything is checked first, then swapped; the old files stay in engine/zaloha
-    Z = zipfile.ZipFile(io.BytesIO(fetch(f'https://codeload.github.com/{REPO}/zip/refs/heads/stable', 20 << 20))); top = Z.namelist()[0].split('/')[0] + '/'
+    Z = zipfile.ZipFile(io.BytesIO(fetch(f'https://codeload.github.com/{REPO}/zip/refs/heads/stable', 100 << 20))); top = Z.namelist()[0].split('/')[0] + '/'
     if Z.testzip(): raise ValueError('damaged download')
     rq = os.path.join(HERE, 'requirements.txt'); old = open(rq, 'rb').read() if os.path.exists(rq) else b''
     new = {n[len(top):]: Z.read(n) for n in Z.namelist() if not n.endswith('/') and '..' not in n and '\\' not in n and (n[len(top):] in FILES or n[len(top):].startswith('engine/zvuk/'))}
@@ -655,11 +661,16 @@ def install(v):                                                                 
     uv = os.path.join(HERE, 'uv.exe' if os.name == 'nt' else 'uv')
     if new.get('engine/requirements.txt', old).split() != old.split() and os.path.exists(uv):   # the new version needs other libraries
         import subprocess; halt_all(); open(rq + '.new', 'wb').write(new['engine/requirements.txt']); subprocess.run([uv, 'pip', 'install', '--python', sys.executable, '-r', rq + '.new'], check=True, env=dict(os.environ, UV_CACHE_DIR=os.path.join(HERE, 'cache'), UV_LINK_MODE='copy'), creationflags=0x08000000 if os.name == 'nt' else 0)
-    for f, d in new.items():
-        p, q = [os.path.join(b, *f.split('/')) for b in (ROOT, os.path.join(HERE, 'zaloha'))]
-        for x in (p, q): os.makedirs(os.path.dirname(x), exist_ok=True)
-        if os.path.exists(p): open(q, 'wb').write(open(p, 'rb').read())
-        open(p + '.new', 'wb').write(d); f.endswith('.sh') and os.chmod(p + '.new', 0o755); os.replace(p + '.new', p)
+    P = {f: [os.path.join(b, *f.split('/')) for b in (ROOT, os.path.join(HERE, 'zaloha'))] for f in new}; had = [f for f in new if os.path.exists(P[f][0])]
+    for f, d in new.items():                                                       # first everything is written next to the old files, a full disk stops it here and nothing has changed
+        p, q = P[f]; [os.makedirs(os.path.dirname(x), exist_ok=True) for x in (p, q)]
+        if f in had: open(q, 'wb').write(open(p, 'rb').read())
+        open(p + '.new', 'wb').write(d); f.endswith('.sh') and os.chmod(p + '.new', 0o755)
+    open(HALF + '.new', 'w', encoding='utf-8').write(json.dumps(had)); os.replace(HALF + '.new', HALF)
+    try:
+        for f in sorted(new, key=lambda f: f == FILES[0]): os.replace(P[f][0] + '.new', P[f][0])   # this file goes last: until then the old one starts and puts everything back
+    except BaseException: undo_update(); raise
+    os.remove(HALF)
 def stop():
     try: c = socket.create_connection(('127.0.0.1', PORT), 1); c.sendall(b'STOP'); c.close()
     except OSError: pass

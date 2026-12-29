@@ -8,7 +8,7 @@ Everything is computed **on your own computer**. No account, no fees, nothing is
 **English** | [Čeština](README.cs.md) | [Deutsch](README.de.md) | [Español](README.es.md) | [Français](README.fr.md) | [Polski](README.pl.md)
 
 ## [⬇️ Download OpenOars](https://github.com/machr458-source/OpenOars/archive/refs/heads/stable.zip)
-Always the latest tested version, 6 MB ZIP for Windows and Linux. Unpack it and open `START.bat` or `start.sh`.
+Always the latest tested version, 20 MB ZIP for Windows and Linux. Unpack it and open `START.bat` or `start.sh`.
 
 | Simple | Pro |
 |---|---|

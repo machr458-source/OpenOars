@@ -8,7 +8,7 @@ Všechno počítá **tvůj vlastní počítač**. Bez účtu, bez poplatků, nic
 [English](README.md) | **Čeština** | [Deutsch](README.de.md) | [Español](README.es.md) | [Français](README.fr.md) | [Polski](README.pl.md)
 
 ## [⬇️ Stáhnout OpenOars](https://github.com/machr458-source/OpenOars/archive/refs/heads/stable.zip)
-Vždy nejnovější otestovaná verze, ZIP 6 MB pro Windows a Linux. Rozbal ho a otevři `START.bat` nebo `start.sh`.
+Vždy nejnovější otestovaná verze, ZIP 20 MB pro Windows a Linux. Rozbal ho a otevři `START.bat` nebo `start.sh`.
 
 | Jednoduchý | Profi |
 |---|---|
