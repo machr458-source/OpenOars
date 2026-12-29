@@ -32,6 +32,16 @@ def draw():
     if again and T.draw(J(again, 300, '_b')):
         for i in again: a, b = P('pic_%02d.png' % i), P('pic_%02d_b.png' % i); n = len(bad(i)); os.replace(a, a[:-4] + '_a.png'); os.replace(b, a); len(bad(i)) > n and (os.replace(a, b), os.replace(a[:-4] + '_a.png', a))
     open(P('checked'), 'w').close(); return True
+def held():                                                                        # the answer of the whole night: in how many shots of the film each man stays himself, from the picture to the end of the shot
+    R = {}
+    for i, s in enumerate(SH):
+        o = P('shot_%02d.mp4' % i)
+        if not os.path.exists(o): continue
+        e = np.asarray(S.last(o, P('end.png')))
+        for c in s[1]:
+            if c != 'S': ok, q, t = keep.same(np.asarray(Image.open(pattern(c)).convert('RGB')), e, WHO[c][2]); R.setdefault(c, []).append((i, ok)); ok is False and say('  shot', i, WHO[c][2], 'IS ANOTHER ONE at the end %.2f of %.2f' % (q, t))
+    for c, L in R.items(): say('HELD', WHO[c][2], '%d of %d shots, not found in %d' % (sum(k is True for _, k in L), len(L), sum(k is None for _, k in L)))
+    F = [np.asarray(Image.open(P('pic_%02d.png' % i)).convert('RGB')) for i in range(len(SH)) if os.path.exists(P('pic_%02d.png' % i))]; say('REPEATS', len(keep.repeats(F)), 'of', len(F), '(the old clip: 46 of 60)')
 def glue(name):                                                                    # shots that are ready, a still picture where one is missing; every one starts with its words in the song
     import imageio_ffmpeg; f = imageio_ffmpeg.get_ffmpeg_exe(); L = []; W, H, R = 1280, 720, 30; song = os.path.join(HERE, F3['song']); cmd = [f, '-v', 'error', '-y']; ch = ''
     for i, s in enumerate(SH):
@@ -53,5 +63,5 @@ def main():
         except Exception as x: say('shot', i, 'FAILED', repr(x)[:300]); continue
         new and say('shot', i, 'ready' if os.path.exists(o) else 'FAILED', '%.0f min' % ((time.time() - t0) / 60))
         if new and n % 10 == 9: glue('film_so_far.mp4')
-    glue('film3.mp4'); say('FILM DONE')
+    glue('film3.mp4'); held(); say('FILM DONE')
 if __name__ == '__main__': main()
