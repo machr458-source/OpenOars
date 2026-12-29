@@ -14,7 +14,7 @@ GO = ['A red tractor drives across a green field.', 'A brown horse gallops along
 def ideas(n, more=()):                                                             # -> [(sentence, things to look for)]: n to learn from, then EXAM for the exam
     r = random.Random(11); o = []
     def one(a): b = r.choice([x for x in ALSO if x.split()[-1] != a.split()[-1]]); p = r.choice(PLACE); return ('%s %s stands %s, next to it there is %s.' % ('An' if a[0] in 'aeiou' else 'A', a, p, b), [a, b.split(' ', 1)[1]])
-    T = THINGS + [x for x in more if x not in THINGS + NEW] * 2
+    import zkouska_siroka; no = zkouska_siroka.known(); T = THINGS + [x for x in more if x not in THINGS + NEW and x.split()[-1] not in {y.split()[-1] for y in no}] * 2   # what is in the wide exam is not learnt twice as often
     while len(o) < n:
         x = one(T[len(o) % len(T)])
         if x not in o: o.append(x)
