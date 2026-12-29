@@ -34,11 +34,13 @@ def tints(i, o):                                                                
         no = [c for k, c in enumerate(misto.COLOURS) if max(max(a[k], b[k]) for a, b, _ in S) < .04]
         if no: R.append((w, B, misto.COLOURS[int(np.argmax(S[0][0]))], no))
     return R
-def colours(J, R, D, V, s=0., B=16):                                               # exam of colours -> right colour found, wrong colour let through, the right one is surer than the wrong one (all %)
+def tried(J, R, D, V, B=16):                                                       # how sure it is of the right and of a wrong colour of the same thing -> [photos, 2]
     r = random.Random(3); Q = [(x[0], '%s %s' % (c, w), '%s %s' % (r.choice(no), w)) for x in R for w, _, c, no in tints(x[0], x[1])[:1]]; v = []
     with J.t.no_grad():
         for a in range(0, len(Q), B): G = Q[a:a + B]; h = J.see([x[0] for x in G]); v += J.ask2(h, [i for i in range(len(G)) for _ in (0, 1)], [w for x in G for w in x[1:]], D, V).sigmoid().flatten(1).max(1).values.cpu().numpy().reshape(-1, 2).tolist()
-    v = np.array(v); h = 1 / (1 + (.6 / .4) * np.exp(-s)); return 100 * float((v[:, 0] >= h).mean()), 100 * float((v[:, 1] >= h).mean()), 100 * float((v[:, 0] > v[:, 1]).mean()), len(v)
+    return np.array(v).reshape(-1, 2)
+def marks(v, s=0.): h = 1 / (1 + (.6 / .4) * np.exp(-s)); return 100 * float((v[:, 0] >= h).mean()), 100 * float((v[:, 1] >= h).mean()), 100 * float((v[:, 0] > v[:, 1]).mean()), len(v)   # exam of colours -> right colour found, wrong colour let through, the right one is surer than the wrong one (all %)
+def colours(J, R, D, V, s=0.): return marks(tried(J, R, D, V), s)
 def beside(im, o, r):                                                              # the largest piece of the photo without any of the marked things of one kind; Open Images marks all of a kind it marks at all -> (picture, {}, [thing]) or None
     W = [w for w in o if w not in K.COMMON and 'human' not in w]
     if not W: return None
