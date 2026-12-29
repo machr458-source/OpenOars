@@ -38,6 +38,7 @@ engine/start.log
 engine/denik.*
 engine/pairs/
 engine/learnt.json
+engine/vzory_moje.json
 vyvoj/uceni/data_popisy*/
 engine/kontrola_barvy.*
 vyvoj/uceni/barvy.txt
