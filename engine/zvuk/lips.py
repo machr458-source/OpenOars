@@ -11,7 +11,7 @@ def loud(path, fps, n):                                                         
 def soft(P, n, s=5):                                                               # places known in some frames -> a calm path through all of them
     I = sorted(P); A = np.stack([np.interp(np.arange(n), I, [P[i][k] for i in I]) for k in range(len(P[I[0]]))], 1).astype(np.float32); return cv2.GaussianBlur(A, (1, 4 * s + 1), 0, sigmaY=s, borderType=cv2.BORDER_REPLICATE)
 K = 9                                                                              # a mouth = left x, right x and its height in K places between them
-def line(im, m):                                                                   # the finders know roughly where; the mouth itself is the widest thin dark line there, often bent
+def line(im, m, sure=False):                                                                   # the finders know roughly where; the mouth itself is the widest thin dark line there, often bent
     ax, ay, bx, by = m; L = max(8., bx - ax); cx, cy = (ax + bx) / 2, (ay + by) / 2; H, W = im.shape[:2]; flat = (ax, bx) + (cy,) * K; x0, x1, y0, y1 = max(0, int(cx - L)), min(W, int(cx + L)), max(0, int(cy - .45 * L)), min(H, int(cy + .75 * L))
     if x1 - x0 < 8 or y1 - y0 < 8: return flat
     g = cv2.GaussianBlur(cv2.cvtColor(im[y0:y1, x0:x1], cv2.COLOR_RGB2GRAY), (0, 0), max(.6, .008 * L)); k = max(3, int(.2 * L) | 1); b = cv2.morphologyEx(cv2.copyMakeBorder(g, k, k, 0, 0, cv2.BORDER_REPLICATE), cv2.MORPH_BLACKHAT, np.ones((k, 1), np.uint8))[k:-k].astype(np.float32)
@@ -21,14 +21,15 @@ def line(im, m):                                                                
         w, h = Z[i, 2], Z[i, 3]; q = min(w, 1.6 * L) * np.exp(-((C[i, 0] + x0 - cx) / (.6 * L)) ** 2 - ((C[i, 1] + y0 - cy) / (.5 * L)) ** 2) * (h < .75 * w)
         if w > .45 * L and q > best: best, j = q, i
     if not j: return flat
-    B = np.where(T == j, b, 0); c = B.sum(0); X = np.nonzero(c)[0]; Y = (B[:, X] * np.arange(y0, y1)[:, None]).sum(0) / c[X]; l, r = X[0] + x0, X[-1] + x0; return (float(l), float(r)) + tuple(np.interp(np.linspace(l, r, K), X + x0, cv2.GaussianBlur(Y.astype(np.float32)[None], (0, 0), max(.8, .03 * L))[0]).tolist())
+    B = np.where(T == j, b, 0); c = B.sum(0); X = np.nonzero(c)[0]; Y = (B[:, X] * np.arange(y0, y1)[:, None]).sum(0) / c[X]; l, r = X[0] + x0, X[-1] + x0; o = (float(l), float(r)) + tuple(np.interp(np.linspace(l, r, K), X + x0, cv2.GaussianBlur(Y.astype(np.float32)[None], (0, 0), max(.8, .03 * L))[0]).tolist())
+    return flat if sure and (abs(np.mean(o[2:]) - cy) > .12 * L or max(ax - l, r - bx) > .28 * L) else o   # the edge of a beard under the lips is a dark line, too: a second mouth opened there
 def mouths(fr, folder, look=None, step=4):                                         # -> [n x (2 + K)] or None when nobody has a mouth to be seen
     n, H, W = fr.shape[:3]; P = {}; I = list(range(0, n, step)); d = None
     try:
         from zvuk.oblicej import finder; d = finder(folder); d.setInputSize((W, H))
         for i in I:
             F = d.detect(cv2.cvtColor(fr[i], cv2.COLOR_RGB2BGR))[1]; F = [f for f in F if f[3] > .12 * H] if F is not None else []
-            if F: f = max(F, key=lambda f: f[2] * f[3]); a, b = sorted((tuple(f[10:12]), tuple(f[12:14]))); P[i] = line(fr[i], (*a, *b))
+            if F: f = max(F, key=lambda f: f[2] * f[3]); a, b = sorted((tuple(f[10:12]), tuple(f[12:14]))); P[i] = line(fr[i], (*a, *b), True)
     except Exception as x: print('  usta: hledac obliceju nejde', repr(x)[:100], flush=True)
     if len(P) >= max(1, len(I) // 3): return calm(P, n)
     if look is None: from zvuk import misto; look = misto.look

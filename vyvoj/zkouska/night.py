@@ -41,6 +41,9 @@ def tell(n, q, T):                                                              
     for (i, _, t), y in zip(T, Y): y or say(n, 'shot', i, 'DOES NOT FIT:', t[:120])
     for i, j in R: say(n, 'shot', T[i][0], 'REPEATS shot', T[j][0])
     say(n, 'fits %d of %d, repeats %d' % (sum(Y), len(Y), len(R))); p = os.path.join(D, 'night_report.json'); A = json.load(open(p, encoding='utf-8')) if os.path.exists(p) else {}; A[n] = dict(fits={i: bool(y) for (i, _, _), y in zip(T, Y)}, repeats=[(T[i][0], T[j][0]) for i, j in R]); json.dump(A, open(p, 'w', encoding='utf-8'), indent=1)
+def glue(made, o, n):                                                              # shots -> one video
+    from zvuk import join; import imageio_ffmpeg; C = [cv2.VideoCapture(p) for p in made]; L = [c.get(7) / c.get(5) for c in C]; [c.release() for c in C]
+    snd = [b'Audio:' in subprocess.run([imageio_ffmpeg.get_ffmpeg_exe(), '-i', p], capture_output=True).stderr for p in made]; join.join(imageio_ffmpeg.get_ffmpeg_exe(), made, L, snd, ['cut'] * (len(made) - 1), o, '', True, lambda c: None, 'AI-generated video (OpenOars)', n); S.znacka.mark(o); say(n, 'together', len(made), 'shots, %.0f s' % sum(L))
 def story(q):
     n = q['name']; F = {}; made = []; told = []; M = {k: os.path.join(v.OUT, x['have']) if x.get('have') and os.path.exists(os.path.join(v.OUT, x['have'])) else first('%s_%s' % (n, k), x['texts'], x['want']) for k, x in q['pictures'].items()}; say(n, 'chosen', {k: x and os.path.basename(x) for k, x in M.items()}); main = next(iter(M))
     if not M[main]: return
@@ -62,9 +65,7 @@ def story(q):
                     b = o[:-4] + '_b.mp4'
                     if shoot(b) and stays(b, a, s['keep']) > w: os.replace(o, o[:-4] + '_worse.mp4'); os.replace(b, o); say('   the second try is better')
         if os.path.exists(o): F[i] = S.last(o, os.path.join(D, '%s_last_%d.png' % (n, i))); made.append(o); told.append((i, o, s['text']))
-    if len(made) > 1:
-        from zvuk import join; import imageio_ffmpeg; o = os.path.join(D, '%s_together.mp4' % n); C = [cv2.VideoCapture(p) for p in made]; L = [c.get(7) / c.get(5) for c in C]; [c.release() for c in C]
-        snd = [b'Audio:' in subprocess.run([imageio_ffmpeg.get_ffmpeg_exe(), '-i', p], capture_output=True).stderr for p in made]; join.join(imageio_ffmpeg.get_ffmpeg_exe(), made, L, snd, ['cut'] * (len(made) - 1), o, '', True, lambda c: None, 'AI-generated video (OpenOars)', n); S.znacka.mark(o); say(n, 'together', len(made), 'shots, %.0f s' % sum(L)); tell(n, q, told)
+    if len(made) > 1: glue(made, os.path.join(D, '%s_together.mp4' % n), n); tell(n, q, told)
 def main():
     if os.name == 'nt': import ctypes; ctypes.windll.kernel32.SetThreadExecutionState(0x80000001)
     v.halt_all(); say('NIGHT'); v.fetch_models(v.needed(v.card()) + v.EYES, lambda x: print('   ', x, flush=True), {})
