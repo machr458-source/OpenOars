@@ -1,7 +1,8 @@
 # The ten wishes of porovnani.py made the way the clip Raise the Oars was made: right English for the picture, FLUX draws a sharp first picture, LTX gets the pattern that worked there: static camera, who and where, one slow action, what moves around, no motion blur. Two tries, faces repaired.
 # The sentences are written by hand: this shows what LTX can do when it is asked well. Row D is the same, but every sentence is written by the program itself from the Czech wish: translator, the small AI corrects it and writes the motion (mala.py, 'oprav' and 'pohyb'). Results in hotovo/porovnani: C_XX_1.mp4, D_XX_1.mp4, C_XX_2.mp4, jako_klip.jpg (B | C | D | C second try, start and end of each), mala_vety.json; log jako_klip.txt. What exists is not made again.
 import os, sys, time, shutil, json
-sys.argv = sys.argv[:1]; import night as G, numpy as np, cv2
+sys.argv = sys.argv[:1]; os.environ.setdefault('OO_FLUX', 'Q8_0')   # the same FLUX as row B, so that only the sentences differ
+import night as G, numpy as np, cv2
 from PIL import Image, ImageDraw, ImageFont
 from zvuk import postavy, mala; import porovnani
 v, N = G.v, G.N; HERE = os.path.dirname(os.path.abspath(__file__)); D = os.path.join(v.OUT, 'porovnani'); os.makedirs(D, exist_ok=True); P = lambda n: os.path.join(D, n); END = ' Slow calm natural movement, no motion blur, sharp fine detail.'; FACE = ' Sharp detailed realistic face with clear eyes.'
