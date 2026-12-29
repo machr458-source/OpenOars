@@ -18,7 +18,7 @@ This is an overview, not legal advice. Please read the original terms.
 | [Piper](https://github.com/OHF-Voice/piper1-gpl) | speech | GPL-3.0-or-later | yes |
 | [ACE-Step 1.5 XL turbo](https://huggingface.co/ACE-Step/acestep-v15-xl-turbo-diffusers) | music | MIT | yes |
 | [MOSS-SoundEffect 2.0](https://huggingface.co/OpenMOSS-Team/MOSS-SoundEffect-v2.0) | sounds from the description | Apache-2.0 | yes |
-| [FLUX.2 klein 4B](https://huggingface.co/black-forest-labs/FLUX.2-klein-4B) ([small form](https://huggingface.co/unsloth/FLUX.2-klein-4B-GGUF)) and [Qwen3 4B](https://huggingface.co/Qwen/Qwen3-4B-GGUF) | pictures with constant characters (on trial) | Apache-2.0 | yes |
+| [FLUX.2 klein 4B](https://huggingface.co/black-forest-labs/FLUX.2-klein-4B) ([small form](https://huggingface.co/unsloth/FLUX.2-klein-4B-GGUF)) and [Qwen3 4B](https://huggingface.co/Qwen/Qwen3-4B-GGUF) | pictures with constant characters | Apache-2.0 | yes |
 | [MOSS-TTS-Local-Transformer 1.5](https://huggingface.co/OpenMOSS-Team/MOSS-TTS-Local-Transformer-v1.5) and [MOSS-Audio-Tokenizer 2](https://huggingface.co/OpenMOSS-Team/MOSS-Audio-Tokenizer-v2) | natural speech (on trial) | Apache-2.0 | yes |
 | [MMAudio](https://github.com/hkchengrex/MMAudio) | sounds from the picture (optional) | code MIT, weights **CC BY-NC 4.0** | **no** |
 | [DFN5B-CLIP](https://huggingface.co/apple/DFN5B-CLIP-ViT-H-14-384) | part of MMAudio | Apple research licence | **no, research only** |
