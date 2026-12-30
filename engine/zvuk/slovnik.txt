@@ -597,7 +597,7 @@ car jack = a {red} metal frame that opens like a diamond and a long screw with a
 # measuring
 vernier caliper|caliper = a long flat steel ruler with a fine scale and two pairs of jaws, one of them slides
 micrometer = a small U-shaped steel frame, a round ridged thimble and a very fine scale
-spirit level = a long straight {yellow} aluminium bar with a small glass tube of green liquid and a bubble in it
+spirit level = a long perfectly straight flat {yellow} metal bar and a tiny window with green liquid in the middle
 tape measure|measuring tape = a small {yellow} plastic case and a thin yellow metal tape with black numbers
 plumb bob = a pointed brass weight that hangs on a thin string
 drawing compass = two thin metal legs joined at the top, one with a needle and one with a pencil
@@ -637,7 +637,7 @@ tow truck = a {yellow} cab, a flat bed and a short arm with a hook on a steel ro
 plough|plow = a strong {red} steel frame and a row of curved shiny blades that turn the soil over
 harrow = a wide flat steel frame with many short spikes that point down
 seed drill|seeder = a wide {green} metal box on two wheels and a row of thin tubes that end in the soil
-hay baler|baler = a big {green} rounded metal body behind a tractor and a round bale of hay that rolls out
+hay baler|baler = a wide low {green} machine on two wheels pulled by a tractor, a rounded back door that is open and a round bale of hay that rolls out
 crop sprayer = a large {white} plastic tank and very long thin arms with small nozzles that spray a fine mist
 threshing machine = a big wooden box on wheels, many leather belts, round pulleys and straw that flies out
 hay wagon = a long wooden bed with ladder-like sides on four spoked wooden wheels
