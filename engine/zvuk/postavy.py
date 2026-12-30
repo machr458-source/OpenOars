@@ -59,6 +59,13 @@ def scenes(S, names, english, folder, tall, tell=lambda a, b: None):            
     for i, p in best.items():
         S[i].update(img=p); v = dict(S[i].get('volby') or {}); v.get('kamera') or re.search(r'(?i)kamer|camera|kamera|cámara|caméra', S[i]['text']) or v.update(kamera='Stojí'); S[i]['volby'] = v   # a moving camera loses people
     return S
+THING = r'(?P<n>(?:garage |front |back |sliding |wooden |metal |cellar )*(?:doors?|gates?|shutters?|blinds?|screens?|awnings?|pergola|lamellas|louvres|slats|curtains?|windows?|roof))'
+STATE = ((r'(?:opens?|go(?:es)? up|rises?|rolls? up|moves? up)', 'completely closed'), (r'(?:closes?|go(?:es)? down|rolls? down|moves? down|lowers?|slides? down)', 'completely open'), (r'(?:slides?|rolls?|extends?) out', 'rolled in, only its box is on the wall'))
+def begin(e):                                                                      # "a garage door opens" -> the first picture must show it closed, otherwise the video has nothing to do and closes it; None = nothing like that in the shot
+    for r, t in STATE:
+        m = re.search(r'(?i)\b' + THING + r'(?P<g>(?:\s+(?!and\b|with\b)[\w-]+){0,2}?)\s+' + r + r'\b', e)
+        if m:
+            n = m['n'].lower(); t = 'rolled up to the top' if t == 'completely open' and re.search('shutter|blind|screen|awning', n) else t; many = n.endswith(('s', 'lamellas')) and not n.endswith('ss'); rest = re.split(r'\s+and\s+|,\s*(?=(?:a|an|the)\b.*\binside)', e[m.end():], maxsplit=1)[0]; return e[:m.start()] + m['n'] + (' are ' if many else ' is ') + t + rest.rstrip('. ') + '.'
 def first(S, v, folder, tall, tell, drawn=lambda a, b: None):                         # the way of the clip Raise the Oars for every scene without a picture: right words, a sharp first picture by FLUX, then the video model is told only what moves -> new scenes; v = the program itself (engine/vlastni.py)
     from zvuk import mala, preklad; S = [dict(x) for x in S]; T = [i for i, x in enumerate(S) if not (x.get('img') or x.get('end') or x.get('join')) and '\n' not in x['text'].strip()]
     if not T: return S
