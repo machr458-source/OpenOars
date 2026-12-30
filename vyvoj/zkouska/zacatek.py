@@ -15,6 +15,6 @@ def video(o, t, img):
 if __name__ == '__main__':
     v.halt_all(); L = vety.sentences(); J = [dict(popis=postavy.begin(L[i][0]) + postavy.LOOK, seed=700 + i, w=1344, h=768, out=P('%02d.png' % i)) for i in BEGIN if not os.path.exists(P('%02d.png' % i))]
     J and postavy.draw(J); [say(j['popis'][:120]) for j in J]
-    for i, k in BEGIN.items(): video(P('%02d_begin.mp4' % i), mala.shot(L[i][0], mala.moves(L[i][0], L[i][k]), False), P('%02d.png' % i))
-    for i, k in FACE.items(): video(P('%02d_face.mp4' % i), mala.shot(L[i][0], mala.moves(L[i][0], L[i][k]), False), vety.P('%02d.png' % i))
+    for i, k in BEGIN.items(): video(P('%02d_begin.mp4' % i), mala.shot(L[i][0], mala.moves(L[i][0], L[i][k])), P('%02d.png' % i))
+    for i, k in FACE.items(): video(P('%02d_face.mp4' % i), mala.shot(L[i][0], mala.moves(L[i][0], L[i][k])), vety.P('%02d.png' % i))
     v.halt_all(); say('DONE')

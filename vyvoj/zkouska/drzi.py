@@ -11,7 +11,7 @@ if __name__ == '__main__':
     v.halt_all(); L = vety.sentences()
     for i, x in enumerate(L):
         if not x[0].startswith(WANT): continue
-        img = vety.P('%02d.png' % i); t = mala.shot(x[0], mala.moves(x[0], x[2]), postavy.human(x[0]))
+        img = vety.P('%02d.png' % i); t = mala.shot(x[0], mala.moves(x[0], x[2]))
         for k in ('ostre', 'konec'):
             o = os.path.join(D, '%02d_%s.mp4' % (i, k))
             if os.path.exists(o) or not os.path.exists(img): continue

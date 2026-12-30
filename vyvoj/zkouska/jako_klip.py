@@ -21,12 +21,12 @@ def at(p, k): c = cv2.VideoCapture(p); n = int(c.get(7)); c.set(1, int((n - 1) *
 def own():                                                                         # [[English sentence, whole prompt]] by the small AI
     f = P('mala_vety.json')
     if not os.path.exists(f):
-        E = [v.english(w) for w in porovnani.WISH]; A = [a or e for a, e in zip(v.dream([[w, e, 'oprav'] for w, e in zip(porovnani.WISH, E)], print), E)]; M = v.dream([[a, '', 'pohyb'] for a in A], print); assert len(M) == len(A) == len(E) and all(M), 'the small AI did not answer'; json.dump([[a, mala.shot(a, m, i in (0, 3))] for i, (a, m) in enumerate(zip(A, M))], open(f, 'w', encoding='utf-8'), indent=1)
+        E = [v.english(w) for w in porovnani.WISH]; A = [a or e for a, e in zip(v.dream([[w, e, 'oprav'] for w, e in zip(porovnani.WISH, E)], print), E)]; M = v.dream([[a, '', 'pohyb'] for a in A], print); assert len(M) == len(A) == len(E) and all(M), 'the small AI did not answer'; json.dump([[a, mala.shot(a, m)] for i, (a, m) in enumerate(zip(A, M))], open(f, 'w', encoding='utf-8'), indent=1)
     return json.load(open(f, encoding='utf-8'))
 def calmer():                                                                      # row E: the wishes of row D once more, the movements the small AI made up are thrown away (mala.calm) and the dictionary has the last word; the same pictures where the sentence is the same
     f = P('mala_vety_e.json')
     if not os.path.exists(f):
-        A = [v.sure(w, a) for w, (a, _) in zip(porovnani.WISH, own())]; M = v.dream([[a, '', 'pohyb'] for a in A], print); assert len(M) == len(A) and all(M), 'the small AI did not answer'; json.dump([[a, mala.shot(a, mala.moves(a, m), i in (0, 3)), m] for i, (a, m) in enumerate(zip(A, M))], open(f, 'w', encoding='utf-8'), indent=1)
+        A = [v.sure(w, a) for w, (a, _) in zip(porovnani.WISH, own())]; M = v.dream([[a, '', 'pohyb'] for a in A], print); assert len(M) == len(A) and all(M), 'the small AI did not answer'; json.dump([[a, mala.shot(a, mala.moves(a, m)), m] for i, (a, m) in enumerate(zip(A, M))], open(f, 'w', encoding='utf-8'), indent=1)
     R = [x[:2] for x in json.load(open(f, encoding='utf-8'))]
     for i, ((a, _), (b, _)) in enumerate(zip(R, own())):
         if a == b and os.path.exists(P('fluxd_%02d.png' % i)) and not os.path.exists(P('fluxe_%02d.png' % i)): shutil.copy(P('fluxd_%02d.png' % i), P('fluxe_%02d.png' % i))
