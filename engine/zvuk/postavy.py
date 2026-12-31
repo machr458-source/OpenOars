@@ -66,12 +66,18 @@ def begin(e):                                                                   
         m = re.search(r'(?i)\b' + THING + r'(?P<g>(?:\s+(?!and\b|with\b)[\w-]+){0,2}?)\s+' + r + r'\b', e)
         if m:
             n = m['n'].lower(); t = 'rolled up to the top' if t == 'completely open' and re.search('shutter|blind', n) else t; many = n.endswith(('s', 'lamellas')) and not n.endswith('ss'); rest = re.split(r'\s+and\s+|,\s*(?=(?:a|an|the)\b.*\binside)', e[m.end():], maxsplit=1)[0]; return e[:m.start()] + m['n'] + (' are ' if many else ' is ') + t + rest.rstrip('. ') + '.'
-def first(S, v, folder, tall, tell, drawn=lambda a, b: None):                         # the way of the clip Raise the Oars for every scene without a picture: right words, a sharp first picture by FLUX, then the video model is told only what moves -> new scenes; v = the program itself (engine/vlastni.py)
-    from zvuk import mala, preklad, slovnik; S = [dict(x) for x in S]; T = [i for i, x in enumerate(S) if not (x.get('img') or x.get('end') or x.get('join')) and '\n' not in x['text'].strip()]
-    if not T: return S
-    X = [S[i]['text'].strip() for i in T]; E = [v.english(x) for x in X]; F_ = [n for n, x in enumerate(X) if v.lang(x) != 'en' and x not in (getattr(v, '_m', None) or {}).get('prepis', {})]; A = v.dream([[X[n], E[n], 'oprav'] for n in F_], tell) if F_ else []
+def right(X, v, tell):                                                             # the texts of the user -> right English: the translator, the small AI puts it right, and what the dictionary knows for sure has the last word
+    from zvuk import preklad; E = [v.english(x) for x in X]; F_ = [n for n, x in enumerate(X) if v.lang(x) != 'en' and x not in (getattr(v, '_m', None) or {}).get('prepis', {})]; A = v.dream([[X[n], E[n], 'oprav'] for n in F_], tell) if F_ else []
     for n, a in zip(F_, A):
-        if a and len(preklad.lost(X[n], a)) <= len(preklad.lost(X[n], E[n])): E[n] = v.sure(X[n], a)                                               # what the dictionary knows for sure has the last word
+        if a and len(preklad.lost(X[n], a)) <= len(preklad.lost(X[n], E[n])): E[n] = v.sure(X[n], a)
+    return E
+def still(text, v, P, w, h, look, tell, ai, drawn=lambda n: None):                 # just a picture: one description, P = where the pictures go, each from another start -> the English description
+    from zvuk import slovnik; e = right([text], v, tell)[0] if ai else v.english(text); s = int(time.time()) % 100000
+    d = ' '.join(x for x in (e.rstrip('. ') + '.', slovnik.looks(e), look, LOOK.strip()) if x); draw([dict(popis=d, seed=s + 7919 * n, w=w, h=h, out=p) for n, p in enumerate(P)], drawn); return e
+def first(S, v, folder, tall, tell, drawn=lambda a, b: None):                         # the way of the clip Raise the Oars for every scene without a picture: right words, a sharp first picture by FLUX, then the video model is told only what moves -> new scenes; v = the program itself (engine/vlastni.py)
+    from zvuk import mala, slovnik; S = [dict(x) for x in S]; T = [i for i, x in enumerate(S) if not (x.get('img') or x.get('end') or x.get('join')) and '\n' not in x['text'].strip()]
+    if not T: return S
+    X = [S[i]['text'].strip() for i in T]; E = right(X, v, tell)
     M = v.dream([[e, '', 'pohyb'] for e in E], tell) or [''] * len(T); w, h = (768, 1344) if tall else (1344, 768); s = int(time.time()) % 100000; J = []
     for n, (i, e, m) in enumerate(zip(T, E, M)):
         V = dict(S[i].get('volby') or {}); own = re.search(r'(?i)kamer|camera|cámara|caméra', X[n]); cam = v.chosen(dict(volby=dict(kamera=V.get('kamera')))); V.get('kamera') in ('Z výšky', 'Zblízka') or V.pop('kamera', None); look = v.chosen(dict(volby=V))

@@ -381,6 +381,26 @@ def make(S, common, tries, tall, say, speech='', voice=AUTO, sounds='', tune=Fal
     for j in J: source(j['id'], koren=j['id'], popis=text.strip(), rec=speech.strip(), hlasy=seen, model=' '.join(ens.values()), hudba=style or (mu and next((x.strip() for x in re.split(r'(?<=[.!?])\s+|\n+', text) if MUS.search(x)), '')) or '', zvuky=text.strip() if sounds else '', druh=sounds, uvest=used if wav else [], vol=vol, **({'tahla': j['tahla']} if j.get('tahla') else {}), **({'scena_ai': True} if tell_ else {}))
     credit(tag, used if wav else [], [t_('POZOR: zvuky (MMAudio) jsou jen pro nekomerční použití.')] if sounds == 'mmaudio' else [])
     os.replace(tmp, os.path.join(IN, '00_' + tag + '.zip')); return ' '.join(ens.values()), [j['id'] + '.mp4' for j in J]
+def still(text, tries, tall, say, quality, look, filt, c, ai):                    # just a picture, drawn by FLUX here in the window's process; a card only makes it faster, the video model is not needed -> English text, files
+    from zvuk import postavy, kontrola, znacka, filtr; from PIL import Image; from PIL.PngImagePlugin import PngInfo; import numpy as np, imageio_ffmpeg, subprocess
+    if STOP.search(text) or STOP.search(english(text)): raise No(t_('Tohle téma program nedělá, zkus prosím jiný popis.'))
+    small = not c or quality.startswith(('Úsporná', 'Rychlý')); w, h = (896, 512) if small else (1344, 768); big = {'Full': (1920, 1080), 'Ultra': (3840, 2160)}.get(quality.split()[0]); w, h, big = (h, w, big and big[::-1]) if tall else (w, h, big)
+    tag = 'vlastni_' + time.strftime('%m%d_%H%M%S'); N = ['%s_%d' % (tag, i + 1) for i in range(tries)]; P = [os.path.join(OUT, n + '.png') for n in N]; os.makedirs(OUT, exist_ok=True); done = []
+    try:
+        en = postavy.still(text, sys.modules[__name__], [p + '.x.png' for p in P], w, h, look, say, ai, lambda n: say(t_('Kreslím obrázky: %d z %d') % (n, tries))); say(t_('Kontroluji obrázek…'))
+        for n, p in zip(N, P):
+            im = Image.open(p + '.x.png').convert('RGB')
+            if kontrola.bad_picture(im): continue
+            if filt: im = Image.fromarray(filtr.one(np.ascontiguousarray(im), filt)) if filt in filtr.NAMES else im
+            if big:
+                from zvuk import zvetsi; im = zvetsi.still(im, big, os.path.join(os.environ['HF_HOME'], 'zvetseni'), 'cpu')
+            if big or filt: im = Image.fromarray(znacka.picture(np.ascontiguousarray(im)))
+            i = PngInfo(); i.add_itxt('XML:com.adobe.xmp', znacka.xmp()); im.save(p + '.y.png', pnginfo=i); m = p[:-4] + '.x.mp4'     # the list in the window, the editing and the join work with videos: a second of still picture
+            subprocess.run([imageio_ffmpeg.get_ffmpeg_exe(), '-v', 'error', '-y', '-loop', '1', '-i', p + '.y.png', '-t', '1', '-r', '15', '-c:v', 'libx264', '-crf', '14', '-pix_fmt', 'yuv420p', '-metadata', 'comment=OpenOars ' + n, '-metadata', 'description=AI-generated video (OpenOars)', m], check=True, stdin=subprocess.DEVNULL, creationflags=0x08000000 if os.name == 'nt' else 0); znacka.mark(m)
+            source(n, koren=n, popis=text.strip(), rec='', hlasy={}, model=en, hudba='', zvuky='', druh='', uvest=[], vol={k: 100 for k in KINDS}); os.replace(p + '.y.png', p); os.replace(m, p[:-4] + '.mp4'); done.append(n + '.mp4')
+    finally: [os.remove(x) for p in P for x in (p + '.x.png', p + '.y.png', p[:-4] + '.x.mp4') if os.path.exists(x)]
+    if not done: raise No(t_('Ve videu vyšla nahota, proto se neuložilo. Zkus prosím jiný popis.'))
+    return en, done
 BECAUSE = dict(check='Kontrola si není jistá: malá AI to v obraze vidí (%s).', word='Tohle slovo neznám, možná se špatně přeložilo (%s).', look='Nevím, jak to vypadá, chybí mi popis (%s).', model='Model to neumí, nenakreslil to ani dřív (%s).', scene='Vím, jak to vypadá, ale v téhle scéně to nevyšlo (%s).')   # where the mistake was
 KINDS = ('hlas', 'hudba', 'ruchy'); SRC = os.path.join(HERE, 'zdroje'); LEARN = os.path.join(HERE, 'pouceni.json')
 def source(name, **k):                                                             # what a video was made from: text, voices, volumes; speech, music and sounds are saved next to it by the worker
@@ -792,7 +812,7 @@ def scrolled(p, bg, pad=0):                                                     
 THUMBS = os.path.join(HERE, 'nahledy')
 def thumb(p):                                                                      # small picture of a video, kept in a folder
     f = os.path.join(THUMBS, os.path.basename(p)[:-4] + '.jpg')
-    if not os.path.exists(f) or os.path.getmtime(f) < os.path.getmtime(p): os.makedirs(THUMBS, exist_ok=True); frame(p, 1, (720, 720)).save(f + '.x.jpg', quality=88); os.replace(f + '.x.jpg', f)
+    if not os.path.exists(f) or os.path.getmtime(f) < os.path.getmtime(p): os.makedirs(THUMBS, exist_ok=True); frame(p, .9, (720, 720)).save(f + '.x.jpg', quality=88); os.replace(f + '.x.jpg', f)
     return f
 def report(kind_, what, tech):                                                     # -> title and text of a report; nothing is sent from here, the user sees it first and sends it himself
     import platform; home = os.path.expanduser('~'); L = []
@@ -859,7 +879,7 @@ def gui():                                                                      
         return pics[k]
     # --- the assignment
     C = card(); strong = bool(C and C[1] >= 9.5); ct, best, mins = advice(C); NEW = dict(text='', img=None, end=None, sec=None, join=True, volby={})
-    S = dict(sceny=[dict(NEW)], spolecne='', rec=False, rec_text='', hlas=AUTO, hudba=False, styl='', zvuky=False, druh='moss', kvalita=best, obliceje=True, plynule=False, film=True, neat=True, vzhled=True, hlidat=True, filtr=None, tall=False, pokusu=2 if strong else 1, podrobne=False, foto=False, ai=True, dopsano={}, custom=False, zvuk_text='', pusa=False, postavy=[], flux=strong)
+    S = dict(sceny=[dict(NEW)], spolecne='', rec=False, rec_text='', hlas=AUTO, hudba=False, styl='', zvuky=False, druh='moss', kvalita=best, obliceje=True, plynule=False, film=True, neat=True, vzhled=True, hlidat=True, filtr=None, tall=False, pokusu=2 if strong else 1, podrobne=False, foto=False, ai=True, dopsano={}, custom=False, zvuk_text='', pusa=False, postavy=[], flux=True)
     if weak(C): S['obliceje'] = False
     from zvuk import mala
     try: k = dict(setting().get('zadani') or {}); 'flux' in k or k.pop('pokusu', None); S.update({x: k[x] for x in S if x in k}); S['sceny'] = [{**NEW, **{a: b for a, b in x.items() if a in NEW}} for x in S['sceny']] or [dict(NEW)]; [x.update({a: None for a in ('img', 'end') if x[a] and not os.path.exists(x[a])}) for x in S['sceny']]
@@ -875,11 +895,13 @@ def gui():                                                                      
         except Exception: pass
     def job():                                                                     # what is really going to be made
         if S['podrobne']: return S['sceny'], S['spolecne'], S['pokusu'], S['kvalita'], S['druh'], S['styl'], S['hlas']
-        return [dict(S['sceny'][0], end=None, sec=None, volby={})], '', 2 if S['flux'] and not S['foto'] else 1, 'HD (1280 × 720)' if best.startswith('Nejlepší') else best, 'moss', '', AUTO
+        return [dict(S['sceny'][0], end=None, sec=None, volby={})], '', 2 if strong and S['flux'] and not S['foto'] else 1, 'HD (1280 × 720)' if best.startswith('Nejlepší') else best, 'moss', '', AUTO
+    def flux_photo():                                                              # is the picture drawn by FLUX? Without a card it needs 8 GB of the ordinary memory
+        return S['foto'] and not (S['podrobne'] and S['sceny'][0]['img']) and (S['flux'] if strong else mala.able(None, 7e9))
     def minutes():
         q, _, n, k, *_ = job(); q = scenes_of(q[:1] if S['foto'] else q)
-        if S['foto']: return n, q
-        return max(1, round((len(plan(q, 24 if S['plynule'] and S['podrobne'] else 15)[1]) * pace(mins) * QUAL[k][2] + (2 if S['zvuky'] else 0) + (1 if S['hudba'] or MUS.search(' '.join(x['text'] for x in q)) else 0)) * n + (2 if S['flux'] and not S['foto'] else 0))), q
+        if S['foto']: return n if C or not flux_photo() else 4 + 4 * n, q                 # measured on 2 processor cores: 43 s for one of the 4 steps at 896 x 512
+        return max(1, round((len(plan(q, 24 if S['plynule'] and S['podrobne'] else 15)[1]) * pace(mins) * QUAL[k][2] + (2 if S['zvuky'] else 0) + (1 if S['hudba'] or MUS.search(' '.join(x['text'] for x in q)) else 0)) * n + (2 if strong and S['flux'] else 0))), q
     # --- frame of the window
     H = tk.Frame(R, bg=BG, padx=22, pady=8); H.pack(fill='x')
     try:
@@ -1141,13 +1163,19 @@ def gui():                                                                      
             from zvuk import postavy as P, kresba; Z = scenes_of(Z); t = ' '.join(x['text'] for x in Z)
             if STOP.search(t) or STOP.search(english(t)): raise No(t_('Tohle téma program nedělá, zkus prosím jiný popis.'))
             fetch_models(kresba.NEED, tell, T_); T_.pop('dl', None); halt_all(); return P.first(Z, __import__('sys').modules[__name__], d, S['tall'], tell, lambda a, b: tell(t_('Kreslím obrázky: %d z %d') % (a, b)))
+        def paint():                                                               # just a picture: FLUX draws it, the video model stays asleep and does not even have to be downloaded
+            from zvuk import kresba, kontrola; use = strong and k['ai'] and k['detail'] and brain(tell, T_); fetch_models(kresba.NEED + [(kontrola.REPO, kontrola.FILES_)], tell, T_); T_.pop('dl', None); halt_all()
+            en, fs = still(' '.join(x.strip() for x in (Z[0]['text'], common) if x.strip()), tries, S['tall'], tell, q, chosen(Z[0]), k['look'] or ('film' if k['film'] else ''), C, use); names(**{f[:-4]: title + (' (%d)' % (i + 1) if len(fs) > 1 else '') for i, f in enumerate(fs)}); _m['en'] = en
+            if _m.get('prep') is T_: later(page, 'done', os.path.join(OUT, fs[0]))
         def w():
             with LOCK:
                 bad = None
                 try:
-                    tell(''); fetch_models(needed(C, mu_, k['sounds'] == 'moss'), tell, T_); k['speech'] and voices_ready(tell, T_); k['watch'] = k['watch'] and eyes(tell, T_); k['ai'] = k['ai'] and k['detail'] and brain(tell, T_); Y = drawn(people_in(Z, tell, T_, tmp_), tell, T_, tmp_); en, fs = make(Y, common, tries, S['tall'], tell, **k); names(**{f[:-4]: title + (' (%d)' % (i + 1) if len(fs) > 1 else '') for i, f in enumerate(fs)}); 
-                    if T_['stop']: cancel([f[:-4] for f in fs]); raise Cancel()
-                    _m['mine'] = [f[:-4] for f in fs]; _m['en'] = en; start()
+                    if flux_photo(): paint()
+                    else:
+                        tell(''); fetch_models(needed(C, mu_, k['sounds'] == 'moss'), tell, T_); k['speech'] and voices_ready(tell, T_); k['watch'] = k['watch'] and eyes(tell, T_); k['ai'] = k['ai'] and k['detail'] and brain(tell, T_); Y = drawn(people_in(Z, tell, T_, tmp_), tell, T_, tmp_); en, fs = make(Y, common, tries, S['tall'], tell, **k); names(**{f[:-4]: title + (' (%d)' % (i + 1) if len(fs) > 1 else '') for i, f in enumerate(fs)}); 
+                        if T_['stop']: cancel([f[:-4] for f in fs]); raise Cancel()
+                        _m['mine'] = [f[:-4] for f in fs]; _m['en'] = en; start()
                 except Cancel: pass
                 except No as x: bad = str(x)
                 except Exception as x: bad = t_('Chyba: ') + repr(x)[:300]

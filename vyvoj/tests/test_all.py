@@ -555,6 +555,30 @@ def poradna():                                                                  
         finally: tk.Tk.mainloop = loop; gc.collect()
         [ok('poradna: ' + k, x) for k, x in got.items()]; ok('poradna bez chyb', len(got) == 5 and not errs, (errs[:1], got))
     finally: v.english, v.dream, v.card, v.missing = k_; v._m.pop('prepis', None); v._m.get('prep') and v._m['prep'].update(stop=True); time.sleep(1); v.cancel(list(set(v.pending()) | set(v._m.get('mine') or []))); v._m.update(prep=None, mine=[]); v.halt_all()
+def jen_obrazek():                                                                 # just a picture is drawn by FLUX in the window's process, also without a card; the drawing itself is a stand-in here
+    from zvuk import postavy as P, kontrola, kresba, znacka; from PIL import Image; import tkinter as tk; k_ = P.draw, kontrola.bad_picture, v.english, v.card, v.missing, v.fetch_models, v.start, v.brain; J_ = []; F_ = []; out = []; bad = [False]
+    def draw(J, tell=lambda n: None): J_.append(J); [(Image.effect_noise((j['w'], j['h']), 60).convert('RGB').save(j['out']), tell(n + 1)) for n, j in enumerate(J)]
+    P.draw = draw; kontrola.bad_picture = lambda im: bad[0]; v.english = lambda t, l=None: {'Rybář drží halapartnu.': 'A fisherman holds a halberd.'}.get(t, t); said = []
+    try:
+        en, fs = v.still('Rybář drží halapartnu.', 2, False, said.append, 'HD (1280 × 720)', 'Snowy.', 'film', None, False); out += fs; j = J_[0][0]; p = [os.path.join(v.OUT, f[:-4] + '.png') for f in fs]
+        ok('dva obrazky z ruznych zacatku', len(fs) == 2 and len({x['seed'] for x in J_[0]}) == 2 and all(map(os.path.exists, p))); ok('popis ma vzhled, volby a styl', j['popis'].startswith('A fisherman holds a halberd.') and 'Snowy.' in j['popis'] and 'Photorealistic' in j['popis'] and len(j['popis'].split('halberd')) > 2, j['popis']); ok('bez karty kresli mensi', (j['w'], j['h']) == (896, 512))
+        ok('obrazek ma obe znacky', b'trainedAlgorithmicMedia' in open(p[0], 'rb').read() and znacka.drawn_picture(p[0])); sec, snd, n = v.probe(os.path.join(v.OUT, fs[0])); ok('v seznamu je vterinovy zaznam bez zvuku', .9 < sec < 1.2 and not snd and n == fs[0][:-4], (sec, snd, n)); ok('po kresleni nic nezbylo', not [x for x in os.listdir(v.OUT) if '.x.' in x or '.y.' in x])
+        v.still('Rybář drží halapartnu.', 1, True, said.append, 'HD (1280 × 720)', '', '', ('RTX', 12), False); j = J_[-1][0]; ok('na karte ve vetsim a na vysku', (j['w'], j['h']) == (768, 1344)); out.append(max(x for x in os.listdir(v.OUT) if x.endswith('.mp4')))
+        a = set(os.listdir(v.OUT)); n = len(J_); bad[0] = True; time.sleep(1.1); ok('nahota se neulozi', refused(lambda: v.still('Rybář drží halapartnu.', 1, False, said.append, 'HD', '', '', None, False)) and set(os.listdir(v.OUT)) == a); bad[0] = False; n = len(J_); ok('zakazane tema se ani nekresli', refused(lambda: v.still('nahá žena', 1, False, said.append, 'HD', '', '', None, False)) and len(J_) == n)
+        v.fetch_models = lambda L, *a: F_.append([r for r, _ in L]); v.missing = lambda L: []; v.start = lambda *a, **k: F_.append('video'); v.brain = lambda *a: False; v.UI = 'cs'; v.setting(pravidla=dict(verze=v.TERMS)); loop = tk.Tk.mainloop; errs = []; got = {}; tk.Tk.report_callback_exception = lambda s, *a: errs.append(''.join(traceback.format_exception(*a))[-900:])
+        def ml(R, n=0):
+            A = R._api
+            def a():
+                R.after(25000, R.destroy); A['S'].update(foto=True, podrobne=False, sceny=[dict(text='Rybář drží halapartnu.', img=None, end=None, sec=None, join=True, volby={})]); A['page']('new'); R.update(); hit = [x for x in walk(R) if x.winfo_class() == 'Button' and str(x.cget('text')) == 'Vytvořit obrázek'][0]; hit.invoke(); t = time.time()
+                while time.time() - t < 20 and A['cur']['page'] != 'done': R.update(); time.sleep(.05)
+                got['kliknuti nakresli obrazek'] = A['cur']['page'] == 'done'; got['stahuje jen kresleni'] = F_ == [[r for r, _ in kresba.NEED] + [kontrola.REPO]]; R.destroy()
+            R.after(900, a); loop(R)
+        for c in (None, ('RTX 3060', 12.0)):
+            F_.clear(); got.clear(); v.card = lambda c=c: c; tk.Tk.mainloop = ml; time.sleep(1.1); able = __import__('zvuk.mala', fromlist=['x']).able; __import__('zvuk.mala', fromlist=['x']).able = lambda *a: True
+            try: v.gui()
+            finally: tk.Tk.mainloop = loop; __import__('zvuk.mala', fromlist=['x']).able = able; gc.collect()
+            [ok('%s: %s' % ('s kartou' if c else 'bez karty', k), x, F_) for k, x in got.items()]; ok('obrazek v okne bez chyb', len(got) == 2 and not errs, (errs[:1], got)); v._m['prep'] = None
+    finally: P.draw, kontrola.bad_picture, v.english, v.card, v.missing, v.fetch_models, v.start, v.brain = k_; v._m.update(prep=None, mine=[]); [os.remove(q) for J in J_ for j in J for q in (j['out'].replace('.x.png', '').replace('.png', '') + e for e in ('.png', '.mp4')) if os.path.exists(q)]; [shutil.rmtree(os.path.join(v.SRC, os.path.basename(j['out']).split('.')[0]), ignore_errors=True) for J in J_ for j in J]
 def postavy():                                                                     # characters that stay the same: who is in the scene, the task for the drawing, the page in the window; nothing is drawn here
     from zvuk import postavy as P, znacka, keep; import cv2; pic = lambda k: Image.fromarray(znacka.picture((cv2.GaussianBlur(np.random.default_rng(k).integers(0, 255, (768, 1344, 3), np.uint8), (0, 0), 9).astype(np.float32) * 3 - 255).clip(0, 255).astype(np.uint8)))
     old = P.D, P.LIST, P.draw, P.same, v.card, v.missing, v.fetch_models, v.halt_all; P.D = os.path.join(T, 'postavy'); P.LIST = os.path.join(P.D, 'postavy.json'); f = os.path.join(T, 'p.png'); pic(5).save(f); P.save('Karel', 'starý rybář', 'An old fisherman with a white beard.', f); P.save('Brok', 'robot', 'A small red robot.', f); L = P.load()
@@ -599,6 +623,6 @@ def hlaseni():
     v._m['bad'] = 'Error in %s' % os.path.join(os.path.expanduser('~'), 'tajne'); a, b = v.report('chyba', 'Nejde to\nvůbec', True); ok('hlaseni ma verzi', v.VERSION in b and a.startswith('[chyba] Nejde to')); ok('hlaseni neobsahuje domovskou slozku', os.path.expanduser('~') not in b, b[:300]); ok('bez udaju jen text', v.report('napad', 'Text', False)[1].strip() == 'Text')
 if __name__ == '__main__':
     only = sys.argv[1:]
-    for f in (texty, planovani, hlasy, nastaveni, uceni, stahovani, verze, aktualizace, hlaseni, znacky, zvetseni, obliceje, slovnik, amd, preklad, barva, nacrt, smycka, obrazek, noc_popisy, prechod, spojit, doplnky, pamet, dohled, doucovani, kontrola, upravy, textem, postavy, poradna, klavesnice, okno):
+    for f in (texty, planovani, hlasy, nastaveni, uceni, stahovani, verze, aktualizace, hlaseni, znacky, zvetseni, obliceje, slovnik, amd, preklad, barva, nacrt, smycka, obrazek, noc_popisy, prechod, spojit, doplnky, pamet, dohled, doucovani, kontrola, upravy, textem, jen_obrazek, postavy, poradna, klavesnice, okno):
         if not only or f.__name__ in only: group(f)
     print('\nHOTOVO: %d v poradku, %d chyb' % (good, bad)); v.halt_all(); shutil.rmtree(T, ignore_errors=True); os._exit(bool(bad))

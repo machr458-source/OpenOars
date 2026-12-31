@@ -35,7 +35,7 @@
 - **Řeč** česky, slovensky, anglicky, německy, polsky, španělsky a francouzsky. Hlas se vybere podle kontextu.
 - **Hudbu**: stačí napsat „v pozadí hraje veselá hospodská hudba“.
 - **Zvuky** podle popisu.
-- **Jen obrázek**: místo videa jedna fotka, kterou můžeš potom tlačítkem rozhýbat.
+- **Jen obrázek**: místo videa jedna fotka, kterou můžeš potom tlačítkem rozhýbat. Kreslí ji FLUX a poprvé stáhne jen asi 5 GB. Jde to i bez grafické karty s 8 GB paměti, jeden obrázek pak trvá několik minut a je menší (896 × 512).
 - **Malá AI dopíše scénu** (místo, světlo, pohyb), když je zadání krátké. Co dopsala, vidíš u zadání a můžeš to změnit, smazat nebo celé vypnout. Běží v tvém počítači, poprvé stáhne 4,5 GB.
 - **Učí se z vlastních pokusů**: po náčrtu kontrola řekne, co chybí, zkusí se jiný popis a program si zapíše, který u které věci pomohl. Příště tím začne.
 - **Úprava hotového videa**: zkrácení, změna řeči, hlasů, hudby, zvuků a hlasitosti bez nového počítání obrazu. Původní video zůstává.

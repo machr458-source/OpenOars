@@ -18,6 +18,10 @@ def load(folder):                                                               
         os.makedirs(folder, exist_ok=True); d = urllib.request.urlopen(urllib.request.Request(URL, headers={'User-Agent': 'openoars'}), timeout=30).read(20 << 20); open(p + '.part', 'wb').write(d); os.replace(p + '.part', p)
         if not good(): os.remove(p); raise ValueError('damaged download')
     n = Net(); n.load_state_dict(torch.load(p, map_location='cpu', weights_only=True)['params']); _m['net'] = n.eval(); return _m['net']
+def still(im, size, folder, dev):                                                  # one picture (PIL) to Full HD or 4K the same way as a video, without the grain
+    from PIL import Image, ImageOps; net = load(folder).to(dev).float(); x = torch.from_numpy(np.asarray(im.convert('RGB')).copy()).to(dev).permute(2, 0, 1)[None].float() / 255
+    with torch.inference_mode(): y = net(x).clamp(0, 1)
+    net.to('cpu'); return ImageOps.fit(Image.fromarray((y[0].permute(1, 2, 0).cpu().numpy() * 255 + .5).astype(np.uint8)), size, Image.LANCZOS)
 def codec(ff):                                                                     # the card saves the file much faster than the processor, when it can
     if 'nv' not in _m: _m['nv'] = subprocess.run([ff, '-v', 'error', '-f', 'lavfi', '-i', 'color=s=640x360:d=0.2', '-c:v', 'h264_nvenc', '-f', 'null', '-'], capture_output=True, stdin=subprocess.DEVNULL, creationflags=0x08000000 if os.name == 'nt' else 0).returncode == 0
     return ['-c:v', 'h264_nvenc', '-preset', 'p6', '-tune', 'hq', '-rc', 'vbr', '-cq', '17', '-b:v', '0', '-spatial-aq', '1'] if _m['nv'] else ['-c:v', 'libx264', '-preset', 'veryfast', '-crf', '16']
