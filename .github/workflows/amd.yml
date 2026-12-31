@@ -20,7 +20,7 @@ jobs:
           Copy-Item . "C:\Open Oars" -Recurse
           $p = Start-Process cmd -ArgumentList '/c','START.bat > C:\start.txt 2>&1 < nul' -WorkingDirectory "C:\Open Oars" -PassThru
           $p.WaitForExit(2700000) | Out-Null
-          Get-Content C:\start.txt -Tail 60
+          Get-Content C:\start.txt | Where-Object { $_ -notmatch "^ (\+|Downloading|Downloaded)" }
           Start-Sleep 25
           $w = Get-Process pythonw -ErrorAction SilentlyContinue | Where-Object MainWindowTitle
           "window: " + $w.MainWindowTitle
