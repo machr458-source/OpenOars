@@ -4,12 +4,12 @@
 
 **Filmy AI z jednego zdania.** Z jednego zdania (i, jeśli chcesz, obrazka) powstaje krótki film z mową, muzyką i dźwiękami. Wszystko liczy **twój własny komputer**: bez konta, bez opłat, nic nie jest wysyłane. Program łączy się z internetem tylko po modele i żeby zapytać o nową wersję (można wyłączyć).
 
-[English](README.en.md) | [Čeština](README.md) | [Deutsch](README.de.md) | [Español](README.es.md) | [Français](README.fr.md) | **Polski**
+[English](README.md) | [Čeština](README.cs.md) | [Deutsch](README.de.md) | [Español](README.es.md) | [Français](README.fr.md) | **Polski**
 
 ## [⬇️ Pobierz OpenOars](https://github.com/machr458-source/OpenOars/archive/refs/heads/stable.zip)
 Zawsze najnowsza sprawdzona wersja, ZIP 20 MB dla Windows i Linux. Rozpakuj i otwórz `START.bat` albo `start.sh`.
 
-Okno jest po polsku. Pełna instrukcja jest po [angielsku](README.en.md).
+Okno jest po polsku. Pełna instrukcja jest po [angielsku](README.md).
 
 > **Wersja alfa.** Coś może jeszcze nie działać.
 

@@ -63,7 +63,7 @@ Platí pro obrázky i video, vyzkoušeno na klipu.
 - Okno i výpočet musí hledat modely na stejném místě, i když má uživatel nastavené proměnné jiných AI programů (`HF_HUB_CACHE`). Jinak se stahuje dvakrát.
 - Filtr nahoty hledá přesné tvary slov, části slov odmítaly i „nahoru“ nebo „nudle“. Od 0.4.3 zná i německá, španělská, francouzská a polská slova. Nahotu v obraze hledá `engine/zvuk/kontrola.py`: fotky a 8 snímků každé části videa. Plané poplachy ověřeny na 45 obrázcích, záchyt skutečné nahoty jsme nezkoušeli.
 - Když se změní pravidla, zvýšit `TERMS` a okno si je nechá znovu potvrdit.
-- Snímky okna pro README jsou v `docs/en` a `docs/cs`. README.md (hlavní stránka na GitHubu) je česky, README.en.md anglicky, měnit vždy obojí. README.cs.md jen přesměruje staré odkazy.
+- Snímky okna pro README jsou v `docs/en` a `docs/cs`. README.md (hlavní stránka na GitHubu) je jen anglicky, README.cs.md česky, měnit vždy obojí.
 
 ## Právo (přehled, ne právní rada; prosinec 2026)
 

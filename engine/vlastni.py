@@ -702,7 +702,7 @@ def fetch(url, limit):
     return d
 # updates come from the branch 'stable': .github/workflows/windows.yml moves it to main only after all tests pass
 def newest(): return re.search(rb"^VERSION = '([\d.]+)'", fetch(f'https://raw.githubusercontent.com/{REPO}/stable/engine/vlastni.py', 2 << 20), re.M)[1].decode()
-FILES = ('engine/vlastni.py', 'engine/worker.py', 'engine/jazyky.json', 'engine/requirements.txt', 'START.bat', 'start.sh', 'README.md', 'README.cs.md', 'README.en.md', 'LICENSE', 'LICENCES.md')   # only these and engine/zvuk/ are ever replaced; settings, models and videos stay
+FILES = ('engine/vlastni.py', 'engine/worker.py', 'engine/jazyky.json', 'engine/requirements.txt', 'START.bat', 'start.sh', 'README.md', 'README.cs.md', 'LICENSE', 'LICENCES.md')   # only these and engine/zvuk/ are ever replaced; settings, models and videos stay
 def install(v):                                                                    # everything is checked first, then swapped; the old files stay in engine/zaloha
     Z = zipfile.ZipFile(io.BytesIO(fetch(f'https://codeload.github.com/{REPO}/zip/refs/heads/stable', 100 << 20))); top = Z.namelist()[0].split('/')[0] + '/'
     if Z.testzip(): raise ValueError('damaged download')
