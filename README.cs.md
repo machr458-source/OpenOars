@@ -20,7 +20,7 @@ Všechno počítá tvůj vlastní počítač: zdarma, bez účtu, tvoje videa z�
 
 [Spuštění](#spuštění) · [Co umí](#co-umí) · [Co potřebuješ](#co-potřebuješ) · [Návod](docs/cs/HOWTO.md) · [Nahlásit chybu](https://github.com/machr458-source/OpenOars/issues)
 
-<sub>[English](README.md) · [Deutsch](README.de.md) · [Español](README.es.md) · [Français](README.fr.md) · [Polski](README.pl.md)</sub>
+<sub>[English](README.md) · **Čeština** · [Deutsch](README.de.md) · [Español](README.es.md) · [Français](README.fr.md) · [Polski](README.pl.md)</sub>
 
 </div>
 

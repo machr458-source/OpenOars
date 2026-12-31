@@ -1,53 +1,81 @@
-<p align="center"><img src="docs/logo.png" alt="OpenOars – AI Video Creation" width="480"></p>
+<div align="center">
+
+<img src="docs/logo.png" alt="OpenOars – AI Video Creation" width="320">
 
 # OpenOars – AI Video Creator
 
-**Vídeos con IA a partir de una frase.** De una frase (y, si quieres, una imagen) sale un vídeo corto con voz, música y sonidos. Todo lo calcula **tu propio ordenador**: sin cuenta, sin pagos y sin subir nada. Solo se conecta para descargar los modelos y preguntar por una versión nueva (se puede desactivar).
+[![Version](https://img.shields.io/badge/dynamic/regex?url=https%3A%2F%2Fraw.githubusercontent.com%2Fmachr458-source%2FOpenOars%2Fstable%2Fengine%2Fvlastni.py&search=VERSION%20%3D%20%27%28%5B0-9.%5D%2B%29%27&replace=%241&label=versi%C3%B3n&color=0aa5b5)](https://github.com/machr458-source/OpenOars/archive/refs/heads/stable.zip)
+[![Tests](https://img.shields.io/github/actions/workflow/status/machr458-source/OpenOars/windows.yml?branch=main&label=pruebas)](https://github.com/machr458-source/OpenOars/actions/workflows/windows.yml)
+[![License GPL-3.0](https://img.shields.io/badge/licencia-GPL--3.0-blue)](LICENSE)
+[![Free](https://img.shields.io/badge/precio-gratis-brightgreen)](#qué-sabe-hacer)
+[![Windows and Linux](https://img.shields.io/badge/sistema-Windows%20%7C%20Linux-0078D6)](#qué-necesitas)
+[![NVIDIA, AMD or no card](https://img.shields.io/badge/GPU-NVIDIA%20%7C%20AMD%20%7C%20sin%20tarjeta-76B900)](#qué-necesitas)
+[![Runs on your computer](https://img.shields.io/badge/funciona-en%20tu%20PC-8A2BE2)](#privacidad-y-licencia)
+[![Alpha version](https://img.shields.io/badge/estado-alfa-orange)](https://github.com/machr458-source/OpenOars/issues)
 
-[English](README.md) | [Čeština](README.cs.md) | [Deutsch](README.de.md) | **Español** | [Français](README.fr.md) | [Polski](README.pl.md)
+**Escribe una frase y obtén un vídeo corto con voz, música y sonidos.**<br>
+Todo lo calcula tu propio ordenador: gratis, sin cuenta, tus vídeos se quedan contigo.
 
-## [⬇️ Descargar OpenOars](https://github.com/machr458-source/OpenOars/archive/refs/heads/stable.zip)
-Siempre la última versión probada, ZIP de 20 MB para Windows y Linux. Descomprímelo y abre `START.bat` o `start.sh`.
+### [⬇️ Descargar OpenOars](https://github.com/machr458-source/OpenOars/archive/refs/heads/stable.zip)
 
-La ventana está en español. La guía completa está en [inglés](README.md).
+[Inicio](#inicio) · [Qué sabe hacer](#qué-sabe-hacer) · [Qué necesitas](#qué-necesitas) · [Guía (en inglés)](docs/HOWTO.md) · [Informar de un error](https://github.com/machr458-source/OpenOars/issues)
 
-> **Versión alfa.** Algunas cosas aún pueden fallar.
+<sub>[English](README.md) · [Čeština](README.cs.md) · [Deutsch](README.de.md) · **Español** · [Français](README.fr.md) · [Polski](README.pl.md)</sub>
 
-| | |
-|---|---|
-| ![](docs/en/simple.png) | ![](docs/en/done.png) |
+</div>
 
-## Qué necesitas
+![Se abren una puerta de garaje y una persiana](docs/demo.jpg)
+*«La puerta del garaje se abre y dentro hay un coche rojo.» · «Las persianas blancas suben despacio.» Imágenes de dos vídeos hechos con el programa.*
 
-- Windows 10 u 11, Linux x86-64 (experimental)
-- NVIDIA o AMD (ROCm) desde 6 GB, **12 GB recomendados**. Sin tarjeta calcula el procesador, muy despacio.
-- unos 50 GB libres en el disco
+| Escribe | Mira | Pregunta |
+|---|---|---|
+| ![Escribe](docs/en/simple.png) | ![Mira](docs/en/done.png) | ![Pregunta](docs/en/help.png) |
+
+> **Versión alfa.** Algo todavía puede fallar. En el programa pulsa **Informar del error** o escríbenos en [Issues](https://github.com/machr458-source/OpenOars/issues).
 
 ## Inicio
 
-1. [Descarga el ZIP](https://github.com/machr458-source/OpenOars/archive/refs/heads/stable.zip) y descomprímelo.
-2. Windows: abre `START.bat`. Linux: `bash start.sh`. La primera vez se descargan unos 5 GB; los modelos llegan con el primer vídeo.
+1. Descarga el ZIP y descomprímelo.
+2. Windows: abre `START.bat`. Linux: abre `start.sh`.
 3. Escribe qué debe pasar y pulsa **Crear vídeo**.
 
-## Cómo usar las funciones nuevas
+El primer inicio descarga unos 5 GB de programas; los modelos llegan con el primer vídeo. Windows puede avisar de un editor desconocido, porque el programa no tiene una firma de pago: **Más información** → **Ejecutar de todas formas**, solo si lo descargaste de esta página. Para desinstalarlo, borra la carpeta.
 
-🧪 = experimental
+## Qué sabe hacer
+
+- **Vídeo a partir de texto o de una foto**, hasta 3 minutos con varias escenas, hasta 4K.
+- **Voz** en 7 idiomas, **música** y **sonidos**, todo según la descripción.
+- **Imágenes** a partir de texto, incluso en un ordenador sin tarjeta gráfica.
+- **Cambios** en un vídeo terminado con palabras sencillas: «recorta a 5 segundos», «añade nubes al cielo».
+- **Ayuda** que dice qué salió mal y vuelve a hacer el vídeo.
+- **Sencillo, A medida y Pro**: un solo botón o todo a mano.
+
+[Todo lo que sabe hacer y cómo (en inglés)](docs/HOWTO.md)
+
+**Novedades de la 0.6:** una primera imagen nítida de FLUX para cada escena, dos intentos por defecto, la ayuda, el mismo personaje en varias escenas, mejor música y sonidos, y unas 470 cosas más cuyo aspecto conoce el programa.
+
+## Qué necesitas
 
 | | |
 |---|---|
-| **Una persiana o puerta de garaje en movimiento** | escríbelo: «casa blanca, el estor exterior baja despacio», «la puerta del garaje se abre» |
-| **Cambiar algo en un vídeo terminado 🧪** | **Editar vídeo** → elige el vídeo → «añade nubes al cielo», «quita la mesa». Solo vídeos de OpenOars, hasta 20 s. |
-| **Elegir el lugar a mano 🧪** | **Editar vídeo** → **Voz, música, sonidos, reparar una zona** → **Reparar una zona** |
-| **Comparar el vídeo con el texto 🧪** | funciona solo; para desactivarlo: **Detallado** → **Vigilar la descripción** |
-| **Imagen más nítida y tranquila** | **Detallado** → **Fluidez** → **24 fotogramas por segundo** |
-| **Usar un complemento (LoRA)** | **Ajustes** → **Complementos (LoRA)** → **Añadir complemento** |
-| **Modelo grande con 8–10 GB 🧪** | **Ajustes** → **Usar el modelo grande** (16 GB de RAM) |
-| **Que aprenda por la noche 🧪** | **Ajustes** → **Aprendizaje nocturno** |
+| Sistema | Windows 10 u 11, o Linux x86-64 (experimental) |
+| Tarjeta gráfica | NVIDIA con 6 GB o más, **se recomiendan 12 GB**. AMD es nuevo y experimental: Radeon RX 7000 y RX 9000 en Windows 11 con el controlador más reciente, o una Radeon en Linux. Sin tarjeta, una imagen tarda unos minutos y los vídeos van muy lentos. |
+| Memoria y disco | 16 GB de RAM, unos 50 GB libres. Solo para imágenes bastan 8 GB de RAM. |
+
+Cinco segundos de vídeo tardan muy aproximadamente de 5 a 10 minutos en una RTX 3060 de 12 GB, menos con un solo intento.
 
 ## Límites a propósito
 
-El programa rechaza imágenes con personas y desnudos. Cada vídeo lleva una marca invisible de IA. Eres responsable de lo que creas. [Privacy](PRIVACY.md) · [Acceptable use](ACCEPTABLE-USE.md)
+- Se rechazan las fotos con personas, para que nadie anime a personas reales. Describe a una persona con palabras y el programa inventa una.
+- Se rechazan los desnudos y el contenido sexual.
+- Cada vídeo lleva una marca invisible de que se hizo con IA. No dice nada sobre ti.
 
-## Licencia
+Por favor, consérvalo si construyes sobre el proyecto. **Tú eres responsable de lo que creas**: respeta los derechos de los demás y no presentes los vídeos como grabaciones reales.
 
-OpenOars: **GPL-3.0-or-later**. Los modelos tienen sus propias licencias, mira [LICENCES.md](LICENCES.md).
+## Privacidad y licencia
+
+El programa se conecta a internet solo para los modelos, las bibliotecas, las versiones nuevas y un informe que envíes tú. En inglés: [Privacidad](PRIVACY.md) · [Uso aceptable](ACCEPTABLE-USE.md) · [Aviso legal](DISCLAIMER.md)
+
+OpenOars tiene la licencia **GPL-3.0-or-later**, sin ninguna garantía. Los modelos tienen sus propias licencias, consulta [LICENCES.md](LICENCES.md). Con los ajustes predeterminados, los resultados también se pueden usar con fines comerciales.
+
+Para desarrolladores: las pruebas están en `vyvoj/tests/test_all.py` y las notas en [vyvoj/NOTES.cs.md](https://github.com/machr458-source/OpenOars/blob/main/vyvoj/NOTES.cs.md) (en checo).

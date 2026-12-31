@@ -20,6 +20,8 @@ Everything is computed on your own computer: free, no account, your videos stay 
 
 [Start](#start) · [What it can do](#what-it-can-do) · [What you need](#what-you-need) · [Guide](docs/HOWTO.md) · [Report a bug](https://github.com/machr458-source/OpenOars/issues)
 
+<sub>**English** · [Čeština](README.cs.md) · [Deutsch](README.de.md) · [Español](README.es.md) · [Français](README.fr.md) · [Polski](README.pl.md)</sub>
+
 </div>
 
 ![A garage door and a roller shutter opening](docs/demo.jpg)
