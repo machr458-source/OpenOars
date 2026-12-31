@@ -43,7 +43,7 @@ Poprvé se stáhne asi 5 GB programů, modely se stáhnou s prvním videem. Wind
 | | |
 |---|---|
 | Systém | Windows 10 nebo 11, případně Linux x86-64 (na zkoušku) |
-| Grafická karta | NVIDIA s aspoň 6 GB, **doporučeno 12 GB**. AMD jen na Linuxu, zatím nevyzkoušeno. Jde to i bez karty, ale velmi pomalu. |
+| Grafická karta | NVIDIA s aspoň 6 GB, **doporučeno 12 GB**. AMD je nové a na zkoušku: Radeon RX 7000 a RX 9000 na Windows 11 s nejnovějším ovladačem, nebo Radeon na Linuxu. Jde to i bez karty, ale velmi pomalu. |
 | Paměť a disk | 16 GB RAM, asi 50 GB volného místa |
 
 Pět vteřin videa trvá na RTX 3060 12 GB velmi zhruba 5 až 10 minut, s jedním pokusem méně.

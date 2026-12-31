@@ -1,0 +1,31 @@
+# AMD on Windows: does START.bat really get PyTorch from AMD when it sees a Radeon? There is no such card here, so only the installation is tried. It does not hold back a release.
+name: amd
+on:
+  push:
+    branches: [main, zkouska]
+    paths: ['START.bat', 'engine/zvuk/amd.ps1', 'engine/requirements.txt', 'engine/zvuk/pins.txt', '.github/workflows/amd.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  windows:
+    runs-on: windows-latest
+    timeout-minutes: 60
+    env: { OO_GPU: 'AMD Radeon RX 7900 XTX', PYTHONUTF8: '1' }
+    steps:
+      - uses: actions/checkout@v4
+      - name: START.bat with a made up Radeon
+        shell: pwsh
+        run: |
+          Copy-Item . "C:\Open Oars" -Recurse
+          $p = Start-Process cmd -ArgumentList '/c','START.bat > C:\start.txt 2>&1 < nul' -WorkingDirectory "C:\Open Oars" -PassThru
+          $p.WaitForExit(2700000) | Out-Null
+          Get-Content C:\start.txt -Tail 60
+          Start-Sleep 25
+          $w = Get-Process pythonw -ErrorAction SilentlyContinue | Where-Object MainWindowTitle
+          "window: " + $w.MainWindowTitle
+          & "C:\Open Oars\engine\env\Scripts\python.exe" -c "import torch, diffusers; print(torch.__version__, 'hip', torch.version.hip, 'card', torch.cuda.is_available()); assert torch.version.hip"
+          if ($LASTEXITCODE) { throw 'not the AMD PyTorch' }
+          if (-not $w) { throw 'the window did not open' }
+          Get-ChildItem "C:\Open Oars\engine\env" -Recurse | Measure-Object Length -Sum | ForEach-Object { 'size of the libraries: {0:N1} GB' -f ($_.Sum / 1GB) }
+          $w | Stop-Process

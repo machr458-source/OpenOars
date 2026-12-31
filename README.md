@@ -43,7 +43,7 @@ The first start downloads about 5 GB of programs, the models follow with the fir
 | | |
 |---|---|
 | System | Windows 10 or 11, or Linux x86-64 (experimental) |
-| Graphics card | NVIDIA with 6 GB or more, **12 GB recommended**. AMD only on Linux, not tested yet. It also runs without a card, but very slowly. |
+| Graphics card | NVIDIA with 6 GB or more, **12 GB recommended**. AMD is new and experimental: Radeon RX 7000 and RX 9000 on Windows 11 with the newest driver, or a Radeon on Linux. It also runs without a card, but very slowly. |
 | Memory and disk | 16 GB of RAM, about 50 GB of free space |
 
 Five seconds of video take very roughly 5 to 10 minutes on an RTX 3060 12 GB, less with one attempt.
