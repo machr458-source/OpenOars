@@ -16,7 +16,7 @@ def save(name, popis, en, png):
 def drop(name): L = load(); x = L.pop(name, None); write(L); x and os.path.exists(x['file']) and os.remove(x['file'])
 def draw(J, tell=lambda s: None, share=lambda x: None):                                                  # the drawing runs in a process of its own; tell gets how many pictures are ready and may raise to stop it
     d = tempfile.mkdtemp(); f = os.path.join(d, 'in.json'); json.dump(J, open(f, 'w', encoding='utf-8')); py = os.path.join(os.path.dirname(sys.executable), 'python.exe') if os.name == 'nt' else sys.executable; log = []
-    k = subprocess.Popen([py, os.path.join(HERE, 'zvuk', 'kresba.py'), f], stdin=subprocess.DEVNULL, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, env=dict(os.environ, PYTHONUTF8='1'), creationflags=0x08000000 if os.name == 'nt' else 0)
+    k = subprocess.Popen([py, os.path.join(HERE, 'zvuk', 'kresba.py'), f], stdin=subprocess.DEVNULL, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, env=dict(os.environ, PYTHONUTF8='1', OO_OKNO=str(os.getpid())), creationflags=0x08000000 if os.name == 'nt' else 0)
     try:
         tell(0)
         def read():

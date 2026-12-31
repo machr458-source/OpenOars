@@ -565,6 +565,12 @@ def jen_obrazek():                                                              
             if time.time() - t > 1: raise v.Cancel()
         try: P.draw([dict(w=60, out=o + '2')], stop); ok('kresleni jde zrusit', False)
         except v.Cancel: ok('kresleni jde zrusit hned', time.time() - t < 8)
+        head = open(os.path.join(v.HERE, 'zvuk', 'kresba.py'), encoding='utf-8').read().split('\nH = ')[0]; f = os.path.join(P.HERE, 'zvuk', 'kresba.py'); open(f, 'w', encoding='utf-8').write(head + "\nopen(json.load(open(sys.argv[1]))[0]['out'], 'w').write(str(os.getpid())); time.sleep(60)")
+        o = os.path.join(P.HERE, 'pid'); q = subprocess.Popen([sys.executable, '-c', "import sys; sys.path.insert(0, %r); from zvuk import postavy as P; P.HERE = %r; P.draw([dict(out=%r)])" % (v.HERE, P.HERE, o)]); t = time.time()
+        while time.time() - t < 30 and not (os.path.exists(o) and open(o).read()): time.sleep(.1)
+        import psutil; n = int(open(o).read()); was = psutil.pid_exists(n); q.kill(); q.wait(); t = time.time()
+        while time.time() - t < 10 and psutil.pid_exists(n) and psutil.Process(n).status() != 'zombie': time.sleep(.1)
+        ok('kresleni skonci s oknem', was and time.time() - t < 9)
     finally: P.HERE = here
     P.draw = draw; kontrola.bad_picture = lambda im: bad[0]; v.english = lambda t, l=None: {'Rybář drží halapartnu.': 'A fisherman holds a halberd.'}.get(t, t); said = []
     try:

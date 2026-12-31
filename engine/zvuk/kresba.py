@@ -1,6 +1,12 @@
 # FLUX.2 [klein] 4B (Black Forest Labs, Apache-2.0, commercial use allowed) in the small 4 bit form (5.1 GB together with its text model; 8 bit had 8.6 GB): draws one picture from a description, and with up to four pictures as patterns it keeps the same character in another place.
 # usage: kresba.py in.json       in = [{popis (English), predlohy [png], seed, w, h, out (.png)}]; patterns are only pictures drawn by this program, see own()
-import os, sys, json, time, gc; H = os.path.dirname(os.path.abspath(__file__)); sys.path[0] = os.path.dirname(H); os.environ['USE_HUB_KERNELS'] = 'NO'
+import os, sys, json, time, gc, threading
+def guard(n):                                                                      # the drawing ends together with the window, also when the window crashed
+    import psutil
+    while psutil.pid_exists(n): time.sleep(2)
+    os._exit(3)
+if os.environ.get('OO_OKNO'): threading.Thread(target=guard, args=(int(os.environ['OO_OKNO']),), daemon=True).start()
+H = os.path.dirname(os.path.abspath(__file__)); sys.path[0] = os.path.dirname(H); os.environ['USE_HUB_KERNELS'] = 'NO'
 import numpy as np, torch; from huggingface_hub import hf_hub_download; from zvuk.verze import at
 B, F, T = 'black-forest-labs/FLUX.2-klein-4B', 'unsloth/FLUX.2-klein-4B-GGUF', 'Qwen/Qwen3-4B-GGUF'
 Q = os.environ.get('OO_FLUX') or 'Q4_K_M'                                          # another form only for comparing, for example Q8_0
