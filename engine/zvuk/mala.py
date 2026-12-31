@@ -38,7 +38,8 @@ def calm(en, go):                                                               
     made_up = lambda x: foreign(x) or not proven(x) and any((m := re.search(r'\b(?:%s)' % a, x, re.I)) and not re.search(r'\b(?:rain|snow\w*|light|leaves)\b' if a in ('fall', 'crash', 'splash', 'burst') else AIR, x[:m.start()], re.I) and not re.search(r'\b(?:%s)' % a, en, re.I) for a in ACTS); keep = []
     for x in filter(None, (x.strip() for x in go.split('.'))):
         c = x.split(', '); n = next((i for i, y in enumerate(c) if made_up(y)), len(c)); n < len(c) and print('  vymysleny pohyb pryc:', ', '.join(c[n:]), flush=True); n and keep.append(', '.join(c[:n]))
-    return '. '.join(keep) + '.' * bool(keep)
+    going = {m[1].lower() for x in keep if (m := re.match(r'((?:The|A)(?: \w+){1,2}?) (?:\w+ly )?(?:slid|open|clos|go|ris|roll|mov|driv|lower)\w*', x, re.I))}      # "the garage door slides up ... the garage door stays in its place"
+    keep = [x for x in keep if not ((m := re.match(r'(.+?) stays? (?:still )?in (?:its|the same) place$', x, re.I)) and m[1].lower() in going)]; return '. '.join(keep) + '.' * bool(keep)
 STILL = 'The movement is small, slow and calm.'     # when nothing is left; a movement in the shot itself is still said by the shot
 def moves(en, go):                                                                 # the movement for the video; it never forgets who the shot is about: with "The water moves gently behind him." alone the camera slid away from the fisherman
     g = calm(en, go) or STILL; m = min((m for i in range(5) if (m := re.search(r'\b(?:%s)\b' % KIN[i], en, re.I))), key=lambda m: m.start(), default=None)
