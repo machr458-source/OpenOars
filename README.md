@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="docs/logo.png" alt="OpenOars – AI Video Creation" width="480">
+<img src="docs/logo.png" alt="OpenOars – AI Video Creation" width="320">
 
 # OpenOars – AI Video Creator
 
