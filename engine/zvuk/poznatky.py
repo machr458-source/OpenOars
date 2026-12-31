@@ -12,6 +12,12 @@ def vote(model, seed, won):                                                     
 def voted(model, seed):
     with db() as c: r = c.execute('SELECT vyhral FROM volby WHERE model=? AND cislo=?', (model, int(seed))).fetchone(); return r and r[0]
 SCHRANKA = ''                                                                      # address of the mailbox (vyvoj/schranka); empty = nothing is sent by itself and the window does not offer it
+HLASENI = ''                                                                       # address of the same mailbox for reports of errors; empty = the button opens GitHub in the browser instead
+def tell(title, text):                                                             # sends one report that the user has seen and confirmed -> did it arrive?
+    import urllib.request
+    if not HLASENI: return False
+    try: urllib.request.urlopen(urllib.request.Request(HLASENI, json.dumps(dict(hlaseni=dict(nadpis=title[:120], text=text[:6000]))).encode(), {'User-Agent': 'openoars', 'Content-Type': 'application/json'}), timeout=20).close(); return True
+    except OSError as x: print('hlaseni', repr(x)[:120]); return False
 def test(m):                                                                       # finished common test as text: its number, model, random number of the computer, marks of pictures; '' = not finished
     t = noc.state(m).get('test') or {}; return json.dumps([t['kolo'], m, t['cislo'], t['v']]) if len(t.get('v') or '') >= 2 * noc.TEAM * noc.STEPS else ''
 def post():                                                                        # sends finished common tests to the mailbox, only when the user has switched it on; -> how many

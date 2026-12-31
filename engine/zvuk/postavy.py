@@ -16,7 +16,7 @@ def save(name, popis, en, png):
 def drop(name): L = load(); x = L.pop(name, None); write(L); x and os.path.exists(x['file']) and os.remove(x['file'])
 def draw(J, tell=lambda s: None, share=lambda x: None):                                                  # the drawing runs in a process of its own; tell gets how many pictures are ready and may raise to stop it
     d = tempfile.mkdtemp(); f = os.path.join(d, 'in.json'); json.dump(J, open(f, 'w', encoding='utf-8')); py = os.path.join(os.path.dirname(sys.executable), 'python.exe') if os.name == 'nt' else sys.executable; log = []
-    k = subprocess.Popen([py, os.path.join(HERE, 'zvuk', 'kresba.py'), f], stdin=subprocess.DEVNULL, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, env=dict(os.environ, PYTHONUTF8='1', OO_OKNO=str(os.getpid())), creationflags=0x08000000 if os.name == 'nt' else 0)
+    k = subprocess.Popen([py, os.path.join(HERE, 'zvuk', 'kresba.py'), f], stdin=subprocess.DEVNULL, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, env=dict(os.environ, PYTHONUTF8='1', OO_OKNO=str(os.getpid()), PYTHONWARNINGS='ignore'), creationflags=0x08000000 if os.name == 'nt' else 0)
     try:
         tell(0)
         def read():
@@ -28,6 +28,7 @@ def draw(J, tell=lambda s: None, share=lambda x: None):                         
         while r.is_alive(): r.join(1); tell(sum(os.path.exists(j['out']) for j in J))      # asks every second, so a cancelled drawing ends at once
         k.wait()
     finally: k.poll() is None and k.kill(); k.wait(); shutil.rmtree(d, ignore_errors=True)
+    if k.returncode in (-9, 137) or any('not enough memory' in l or 'MemoryError' in l for l in log): raise MemoryError('kresba')   # Linux ends a program without a word when the memory is full
     if k.returncode or not all(os.path.exists(j['out']) for j in J): raise RuntimeError('kresba: ' + ' | '.join(log)[-400:])
 def tries(en, folder, tell=lambda s: None, n=3):                                   # three different looks of a new character -> [png]
     s = int(time.time()) % 100000; P = [os.path.join(folder, 'navrh_%d_%d.png' % (s, i)) for i in range(n)]
@@ -79,7 +80,7 @@ def right(X, v, tell):                                                          
     return E
 def still(text, v, P, w, h, look, tell, ai, drawn=lambda n: None, share=lambda x: None):                 # just a picture: one description, P = where the pictures go, each from another start -> the English description
     from zvuk import slovnik; e = right([text], v, tell)[0] if ai else v.english(text); s = int(time.time()) % 100000
-    d = ' '.join(x for x in (e.rstrip('. ') + '.', slovnik.looks(e), look, LOOK.strip()) if x); draw([dict(popis=d, seed=s + 7919 * n, w=w, h=h, out=p) for n, p in enumerate(P)], drawn, share); return e
+    d = ' '.join(x for x in (e.rstrip('. ') + '.', slovnik.looks(e), look, LOOK.strip()) if x); m = getattr(v, '_m', {}); [m.pop(x) for x in list(m) if x.startswith('mt')]; import gc; gc.collect(); draw([dict(popis=d, seed=s + 7919 * n, w=w, h=h, out=p) for n, p in enumerate(P)], drawn, share); return e
 def first(S, v, folder, tall, tell, drawn=lambda a, b: None):                         # the way of the clip Raise the Oars for every scene without a picture: right words, a sharp first picture by FLUX, then the video model is told only what moves -> new scenes; v = the program itself (engine/vlastni.py)
     from zvuk import mala, slovnik; S = [dict(x) for x in S]; T = [i for i, x in enumerate(S) if not (x.get('img') or x.get('end') or x.get('join')) and '\n' not in x['text'].strip()]
     if not T: return S

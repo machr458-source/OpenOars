@@ -14,7 +14,7 @@ os.environ['USE_HUB_KERNELS'] = 'NO'; os.environ.setdefault('HF_HUB_DISABLE_SYML
 IN, OUT = [os.path.join(ROOT, x) for x in ('ulohy', 'hotovo')]
 for d in (IN, OUT): os.makedirs(d, exist_ok=True)
 PORT = 47831; PY = os.path.join(os.path.dirname(sys.executable), 'python.exe') if os.name == 'nt' else sys.executable   # with a console the output can be read
-VERSION = '0.6.4'; TERMS = 1; REPO = 'machr458-source/openoars'                                 # where the update button looks for a new version
+VERSION = '0.6.5'; TERMS = 1; REPO = 'machr458-source/openoars'                                 # where the update button looks for a new version
 SET = os.path.join(HERE, 'nastaveni.json')
 _lock = threading.RLock()
 def write(p, d):                                                                   # whole file at once: a crash or two writers can never leave a half of it
@@ -381,10 +381,13 @@ def make(S, common, tries, tall, say, speech='', voice=AUTO, sounds='', tune=Fal
     for j in J: source(j['id'], koren=j['id'], popis=text.strip(), rec=speech.strip(), hlasy=seen, model=' '.join(ens.values()), hudba=style or (mu and next((x.strip() for x in re.split(r'(?<=[.!?])\s+|\n+', text) if MUS.search(x)), '')) or '', zvuky=text.strip() if sounds else '', druh=sounds, uvest=used if wav else [], vol=vol, **({'tahla': j['tahla']} if j.get('tahla') else {}), **({'scena_ai': True} if tell_ else {}))
     credit(tag, used if wav else [], [t_('POZOR: zvuky (MMAudio) jsou jen pro nekomerční použití.')] if sounds == 'mmaudio' else [])
     os.replace(tmp, os.path.join(IN, '00_' + tag + '.zip')); return ' '.join(ens.values()), [j['id'] + '.mp4' for j in J]
+def memory():
+    try: import psutil; return psutil.virtual_memory().total
+    except Exception: return 0
 def still(text, tries, tall, say, quality, look, filt, c, ai, share=lambda x: None):                    # just a picture, drawn by FLUX here in the window's process; a card only makes it faster, the video model is not needed -> English text, files
     from zvuk import postavy, kontrola, znacka, filtr; from PIL import Image; from PIL.PngImagePlugin import PngInfo; import numpy as np, imageio_ffmpeg, subprocess
     if STOP.search(text) or STOP.search(english(text)): raise No(t_('Tohle téma program nedělá, zkus prosím jiný popis.'))
-    small = not c or quality.startswith(('Úsporná', 'Rychlý')); w, h = (896, 512) if small else (1344, 768); big = {'Full': (1920, 1080), 'Ultra': (3840, 2160)}.get(quality.split()[0]); w, h, big = (h, w, big and big[::-1]) if tall else (w, h, big)
+    small = not c or quality.startswith(('Úsporná', 'Rychlý')); w, h = (640, 384) if not c and memory() < 10e9 else (896, 512) if small else (1344, 768); big = {'Full': (1920, 1080), 'Ultra': (3840, 2160)}.get(quality.split()[0]); w, h, big = (h, w, big and big[::-1]) if tall else (w, h, big)
     tag = 'vlastni_' + time.strftime('%m%d_%H%M%S'); N = ['%s_%d' % (tag, i + 1) for i in range(tries)]; P = [os.path.join(OUT, n + '.png') for n in N]; os.makedirs(OUT, exist_ok=True); done = []
     try:
         en = postavy.still(text, sys.modules[__name__], [p + '.x.png' for p in P], w, h, look, say, ai, lambda n: say(t_('Kreslím obrázky: %d z %d') % (n, tries)), share); say(t_('Kontroluji obrázek…'))
@@ -767,6 +770,16 @@ def play(f):                                                                    
 def reveal(p):                                                                     # opens a video or a folder in the usual program
     if os.name == 'nt': os.startfile(p); return
     import subprocess; subprocess.Popen(['xdg-open', p], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, start_new_session=True)
+def web(u):                                                                        # opens a page in the browser -> did it work? On Linux several ways are tried, the browser is often a Flatpak there
+    if os.name == 'nt': import webbrowser; return webbrowser.open(u)
+    import subprocess, shutil
+    for c in (['xdg-open'], ['gio', 'open'], ['flatpak', 'run', 'org.mozilla.firefox'], ['flatpak', 'run', 'com.google.Chrome']):
+        if not shutil.which(c[0]): continue
+        p = subprocess.Popen(c + [u], stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, start_new_session=True)
+        try: ok = p.wait(4) == 0
+        except subprocess.TimeoutExpired: ok = True                                # still running: this is the browser itself
+        if ok: return True
+    return False
 NAMES = os.path.join(HERE, 'nazvy.json')
 def names(**k):                                                                    # titles of the videos for the list in the window, taken from the description
     try: d = json.load(open(NAMES, encoding='utf-8'))
@@ -824,7 +837,7 @@ def report(kind_, what, tech):                                                  
         f = os.path.join(HERE, 'pozadi.txt'); x = open(f, encoding='utf-8', errors='replace').read() if os.path.exists(f) else ''
         if 'Traceback' in x: L += ['', '```', x[x.rindex('Traceback'):].strip()[-900:], '```']   # why the computing did not even start
         if _m.get('bad'): L.insert(3, _m['bad'][:300])
-    return ('[%s] ' % kind_) + what.strip().split('\n')[0][:70], (what.strip() + '\n' + '\n'.join(L)).replace(home, '~').replace(home.replace('\\', '\\\\'), '~')
+    return ('[%s] ' % kind_) + (what.strip() or tech and _m.get('bad') or '').split('\n')[0][:70], (what.strip() + '\n' + '\n'.join(L)).replace(home, '~').replace(home.replace('\\', '\\\\'), '~')
 def show_file(p):
     if os.name == 'nt': import subprocess; subprocess.Popen('explorer /select,"%s"' % os.path.normpath(p))
     else: reveal(os.path.dirname(p))
@@ -1178,6 +1191,7 @@ def gui():                                                                      
                         _m['mine'] = [f[:-4] for f in fs]; _m['en'] = en; start()
                 except Cancel: pass
                 except No as x: bad = str(x)
+                except MemoryError: bad = t_('Došla paměť počítače (RAM). Zavři prosím prohlížeč a další programy a zkus to znovu.')
                 except Exception as x: bad = t_('Chyba: ') + repr(x)[:300]
                 shutil.rmtree(tmp_, ignore_errors=True)
                 if _m.get('prep') is T_: _m['prep'] = None
@@ -1205,7 +1219,7 @@ def gui():                                                                      
         y = tk.BooleanVar(value=False); f = tk.Frame(m, bg=BG); f.pack(fill='x', pady=(10, 0))
         def go():
             if y.get(): setting(pravidla=dict(verze=TERMS, program=VERSION, kdy=time.strftime('%Y-%m-%d %H:%M'))); page('new')
-        def full(): import webbrowser; webbrowser.open('https://github.com/%s/blob/main/%sACCEPTABLE-USE.md' % (REPO, 'docs/cs/' if UI == 'cs' else ''))
+        def full(): web('https://github.com/%s/blob/main/%sACCEPTABLE-USE.md' % (REPO, 'docs/cs/' if UI == 'cs' else ''))
         b = main_button(f, t_('Začít'), go); b.config(state='disabled', bg=BTN, disabledforeground=SOFT); tickbox(m, t_('Rozumím a budu se tím řídit'), y, lambda: b.config(state='normal' if y.get() else 'disabled', bg=GO if y.get() else BTN)).pack(anchor='w', before=f); b.pack(side='left'); button(f, t_('Celá pravidla'), full, pady=14).pack(side='left', padx=10)
         wrap(text(m, t_('Uloží se jen v tomhle počítači: verze pravidel, verze programu, datum a čas.'), 10, fg=SOFT)).pack(fill='x', pady=(14, 0)); R._ru = (y, go)
     def p_fail(why):
@@ -1364,7 +1378,7 @@ def gui():                                                                      
         from zvuk import poznatky as K; b = K.parcel()
         if not b: messagebox.showinfo(APP, t_('Zatím není co poslat. Porovnej dva pokusy nebo zapni noční učení.')); return
         X = tk.Toplevel(R, bg=BG, padx=22, pady=18); X.title(t_('Poslat, co jsem zjistil')); X.transient(R); X.geometry('680x520'); wrap(text(X, t_('Odejde přesně tenhle text a nic jiného. Bude na GitHubu veřejný pod tvým účtem.'), 12), 620).pack(fill='x', pady=(0, 10)); foot = tk.Frame(X, bg=BG); foot.pack(side='bottom', fill='x', pady=(12, 0)); v = tk.Text(X, height=10, width=10, wrap='word', font=F(10), bg=WHITE, fg=INK, relief='flat', bd=0, padx=10, pady=8); v.insert('1.0', b); v.config(state='disabled'); v.pack(fill='both', expand=True)
-        def send(): import webbrowser, urllib.parse; webbrowser.open('https://github.com/%s/issues/new?' % REPO + urllib.parse.urlencode(dict(title='[poznatky] ' + VERSION, body='```\n%s\n```' % b))); K.sent(); X.destroy(); cur['page'] == 'set' and page('set')
+        def send(): import urllib.parse; web('https://github.com/%s/issues/new?' % REPO + urllib.parse.urlencode(dict(title='[poznatky] ' + VERSION, body='```\n%s\n```' % b))); K.sent(); X.destroy(); cur['page'] == 'set' and page('set')
         main_button(foot, t_('Pokračovat na GitHub'), send, font=F(13, 'bold'), padx=24, pady=9).pack(side='left'); button(foot, t_('Zrušit'), X.destroy, pady=10).pack(side='left', padx=10); X.bind('<Escape>', lambda e: X.destroy()); R._sh = dict(win=X, body=b)
     def check_mark(l, p=None):
         p = p or filedialog.askopenfilename(initialdir=setting().get('videa') or OUT, parent=R, filetypes=[(t_('Videa'), '*.mp4 *.mov *.mkv *.webm *.avi *.m4v'), ('*', '*')])
@@ -1546,18 +1560,31 @@ def gui():                                                                      
         for k, (n_, s_) in enumerate((('vse', t_('Co je špatně?')), ('zvuk', t_('Proč nemá zvuk?')), ('rozumel', t_('Pochopil jsi zadání?')), ('rozmazane', t_('Proč je rozmazané?')), ('cekani', t_('Proč to trvá dlouho?')), ('nevyslo', t_('Video se nevytvořilo')))): button(f, s_, lambda n_=n_: ask(n_), pady=5).grid(row=k // 3, column=k % 3, sticky='ew', padx=(0, 8), pady=(0, 8)); f.columnconfigure(k % 3, weight=1)
         box.pack(fill='x'); R._hq = (e, ask); n and show_(n); w.focus_set()
     def tell_us(kind_='chyba'):
+        from zvuk import poznatky as K
         X = tk.Toplevel(R, bg=BG, padx=22, pady=18); X.title(t_('Nahlásit')); X.transient(R); X.geometry('680x600'); kv = tk.StringVar(value=kind_); text(X, t_('Co se děje?'), 20, True).pack(anchor='w', pady=(0, 10)); q = tk.Frame(X, bg=BG); q.pack(anchor='w', pady=(0, 10)); bs = {}
-        def pick(k): kv.set(k); [b.config(bg=SEA if n == k else BTN) for n, b in bs.items()]
+        def pick(k): kv.set(k); [b.config(bg=SEA if n == k else BTN) for n, b in bs.items()]; sb.config(text=t_('Nahlásit chybu') if k == 'chyba' else t_('Odeslat'))
+        foot = tk.Frame(X, bg=BG); foot.pack(side='bottom', fill='x', pady=(12, 0)); sb = main_button(foot, '', lambda: send(), font=F(13, 'bold'), padx=24, pady=9); sb.pack(side='left')
         for k, n in (('chyba', t_('Něco nefunguje')), ('napad', t_('Mám nápad')), ('neumi', t_('Model neumí'))): bs[k] = button(q, n, lambda k=k: pick(k)); bs[k].pack(side='left', padx=(0, 6))
-        pick(kind_); w = area(X, 4, 13); w.pack(fill='x'); te = tk.BooleanVar(value=True); X.v = (kv, te); tickbox(X, t_('Přidat údaje o programu, kartě a poslední chybě'), te, lambda: see()).pack(anchor='w', pady=(10, 4)); v = tk.Text(X, height=8, width=10, wrap='word', font=F(9), bg=WHITE, fg=SOFT, relief='flat', bd=0, padx=10, pady=8); foot = tk.Frame(X, bg=BG); foot.pack(side='bottom', fill='x', pady=(12, 0)); note = wrap(text(X, t_('Hlášení se otevře na GitHubu, kde ho sám odešleš. Je veřejné. Fotku tam můžeš přetáhnout myší.'), 11, fg=SOFT), 620); note.pack(side='bottom', fill='x', pady=(8, 0)); v.pack(fill='both', expand=True)
+        pick(kind_); w = area(X, 4, 13); w.pack(fill='x'); te = tk.BooleanVar(value=True); X.v = (kv, te); tickbox(X, t_('Přidat údaje o programu, kartě a poslední chybě'), te, lambda: see()).pack(anchor='w', pady=(10, 4)); v = tk.Text(X, height=8, width=10, wrap='word', font=F(9), bg=WHITE, fg=SOFT, relief='flat', bd=0, padx=10, pady=8); note = wrap(text(X, t_('Odešle se přesně tenhle text a nic jiného. Uvidí ho jen autor programu.') if K.HLASENI else t_('Hlášení se otevře na GitHubu, kde ho sám odešleš. Je veřejné. Fotku tam můžeš přetáhnout myší.'), 11, fg=SOFT), 620); note.pack(side='bottom', fill='x', pady=(8, 0)); v.pack(fill='both', expand=True)
         def both(): return report(kv.get(), w.get('1.0', 'end'), te.get())
         def see(*_): b = both()[1]; v.config(state='normal'); v.delete('1.0', 'end'); v.insert('1.0', b[len(w.get('1.0', 'end').strip()):].strip() if te.get() else ''); v.config(state='disabled')
         def send():
-            import webbrowser, urllib.parse; a, b = both()
-            if len(w.get('1.0', 'end').strip()) < 5: w.focus_set(); return
-            webbrowser.open('https://github.com/%s/issues/new?' % REPO + urllib.parse.urlencode(dict(title=a, body=b[:4500]))); X.destroy()
+            a, b = both()
+            if len(w.get('1.0', 'end').strip()) < 5 and not (te.get() and kv.get() == 'chyba' and _m.get('bad')): messagebox.showinfo(APP, t_('Napiš prosím do horního políčka pár slov, co se děje.'), parent=X); w.focus_set(); return   # after an error the report says enough by itself
+            if K.HLASENI:                                                          # one click, no account needed; GitHub in the browser only when the mailbox does not answer
+                sb.config(state='disabled', text=t_('Odesílám…'))
+                def work(): ok = K.tell(a, b); later(lambda: X.winfo_exists() and (thanks() if ok else (sb.config(state='normal'), pick(kv.get()), github(a, b))))
+                threading.Thread(target=work, daemon=True).start(); return
+            github(a, b)
+        def thanks(): sb.config(text='✓ ' + t_('Odesláno, děkujeme')); X.after(1500, lambda: X.winfo_exists() and X.destroy())
+        def github(a, b):
+            import urllib.parse; u = 'https://github.com/%s/issues/new?' % REPO; n = 4500
+            while n > 300 and len(urllib.parse.urlencode(dict(title=a, body=b[:n]))) > 7000: n -= 200   # GitHub refuses longer addresses, a letter with an accent takes six characters
+            R.clipboard_clear(); R.clipboard_append(a + '\n\n' + b)
+            if web(u + urllib.parse.urlencode(dict(title=a, body=b[:n]))): X.destroy()
+            else: messagebox.showinfo(APP, t_('Prohlížeč se neotevřel. Text hlášení je zkopírovaný, vlož ho prosím sem:') + '\n\n' + u[:-1], parent=X)
         def copy(): R.clipboard_clear(); R.clipboard_append('\n\n'.join(both())); cb.config(text='✓ ' + t_('Zkopírováno'))
-        main_button(foot, t_('Pokračovat na GitHub'), send, font=F(13, 'bold'), padx=24, pady=9).pack(side='left'); cb = button(foot, t_('Zkopírovat text'), copy, pady=10); cb.pack(side='left', padx=10); X.bind('<Escape>', lambda e: X.destroy()); see(); w.focus_set(); R._tu = dict(win=X, w=w, both=both, see=see)
+        cb = button(foot, t_('Zkopírovat text'), copy, pady=10); cb.pack(side='left', padx=10); X.bind('<Escape>', lambda e: X.destroy()); see(); w.focus_set(); R._tu = dict(win=X, w=w, both=both, see=see, send=send)
     # --- every moment: where is the work
     def clock(x): x = max(0, int(x)); return '%d:%02d:%02d' % (x // 3600, x % 3600 // 60, x % 60) if x >= 3600 else '%d:%02d' % (x // 60, x % 60)
     def progress(P_, D, on_, run, v, j, mi, I_, tot, now):                         # -> step 0-4, seconds left, what is happening, detail
