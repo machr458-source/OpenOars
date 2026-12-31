@@ -558,6 +558,9 @@ def poradna():                                                                  
 def jen_obrazek():                                                                 # just a picture is drawn by FLUX in the window's process, also without a card; the drawing itself is a stand-in here
     from zvuk import postavy as P, kontrola, kresba, znacka; from PIL import Image; import tkinter as tk; k_ = P.draw, kontrola.bad_picture, v.english, v.card, v.missing, v.fetch_models, v.start, v.brain; J_ = []; F_ = []; out = []; bad = [False]
     def draw(J, tell=lambda n: None, share=None): J_.append(J); [(Image.linear_gradient('L').resize((j['w'], j['h'])).convert('RGB').save(j['out']), tell(n + 1)) for n, j in enumerate(J)]
+    q = {}; L_ = []                                                                # reading 200 s, then 4 steps of 400 s and a short end, as on a slow laptop
+    for n in range(0, 1900, 20): q['podil'] = .2 * n / 200 if n < 200 else .25 + .75 * min(4, (n - 200) // 400) / 4.4; L_.append((n, *v.drawing(q, float(n))))
+    c_ = [x[1] for x in L_]; ok('procenta jen rostou a neskoci hned na konec', c_ == sorted(c_) and c_[-1] <= 99 and next(x[1] for x in L_ if x[0] == 1000) < 65, c_[::10]); ok('zbyvajici cas sedi', L_[5][2] is None and all(abs(x[2] - (1960 - x[0])) < 120 for x in L_ if 620 < x[0] < 1800), L_[::10])
     here = P.HERE; P.HERE = os.path.join(T, 'kresli'); os.makedirs(os.path.join(P.HERE, 'zvuk'), exist_ok=True); open(os.path.join(P.HERE, 'zvuk', 'kresba.py'), 'w').write("import sys, json, time\nj = json.load(open(sys.argv[1]))[0]\nprint('podil 0.25', flush=True); time.sleep(j['w']); open(j['out'], 'w').write('x'); print('podil 0.9', flush=True)")
     try:
         o = os.path.join(T, 'kresli', 'x.png'); L_ = []; P.draw([dict(w=0, out=o)], share=L_.append); ok('kresleni hlasi podil', L_ == [.25, .9] and os.path.exists(o), L_); t = time.time()

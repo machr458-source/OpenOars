@@ -14,7 +14,7 @@ os.environ['USE_HUB_KERNELS'] = 'NO'; os.environ.setdefault('HF_HUB_DISABLE_SYML
 IN, OUT = [os.path.join(ROOT, x) for x in ('ulohy', 'hotovo')]
 for d in (IN, OUT): os.makedirs(d, exist_ok=True)
 PORT = 47831; PY = os.path.join(os.path.dirname(sys.executable), 'python.exe') if os.name == 'nt' else sys.executable   # with a console the output can be read
-VERSION = '0.6.5'; TERMS = 1; REPO = 'machr458-source/openoars'                                 # where the update button looks for a new version
+VERSION = '0.6.6'; TERMS = 1; REPO = 'machr458-source/openoars'                                 # where the update button looks for a new version
 SET = os.path.join(HERE, 'nastaveni.json')
 _lock = threading.RLock()
 def write(p, d):                                                                   # whole file at once: a crash or two writers can never leave a half of it
@@ -381,6 +381,13 @@ def make(S, common, tries, tall, say, speech='', voice=AUTO, sounds='', tune=Fal
     for j in J: source(j['id'], koren=j['id'], popis=text.strip(), rec=speech.strip(), hlasy=seen, model=' '.join(ens.values()), hudba=style or (mu and next((x.strip() for x in re.split(r'(?<=[.!?])\s+|\n+', text) if MUS.search(x)), '')) or '', zvuky=text.strip() if sounds else '', druh=sounds, uvest=used if wav else [], vol=vol, **({'tahla': j['tahla']} if j.get('tahla') else {}), **({'scena_ai': True} if tell_ else {}))
     credit(tag, used if wav else [], [t_('POZOR: zvuky (MMAudio) jsou jen pro nekomerční použití.')] if sounds == 'mmaudio' else [])
     os.replace(tmp, os.path.join(IN, '00_' + tag + '.zip')); return ' '.join(ens.values()), [j['id'] + '.mp4' for j in J]
+def drawing(P, now):                                                               # P['podil'] = how much of the drawing is done: up to .25 the description is read, then come equal steps -> per cent, seconds left (None before the first step, nobody knows yet)
+    s = P['podil']
+    if s < .26:
+        if s != P.get('cte'): P.update(cte=s, zac=now)                             # the first step begins when the reading stops moving
+        return 100 * s, None
+    if s > P.setdefault('byl', [.25, 0., now])[0]: P['byl'] = [s, s - P['byl'][0], now]
+    s, d, t = P['byl']; v = (s - .25) / max(1, t - P.setdefault('zac', now)); return min(99, 100 * (s + min(.95 * d, (now - t) * v))), max(5, (1 - s) / v - (now - t))   # between two steps it grows with the time, but never over the next one
 def memory():
     try: import psutil; return psutil.virtual_memory().total
     except Exception: return 0
@@ -1198,7 +1205,7 @@ def gui():                                                                      
                 if bad and not T_['stop']: later(page, 'fail', bad)
         threading.Thread(target=w, daemon=True).start()
     def p_work():
-        m = column(720); f = tk.Frame(m, bg=WHITE, width=720, height=380); f.pack(); f.pack_propagate(False); big = tk.Label(f, bg=WHITE, fg=SOFT, font=F(13), text=t_('První náhled se ukáže za chvíli.')); big.pack(expand=True)
+        m = column(720); f = tk.Frame(m, bg=WHITE, width=720, height=380); f.pack(); f.pack_propagate(False); big = tk.Label(f, bg=WHITE, fg=SOFT, font=F(13), text=t_('Obrázek se ukáže, až bude hotový.') if S['foto'] else t_('První náhled se ukáže za chvíli.')); big.pack(expand=True)
         q = tk.Frame(m, bg=BG); q.pack(fill='x', pady=(12, 0)); st = []
         for n in range(5): q.columnconfigure(n, weight=1, uniform='k'); l = tk.Label(q, font=F(11), bg=BG, fg=SOFT, anchor='w'); l.grid(row=0, column=n, sticky='ew'); st.append(l)
         h = tk.Frame(m, bg=BG); h.pack(fill='x', pady=(10, 6)); pc = text(h, '', 26, True, fg=GO); pc.pack(side='left'); a = text(h, '', 15); a.pack(side='left', padx=12); b = text(h, '', 18, True); b.pack(side='right'); bar = gauge(m, 20); bar.pack(fill='x'); f = tk.Frame(m, bg=BG); f.pack(fill='x', pady=(10, 0)); c = button(f, t_('Zrušit'), stop_it); c.pack(side='right'); d = text(f, '', 12, fg=SOFT, wraplength=560); d.pack(side='left', fill='x', expand=True); u = text(m, '', 11, fg=SOFT); u.pack(anchor='w', pady=(10, 0)); R._work = dict(u=u, big=big, a=a, b=b, bar=bar, d=d, c=c, st=st, pc=pc, t=0, k=0)
@@ -1591,7 +1598,7 @@ def gui():                                                                      
         make_, enc, load_ = 60 * tot, 45, 30
         if P_ and P_.get('rusim'): return None, None, t_('Ruším…'), ''
         if D: V_ = (D[0] - D[3]) / max(1, now - D[2]); return 0, (D[1] - D[0]) / V_ if V_ > 1e4 and now - D[2] > 4 else None, t_('Stahuji'), P_['text'] + '\n' + t_('%.1f z %.1f GB') % (D[0] / 1e9, D[1] / 1e9) + ('   ·   %.1f MB/s' % (V_ / 1e6) if V_ > 1e4 else '') + '\n' + t_('Jen poprvé. Okno můžeš zavřít, příště to naváže.')
-        if P_ and P_.get('podil') is not None: s_ = P_['podil']; e = now - P_.setdefault('kresli', now); return 3, max(5, e * (1 - s_) / s_ if s_ > .3 and e > 5 else make_ - e), t_('Tvořím obraz'), P_['text'] + '\n' + t_('Okno nech otevřené, můžeš dělat něco jiného.')
+        if P_ and P_.get('podil') is not None: return 3, drawing(P_, now)[1], t_('Tvořím obraz'), P_['text'] + '\n' + t_('Okno nech otevřené, můžeš dělat něco jiného.')
         if P_: q = re.search(r'(\d+) %', P_['text']); return 1, enc * (1 - (int(q[1]) / 100 if q else 0)) + load_ + make_, t_('Připravuji'), P_['text']
         if on_ and (v or j.get('faze') and j.get('jmeno') in I_):                  # the first step may take long: say at once that the picture is being made, not that the model is loading
             e = now - j['od']; rest = [x for x in mi if x in I_ and x != j.get('jmeno')]; one = e / v if v > .08 else make_ / max(1, len(mi)); z = j.get('text', ''); snd = 'zvuky' in z or 'hudbu' in z or v >= .97; d = t_(z)
@@ -1612,6 +1619,7 @@ def gui():                                                                      
                 elif left is not None:                                             # counts down every second; a new measurement only moves the end; at most 20 % before the picture begins
                     E = _m.setdefault('konec', now + left); E = _m['konec'] = E + (now + left - E) * (.5 if abs(now + left - E) > 20 else .12); r = max(3, E - now); c = min(99 if k_ > 2 else 20, max(_m.get('pct', 0), 100 * (1 - r / (r + now - _m.setdefault('zacatek', now))))); _m['pct'] = c; b = t_('zbývá %s') % clock(r)
                 else: b = ''
+                if P_ and not D and P_.get('podil') is not None: c = drawing(P_, now)[0]
             else: b = ''; [_m.pop(x, None) for x in ('konec', 'zacatek', 'pct', 'nacita')]
             nav['new'].config(text=(t_('Tvořím') if not D else t_('Stahuji')) + ' %d %%' % c if on_ else t_('Nové video')); w = getattr(R, '_work', None)
             if cur['page'] == 'work' and w and w['bar'].winfo_exists():
