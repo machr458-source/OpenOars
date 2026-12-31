@@ -29,3 +29,11 @@ jobs:
           if (-not $w) { throw 'the window did not open' }
           Get-ChildItem "C:\Open Oars\engine\env" -Recurse | Measure-Object Length -Sum | ForEach-Object { 'size of the libraries: {0:N1} GB' -f ($_.Sum / 1GB) }
           $w | Stop-Process
+      - name: The packages of the other families exist
+        shell: pwsh
+        run: |
+          foreach ($a in 'gfx1101','gfx1102','gfx1151','gfx1200','gfx1201') {
+            & "C:\Open Oars\engine\env\Scripts\python.exe" -m pip install --dry-run --quiet --ignore-installed --index-url https://stable.repo.amd.com/rocm/whl-next/ "torch[device-$a]==2.14.0+rocm10.2.0"
+            if ($LASTEXITCODE) { throw "nothing for $a" }
+            "$a is there"
+          }
