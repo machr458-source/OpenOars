@@ -33,7 +33,8 @@ echo [1/3] Python
 "%E%\uv.exe" venv --managed-python --python 3.12 --allow-existing "%E%\env" || goto failed
 echo [2/3] PyTorch, about 3 GB. This is the longest step.
 if not defined A goto nvidia
-"%E%\uv.exe" pip install --python "%E%\env\Scripts\python.exe" "torch[device-%A%]==2.14.0+rocm10.2.0" --index-url https://pypi.org/simple --extra-index-url https://stable.repo.amd.com/rocm/whl-next/ && goto libs
+rem pip instead of uv: uv 0.14 refuses the package rocm-sdk-core because of a program called amdclang++
+"%E%\uv.exe" pip install --python "%E%\env\Scripts\python.exe" pip && "%E%\env\Scripts\python.exe" -m pip install --no-cache-dir --index-url https://stable.repo.amd.com/rocm/whl-next/ "torch[device-%A%]==2.14.0+rocm10.2.0" && goto libs
 echo The AMD libraries could not be installed. Trying without them, the video will then run on the processor.
 :nvidia
 "%E%\uv.exe" pip install --python "%E%\env\Scripts\python.exe" torch==2.14.1 --index-url https://download.pytorch.org/whl/cu126 || goto failed
