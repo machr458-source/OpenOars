@@ -1,6 +1,6 @@
 # Jak používat OpenOars
 
-[English](../HOWTO.md) | **Čeština** · [Zpět na hlavní stránku](../../README.cs.md)
+[English](../HOWTO.md) | **Čeština** · [Zpět na hlavní stránku](../../README.md)
 
 🧪 = pokusné, hlášení se hodí.
 

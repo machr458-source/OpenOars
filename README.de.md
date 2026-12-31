@@ -4,12 +4,12 @@
 
 **KI-Videos aus einem Satz.** Aus einem Satz (und auf Wunsch einem Bild) wird ein kurzes Video mit Sprache, Musik und Geräuschen. Alles rechnet **dein eigener Computer**: kein Konto, keine Gebühren, nichts wird hochgeladen. Ins Internet geht das Programm nur für Modelle und um nach einer neuen Version zu fragen (abschaltbar).
 
-[English](README.md) | [Čeština](README.cs.md) | **Deutsch** | [Español](README.es.md) | [Français](README.fr.md) | [Polski](README.pl.md)
+[English](README.en.md) | [Čeština](README.md) | **Deutsch** | [Español](README.es.md) | [Français](README.fr.md) | [Polski](README.pl.md)
 
 ## [⬇️ OpenOars herunterladen](https://github.com/machr458-source/OpenOars/archive/refs/heads/stable.zip)
 Immer die neueste getestete Version, ZIP mit 20 MB für Windows und Linux. Entpacken und `START.bat` oder `start.sh` öffnen.
 
-Das Fenster gibt es auf Deutsch. Die ausführliche Anleitung ist auf [Englisch](README.md).
+Das Fenster gibt es auf Deutsch. Die ausführliche Anleitung ist auf [Englisch](README.en.md).
 
 > **Alpha-Version.** Manches kann noch nicht funktionieren.
 

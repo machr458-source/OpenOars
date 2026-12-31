@@ -1,6 +1,6 @@
 # How to use OpenOars
 
-**English** | [Čeština](cs/HOWTO.md) · [Back to the main page](../README.md)
+**English** | [Čeština](cs/HOWTO.md) · [Back to the main page](../README.en.md)
 
 🧪 = experimental, reports are welcome.
 

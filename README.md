@@ -1,65 +1,81 @@
-<p align="center"><img src="docs/logo.png" alt="OpenOars – AI Video Creation" width="480"></p>
+<div align="center">
+
+<img src="docs/logo.png" alt="OpenOars – AI Video Creation" width="480">
 
 # OpenOars – AI Video Creator
 
-**Write a sentence, get a short video with speech, music and sounds.** Everything is computed on your own computer: free, no account, nothing is uploaded.
+[![Verze](https://img.shields.io/badge/dynamic/regex?url=https%3A%2F%2Fraw.githubusercontent.com%2Fmachr458-source%2FOpenOars%2Fstable%2Fengine%2Fvlastni.py&search=VERSION%20%3D%20%27%28%5B0-9.%5D%2B%29%27&replace=%241&label=verze&color=0aa5b5)](https://github.com/machr458-source/OpenOars/archive/refs/heads/stable.zip)
+[![Testy](https://img.shields.io/github/actions/workflow/status/machr458-source/OpenOars/windows.yml?branch=main&label=testy)](https://github.com/machr458-source/OpenOars/actions/workflows/windows.yml)
+[![Licence GPL-3.0](https://img.shields.io/badge/licence-GPL--3.0-blue)](LICENSE)
+[![Zdarma](https://img.shields.io/badge/cena-zdarma-brightgreen)](#co-umí)
+[![Windows a Linux](https://img.shields.io/badge/syst%C3%A9m-Windows%20%7C%20Linux-0078D6)](#co-potřebuješ)
+[![NVIDIA, AMD i bez karty](https://img.shields.io/badge/karta-NVIDIA%20%7C%20AMD%20%7C%20i%20bez%20karty-76B900)](#co-potřebuješ)
+[![Běží u tebe v počítači](https://img.shields.io/badge/b%C4%9B%C5%BE%C3%AD-u%20tebe%20v%20po%C4%8D%C3%ADta%C4%8Di-8A2BE2)](#soukromí-a-licence)
+[![Alfa verze](https://img.shields.io/badge/stav-alfa-orange)](https://github.com/machr458-source/OpenOars/issues)
 
-**English** | [Čeština](README.cs.md) | [Deutsch](README.de.md) | [Español](README.es.md) | [Français](README.fr.md) | [Polski](README.pl.md)
+**Napiš větu a dostaneš krátké video s řečí, hudbou a zvuky.**<br>
+Všechno počítá tvůj vlastní počítač: zdarma, bez účtu, tvoje videa zůstávají u tebe.
 
-## [⬇️ Download OpenOars](https://github.com/machr458-source/OpenOars/archive/refs/heads/stable.zip)
-For Windows and Linux, always the latest tested version.
+### [⬇️ Stáhnout OpenOars](https://github.com/machr458-source/OpenOars/archive/refs/heads/stable.zip)
 
-![A garage door and a roller shutter opening](docs/demo.jpg)
-*"A garage door opens and a red car stands inside." · "White outdoor roller shutters slowly go up." Frames of two videos made by the program.*
+[Spuštění](#spuštění) · [Co umí](#co-umí) · [Co potřebuješ](#co-potřebuješ) · [Návod](docs/cs/HOWTO.md) · [Nahlásit chybu](https://github.com/machr458-source/OpenOars/issues)
 
-| Write | Watch | Ask |
+<sub>[English](README.en.md) · [Deutsch](README.de.md) · [Español](README.es.md) · [Français](README.fr.md) · [Polski](README.pl.md)</sub>
+
+</div>
+
+![Otevírající se garážová vrata a roleta](docs/demo.jpg)
+*„Garážová vrata se otevírají a uvnitř stojí červené auto.“ · „Bílé venkovní rolety pomalu vyjíždějí nahoru.“ Snímky ze dvou videí, která program vytvořil.*
+
+| Napiš | Podívej se | Zeptej se |
 |---|---|---|
-| ![Write](docs/en/simple.png) | ![Watch](docs/en/done.png) | ![Ask](docs/en/help.png) |
+| ![Napiš](docs/cs/simple.png) | ![Podívej se](docs/cs/done.png) | ![Zeptej se](docs/cs/help.png) |
 
-> **Alpha version.** Things can still break. Please tell us in [Issues](https://github.com/machr458-source/OpenOars/issues).
+> **Alfa verze.** Něco se ještě může pokazit. V programu pak klikni na **Nahlásit chybu**, nebo nám napiš do [Issues](https://github.com/machr458-source/OpenOars/issues).
 
-## Start
+## Spuštění
 
-1. Download the ZIP and unpack it.
-2. Windows: open `START.bat`. Linux: open `start.sh`.
-3. Write what should happen and press **Create video**.
+1. Stáhni ZIP a rozbal ho.
+2. Na Windows otevři `START.bat`, na Linuxu `start.sh`.
+3. Napiš, co se má stát, a dej **Vytvořit video**.
 
-The first start downloads about 5 GB of programs, the models follow with the first video. Windows may warn about an unknown publisher, because the program has no paid signature: **More info** → **Run anyway**, only if you downloaded it from this page. To uninstall, delete the folder.
+Poprvé se stáhne asi 5 GB programů, modely se stáhnou s prvním videem. Windows může varovat před neznámým vydavatelem, protože program nemá placený podpis: **Další informace** → **Přesto spustit**, jen když jsi ho stáhl z téhle stránky. Odinstaluješ ho smazáním složky.
 
-## What it can do
+## Co umí
 
-- **Video from text or from a photo**, up to 3 minutes made of scenes, up to 4K.
-- **Speech** in 7 languages, **music** and **sounds**, all from a description.
-- **Changes** of a finished video in plain words: "cut to 5 seconds", "add clouds to the sky".
-- **Help** that says what went wrong and makes the video again.
-- **Simple, Custom and Pro**: one button, or everything by hand.
+- **Video z textu nebo z fotky**, až 3 minuty složené ze scén, až ve 4K.
+- **Řeč** v 7 jazycích, **hudbu** a **zvuky**, všechno podle popisu.
+- **Obrázky** z textu, i na počítači bez grafické karty.
+- **Úpravy** hotového videa obyčejnými slovy: „ořízni na 5 sekund“, „přidej mraky na oblohu“.
+- **Poradnu**, která řekne, co se nepovedlo, a udělá video znovu.
+- **Jednoduchý, Vlastní a Profi**: jedno tlačítko, nebo všechno ručně.
 
-[Everything it can do, and how](docs/HOWTO.md)
+[Všechno, co umí, a jak na to](docs/cs/HOWTO.md)
 
-**New in 0.6:** a sharp first picture by FLUX for every scene, two attempts by default, the help page, the same character in more scenes, better music and sounds, and about 470 more things the program knows by their look.
+**Nové ve verzi 0.6:** ostrý první obrázek od FLUXu pro každou scénu, dva pokusy rovnou, poradna, stejná postava ve více scénách, lepší hudba a zvuky a asi 470 dalších věcí, u kterých program ví, jak vypadají.
 
-## What you need
+## Co potřebuješ
 
 | | |
 |---|---|
-| System | Windows 10 or 11, or Linux x86-64 (experimental) |
-| Graphics card | NVIDIA with 6 GB or more, **12 GB recommended**. AMD is new and experimental: Radeon RX 7000 and RX 9000 on Windows 11 with the newest driver, or a Radeon on Linux. Without a card, pictures take a few minutes each and videos are very slow. |
-| Memory and disk | 16 GB of RAM, about 50 GB of free space |
+| Systém | Windows 10 nebo 11, případně Linux x86-64 (na zkoušku) |
+| Grafická karta | NVIDIA s aspoň 6 GB, **doporučeno 12 GB**. AMD je nové a na zkoušku: Radeon RX 7000 a RX 9000 na Windows 11 s nejnovějším ovladačem, nebo Radeon na Linuxu. Bez karty trvá obrázek několik minut, video je velmi pomalé. |
+| Paměť a disk | 16 GB RAM, asi 50 GB volného místa. Jen na obrázky stačí 8 GB RAM. |
 
-Five seconds of video take very roughly 5 to 10 minutes on an RTX 3060 12 GB, less with one attempt.
+Pět vteřin videa trvá na RTX 3060 12 GB velmi zhruba 5 až 10 minut, s jedním pokusem méně.
 
-## Limits on purpose
+## Co program schválně nedělá
 
-- Photos with people are refused, so nobody can animate a real person. Describe a person in words and the program invents one.
-- Nudity and sexual content are refused.
-- Every video carries an invisible mark that it was made with AI. It says nothing about you.
+- Nerozhýbe fotku s lidmi, aby nikdo neanimoval skutečné lidi. Člověka popiš slovy a program si ho vymyslí.
+- Nedělá nahotu a sexuální obsah.
+- Každé video nese neviditelnou značku, že vzniklo pomocí AI. O tobě v ní nic není.
 
-Please keep these when you build on the project. **You are responsible for what you make**: respect other people's rights and do not present the videos as real footage.
+Když na projektu budeš stavět, nech to tam prosím. **Za to, co vytvoříš, odpovídáš ty**: respektuj práva ostatních a nevydávej videa za skutečné záběry.
 
-## Privacy and licence
+## Soukromí a licence
 
-The program goes online only for models, libraries and new versions. [Privacy](PRIVACY.md) · [Acceptable use](ACCEPTABLE-USE.md) · [Disclaimer](DISCLAIMER.md)
+Program se připojuje jen kvůli modelům, knihovnám, novým verzím a hlášení, které sám odešleš. [Soukromí](docs/cs/PRIVACY.md) · [Pravidla používání](docs/cs/ACCEPTABLE-USE.md) · [Upozornění](docs/cs/DISCLAIMER.md)
 
-OpenOars is under the **GPL-3.0-or-later**, without any warranty. The models have their own licences, see [LICENCES.md](LICENCES.md). With the default settings the results can also be used commercially.
+OpenOars je pod **GPL-3.0-or-later**, bez záruky. Modely mají vlastní licence, viz [LICENCES.md](LICENCES.md). Ve výchozím nastavení jdou výsledky použít i komerčně.
 
-Developers: tests are in `vyvoj/tests/test_all.py`, notes in [vyvoj/NOTES.cs.md](https://github.com/machr458-source/OpenOars/blob/main/vyvoj/NOTES.cs.md) (in Czech).
+Pro vývojáře: testy jsou v `vyvoj/tests/test_all.py`, poznámky ve [vyvoj/NOTES.cs.md](https://github.com/machr458-source/OpenOars/blob/main/vyvoj/NOTES.cs.md).

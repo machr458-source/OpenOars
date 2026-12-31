@@ -4,12 +4,12 @@
 
 **Vídeos con IA a partir de una frase.** De una frase (y, si quieres, una imagen) sale un vídeo corto con voz, música y sonidos. Todo lo calcula **tu propio ordenador**: sin cuenta, sin pagos y sin subir nada. Solo se conecta para descargar los modelos y preguntar por una versión nueva (se puede desactivar).
 
-[English](README.md) | [Čeština](README.cs.md) | [Deutsch](README.de.md) | **Español** | [Français](README.fr.md) | [Polski](README.pl.md)
+[English](README.en.md) | [Čeština](README.md) | [Deutsch](README.de.md) | **Español** | [Français](README.fr.md) | [Polski](README.pl.md)
 
 ## [⬇️ Descargar OpenOars](https://github.com/machr458-source/OpenOars/archive/refs/heads/stable.zip)
 Siempre la última versión probada, ZIP de 20 MB para Windows y Linux. Descomprímelo y abre `START.bat` o `start.sh`.
 
-La ventana está en español. La guía completa está en [inglés](README.md).
+La ventana está en español. La guía completa está en [inglés](README.en.md).
 
 > **Versión alfa.** Algunas cosas aún pueden fallar.
 

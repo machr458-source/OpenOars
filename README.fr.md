@@ -4,12 +4,12 @@
 
 **Des vidéos IA à partir d'une phrase.** D'une phrase (et d'une image, si tu veux) naît une courte vidéo avec voix, musique et sons. Tout est calculé par **ton propre ordinateur** : pas de compte, pas de frais, rien n'est envoyé. Le programme ne va en ligne que pour les modèles et pour demander une nouvelle version (désactivable).
 
-[English](README.md) | [Čeština](README.cs.md) | [Deutsch](README.de.md) | [Español](README.es.md) | **Français** | [Polski](README.pl.md)
+[English](README.en.md) | [Čeština](README.md) | [Deutsch](README.de.md) | [Español](README.es.md) | **Français** | [Polski](README.pl.md)
 
 ## [⬇️ Télécharger OpenOars](https://github.com/machr458-source/OpenOars/archive/refs/heads/stable.zip)
 Toujours la dernière version testée, ZIP de 6 Mo pour Windows et Linux. Décompresse-le et ouvre `START.bat` ou `start.sh`.
 
-La fenêtre est en français. Le guide complet est en [anglais](README.md).
+La fenêtre est en français. Le guide complet est en [anglais](README.en.md).
 
 > **Version alpha.** Certaines choses peuvent encore ne pas marcher.
 
