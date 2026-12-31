@@ -31,11 +31,11 @@
 - **Klip ze záběrů**: Moje videa → Spojit do klipu spojí záběry s přechody a tvojí písničkou.
 - **Filmový nebo realistický** vzhled, vyhlazené hrany a jemné doostření. Okno ukazuje vždy jednu věc: zadání, tvorbu, nebo hotové video.
 - **Rady při psaní**: co se často nepovede, a tlačítka pro kameru, světlo, počasí a styl.
-- **Nahlášení** problému nebo nápadu přímo z programu; text předem vidíš a na GitHub ho odešleš sám.
+- **Nahlášení** chyby nebo nápadu jedním klikem, bez účtu. Odešle se jen text, který předem vidíš, a uvidí ho jen autor programu. Samo od sebe hlášení nikdy neodejde.
 - **Řeč** česky, slovensky, anglicky, německy, polsky, španělsky a francouzsky. Hlas se vybere podle kontextu.
 - **Hudbu**: stačí napsat „v pozadí hraje veselá hospodská hudba“.
 - **Zvuky** podle popisu.
-- **Jen obrázek**: místo videa jedna fotka, kterou můžeš potom tlačítkem rozhýbat. Kreslí ji FLUX a poprvé stáhne jen asi 5 GB. Jde to i bez grafické karty s 8 GB paměti, jeden obrázek pak trvá asi 3 až 10 minut a je menší (896 × 512, s 8 GB paměti 640 × 384).
+- **Jen obrázek**: místo videa jedna fotka, kterou můžeš potom tlačítkem rozhýbat. Kreslí ji FLUX a poprvé stáhne jen asi 5 GB. Jde to i bez grafické karty s 8 GB paměti, jeden obrázek pak trvá asi 3 až 10 minut, na slabém dvoujádrovém notebooku i přes 20 minut, a je menší (896 × 512, s 8 GB paměti 640 × 384).
 - **Malá AI dopíše scénu** (místo, světlo, pohyb), když je zadání krátké. Co dopsala, vidíš u zadání a můžeš to změnit, smazat nebo celé vypnout. Běží v tvém počítači, poprvé stáhne 4,5 GB.
 - **Učí se z vlastních pokusů**: po náčrtu kontrola řekne, co chybí, zkusí se jiný popis a program si zapíše, který u které věci pomohl. Příště tím začne.
 - **Úprava hotového videa**: zkrácení, změna řeči, hlasů, hudby, zvuků a hlasitosti bez nového počítání obrazu. Původní video zůstává.

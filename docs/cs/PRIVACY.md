@@ -12,11 +12,12 @@ Autoři OpenOars od tebe nedostávají nic: žádný účet, statistiky, obrázk
 |---|---|---|
 | Hugging Face | stažení modelů a hlasů | první použití dané funkce |
 | GitHub | nová verze | při spuštění (jde vypnout v Nastavení) a při aktualizaci |
+| Cloudflare (naše schránka) | hlášení chyby nebo nápadu | jen když ho odešleš tlačítkem |
 | PyPI, PyTorch, GitHub | Python a knihovny | instalace a aktualizace |
 
 Tyhle služby vidí tvoji IP adresu jako u každého stahování a mají vlastní pravidla.
 
-**Hlášení.** Text hlášení nejdřív uvidíš. Odešle se, jen když ho na GitHubu odešleš sám, a je tam veřejné.
+**Hlášení.** Text hlášení nejdřív uvidíš a odejde, jen když zmáčkneš tlačítko. Obsahuje to, co napíšeš, verzi programu a systému, název karty, poslední chybu a konec záznamu o běhu, kde mohou být i jména věcí z popisu videa; tyhle údaje jde vypnout. Obrázky ani videa v něm nejsou a tvoje domovská složka je z něj vymazaná. Jde do naší schránky (Cloudflare) a z ní do soukromého úložiště na GitHubu, které vidí jen autor programu. Cloudflare vidí IP adresu jako u každé webové stránky, my ji neukládáme. O smazání hlášení si můžeš napsat přes Issues na GitHubu. Když schránka neodpovídá, otevře se GitHub v prohlížeči; tam hlášení odesíláš sám a je veřejné.
 
 **Pomoc s vývojem** (Nastavení, na začátku vypnutá). Když ji zapneš, program si pamatuje, který ze dvou pokusů se ti líbil víc, jako číslo nastavení a směr. Tlačítko „Poslat, co jsem zjistil“ nejdřív ukáže přesný text: tahle čísla, nastavení nalezené nočním učením, výsledky společného testu (čísla a náhodné číslo počítače) a jména běžných věcí z našeho slovníku, které v hotových videích chyběly (třeba „red tractor“), s počtem. Popisy videí, obrázky ani videa v něm nejsou. Na GitHubu ho odesíláš sám a je tam veřejný pod tvým účtem, můžeš ho tam upravit nebo smazat. Výsledky společného testu jde posílat i samy, jen když to zvlášť zapneš: náhodné číslo počítače a známky nakreslených obrázků jdou do naší schránky, která je veřejně uloží na GitHub. Tvůj účet u nich není; provozovatel schránky (Cloudflare) vidí IP adresu jako u každé webové stránky, my ji neukládáme. Z těchhle voleb se počítá společné nastavení modelu.
 

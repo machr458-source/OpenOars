@@ -12,7 +12,7 @@ def vote(model, seed, won):                                                     
 def voted(model, seed):
     with db() as c: r = c.execute('SELECT vyhral FROM volby WHERE model=? AND cislo=?', (model, int(seed))).fetchone(); return r and r[0]
 SCHRANKA = ''                                                                      # address of the mailbox (vyvoj/schranka); empty = nothing is sent by itself and the window does not offer it
-HLASENI = ''                                                                       # address of the same mailbox for reports of errors; empty = the button opens GitHub in the browser instead
+HLASENI = 'https://openoars.machr458.workers.dev/'                                                                       # address of the same mailbox for reports of errors; empty = the button opens GitHub in the browser instead
 def tell(title, text):                                                             # sends one report that the user has seen and confirmed -> did it arrive?
     import urllib.request
     if not HLASENI: return False

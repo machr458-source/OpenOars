@@ -31,11 +31,11 @@
 - **Clip from shots**: My videos → Join into a clip joins your shots with transitions and your own song.
 - **Cinematic or realistic** look, smooth edges and light sharpening. The window always shows one thing: the assignment, the making, the finished video.
 - **Hints while you write**: what tends to go wrong and buttons for camera, light, weather and style.
-- **Report** a problem or an idea from the program; you see the text first and send it yourself on GitHub.
+- **Report** an error or an idea with one click, no account needed. Only the text you see beforehand is sent and only the author of the program will see it. A report never leaves by itself.
 - **Speech** in English, Czech, Slovak, German, Polish, Spanish and French. The voice is picked from the context: a grandma sounds like a grandma, a giant like a giant.
 - **Music**: just write "cheerful tavern music plays in the background".
 - **Sounds** made from the description.
-- **Just a picture**: one photo instead of a video, which you can animate afterwards with one button. FLUX draws it and only about 5 GB is downloaded the first time. It works without a graphics card too, with 8 GB of RAM; one picture then takes about 3 to 10 minutes and is smaller (896 × 512, or 640 × 384 with 8 GB of RAM).
+- **Just a picture**: one photo instead of a video, which you can animate afterwards with one button. FLUX draws it and only about 5 GB is downloaded the first time. It works without a graphics card too, with 8 GB of RAM; one picture then takes about 3 to 10 minutes, on a weak dual-core laptop over 20 minutes, and is smaller (896 × 512, or 640 × 384 with 8 GB of RAM).
 - **A small AI adds the scene** (place, light, movement) when your description is short. You see what it added and can change it, erase it or switch it off. It runs on your computer and downloads 4.5 GB the first time.
 - **Learns from its own tries**: after the sketch the check says what is missing, another description is tried and the program remembers which one helped for which thing. Next time it begins with that one.
 - **Edits of a finished video**: cut the ends, change the speech, voices, music, sounds and volumes without computing the picture again. The original stays.
