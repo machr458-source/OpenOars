@@ -1,6 +1,6 @@
 # Characters that stay the same in the whole video: FLUX (kresba.py) draws an invented character from a description, the user picks one of three, and every scene that names it starts with a picture drawn from that pattern.
 # Only characters invented here: a pattern must carry the mark of this program (kresba.own), photos of real people are refused there; names of real people are refused in the description.
-import os, re, json, time, shutil, tempfile, subprocess, sys
+import os, re, json, time, shutil, tempfile, subprocess, sys, threading
 import numpy as np; from PIL import Image
 HERE = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); D = os.path.join(HERE, 'postavy'); LIST = os.path.join(D, 'postavy.json'); MOST = 3
 LOOK = ' Photorealistic film still, natural light, sharp faces, everything in focus.'; CALL = ('Adam', 'David', 'Robert')   # names every translator leaves as they are
@@ -14,12 +14,18 @@ def write(L): os.makedirs(D, exist_ok=True); json.dump({n: dict(x, file=os.path.
 def save(name, popis, en, png):
     L = load(); os.makedirs(D, exist_ok=True); f = os.path.join(D, 'postava_%d.png' % int(time.time() * 1000)); shutil.copy(png, f); old = L.get(name); L[name] = dict(popis=popis, en=en, file=f); write(L); old and os.path.exists(old['file']) and os.remove(old['file'])
 def drop(name): L = load(); x = L.pop(name, None); write(L); x and os.path.exists(x['file']) and os.remove(x['file'])
-def draw(J, tell=lambda s: None):                                                  # the drawing runs in a process of its own; tell gets how many pictures are ready and may raise to stop it
+def draw(J, tell=lambda s: None, share=lambda x: None):                                                  # the drawing runs in a process of its own; tell gets how many pictures are ready and may raise to stop it
     d = tempfile.mkdtemp(); f = os.path.join(d, 'in.json'); json.dump(J, open(f, 'w', encoding='utf-8')); py = os.path.join(os.path.dirname(sys.executable), 'python.exe') if os.name == 'nt' else sys.executable; log = []
     k = subprocess.Popen([py, os.path.join(HERE, 'zvuk', 'kresba.py'), f], stdin=subprocess.DEVNULL, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, env=dict(os.environ, PYTHONUTF8='1'), creationflags=0x08000000 if os.name == 'nt' else 0)
     try:
         tell(0)
-        for l in k.stdout: log = (log + [l.decode('utf-8', 'replace').strip()])[-12:]; tell(sum(os.path.exists(j['out']) for j in J))
+        def read():
+            for l in k.stdout:
+                l = l.decode('utf-8', 'replace').strip()
+                if l.startswith('podil '): share(float(l[6:]))
+                else: log.append(l); del log[:-12]
+        r = threading.Thread(target=read, daemon=True); r.start()
+        while r.is_alive(): r.join(1); tell(sum(os.path.exists(j['out']) for j in J))      # asks every second, so a cancelled drawing ends at once
         k.wait()
     finally: k.poll() is None and k.kill(); k.wait(); shutil.rmtree(d, ignore_errors=True)
     if k.returncode or not all(os.path.exists(j['out']) for j in J): raise RuntimeError('kresba: ' + ' | '.join(log)[-400:])
@@ -71,9 +77,9 @@ def right(X, v, tell):                                                          
     for n, a in zip(F_, A):
         if a and len(preklad.lost(X[n], a)) <= len(preklad.lost(X[n], E[n])): E[n] = v.sure(X[n], a)
     return E
-def still(text, v, P, w, h, look, tell, ai, drawn=lambda n: None):                 # just a picture: one description, P = where the pictures go, each from another start -> the English description
+def still(text, v, P, w, h, look, tell, ai, drawn=lambda n: None, share=lambda x: None):                 # just a picture: one description, P = where the pictures go, each from another start -> the English description
     from zvuk import slovnik; e = right([text], v, tell)[0] if ai else v.english(text); s = int(time.time()) % 100000
-    d = ' '.join(x for x in (e.rstrip('. ') + '.', slovnik.looks(e), look, LOOK.strip()) if x); draw([dict(popis=d, seed=s + 7919 * n, w=w, h=h, out=p) for n, p in enumerate(P)], drawn); return e
+    d = ' '.join(x for x in (e.rstrip('. ') + '.', slovnik.looks(e), look, LOOK.strip()) if x); draw([dict(popis=d, seed=s + 7919 * n, w=w, h=h, out=p) for n, p in enumerate(P)], drawn, share); return e
 def first(S, v, folder, tall, tell, drawn=lambda a, b: None):                         # the way of the clip Raise the Oars for every scene without a picture: right words, a sharp first picture by FLUX, then the video model is told only what moves -> new scenes; v = the program itself (engine/vlastni.py)
     from zvuk import mala, slovnik; S = [dict(x) for x in S]; T = [i for i, x in enumerate(S) if not (x.get('img') or x.get('end') or x.get('join')) and '\n' not in x['text'].strip()]
     if not T: return S

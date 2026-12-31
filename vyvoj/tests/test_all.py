@@ -557,7 +557,15 @@ def poradna():                                                                  
     finally: v.english, v.dream, v.card, v.missing = k_; v._m.pop('prepis', None); v._m.get('prep') and v._m['prep'].update(stop=True); time.sleep(1); v.cancel(list(set(v.pending()) | set(v._m.get('mine') or []))); v._m.update(prep=None, mine=[]); v.halt_all()
 def jen_obrazek():                                                                 # just a picture is drawn by FLUX in the window's process, also without a card; the drawing itself is a stand-in here
     from zvuk import postavy as P, kontrola, kresba, znacka; from PIL import Image; import tkinter as tk; k_ = P.draw, kontrola.bad_picture, v.english, v.card, v.missing, v.fetch_models, v.start, v.brain; J_ = []; F_ = []; out = []; bad = [False]
-    def draw(J, tell=lambda n: None): J_.append(J); [(Image.effect_noise((j['w'], j['h']), 60).convert('RGB').save(j['out']), tell(n + 1)) for n, j in enumerate(J)]
+    def draw(J, tell=lambda n: None, share=None): J_.append(J); [(Image.effect_noise((j['w'], j['h']), 60).convert('RGB').save(j['out']), tell(n + 1)) for n, j in enumerate(J)]
+    here = P.HERE; P.HERE = os.path.join(T, 'kresli'); os.makedirs(os.path.join(P.HERE, 'zvuk'), exist_ok=True); open(os.path.join(P.HERE, 'zvuk', 'kresba.py'), 'w').write("import sys, json, time\nj = json.load(open(sys.argv[1]))[0]\nprint('podil 0.25', flush=True); time.sleep(j['w']); open(j['out'], 'w').write('x'); print('podil 0.9', flush=True)")
+    try:
+        o = os.path.join(T, 'kresli', 'x.png'); L_ = []; P.draw([dict(w=0, out=o)], share=L_.append); ok('kresleni hlasi podil', L_ == [.25, .9] and os.path.exists(o), L_); t = time.time()
+        def stop(n):
+            if time.time() - t > 1: raise v.Cancel()
+        try: P.draw([dict(w=60, out=o + '2')], stop); ok('kresleni jde zrusit', False)
+        except v.Cancel: ok('kresleni jde zrusit hned', time.time() - t < 8)
+    finally: P.HERE = here
     P.draw = draw; kontrola.bad_picture = lambda im: bad[0]; v.english = lambda t, l=None: {'Rybář drží halapartnu.': 'A fisherman holds a halberd.'}.get(t, t); said = []
     try:
         en, fs = v.still('Rybář drží halapartnu.', 2, False, said.append, 'HD (1280 × 720)', 'Snowy.', 'film', None, False); out += fs; j = J_[0][0]; p = [os.path.join(v.OUT, f[:-4] + '.png') for f in fs]

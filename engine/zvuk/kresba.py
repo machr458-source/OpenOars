@@ -5,7 +5,11 @@ import numpy as np, torch; from huggingface_hub import hf_hub_download; from zvu
 B, F, T = 'black-forest-labs/FLUX.2-klein-4B', 'unsloth/FLUX.2-klein-4B-GGUF', 'Qwen/Qwen3-4B-GGUF'
 Q = os.environ.get('OO_FLUX') or 'Q4_K_M'                                          # another form only for comparing, for example Q8_0
 NEED = [(B, ['transformer/config.json', 'vae/config.json', 'vae/diffusion_pytorch_model.safetensors', 'scheduler/scheduler_config.json', 'text_encoder/config.json', 'tokenizer/tokenizer.json', 'tokenizer/tokenizer_config.json', 'tokenizer/chat_template.jinja']), (F, ['flux-2-klein-4b-%s.gguf' % Q]), (T, ['Qwen3-4B-%s.gguf' % Q])]
-GB = torch.cuda.get_device_properties(0).total_memory / 1e9 if torch.cuda.is_available() else 0; DEV = 'cuda' if GB > 5.5 else 'cpu'; DT = torch.bfloat16; TEXT = 'cuda' if GB > 9.5 else 'cpu'; LAYERS = 27   # only the first 27 layers of the text model are used (their results 9, 18 and 27)
+def quick():                                                                       # can this processor count with 16 bit numbers directly? An ordinary one is about 10 times slower with them than with 32 bit ones
+    try: return not os.environ.get('OO_SLOW') and torch.cpu._is_avx512_bf16_supported()
+    except Exception: return False
+def step(x): print('podil %.3f' % x, flush=True)                                   # how much is done, the window shows it
+GB = torch.cuda.get_device_properties(0).total_memory / 1e9 if torch.cuda.is_available() else 0; DEV = 'cuda' if GB > 5.5 else 'cpu'; DT = torch.bfloat16 if DEV == 'cuda' or quick() else torch.float32; TEXT = 'cuda' if GB > 9.5 else 'cpu'; LAYERS = 27   # only the first 27 layers of the text model are used (their results 9, 18 and 27)
 NAMES = dict(attn_q='self_attn.q_proj', attn_k='self_attn.k_proj', attn_v='self_attn.v_proj', attn_output='self_attn.o_proj', attn_q_norm='self_attn.q_norm', attn_k_norm='self_attn.k_norm', ffn_gate='mlp.gate_proj', ffn_up='mlp.up_proj', ffn_down='mlp.down_proj', attn_norm='input_layernorm', ffn_norm='post_attention_layernorm')
 from zvuk.znacka import drawn_picture as own                                     # is it a picture this program drew? A photo of a real person must not become a pattern
 def reader(path, cfg):                                                             # the text model, one tensor at a time from the small file to its 16 bit place on the card
@@ -22,7 +26,7 @@ def reader(path, cfg):                                                          
     def fill(x, pre): [p.data.copy_(torch.from_numpy(np.ascontiguousarray(dequantize(W[pre + k].data, W[pre + k].tensor_type))).reshape(p.shape)) for k, p in x.named_parameters()]
     if TEXT == 'cpu':
         m.rotary_emb = type(m.rotary_emb)(c); fill(m.embed_tokens.to_empty(device='cpu'), 'embed_tokens.')
-        for i, y in enumerate(m.layers): y.register_forward_pre_hook(lambda y, a, i=i: fill(y.to_empty(device='cpu'), 'layers.%d.' % i)); y.register_forward_hook(lambda y, a, o: y.to('meta') and None)
+        for i, y in enumerate(m.layers): y.register_forward_pre_hook(lambda y, a, i=i: step(.2 * i / LAYERS) or fill(y.to_empty(device='cpu'), 'layers.%d.' % i)); y.register_forward_hook(lambda y, a, o: y.to('meta') and None)
     else: fill(m, '')
     return m.eval()
 def top(): g = torch.cuda.max_memory_allocated() / 1e9 if DEV == 'cuda' else 0; DEV == 'cuda' and torch.cuda.reset_peak_memory_stats(); return g   # the most memory of the card since the last question
@@ -41,8 +45,15 @@ def main(J):
     del m, h; gc.collect(); DEV == 'cuda' and torch.cuda.empty_cache(); print('  kresba: zadani prectena', round(time.time() - t0), 's, spicka %.1f GB' % top(), flush=True)
     M = Flux2Transformer2DModel.from_single_file(f[F, NEED[1][1][0]], quantization_config=GGUFQuantizationConfig(compute_dtype=DT), config=d, subfolder='transformer', torch_dtype=DT); V = AutoencoderKLFlux2.from_pretrained(os.path.join(d, 'vae'), torch_dtype=DT)
     p = Flux2KleinPipeline(scheduler=FlowMatchEulerDiscreteScheduler.from_pretrained(os.path.join(d, 'scheduler')), vae=V, text_encoder=None, tokenizer=None, transformer=M, is_distilled=True).to(DEV); p.set_progress_bar_config(disable=True); from zvuk import znacka
+    def after(n):
+        def f(p, i, t, k):
+            step(.25 + .75 * (n + (i + 1) / 4.4) / len(J))
+            if DEV == 'cpu' and i == 3 and n == len(J) - 1:                        # nothing more to draw: its memory is needed for turning the result into a picture
+                for q in M.parameters(): q.data = torch.empty(0)
+            return k
+        return f
     for n, j in enumerate(J):
         if n and time.time() - t0 > 60 * float(os.environ.get('OO_MINUTES') or 1e9): print('  kresba: cas vyprsel', flush=True); break
-        im = p(image=[Image.open(q).convert('RGB') for q in j['predlohy']] if j.get('predlohy') else None, prompt_embeds=E[j['popis']].to(DEV), width=j.get('w', 1344), height=j.get('h', 768), num_inference_steps=4, guidance_scale=1., generator=torch.Generator('cpu').manual_seed(j.get('seed', 1))).images[0]
+        im = p(image=[Image.open(q).convert('RGB') for q in j['predlohy']] if j.get('predlohy') else None, prompt_embeds=E[j['popis']].to(DEV), width=j.get('w', 1344), height=j.get('h', 768), num_inference_steps=4, guidance_scale=1., callback_on_step_end=after(n), generator=torch.Generator('cpu').manual_seed(j.get('seed', 1))).images[0]
         Image.fromarray(znacka.picture(np.ascontiguousarray(np.asarray(im)))).save(j['out']); print('  kresba:', n + 1, 'z', len(J), os.path.basename(j['out']), round(time.time() - t0), 's, spicka %.1f GB' % top(), flush=True)
 if __name__ == '__main__': main(json.load(open(sys.argv[1], encoding='utf-8')))

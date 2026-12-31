@@ -14,7 +14,7 @@ os.environ['USE_HUB_KERNELS'] = 'NO'; os.environ.setdefault('HF_HUB_DISABLE_SYML
 IN, OUT = [os.path.join(ROOT, x) for x in ('ulohy', 'hotovo')]
 for d in (IN, OUT): os.makedirs(d, exist_ok=True)
 PORT = 47831; PY = os.path.join(os.path.dirname(sys.executable), 'python.exe') if os.name == 'nt' else sys.executable   # with a console the output can be read
-VERSION = '0.6.2'; TERMS = 1; REPO = 'machr458-source/openoars'                                 # where the update button looks for a new version
+VERSION = '0.6.3'; TERMS = 1; REPO = 'machr458-source/openoars'                                 # where the update button looks for a new version
 SET = os.path.join(HERE, 'nastaveni.json')
 _lock = threading.RLock()
 def write(p, d):                                                                   # whole file at once: a crash or two writers can never leave a half of it
@@ -381,13 +381,13 @@ def make(S, common, tries, tall, say, speech='', voice=AUTO, sounds='', tune=Fal
     for j in J: source(j['id'], koren=j['id'], popis=text.strip(), rec=speech.strip(), hlasy=seen, model=' '.join(ens.values()), hudba=style or (mu and next((x.strip() for x in re.split(r'(?<=[.!?])\s+|\n+', text) if MUS.search(x)), '')) or '', zvuky=text.strip() if sounds else '', druh=sounds, uvest=used if wav else [], vol=vol, **({'tahla': j['tahla']} if j.get('tahla') else {}), **({'scena_ai': True} if tell_ else {}))
     credit(tag, used if wav else [], [t_('POZOR: zvuky (MMAudio) jsou jen pro nekomerční použití.')] if sounds == 'mmaudio' else [])
     os.replace(tmp, os.path.join(IN, '00_' + tag + '.zip')); return ' '.join(ens.values()), [j['id'] + '.mp4' for j in J]
-def still(text, tries, tall, say, quality, look, filt, c, ai):                    # just a picture, drawn by FLUX here in the window's process; a card only makes it faster, the video model is not needed -> English text, files
+def still(text, tries, tall, say, quality, look, filt, c, ai, share=lambda x: None):                    # just a picture, drawn by FLUX here in the window's process; a card only makes it faster, the video model is not needed -> English text, files
     from zvuk import postavy, kontrola, znacka, filtr; from PIL import Image; from PIL.PngImagePlugin import PngInfo; import numpy as np, imageio_ffmpeg, subprocess
     if STOP.search(text) or STOP.search(english(text)): raise No(t_('Tohle téma program nedělá, zkus prosím jiný popis.'))
     small = not c or quality.startswith(('Úsporná', 'Rychlý')); w, h = (896, 512) if small else (1344, 768); big = {'Full': (1920, 1080), 'Ultra': (3840, 2160)}.get(quality.split()[0]); w, h, big = (h, w, big and big[::-1]) if tall else (w, h, big)
     tag = 'vlastni_' + time.strftime('%m%d_%H%M%S'); N = ['%s_%d' % (tag, i + 1) for i in range(tries)]; P = [os.path.join(OUT, n + '.png') for n in N]; os.makedirs(OUT, exist_ok=True); done = []
     try:
-        en = postavy.still(text, sys.modules[__name__], [p + '.x.png' for p in P], w, h, look, say, ai, lambda n: say(t_('Kreslím obrázky: %d z %d') % (n, tries))); say(t_('Kontroluji obrázek…'))
+        en = postavy.still(text, sys.modules[__name__], [p + '.x.png' for p in P], w, h, look, say, ai, lambda n: say(t_('Kreslím obrázky: %d z %d') % (n, tries)), share); say(t_('Kontroluji obrázek…'))
         for n, p in zip(N, P):
             im = Image.open(p + '.x.png').convert('RGB')
             if kontrola.bad_picture(im): continue
@@ -1165,7 +1165,7 @@ def gui():                                                                      
             fetch_models(kresba.NEED, tell, T_); T_.pop('dl', None); halt_all(); return P.first(Z, __import__('sys').modules[__name__], d, S['tall'], tell, lambda a, b: tell(t_('Kreslím obrázky: %d z %d') % (a, b)))
         def paint():                                                               # just a picture: FLUX draws it, the video model stays asleep and does not even have to be downloaded
             from zvuk import kresba, kontrola; use = strong and k['ai'] and k['detail'] and brain(tell, T_); fetch_models(kresba.NEED + [(kontrola.REPO, kontrola.FILES_)], tell, T_); T_.pop('dl', None); halt_all()
-            en, fs = still(' '.join(x.strip() for x in (Z[0]['text'], common) if x.strip()), tries, S['tall'], tell, q, chosen(Z[0]), k['look'] or ('film' if k['film'] else ''), C, use); names(**{f[:-4]: title + (' (%d)' % (i + 1) if len(fs) > 1 else '') for i, f in enumerate(fs)}); _m['en'] = en
+            en, fs = still(' '.join(x.strip() for x in (Z[0]['text'], common) if x.strip()), tries, S['tall'], tell, q, chosen(Z[0]), k['look'] or ('film' if k['film'] else ''), C, use, lambda x: T_.update(podil=x)); names(**{f[:-4]: title + (' (%d)' % (i + 1) if len(fs) > 1 else '') for i, f in enumerate(fs)}); _m['en'] = en
             if _m.get('prep') is T_: later(page, 'done', os.path.join(OUT, fs[0]))
         def w():
             with LOCK:
@@ -1564,6 +1564,7 @@ def gui():                                                                      
         make_, enc, load_ = 60 * tot, 45, 30
         if P_ and P_.get('rusim'): return None, None, t_('Ruším…'), ''
         if D: V_ = (D[0] - D[3]) / max(1, now - D[2]); return 0, (D[1] - D[0]) / V_ if V_ > 1e4 and now - D[2] > 4 else None, t_('Stahuji'), P_['text'] + '\n' + t_('%.1f z %.1f GB') % (D[0] / 1e9, D[1] / 1e9) + ('   ·   %.1f MB/s' % (V_ / 1e6) if V_ > 1e4 else '') + '\n' + t_('Jen poprvé. Okno můžeš zavřít, příště to naváže.')
+        if P_ and P_.get('podil') is not None: s_ = P_['podil']; e = now - P_.setdefault('kresli', now); return 3, max(5, e * (1 - s_) / s_ if s_ > .3 and e > 5 else make_ - e), t_('Tvořím obraz'), P_['text'] + '\n' + t_('Okno nech otevřené, můžeš dělat něco jiného.')
         if P_: q = re.search(r'(\d+) %', P_['text']); return 1, enc * (1 - (int(q[1]) / 100 if q else 0)) + load_ + make_, t_('Připravuji'), P_['text']
         if on_ and (v or j.get('faze') and j.get('jmeno') in I_):                  # the first step may take long: say at once that the picture is being made, not that the model is loading
             e = now - j['od']; rest = [x for x in mi if x in I_ and x != j.get('jmeno')]; one = e / v if v > .08 else make_ / max(1, len(mi)); z = j.get('text', ''); snd = 'zvuky' in z or 'hudbu' in z or v >= .97; d = t_(z)
