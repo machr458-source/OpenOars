@@ -966,9 +966,9 @@ def gui():                                                                      
     def cast(g, **k):                                                              # the button for characters that stay the same
         n = len(S['postavy']); button(g, ('✓ ' + ', '.join(S['postavy']) if n else '+ ' + t_('Postavy')), lambda: page('who'), bg=SEA if n else BTN, **k).pack(side='left', padx=(0, 8))
     # --- the pages of the window are in zvuk/window, one file for each; every part takes from win what the earlier ones put there
-    win.__dict__.update(APP=APP, C=C, F=F, LOCK=LOCK, R=R, S=S, area=area, busy=busy, button=button, column=column, combo=combo, cur=cur, flux_photo=flux_photo, job=job, later=later, main_button=main_button, minutes=minutes, page=page, pic=pic, store=store, strip=strip, strong=strong, text=text, unstrip=unstrip, wrap=wrap)
-    from zvuk.window import create, editing
-    for page_ in (create, editing): page_.add(sys.modules[__name__], win)
+    win.__dict__.update(APP=APP, C=C, F=F, LOCK=LOCK, NEW=NEW, R=R, S=S, area=area, busy=busy, button=button, column=column, combo=combo, cur=cur, entry=entry, flux_photo=flux_photo, job=job, later=later, main_button=main_button, minutes=minutes, page=page, pic=pic, store=store, strip=strip, strong=strong, text=text, tickbox=tickbox, unstrip=unstrip, wrap=wrap)
+    from zvuk.window import create, editing, helpdesk
+    for page_ in (create, editing, helpdesk): page_.add(sys.modules[__name__], win)
     def p_who():
         from zvuk import postavy as P; L = P.load(); S['postavy'] = [n for n in S['postavy'] if n in L]; m = column(); W_ = _m.setdefault('who', dict(run=None, pics=[], name='', popis='', en='', text=''))
         h = tk.Frame(m, bg=BG); h.pack(fill='x', pady=(10, 4)); text(h, t_('Postavy'), 24, True).pack(side='left'); button(h, '← ' + t_('Zpět k zadání'), lambda: page('new')).pack(side='right')
@@ -1187,7 +1187,7 @@ def gui():                                                                      
         b = main_button(f, t_('Začít'), go); b.config(state='disabled', bg=BTN, disabledforeground=SOFT); tickbox(m, t_('Rozumím a budu se tím řídit'), y, lambda: b.config(state='normal' if y.get() else 'disabled', bg=GO if y.get() else BTN)).pack(anchor='w', before=f); b.pack(side='left'); button(f, t_('Celá pravidla'), full, pady=14).pack(side='left', padx=10)
         wrap(text(m, t_('Uloží se jen v tomhle počítači: verze pravidel, verze programu, datum a čas.'), 10, fg=SOFT)).pack(fill='x', pady=(14, 0)); R._ru = (y, go)
     def p_fail(why):
-        why = t_(why); m = column(); text(m, t_('Tentokrát to nevyšlo'), 24, True).pack(anchor='w', pady=(60, 12)); wrap(text(m, why, 13)).pack(fill='x', pady=(0, 24)); _m['bad'] = why; f = tk.Frame(m, bg=BG); f.pack(anchor='w'); main_button(f, t_('Zpátky k zadání'), lambda: page('new')).pack(side='left'); button(f, t_('Nahlásit problém'), tell_us, pady=14).pack(side='left', padx=10)
+        why = t_(why); m = column(); text(m, t_('Tentokrát to nevyšlo'), 24, True).pack(anchor='w', pady=(60, 12)); wrap(text(m, why, 13)).pack(fill='x', pady=(0, 24)); _m['bad'] = why; f = tk.Frame(m, bg=BG); f.pack(anchor='w'); main_button(f, t_('Zpátky k zadání'), lambda: page('new')).pack(side='left'); button(f, t_('Nahlásit problém'), win.tell_us, pady=14).pack(side='left', padx=10)
     # --- 3. done
     def p_done(p):
         cur['video'] = v = p; n = os.path.basename(p)[:-4]; ph = p[:-4] + '.png'; ph = ph if os.path.exists(ph) else ''; p = ph or p; m = column(720); h = tk.Frame(m, bg=BG); h.pack(fill='x', pady=(0, 12)); text(h, t_('Neprošlo kontrolou') if (source(n) or {}).get('chybi') else t_('Hotovo') if n in (_m.get('last') or []) else t_('Video'), 24, True).pack(side='left'); t = names().get(n, n); text(h, t if len(t) < 52 else t[:50] + '…', fg=SOFT).pack(side='right')
@@ -1212,7 +1212,7 @@ def gui():                                                                      
                 for x in (os.path.join(THUMBS, n + '.jpg'),): os.path.exists(x) and os.remove(x)
                 page('mine')
         def move(): S.update(foto=False); S['sceny'][0].update(text='', img=ph, end=None); cur.update(keep=None, at=0, tab='sceny'); page('new')   # the picture becomes the beginning of a new video
-        B_ = [main_button(f, t_('Otevřít') if ph else t_('Přehrát'), lambda: reveal(p), font=F(13, 'bold'), padx=26, pady=9)] + ([button(f, t_('Zkusit znovu'), again, pady=10)] if n in L_ else []) + [button(f, t_('Upravit obrázek'), lambda: page('edit', v), pady=10)] * bool(ph) + [button(f, t_('Rozhýbat'), move, pady=10) if ph else button(f, t_('Úpravy videa'), lambda: page('edit', p), pady=10), button(f, t_('Ukázat soubor'), lambda: show_file(p), pady=10)]; [x.pack(side='left', padx=(0, 8)) for x in B_]; link(f, t_('Smazat'), remove).pack(side='right'); link(f, t_('Nahlásit'), tell_us).pack(side='right', padx=8)
+        B_ = [main_button(f, t_('Otevřít') if ph else t_('Přehrát'), lambda: reveal(p), font=F(13, 'bold'), padx=26, pady=9)] + ([button(f, t_('Zkusit znovu'), again, pady=10)] if n in L_ else []) + [button(f, t_('Upravit obrázek'), lambda: page('edit', v), pady=10)] * bool(ph) + [button(f, t_('Rozhýbat'), move, pady=10) if ph else button(f, t_('Úpravy videa'), lambda: page('edit', p), pady=10), button(f, t_('Ukázat soubor'), lambda: show_file(p), pady=10)]; [x.pack(side='left', padx=(0, 8)) for x in B_]; link(f, t_('Smazat'), remove).pack(side='right'); link(f, t_('Nahlásit'), win.tell_us).pack(side='right', padx=8)
         link(m, t_('Něco není, jak jsi chtěl? Zeptej se v poradně'), lambda: page('help', '', 'vse')).pack(anchor='w', pady=(6, 0))
         if n in L_ and _m.get('en'): text(m, t_('Model dostal: ') + _m['en'][:600], 10, fg=SOFT, wraplength=700).pack(anchor='w', pady=(12, 0))
     def choice(m, L_, n):                                                          # which of the pair is better; only when the user helps with tuning
@@ -1294,7 +1294,7 @@ def gui():                                                                      
             if LN[lv.get()] != UI: store(); UI = LN[lv.get()]; setting(jazyk=UI); _m['page'] = 'set'; R._again = True; R._end = True; R.destroy()
         lc.bind('<<ComboboxSelected>>', change); return lc
     def p_set():
-        m = column(); h = tk.Frame(m, bg=BG); h.pack(fill='x', pady=(0, 8)); text(h, t_('Nastavení'), 24, True).pack(side='left'); button(h, t_('Nahlásit problém nebo nápad'), tell_us).pack(side='right')
+        m = column(); h = tk.Frame(m, bg=BG); h.pack(fill='x', pady=(0, 8)); text(h, t_('Nastavení'), 24, True).pack(side='left'); button(h, t_('Nahlásit problém nebo nápad'), win.tell_us).pack(side='right')
         def part(t): f = tk.Frame(m, bg=WHITE, padx=16, pady=14); f.pack(fill='x', pady=(0, 12)); text(f, t, 14, True).pack(anchor='w', pady=(0, 8)); return f
         language(part(t_('Jazyk'))).pack(anchor='w'); f = part(t_('Aktualizace') + '   ' + VERSION); q = tk.Frame(f, bg=WHITE); q.pack(fill='x'); button(q, t_('Zkontrolovat novou verzi'), upd).pack(side='left'); au = tk.BooleanVar(value=setting().get('kontrola', True)); q.v = au; tickbox(q, t_('Kontrolovat při spuštění'), au, lambda: setting(kontrola=au.get())).pack(side='left', padx=16); R._u = wrap(text(f, '', 11, fg=SOFT)); R._u.pack(fill='x', pady=(6, 0))
         f = part(t_('Učení z úprav')); lr = tk.BooleanVar(value=setting().get('ucit', True)); f.v = lr; tickbox(f, t_('Učit se z mých úprav'), lr, lambda: (setting(ucit=lr.get()), page('set'))).pack(anchor='w'); L_ = lessons(); I_ = [(t, k, v) for t in ('hlasitost', 'hlasy') for k, v in L_[t].items()]
@@ -1317,7 +1317,7 @@ def gui():                                                                      
         from zvuk import poznatky as K
         f = part(t_('Pomoct s vývojem')); wrap(text(f, t_('Když uděláš dva pokusy, budou se lišit jen jemným nastavením modelu a ty vybereš lepší. Když zapneš i noční učení, tvůj počítač nejdřív nakreslí asi 1000 obrázků pro společný test. Výsledky zůstanou v tomhle počítači, dokud je sám nepošleš.'), 11, fg=SOFT)).pack(fill='x', pady=(0, 8)); hp = tk.BooleanVar(value=bool(setting().get('pomoc'))); f.v = hp; tickbox(f, t_('Porovnávat pokusy a pomáhat ladit model'), hp, lambda: setting(pomoc=hp.get())).pack(anchor='w'); c_ = K.count()
         if K.SCHRANKA: ps = tk.BooleanVar(value=bool(setting().get('posilat'))); f.w = ps; tickbox(f, t_('Výsledky společného testu posílat samy (jen čísla, žádné osobní údaje)'), ps, lambda: setting(posilat=ps.get())).pack(anchor='w', pady=(4, 0))
-        text(f, t_('Volby: %d, nových: %d') % tuple(c_), 11, fg=SOFT).pack(anchor='w', pady=(6, 0)); q = tk.Frame(f, bg=WHITE); q.pack(fill='x', pady=(8, 0)); button(q, t_('Poslat, co jsem zjistil'), share).pack(side='left'); button(q, t_('Navrhnout, co model neumí'), lambda: tell_us('neumi')).pack(side='left', padx=8)
+        text(f, t_('Volby: %d, nových: %d') % tuple(c_), 11, fg=SOFT).pack(anchor='w', pady=(6, 0)); q = tk.Frame(f, bg=WHITE); q.pack(fill='x', pady=(8, 0)); button(q, t_('Poslat, co jsem zjistil'), share).pack(side='left'); button(q, t_('Navrhnout, co model neumí'), lambda: win.tell_us('neumi')).pack(side='left', padx=8)
         from zvuk import noc; f = part(t_('Noční učení')); wrap(text(f, t_('Když nic netvoříš, program kreslí malé fotky náhodných věcí, sám kontroluje, jestli sedí s popisem, a podle toho ladí model. Nech okno otevřené, nejlíp přes noc. Změna se použije, jen když projde zkouškou na 96 obrázcích a nezhorší ostrost.'), 11, fg=SOFT)).pack(fill='x', pady=(0, 8)); nv = tk.BooleanVar(value=bool(setting().get('noc'))); f.v = nv; ns = noc.state(size_of(C)); nm = tk.StringVar(value=t_('Kroků: %d   ·   zlepšení ve zkoušce: %.1f %%') % (ns['n'], 100 * ns['zisk']))
         def nightly():
             if not nv.get(): setting(noc=False); return
@@ -1380,79 +1380,6 @@ def gui():                                                                      
                 elif not quiet: told_(t_('Máš nejnovější verzi (%s).') % VERSION)
             except Exception as x: quiet or told_(t_('Kontrola se nepovedla: ') + repr(x)[:200])
         threading.Thread(target=w, daemon=True).start()
-    def p_help(q='', n=None):                                                      # help desk: what is wrong with a video and what to do about it (zvuk/poradna.py)
-        from zvuk import poradna as Q; v = cur.get('video'); v = v if v and os.path.exists(v) else next((x[0] for x in finished(1)), None); m = column(720); text(m, t_('Poradna'), 24, True).pack(anchor='w'); nm = os.path.basename(v)[:-4] if v else ''
-        f = tk.Frame(m, bg=BG); f.pack(fill='x', pady=(6, 12)); wrap(text(f, t_('Mluvíme o videu: %s') % names().get(nm, nm)[:70] if v else t_('Zatím tu není žádné hotové video.'), 12, fg=SOFT)).pack(side='left', fill='x', expand=True); v and button(f, t_('Vybrat jiné video'), lambda: page('mine'), pady=4).pack(side='right')
-        e = tk.StringVar(value=q); text(m, t_('Napiš, co je špatně nebo co má být jinak'), 13).pack(anchor='w', pady=(0, 4)); f = tk.Frame(m, bg=BG); f.pack(fill='x'); w = entry(f, e); w.pack(side='left', fill='x', expand=True, ipady=8, padx=(0, 8)); box = tk.Frame(m, bg=BG)
-        def show_(n, said=''):
-            if not box.winfo_exists(): return
-            [x.destroy() for x in box.winfo_children()]; b = sorted((os.path.join(OUT, x) for x in os.listdir(OUT) if x.endswith('.chyba')), key=os.path.getmtime)[-1:]; bad = t_(re.split(r'\b(?:Nudity|Nejde): ', open(b[0], encoding='utf-8', errors='replace').read().strip().split('\n')[-1][:300])[-1]) if b and (not v or os.path.getmtime(b[0]) > os.path.getmtime(v)) else ''
-            i = source(nm) if nm else None; d = os.path.join(SRC, nm); tr = [k for k in KINDS if nm and os.path.exists(os.path.join(d, k + '.flac'))]; go_ = dict(edit=(t_('Úpravy videa'), lambda: page('edit', v)), new=(t_('Nové video'), lambda: page('new')), mine=(t_('Moje videa'), lambda: page('mine')), report=(t_('Nahlásit problém'), tell_us), file=(t_('Ukázat soubor'), lambda: show_file(v))); used = set()
-            for s_, x, a in Q.answer(n, i, tr, bad, LONG, BECAUSE):
-                x = ', '.join(kind(k) for k in x) if isinstance(x, list) else x; c = tk.Frame(box, bg=WHITE, padx=16, pady=11); c.pack(fill='x', pady=(0, 8)); wrap(text(c, t_(s_) % x if '%s' in s_ else t_(s_), 12)).pack(fill='x')
-                if a in go_ and a not in used and (v or a not in ('edit', 'file')): used.add(a); button(c, *go_[a], pady=4).pack(anchor='w', pady=(8, 0))
-            i = i or {}; t0 = (i.get('popis') or '').strip()
-            if said and v and t0 and '\n' not in t0 and n in ('', 'chybi', 'rozmazane') and not Q.asks(said):   # not a question but a complaint: the description is rewritten for the user, he never has to see it
-                [x.destroy() for x in box.winfo_children()] if not n else None; c = tk.Frame(box, bg=SEA, padx=16, pady=12); c.pack(fill='x', pady=(4, 8)); wrap(text(c, t_('Tohle umím opravit za tebe. Zadání přepíšu tak, aby platilo: „%s“, a udělám video znovu.') % said[:160], 12)).pack(fill='x'); z = text(c, '', 11); bt = main_button(c, t_('Opravit a udělat znovu'), lambda: fix(), font=F(13, 'bold'), padx=22, pady=8); bt.pack(anchor='w', pady=(10, 0)); z.pack(anchor='w', pady=(6, 0))
-                def fix():
-                    if busy(): return z.config(text=t_('Teď se počítá jiné video. Zkus to, až doběhne.'))
-                    bt.config(state='disabled'); z.config(text=t_('Přepisuju zadání…'))
-                    def work():
-                        try: ok_, x = redo(t0, said), ''
-                        except No as ex: ok_, x = False, str(ex)
-                        except Exception as ex: print('prepis', repr(ex)[:200]); ok_, x = False, ''
-                        later(end, ok_, x)
-                    def end(ok_, x):
-                        if x: bt.winfo_exists() and (bt.config(state='normal'), z.config(text=x)); return
-                        S['foto'] = os.path.exists(v[:-4] + '.png')
-                        if S['sceny'][0]['text'].strip() != t0 or len(S['sceny']) > 1: S['sceny'] = [dict(NEW, volby={}, text=t0)]
-                        cur.update(keep=None, at=0); win.go()                          # not rewritten = another try of the same, that often helps too
-                    threading.Thread(target=work, daemon=True).start()
-                R._hf = fix
-            R._he = box
-        def ask(n=None):
-            s_ = e.get().strip()
-            if n or len(s_) < 3: n and show_(n); return w.focus_set()
-            n = Q.subject(s_)
-            if n: return show_(n, s_)
-            [x.destroy() for x in box.winfo_children()]; text(box, t_('Přemýšlím…'), fg=SOFT).pack(anchor='w')
-            def work():                                                            # other words: the question in English, then the small AI, when the card is free
-                n = ''
-                try:
-                    y = english(s_); n = Q.subject(y)
-                    if not n and not busy() and not missing([(mala_.REPO, mala_.FILES)]): x = re.search(r'\d+', (dream([[y, '', 'pomoc']]) or [''])[0]); n = Q.SUBJECTS[int(x[0]) - 1][0] if x and 0 < int(x[0]) <= len(Q.SUBJECTS) else ''
-                except Exception as x: print('poradna', repr(x)[:200])
-                later(show_, n, s_)
-            from zvuk import mala as mala_; threading.Thread(target=work, daemon=True).start()
-        main_button(f, t_('Zeptat se'), ask, font=F(13, 'bold'), padx=22, pady=8).pack(side='left'); w.bind('<Return>', lambda _: ask()); f = tk.Frame(m, bg=BG); f.pack(fill='x', pady=(10, 14))
-        for k, (n_, s_) in enumerate((('vse', t_('Co je špatně?')), ('zvuk', t_('Proč nemá zvuk?')), ('rozumel', t_('Pochopil jsi zadání?')), ('rozmazane', t_('Proč je rozmazané?')), ('cekani', t_('Proč to trvá dlouho?')), ('nevyslo', t_('Video se nevytvořilo')))): button(f, s_, lambda n_=n_: ask(n_), pady=5).grid(row=k // 3, column=k % 3, sticky='ew', padx=(0, 8), pady=(0, 8)); f.columnconfigure(k % 3, weight=1)
-        box.pack(fill='x'); R._hq = (e, ask); n and show_(n); w.focus_set()
-    def tell_us(kind_='chyba'):
-        from zvuk import poznatky as K
-        X = tk.Toplevel(R, bg=BG, padx=22, pady=18); X.title(t_('Nahlásit')); X.transient(R); X.geometry('680x600'); kv = tk.StringVar(value=kind_); text(X, t_('Co se děje?'), 20, True).pack(anchor='w', pady=(0, 10)); q = tk.Frame(X, bg=BG); q.pack(anchor='w', pady=(0, 10)); bs = {}
-        def pick(k): kv.set(k); [b.config(bg=SEA if n == k else BTN) for n, b in bs.items()]; sb.config(text=t_('Nahlásit chybu') if k == 'chyba' else t_('Odeslat'))
-        foot = tk.Frame(X, bg=BG); foot.pack(side='bottom', fill='x', pady=(12, 0)); sb = main_button(foot, '', lambda: send(), font=F(13, 'bold'), padx=24, pady=9); sb.pack(side='left')
-        for k, n in (('chyba', t_('Něco nefunguje')), ('napad', t_('Mám nápad')), ('neumi', t_('Model neumí'))): bs[k] = button(q, n, lambda k=k: pick(k)); bs[k].pack(side='left', padx=(0, 6))
-        pick(kind_); w = area(X, 4, 13); w.pack(fill='x'); te = tk.BooleanVar(value=True); X.v = (kv, te); tickbox(X, t_('Přidat údaje o programu, kartě a poslední chybě'), te, lambda: see()).pack(anchor='w', pady=(10, 4)); v = tk.Text(X, height=8, width=10, wrap='word', font=F(9), bg=WHITE, fg=SOFT, relief='flat', bd=0, padx=10, pady=8); note = wrap(text(X, t_('Odešle se přesně tenhle text a nic jiného. Uvidí ho jen autor programu.') if K.HLASENI else t_('Hlášení se otevře na GitHubu, kde ho sám odešleš. Je veřejné. Fotku tam můžeš přetáhnout myší.'), 11, fg=SOFT), 620); note.pack(side='bottom', fill='x', pady=(8, 0)); v.pack(fill='both', expand=True)
-        def both(): return report(kv.get(), w.get('1.0', 'end'), te.get())
-        def see(*_): b = both()[1]; v.config(state='normal'); v.delete('1.0', 'end'); v.insert('1.0', b[len(w.get('1.0', 'end').strip()):].strip() if te.get() else ''); v.config(state='disabled')
-        def send():
-            a, b = both()
-            if len(w.get('1.0', 'end').strip()) < 5 and not (te.get() and kv.get() == 'chyba' and _m.get('bad')): messagebox.showinfo(APP, t_('Napiš prosím do horního políčka pár slov, co se děje.'), parent=X); w.focus_set(); return   # after an error the report says enough by itself
-            if K.HLASENI:                                                          # one click, no account needed; GitHub in the browser only when the mailbox does not answer
-                sb.config(state='disabled', text=t_('Odesílám…'))
-                def work(): ok = K.tell(a, b); later(lambda: X.winfo_exists() and (thanks() if ok else (sb.config(state='normal'), pick(kv.get()), github(a, b))))
-                threading.Thread(target=work, daemon=True).start(); return
-            github(a, b)
-        def thanks(): sb.config(text='✓ ' + t_('Odesláno, děkujeme')); X.after(1500, lambda: X.winfo_exists() and X.destroy())
-        def github(a, b):
-            import urllib.parse; u = 'https://github.com/%s/issues/new?' % REPO; n = 4500
-            while n > 300 and len(urllib.parse.urlencode(dict(title=a, body=b[:n]))) > 7000: n -= 200   # GitHub refuses longer addresses, a letter with an accent takes six characters
-            R.clipboard_clear(); R.clipboard_append(a + '\n\n' + b)
-            if web(u + urllib.parse.urlencode(dict(title=a, body=b[:n]))): X.destroy()
-            else: messagebox.showinfo(APP, t_('Prohlížeč se neotevřel. Text hlášení je zkopírovaný, vlož ho prosím sem:') + '\n\n' + u[:-1], parent=X)
-        def copy(): R.clipboard_clear(); R.clipboard_append('\n\n'.join(both())); cb.config(text='✓ ' + t_('Zkopírováno'))
-        cb = button(foot, t_('Zkopírovat text'), copy, pady=10); cb.pack(side='left', padx=10); X.bind('<Escape>', lambda e: X.destroy()); see(); w.focus_set(); R._tu = dict(win=X, w=w, both=both, see=see, send=send)
     # --- every moment: where is the work
     def clock(x): x = max(0, int(x)); return '%d:%02d:%02d' % (x // 3600, x % 3600 // 60, x % 60) if x >= 3600 else '%d:%02d' % (x // 60, x % 60)
     def progress(P_, D, on_, run, v, j, mi, I_, tot, now):                         # -> step 0-4, seconds left, what is happening, detail
@@ -1526,7 +1453,7 @@ def gui():                                                                      
     [R.bind_class(x, y, lambda e: e.widget.invoke()) for x in ('Button', 'Checkbutton', 'Radiobutton') for y in ('<Return>', '<KP_Enter>')]
     R.bind_all('<MouseWheel>', wheel); R.bind_all('<Button-4>', lambda e: wheel(e, -1)); R.bind_all('<Button-5>', lambda e: wheel(e, 1))
     for k, w, h in (('_e', 96, 54), ('_e2', 128, 74), ('_e3', 280, 160)): i = tk.PhotoImage(width=w, height=h); i.put(BTN, to=(0, 0, w, h)); setattr(R, k, i)
-    PAGES = dict(new=p_new, work=p_work, done=p_done, fail=p_fail, mine=p_mine, join=p_join, set=p_set, help=p_help, rules=p_rules, edit=win.p_edit, who=p_who); R._api = dict(S=S, cur=cur, page=page, go=win.go, flip=flip, editor=win.editor, tell_us=tell_us, strip=strip, todo=win.todo, ask=win.ask_next, offer=offer, stop_it=stop_it, busy=busy)
+    PAGES = dict(new=p_new, work=p_work, done=p_done, fail=p_fail, mine=p_mine, join=p_join, set=p_set, help=win.p_help, rules=p_rules, edit=win.p_edit, who=p_who); R._api = dict(S=S, cur=cur, page=page, go=win.go, flip=flip, editor=win.editor, tell_us=win.tell_us, strip=strip, todo=win.todo, ask=win.ask_next, offer=offer, stop_it=stop_it, busy=busy)
     if not _m.get('prep'): [os.remove(os.path.join(IN, x)) for x in os.listdir(IN) if x.endswith('.tmp')]   # left by an interrupted preparation
     done_jobs(); I_ = pending()
     if I_ and not alive() and not starting(): strip('old', t_('Minule se nedodělalo video: %s') % names().get(I_[0], I_[0])[:60], (t_('Pokračovat'), lambda: (_m.update(mine=I_), start(), page('work'))), (t_('Zahodit'), lambda: threading.Thread(target=cancel, args=(I_,), daemon=True).start()))
