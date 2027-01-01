@@ -38,7 +38,7 @@ def add(app, win):                                                              
             if not S['flux'] or S['foto'] or not k['ai'] or not strong: return Z
             from zvuk import postavy as P, kresba; Z = scenes_of(Z); t = ' '.join(x['text'] for x in Z)
             if STOP.search(t) or STOP.search(english(t)): raise No(t_('Tohle téma program nedělá, zkus prosím jiný popis.'))
-            fetch_models(kresba.NEED, tell, T_); T_.pop('dl', None); halt_all(); return P.first(Z, __import__('sys').modules[__name__], d, S['tall'], tell, lambda a, b: tell(t_('Kreslím obrázky: %d z %d') % (a, b)))
+            fetch_models(kresba.NEED, tell, T_); T_.pop('dl', None); halt_all(); return P.first(Z, app, d, S['tall'], tell, lambda a, b: tell(t_('Kreslím obrázky: %d z %d') % (a, b)))
         def paint():                                                               # just a picture: FLUX draws it, the video model stays asleep and does not even have to be downloaded
             from zvuk import kresba, kontrola; use = strong and k['ai'] and k['detail'] and brain(tell, T_); fetch_models(kresba.NEED + [(kontrola.REPO, kontrola.FILES_)], tell, T_); T_.pop('dl', None); halt_all()
             en, fs = still(' '.join(x.strip() for x in (Z[0]['text'], common) if x.strip()), tries, S['tall'], tell, q, chosen(Z[0]), k['look'] or ('film' if k['film'] else ''), C, use, lambda x: T_.update(podil=x)); names(**{f[:-4]: title + (' (%d)' % (i + 1) if len(fs) > 1 else '') for i, f in enumerate(fs)}); _m['en'] = en

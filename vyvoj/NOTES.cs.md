@@ -89,3 +89,4 @@ Platí pro obrázky i video, vyzkoušeno na klipu.
 - Linux: ikona v nabídce aplikací a spuštění dvojklikem.
 - Doplněk modelu (LoRA) na nejčastější chyby: ověřit nároky na paměť, licenci LTX a jestli jde použít s modelem Q4.
 - Tlačítka ke stažení v README vedou na releases/latest/download/OpenOars.zip, aby GitHub počítal stažení. Ke každému novému release proto přilož ZIP přesně s názvem OpenOars.zip, jinak odkazy přestanou fungovat.
+- Okno je rozdělené: `gui()` ve `vlastni.py` drží jen rám, společné prvky a hlídání práce, každá stránka má soubor v `engine/zvuk/window/` (new, characters, create, result, videos, editing, settings, helpdesk). Soubor má jednu funkci `add(app, win)`: `app` je hlavní program, `win` to, co si stránky sdílejí. Nahoře je vypsané, co si odkud bere. Hlavní program se v nich nikdy nehledá přes `__name__`, vždy `app`.
