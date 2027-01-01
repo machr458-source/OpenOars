@@ -4,7 +4,7 @@
 
 # OpenOars – AI Video Creator
 
-[![Verze](https://img.shields.io/badge/dynamic/regex?url=https%3A%2F%2Fraw.githubusercontent.com%2Fmachr458-source%2FOpenOars%2Fstable%2Fengine%2Fvlastni.py&search=VERSION%20%3D%20%27%28%5B0-9.%5D%2B%29%27&replace=%241&label=verze&color=0aa5b5)](https://github.com/machr458-source/OpenOars/archive/refs/heads/stable.zip)
+[![Verze](https://img.shields.io/badge/dynamic/regex?url=https%3A%2F%2Fraw.githubusercontent.com%2Fmachr458-source%2FOpenOars%2Fstable%2Fengine%2Fvlastni.py&search=VERSION%20%3D%20%27%28%5B0-9.%5D%2B%29%27&replace=%241&label=verze&color=0aa5b5)](https://github.com/machr458-source/OpenOars/releases/latest/download/OpenOars.zip)
 [![Testy](https://img.shields.io/github/actions/workflow/status/machr458-source/OpenOars/windows.yml?branch=main&label=testy)](https://github.com/machr458-source/OpenOars/actions/workflows/windows.yml)
 [![Licence GPL-3.0](https://img.shields.io/badge/licence-GPL--3.0-blue)](LICENSE)
 [![Zdarma](https://img.shields.io/badge/cena-zdarma-brightgreen)](#co-umí)
@@ -16,7 +16,7 @@
 **Napiš větu a dostaneš krátké video s řečí, hudbou a zvuky.**<br>
 Všechno počítá tvůj vlastní počítač: zdarma, bez účtu, tvoje videa zůstávají u tebe.
 
-### [⬇️ Stáhnout OpenOars](https://github.com/machr458-source/OpenOars/archive/refs/heads/stable.zip)
+### [⬇️ Stáhnout OpenOars](https://github.com/machr458-source/OpenOars/releases/latest/download/OpenOars.zip)
 
 [Spuštění](#spuštění) · [Co umí](#co-umí) · [Co potřebuješ](#co-potřebuješ) · [Návod](docs/cs/HOWTO.md) · [Nahlásit chybu](https://github.com/machr458-source/OpenOars/issues)
 

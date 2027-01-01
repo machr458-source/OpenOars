@@ -4,7 +4,7 @@
 
 # OpenOars – AI Video Creator
 
-[![Version](https://img.shields.io/badge/dynamic/regex?url=https%3A%2F%2Fraw.githubusercontent.com%2Fmachr458-source%2FOpenOars%2Fstable%2Fengine%2Fvlastni.py&search=VERSION%20%3D%20%27%28%5B0-9.%5D%2B%29%27&replace=%241&label=Version&color=0aa5b5)](https://github.com/machr458-source/OpenOars/archive/refs/heads/stable.zip)
+[![Version](https://img.shields.io/badge/dynamic/regex?url=https%3A%2F%2Fraw.githubusercontent.com%2Fmachr458-source%2FOpenOars%2Fstable%2Fengine%2Fvlastni.py&search=VERSION%20%3D%20%27%28%5B0-9.%5D%2B%29%27&replace=%241&label=Version&color=0aa5b5)](https://github.com/machr458-source/OpenOars/releases/latest/download/OpenOars.zip)
 [![Tests](https://img.shields.io/github/actions/workflow/status/machr458-source/OpenOars/windows.yml?branch=main&label=Tests)](https://github.com/machr458-source/OpenOars/actions/workflows/windows.yml)
 [![License GPL-3.0](https://img.shields.io/badge/Lizenz-GPL--3.0-blue)](LICENSE)
 [![Free](https://img.shields.io/badge/Preis-kostenlos-brightgreen)](#was-es-kann)
@@ -16,7 +16,7 @@
 **Schreibe einen Satz und du bekommst ein kurzes Video mit Sprache, Musik und Geräuschen.**<br>
 Alles rechnet dein eigener Computer: kostenlos, ohne Konto, deine Videos bleiben bei dir.
 
-### [⬇️ OpenOars herunterladen](https://github.com/machr458-source/OpenOars/archive/refs/heads/stable.zip)
+### [⬇️ OpenOars herunterladen](https://github.com/machr458-source/OpenOars/releases/latest/download/OpenOars.zip)
 
 [Start](#start) · [Was es kann](#was-es-kann) · [Was du brauchst](#was-du-brauchst) · [Anleitung (Englisch)](docs/HOWTO.md) · [Fehler melden](https://github.com/machr458-source/OpenOars/issues)
 

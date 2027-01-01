@@ -4,7 +4,7 @@
 
 # OpenOars – AI Video Creator
 
-[![Version](https://img.shields.io/badge/dynamic/regex?url=https%3A%2F%2Fraw.githubusercontent.com%2Fmachr458-source%2FOpenOars%2Fstable%2Fengine%2Fvlastni.py&search=VERSION%20%3D%20%27%28%5B0-9.%5D%2B%29%27&replace=%241&label=versi%C3%B3n&color=0aa5b5)](https://github.com/machr458-source/OpenOars/archive/refs/heads/stable.zip)
+[![Version](https://img.shields.io/badge/dynamic/regex?url=https%3A%2F%2Fraw.githubusercontent.com%2Fmachr458-source%2FOpenOars%2Fstable%2Fengine%2Fvlastni.py&search=VERSION%20%3D%20%27%28%5B0-9.%5D%2B%29%27&replace=%241&label=versi%C3%B3n&color=0aa5b5)](https://github.com/machr458-source/OpenOars/releases/latest/download/OpenOars.zip)
 [![Tests](https://img.shields.io/github/actions/workflow/status/machr458-source/OpenOars/windows.yml?branch=main&label=pruebas)](https://github.com/machr458-source/OpenOars/actions/workflows/windows.yml)
 [![License GPL-3.0](https://img.shields.io/badge/licencia-GPL--3.0-blue)](LICENSE)
 [![Free](https://img.shields.io/badge/precio-gratis-brightgreen)](#qué-sabe-hacer)
@@ -16,7 +16,7 @@
 **Escribe una frase y obtén un vídeo corto con voz, música y sonidos.**<br>
 Todo lo calcula tu propio ordenador: gratis, sin cuenta, tus vídeos se quedan contigo.
 
-### [⬇️ Descargar OpenOars](https://github.com/machr458-source/OpenOars/archive/refs/heads/stable.zip)
+### [⬇️ Descargar OpenOars](https://github.com/machr458-source/OpenOars/releases/latest/download/OpenOars.zip)
 
 [Inicio](#inicio) · [Qué sabe hacer](#qué-sabe-hacer) · [Qué necesitas](#qué-necesitas) · [Guía (en inglés)](docs/HOWTO.md) · [Informar de un error](https://github.com/machr458-source/OpenOars/issues)
 

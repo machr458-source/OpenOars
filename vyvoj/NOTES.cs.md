@@ -88,3 +88,4 @@ Platí pro obrázky i video, vyzkoušeno na klipu.
 - Ukázkové video do README.
 - Linux: ikona v nabídce aplikací a spuštění dvojklikem.
 - Doplněk modelu (LoRA) na nejčastější chyby: ověřit nároky na paměť, licenci LTX a jestli jde použít s modelem Q4.
+- Tlačítka ke stažení v README vedou na releases/latest/download/OpenOars.zip, aby GitHub počítal stažení. Ke každému novému release proto přilož ZIP přesně s názvem OpenOars.zip, jinak odkazy přestanou fungovat.
