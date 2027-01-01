@@ -1,5 +1,5 @@
 # OpenOars window: picture + description in seven languages -> job for worker.py. Everything runs on this computer, nothing is uploaded.
-import os, sys, json, time, io, re, zipfile, threading, hashlib, socket, mmap, struct, warnings
+import os, sys, json, time, io, re, types, zipfile, threading, hashlib, socket, mmap, struct, warnings
 warnings.filterwarnings('ignore')
 if sys.stdout is None: sys.stdout = sys.stderr = open(os.devnull, 'w')              # started without a console
 HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.dirname(HERE)
@@ -898,13 +898,14 @@ def gui():                                                                      
             pics[k] = ImageTk.PhotoImage(i)
         return pics[k]
     # --- the assignment
-    C = card(); strong = bool(C and C[1] >= 9.5); ct, best, mins = advice(C); NEW = dict(text='', img=None, end=None, sec=None, join=True, volby={})
-    S = dict(sceny=[dict(NEW)], spolecne='', rec=False, rec_text='', hlas=AUTO, hudba=False, styl='', zvuky=False, druh='moss', kvalita=best, obliceje=True, plynule=False, film=True, neat=True, vzhled=True, hlidat=True, filtr=None, tall=False, pokusu=2 if strong else 1, podrobne=False, foto=False, ai=True, dopsano={}, custom=False, zvuk_text='', pusa=False, postavy=[], flux=True)
+    win = types.SimpleNamespace()                                                    # what the parts of the window in zvuk/window share; ct, best, mins = advice for this card, Settings can change them
+    C = card(); strong = bool(C and C[1] >= 9.5); win.ct, win.best, win.mins = advice(C); NEW = dict(text='', img=None, end=None, sec=None, join=True, volby={})
+    S = dict(sceny=[dict(NEW)], spolecne='', rec=False, rec_text='', hlas=AUTO, hudba=False, styl='', zvuky=False, druh='moss', kvalita=win.best, obliceje=True, plynule=False, film=True, neat=True, vzhled=True, hlidat=True, filtr=None, tall=False, pokusu=2 if strong else 1, podrobne=False, foto=False, ai=True, dopsano={}, custom=False, zvuk_text='', pusa=False, postavy=[], flux=True)
     if weak(C): S['obliceje'] = False
     from zvuk import mala
     try: k = dict(setting().get('zadani') or {}); 'flux' in k or k.pop('pokusu', None); S.update({x: k[x] for x in S if x in k}); S['sceny'] = [{**NEW, **{a: b for a, b in x.items() if a in NEW}} for x in S['sceny']] or [dict(NEW)]; [x.update({a: None for a in ('img', 'end') if x[a] and not os.path.exists(x[a])}) for x in S['sceny']]
     except Exception as x: print('zadani', repr(x))
-    if S['kvalita'] not in QUAL: S['kvalita'] = best
+    if S['kvalita'] not in QUAL: S['kvalita'] = win.best
     cur = dict(page='', tab='sceny', at=0, video=None, keep=None)                  # keep = writes the widgets of the page into S
     def store():
         if cur['keep']:
@@ -915,13 +916,13 @@ def gui():                                                                      
         except Exception: pass
     def job():                                                                     # what is really going to be made
         if S['podrobne']: return S['sceny'], S['spolecne'], S['pokusu'], S['kvalita'], S['druh'], S['styl'], S['hlas']
-        return [dict(S['sceny'][0], end=None, sec=None, volby={})], '', 2 if strong and S['flux'] and not S['foto'] else 1, 'HD (1280 × 720)' if best.startswith('Nejlepší') else best, 'moss', '', AUTO
+        return [dict(S['sceny'][0], end=None, sec=None, volby={})], '', 2 if strong and S['flux'] and not S['foto'] else 1, 'HD (1280 × 720)' if win.best.startswith('Nejlepší') else win.best, 'moss', '', AUTO
     def flux_photo():                                                              # is the picture drawn by FLUX? Without a card it needs 8 GB of the ordinary memory
         return S['foto'] and not (S['podrobne'] and S['sceny'][0]['img']) and (S['flux'] if strong else mala.able(None, 7e9))
     def minutes():
         q, _, n, k, *_ = job(); q = scenes_of(q[:1] if S['foto'] else q)
         if S['foto']: return n if C or not flux_photo() else 4 + 4 * n, q                 # measured on 2 processor cores: 43 s for one of the 4 steps at 896 x 512
-        return max(1, round((len(plan(q, 24 if S['plynule'] and S['podrobne'] else 15)[1]) * pace(mins) * QUAL[k][2] + (2 if S['zvuky'] else 0) + (1 if S['hudba'] or MUS.search(' '.join(x['text'] for x in q)) else 0)) * n + (2 if strong and S['flux'] else 0))), q
+        return max(1, round((len(plan(q, 24 if S['plynule'] and S['podrobne'] else 15)[1]) * pace(win.mins) * QUAL[k][2] + (2 if S['zvuky'] else 0) + (1 if S['hudba'] or MUS.search(' '.join(x['text'] for x in q)) else 0)) * n + (2 if strong and S['flux'] else 0))), q
     # --- frame of the window
     H = tk.Frame(R, bg=BG, padx=22, pady=8); H.pack(fill='x')
     try:
@@ -1143,7 +1144,7 @@ def gui():                                                                      
             text(m, t, 14, True).pack(anchor='w', pady=(0, 6)); g = tk.Frame(m, bg=BG); g.pack(fill='x', pady=(0, 18))
             for n, (v, a, b) in enumerate(V_): button(g, a + ('  ✓' if S[k] == v else '') + ('\n' + b if b else ''), lambda v=v: (store(), S.update({k: v}), page('new')), bg=SEA if S[k] == v else BTN, justify='left', anchor='w', padx=14, pady=10).grid(row=n // 2, column=n % 2, sticky='nsew', padx=(0, 8), pady=(0, 8)); g.columnconfigure(n % 2, weight=1, uniform='o')
         opts(t_('Co má vzniknout'), 'foto', [(False, t_('Video'), ''), (True, t_('Jen obrázek'), t_('z první scény, bez zvuku'))])
-        opts(t_('Kvalita'), 'kvalita', [(q, t_(q).split(' (')[0], '%s   ·   %s' % (t_(q).split(' (')[1].rstrip(')'), t_('asi %d min na 5 s') % max(1, round(pace(mins) * QUAL[q][2])))) for q in QUAL])
+        opts(t_('Kvalita'), 'kvalita', [(q, t_(q).split(' (')[0], '%s   ·   %s' % (t_(q).split(' (')[1].rstrip(')'), t_('asi %d min na 5 s') % max(1, round(pace(win.mins) * QUAL[q][2])))) for q in QUAL])
         opts(t_('Vzhled'), 'film', [(True, t_('Filmový'), t_('barvy a světlo jako z kina')), (False, t_('Realistický'), t_('jako natočené obyčejnou kamerou'))])
         if S['custom']:                                                            # format, quality, look and movement; the rest is up to the program
             opts(t_('Tvar'), 'tall', [(False, t_('Na šířku'), t_('počítač, televize')), (True, t_('Na výšku'), t_('telefon'))]); opts(t_('Plynulost'), 'plynule', [(False, t_('Běžná'), t_('rychlejší')), (True, t_('24 snímků za vteřinu'), t_('ostřejší obraz, klidnější pohyb, trvá déle'))])
@@ -1376,10 +1377,10 @@ def gui():                                                                      
         from zvuk import pamet
         if C and pamet.choice(C[1] * 1.0737):                                      # only cards that can run both
             f = part(t_('Model pro video')); bg_ = tk.BooleanVar(value=pamet.large(C[1] * 1.0737)); f.v = bg_; wrap(text(f, t_('Velký model kreslí lepší obraz, ale na téhle kartě počítá po částech a trvá to několikrát déle. Poprvé se stáhne asi 11 GB. Změna platí od dalšího videa.'), 11, fg=SOFT)).pack(fill='x', pady=(0, 8))
-            def bigger(): nonlocal ct, best, mins; setting(velky=bg_.get()); pc = os.path.join(HERE, 'rychlost.json'); os.path.exists(pc) and os.remove(pc); ct, best, mins = advice(C)
+            def bigger(): setting(velky=bg_.get()); pc = os.path.join(HERE, 'rychlost.json'); os.path.exists(pc) and os.remove(pc); win.ct, win.best, win.mins = advice(C)
             tickbox(f, t_('Používat velký model'), bg_, bigger).pack(anchor='w'); R._vm = bg_, bigger
         f = part(t_('Značka AI')); wrap(text(f, t_('Každé video z OpenOars nese neviditelnou značku, že ho vytvořila AI. Tady ji můžeš v jakémkoli videu vyhledat.'), 11, fg=SOFT)).pack(fill='x', pady=(0, 8)); q = tk.Frame(f, bg=WHITE); q.pack(fill='x'); R._zn = zl = wrap(text(f, '', 11, fg=INK)); zl.pack(fill='x', pady=(6, 0)); button(q, t_('Zkontrolovat video'), lambda: check_mark(zl)).pack(side='left')
-        f = part(t_('Počítač')); wrap(text(f, ct, 11, fg=SOFT)).pack(fill='x', pady=(0, 8)); R._mt = {}
+        f = part(t_('Počítač')); wrap(text(f, win.ct, 11, fg=SOFT)).pack(fill='x', pady=(0, 8)); R._mt = {}
         for k, n in (('cpu', t_('Procesor')), ('ram', 'RAM'), ('gpu', t_('Karta')), ('vram', t_('Paměť karty'))): q = tk.Frame(f, bg=WHITE); q.pack(fill='x', pady=2); text(q, n, 11, width=14).pack(side='left'); y = gauge(q, 10, width=280); y.pack(side='left'); l = text(q, '', 11, fg=SOFT); l.pack(side='left', padx=12); R._mt[k] = (y, l)
     def share():                                                                   # shows the exact text first, then opens GitHub, where the user sends it
         from zvuk import poznatky as K; b = K.parcel()
